@@ -34,6 +34,8 @@ export interface ArcadeCabinetProps {
   stateDurationMs?: number;
   /** Accessible label if marquee alone isn't clear. */
   ariaLabel?: string;
+  /** Small text shown in the coin-door area alongside INSERT COIN / FREE PLAY. */
+  coinDoorBadge?: string;
 }
 
 const CYCLE: AttractState[] = ['demo', 'scores', 'press-start'];
@@ -169,6 +171,7 @@ export default function ArcadeCabinet({
   startOffsetMs = 0,
   stateDurationMs = 7000,
   ariaLabel,
+  coinDoorBadge,
 }: ArcadeCabinetProps) {
   const reduced = usePrefersReducedMotion();
   const [hovering, setHovering] = useState(false);
@@ -214,7 +217,7 @@ export default function ArcadeCabinet({
 
   const cabinetStyle: CSSProperties = {
     position: 'relative',
-    width: 260,
+    width: 'min(260px, 100%)',
     background: '#0a0a10',
     border: '1px solid #1c1c26',
     borderRadius: '18px 18px 6px 6px',
@@ -233,7 +236,7 @@ export default function ArcadeCabinet({
     position: 'relative',
     margin: '10px 14px 0',
     aspectRatio: '4 / 3',
-    background: '#000',
+    background: '#030508',
     borderRadius: 4,
     overflow: 'hidden',
     boxShadow: `
@@ -433,7 +436,22 @@ export default function ArcadeCabinet({
             boxShadow: 'inset 0 1px 0 rgba(0,0,0,0.9)',
           }}
         />
-        <span>{locked ? 'INSERT COIN · 25¢' : 'FREE PLAY'}</span>
+        <span>
+          {locked ? 'INSERT COIN · 25¢' : 'FREE PLAY'}
+          {coinDoorBadge && (
+            <span
+              style={{
+                marginLeft: 8,
+                fontSize: 10,
+                opacity: 0.75,
+                fontFamily: 'var(--font-vt323), monospace',
+                letterSpacing: '0.08em',
+              }}
+            >
+              {coinDoorBadge}
+            </span>
+          )}
+        </span>
         <span
           style={{
             display: 'inline-block',

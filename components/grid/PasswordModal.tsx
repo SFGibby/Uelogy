@@ -82,8 +82,7 @@ export default function PasswordModal({
       style={{
         position: 'fixed',
         inset: 0,
-        background: 'rgba(0,0,0,0.78)',
-        backdropFilter: 'blur(2px)',
+        background: 'rgba(0,0,0,0.82)',
         zIndex: 1000,
         display: 'flex',
         alignItems: 'center',

@@ -22,8 +22,8 @@ const TetrisCabinetOverlay = dynamic(
 const BlockDropDemo = dynamic(() => import('./demos/BlockDropDemo'), { ssr: false });
 const LightcycleDemo = dynamic(() => import('./demos/LightcycleDemo'), { ssr: false });
 const LedgerVineDemo = dynamic(() => import('./demos/LedgerVineDemo'), { ssr: false });
-const DojoQueryDemo = dynamic(() => import('./demos/DojoQueryDemo'), { ssr: false });
-const CardFlipDemo = dynamic(() => import('./demos/CardFlipDemo'), { ssr: false });
+const FieldDemo = dynamic(() => import('./demos/FieldDemo'), { ssr: false });
+const HomesDemo = dynamic(() => import('./demos/HomesDemo'), { ssr: false });
 const OfficeChatDemo = dynamic(() => import('./demos/OfficeChatDemo'), { ssr: false });
 const HustleTickerDemo = dynamic(() => import('./demos/HustleTickerDemo'), { ssr: false });
 
@@ -42,11 +42,15 @@ const WHAT_I_DO = [
   },
   {
     title: 'RT Management',
-    desc: 'Same systems playbook on the side for another sales team — integrations, automations, executive reporting.',
+    desc: 'Same systems playbook on the side for another sales team. Integrations, automations, executive reporting.',
   },
   {
     title: 'Ride Southern Utah',
-    desc: 'Admin since 2012 for the bike event org. 500–1,000 riders per race, plus the new site they needed.',
+    desc: 'Admin since 2012 for the bike event org. 500 to 1,000 riders per race, plus the new site they needed.',
+  },
+  {
+    title: 'Uelogy',
+    desc: 'This site. HQ for all the lanes. Built and operated as a living project.',
   },
 ];
 
@@ -59,10 +63,15 @@ const FALLBACKS: Record<string, Score[]> = {
     { rank: 2, initials: 'UEL', score: 315000 },
     { rank: 3, initials: 'IRA', score: 220000 },
   ],
-  collection: [
-    { rank: 1, initials: 'MTG', score: 999000 },
-    { rank: 2, initials: 'PSA', score: 730000 },
-    { rank: 3, initials: 'HOF', score: 610000 },
+  field: [
+    { rank: 1, initials: 'RSU', score: 142800 },
+    { rank: 2, initials: 'MOM', score: 138520 },
+    { rank: 3, initials: 'DAD', score: 131045 },
+  ],
+  homes: [
+    { rank: 1, initials: 'CAM', score: 640000 },
+    { rank: 2, initials: 'ALF', score: 480000 },
+    { rank: 3, initials: 'SIX', score: 320000 },
   ],
   office: [
     { rank: 1, initials: 'P0', score: 999999 },
@@ -81,11 +90,11 @@ export default function SamsInterior() {
   const [tronOpen, setTronOpen] = useState(false);
   const [ledgerOpen, setLedgerOpen] = useState(false);
   const [tetrisOpen, setTetrisOpen] = useState(false);
-  const [scores, setScores] = useState<Record<LeaderboardGame, Score[]>>({
+  const [scores, setScores] = useState<Record<Exclude<LeaderboardGame, 'learning'>, Score[]>>({
     grid: [],
     tetris: [],
-    learning: [],
   });
+  const [openTaskCount, setOpenTaskCount] = useState<number | null>(null);
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const [muted] = useMute();
 
@@ -93,8 +102,16 @@ export default function SamsInterior() {
   useEffect(() => {
     let alive = true;
     fetchAllTopScores(3).then((groups) => {
-      if (alive) setScores(groups);
+      if (!alive) return;
+      setScores({ grid: groups.grid, tetris: groups.tetris });
     });
+    // Separate lightweight fetch for open task count -- no auth needed.
+    fetch('/api/tasks/count')
+      .then((r) => r.ok ? r.json() : null)
+      .then((d: { open: number } | null) => {
+        if (alive && d) setOpenTaskCount(d.open);
+      })
+      .catch(() => {});
     return () => {
       alive = false;
     };
@@ -205,6 +222,7 @@ export default function SamsInterior() {
             startOffsetMs={0}
             stateDurationMs={6500}
             ariaLabel="Grid — locked cabinet, opens password"
+            coinDoorBadge={openTaskCount !== null ? `${openTaskCount} open` : undefined}
           />
           <ArcadeCabinet
             marquee="LEDGER"
@@ -218,24 +236,24 @@ export default function SamsInterior() {
             ariaLabel="Ledger — locked cabinet, opens password"
           />
           <ArcadeCabinet
-            marquee="DOJO"
-            accent="#f0c060"
-            href="/learning"
-            demo={<DojoQueryDemo />}
-            scores={scores.learning}
+            marquee="FIELD"
+            accent="#c4622d"
+            href="/field"
+            demo={<FieldDemo />}
+            fallbackScores={FALLBACKS.field}
             startOffsetMs={3000}
             stateDurationMs={7800}
-            ariaLabel="Dojo — learning notes"
+            ariaLabel="Field — Ride Southern Utah race ops"
           />
           <ArcadeCabinet
-            marquee="COLLECTION"
-            accent="#d040a0"
-            href="/collection"
-            demo={<CardFlipDemo />}
-            fallbackScores={FALLBACKS.collection}
+            marquee="HOMES"
+            accent="#b07a8a"
+            href="/homes"
+            demo={<HomesDemo />}
+            fallbackScores={FALLBACKS.homes}
             startOffsetMs={4500}
             stateDurationMs={10400}
-            ariaLabel="Collection — gallery"
+            ariaLabel="Homes — Cameron's assisted living site portfolio"
           />
           <ArcadeCabinet
             marquee="OFFICE"

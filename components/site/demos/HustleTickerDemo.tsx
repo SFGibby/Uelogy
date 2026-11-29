@@ -22,9 +22,13 @@ export default function HustleTickerDemo() {
     if (reduced) return;
     let id: number | undefined;
     let running = true;
+    const SCORE_CAP = 999999;
     const tick = () => {
       if (!running) return;
-      setScore((s) => s + Math.floor(3 + Math.random() * 12));
+      setScore((s) => {
+        const next = s + Math.floor(3 + Math.random() * 12);
+        return next > SCORE_CAP ? 12420 : next;
+      });
       id = window.setTimeout(tick, 220);
     };
     id = window.setTimeout(tick, 220);
@@ -93,6 +97,7 @@ export default function HustleTickerDemo() {
         }}
       >
         <div
+          className="hustle-scroll-inner"
           style={{
             display: 'inline-block',
             paddingLeft: '100%',
@@ -110,6 +115,9 @@ export default function HustleTickerDemo() {
         @keyframes hustle-scroll {
           0% { transform: translateX(0); }
           100% { transform: translateX(-100%); }
+        }
+        @media (prefers-reduced-motion: reduce) {
+          .hustle-scroll-inner { animation: none !important; }
         }
       `}</style>
     </div>

@@ -84,23 +84,42 @@ export default function PrimaryNav() {
         <UniversalSearch />
       </div>
 
-      <button
-        onClick={lock}
-        style={{
-          background: 'transparent',
-          border: `1px solid ${LINE_HI}`,
-          borderRadius: 999,
-          color: SUBTLE,
-          padding: '9px 18px',
-          fontFamily: MONO,
-          fontSize: 11,
-          letterSpacing: '0.2em',
-          textTransform: 'uppercase',
-          cursor: 'pointer',
-        }}
-      >
-        Lock
-      </button>
+      <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexShrink: 0 }}>
+        <Link
+          href="/"
+          style={{
+            fontFamily: MONO,
+            fontSize: 11,
+            letterSpacing: '0.16em',
+            textTransform: 'uppercase',
+            color: MUTED,
+            textDecoration: 'none',
+            padding: '9px 14px',
+            border: `1px solid ${LINE_HI}`,
+            borderRadius: 999,
+            transition: 'color 0.15s',
+          }}
+        >
+          &larr; Sam&apos;s
+        </Link>
+        <button
+          onClick={lock}
+          style={{
+            background: 'transparent',
+            border: `1px solid ${LINE_HI}`,
+            borderRadius: 999,
+            color: SUBTLE,
+            padding: '9px 18px',
+            fontFamily: MONO,
+            fontSize: 11,
+            letterSpacing: '0.2em',
+            textTransform: 'uppercase',
+            cursor: 'pointer',
+          }}
+        >
+          Lock
+        </button>
+      </div>
     </header>
   );
 }

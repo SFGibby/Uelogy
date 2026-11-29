@@ -3,10 +3,29 @@ import { NextRequest } from 'next/server';
 
 const ONE_YEAR = 60 * 60 * 24 * 365;
 
+// In-memory rate limiter: keyed by IP, tracks wrong attempt timestamps.
+const rateLimitMap = new Map<string, number[]>();
+const RATE_LIMIT_MAX = 5;
+const RATE_LIMIT_WINDOW_MS = 60 * 1000;
+
+function checkRateLimit(ip: string): boolean {
+  const now = Date.now();
+  const hits = (rateLimitMap.get(ip) ?? []).filter((t) => now - t < RATE_LIMIT_WINDOW_MS);
+  if (hits.length >= RATE_LIMIT_MAX) return false;
+  return true;
+}
+
+function recordFailure(ip: string): void {
+  const now = Date.now();
+  const hits = (rateLimitMap.get(ip) ?? []).filter((t) => now - t < RATE_LIMIT_WINDOW_MS);
+  hits.push(now);
+  rateLimitMap.set(ip, hits);
+}
+
 const GATES = {
-  tron:       { cookie: 'grid_auth',      env: 'TRON_PASSWORD',       fallback: 'Clue' },
-  ledger:     { cookie: 'ledger_auth',    env: 'LEDGER_PASSWORD',     fallback: 'Antha' },
-  sales_ops:  { cookie: 'sales_ops_auth', env: 'SALES_OPS_PASSWORD',  fallback: 'Kerstin' },
+  tron:       { cookie: 'grid_auth',      env: 'TRON_PASSWORD',       fallback: 'clue' },
+  ledger:     { cookie: 'ledger_auth',    env: 'LEDGER_PASSWORD',     fallback: 'clue' },
+  sales_ops:  { cookie: 'sales_ops_auth', env: 'SALES_OPS_PASSWORD',  fallback: 'clue' },
 } as const;
 
 type GateName = keyof typeof GATES;
@@ -23,6 +42,13 @@ function sanitizeName(input: string): string {
 }
 
 export async function POST(request: NextRequest) {
+  const ip =
+    request.headers.get('x-forwarded-for')?.split(',')[0].trim() ?? 'unknown';
+
+  if (!checkRateLimit(ip)) {
+    return Response.json({ ok: false, error: 'too many attempts' }, { status: 429 });
+  }
+
   let body: { gate?: string; password?: string; name?: string };
   try {
     body = await request.json();
@@ -42,6 +68,7 @@ export async function POST(request: NextRequest) {
   const expected = process.env[gate.env] ?? gate.fallback;
 
   if (password !== expected) {
+    recordFailure(ip);
     return Response.json({ ok: false, error: 'wrong password' }, { status: 401 });
   }
 

@@ -63,6 +63,8 @@ export default function OfficeChatDemo() {
   }, []);
 
   const bubbles = SCRIPTS[scriptIdx];
+  // step >= 4 means we're in the hold/fade-out phase before the next script starts.
+  const cycleClearing = step >= 4;
 
   return (
     <div
@@ -83,7 +85,7 @@ export default function OfficeChatDemo() {
       }}
     >
       {bubbles.map((b, i) => {
-        const visible = i < step;
+        const visible = i < step && !cycleClearing;
         return (
           <div
             key={i}
@@ -92,7 +94,7 @@ export default function OfficeChatDemo() {
               justifyContent: b.side === 'l' ? 'flex-start' : 'flex-end',
               opacity: visible ? 1 : 0,
               transform: visible ? 'translateY(0)' : 'translateY(6px)',
-              transition: 'opacity 200ms ease, transform 200ms ease',
+              transition: 'opacity 300ms ease, transform 300ms ease',
             }}
           >
             <span
