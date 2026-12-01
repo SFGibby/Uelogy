@@ -9,6 +9,7 @@
 // Client usage: useRole() reads via document.cookie (client component hook).
 
 import type { SalesOpsRole } from './types';
+import { BYPASS_ROLE_GATE } from './config';
 
 const ROLE_COOKIE = 'sales_ops_role';
 
@@ -19,6 +20,7 @@ function parseRole(raw: string | undefined): SalesOpsRole {
 
 // Server utility. Call from route handlers or server components.
 export async function getRole(): Promise<SalesOpsRole> {
+  if (BYPASS_ROLE_GATE) return 'salesops';
   const { cookies } = await import('next/headers');
   const store = await cookies();
   const raw = store.get(ROLE_COOKIE)?.value;
@@ -28,6 +30,7 @@ export async function getRole(): Promise<SalesOpsRole> {
 // Client hook. Use in 'use client' components only.
 // Reads the cookie string directly; no React state, no fetch.
 export function useRole(): SalesOpsRole {
+  if (BYPASS_ROLE_GATE) return 'salesops';
   if (typeof document === 'undefined') return null;
   const match = document.cookie
     .split('; ')
