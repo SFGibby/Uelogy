@@ -5,6 +5,7 @@ import { usePathname } from 'next/navigation';
 import SunPowerMark from './SunPowerMark';
 import UniversalSearch from './UniversalSearch';
 import { useIsTight } from './useBreakpoint';
+import { useRole } from '../../lib/sales-ops/auth';
 
 const INK = '#0D1023';
 const SUBTLE = '#CED3E8';
@@ -17,15 +18,17 @@ const DISPLAY = 'var(--font-gibson-display), "Archivo Black", Impact, sans-serif
 const MONO = 'var(--font-gibson-mono), ui-monospace, monospace';
 
 const NAV = [
-  { key: 'map', label: 'Map', href: '/sales-ops/map' },
-  { key: 'scorecard', label: 'Scorecard', href: '/sales-ops/scorecard' },
-  { key: 'leads', label: 'Leads', href: '/sales-ops/leads' },
-  { key: 'resources', label: 'Resources', href: '/sales-ops/resources' },
+  { key: 'map',        label: 'Map',        href: '/sales-ops/map',       salesOpsOnly: false },
+  { key: 'scorecard',  label: 'Scorecard',  href: '/sales-ops/scorecard', salesOpsOnly: false },
+  { key: 'resources',  label: 'Resources',  href: '/sales-ops/resources', salesOpsOnly: false },
+  { key: 'reporting',  label: 'Reporting',  href: '/sales-ops/leads',     salesOpsOnly: true  },
 ];
 
 export default function PrimaryNav() {
   const path = usePathname();
   const tight = useIsTight();
+  const role = useRole();
+  const visibleNav = NAV.filter(item => !item.salesOpsOnly || role === 'salesops');
 
   async function lock() {
     await fetch('/api/grid/lock', { method: 'POST' });
@@ -60,7 +63,7 @@ export default function PrimaryNav() {
       </div>
 
       <nav style={{ display: 'flex', alignItems: 'center', gap: 4, marginLeft: 10 }}>
-        {NAV.map(item => {
+        {visibleNav.map(item => {
           const active = path?.startsWith(item.href) ?? false;
           const style: React.CSSProperties = {
             padding: '10px 16px',
