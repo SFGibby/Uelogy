@@ -21,7 +21,7 @@ const NAV = [
   { key: 'map',        label: 'Map',        href: '/sales-ops/map',       salesOpsOnly: false },
   { key: 'scorecard',  label: 'Scorecard',  href: '/sales-ops/scorecard', salesOpsOnly: false },
   { key: 'resources',  label: 'Resources',  href: '/sales-ops/resources', salesOpsOnly: false },
-  { key: 'reporting',  label: 'Reporting',  href: '/sales-ops/leads',     salesOpsOnly: true  },
+  { key: 'reporting',  label: 'Reporting',  href: '/sales-ops/leads',     salesOpsOnly: false },
 ];
 
 export default function PrimaryNav() {
