@@ -68,22 +68,22 @@ interface BookingReportCardProps {
 }
 
 // Compact breakdown: label + clickable count. Count is the drilldown trigger.
-// Collapses to COLLAPSED_LIMIT rows with an expand toggle so sibling cards line up.
+// Collapses to COLLAPSED_LIMIT rows. Expand state is lifted to the parent so
+// all four breakdown cards expand/collapse together via a single shared toggle.
 const COLLAPSED_LIMIT = 5;
 
 function CompactBreakdown({
   title,
   rows,
   totalLabel,
+  expanded,
 }: {
   title: string;
   rows: Array<{ label: string; count: number; sub?: string; onClick: () => void }>;
   totalLabel: number;
+  expanded: boolean;
 }) {
-  const [expanded, setExpanded] = useState(false);
-  const canExpand = rows.length > COLLAPSED_LIMIT;
-  const visibleRows = expanded || !canExpand ? rows : rows.slice(0, COLLAPSED_LIMIT);
-  const hiddenCount = rows.length - COLLAPSED_LIMIT;
+  const visibleRows = expanded ? rows : rows.slice(0, COLLAPSED_LIMIT);
 
   return (
     <div style={{
@@ -91,6 +91,8 @@ function CompactBreakdown({
       border: `1px solid ${BIGBOARD.line}`,
       borderRadius: BIGBOARD.radiusCard,
       padding: '10px 12px',
+      display: 'flex',
+      flexDirection: 'column',
     }}>
       <div style={{
         fontFamily: BIGBOARD.fontMono,
@@ -104,89 +106,67 @@ function CompactBreakdown({
       }}>
         {title}
       </div>
-      <div>
-        {visibleRows.map((r, i) => (
-          <div
-            key={`${r.label}-${i}`}
-            style={{
-              display: 'flex',
-              alignItems: 'baseline',
-              justifyContent: 'space-between',
-              gap: 10,
-              padding: '4px 0',
-              borderBottom: i === visibleRows.length - 1 ? 'none' : `1px solid ${BIGBOARD.line}`,
-            }}
-          >
-            <div style={{ minWidth: 0, flex: 1 }}>
-              <div style={{
-                fontFamily: BIGBOARD.fontSans,
-                fontSize: 12,
-                color: BIGBOARD.ink,
-                whiteSpace: 'nowrap',
-                overflow: 'hidden',
-                textOverflow: 'ellipsis',
-              }}>
-                {r.label}
-              </div>
-              {r.sub && (
+      <div style={{ flex: 1, display: 'flex', flexDirection: 'column' }}>
+        <div style={{ flex: 1 }}>
+          {visibleRows.map((r, i) => (
+            <div
+              key={`${r.label}-${i}`}
+              style={{
+                display: 'flex',
+                alignItems: 'baseline',
+                justifyContent: 'space-between',
+                gap: 10,
+                padding: '4px 0',
+                borderBottom: i === visibleRows.length - 1 ? 'none' : `1px solid ${BIGBOARD.line}`,
+              }}
+            >
+              <div style={{ minWidth: 0, flex: 1 }}>
                 <div style={{
-                  fontFamily: BIGBOARD.fontMono,
-                  fontSize: 9,
-                  color: BIGBOARD.inkSubtle,
-                  marginTop: 1,
-                  letterSpacing: '0.02em',
+                  fontFamily: BIGBOARD.fontSans,
+                  fontSize: 12,
+                  color: BIGBOARD.ink,
                   whiteSpace: 'nowrap',
                   overflow: 'hidden',
                   textOverflow: 'ellipsis',
                 }}>
-                  {r.sub}
+                  {r.label}
                 </div>
-              )}
+                {r.sub && (
+                  <div style={{
+                    fontFamily: BIGBOARD.fontMono,
+                    fontSize: 9,
+                    color: BIGBOARD.inkSubtle,
+                    marginTop: 1,
+                    letterSpacing: '0.02em',
+                    whiteSpace: 'nowrap',
+                    overflow: 'hidden',
+                    textOverflow: 'ellipsis',
+                  }}>
+                    {r.sub}
+                  </div>
+                )}
+              </div>
+              <button
+                type="button"
+                onClick={r.onClick}
+                style={{
+                  background: 'transparent',
+                  border: 'none',
+                  padding: '2px 4px',
+                  cursor: 'pointer',
+                  fontFamily: BIGBOARD.fontMono,
+                  fontSize: 12,
+                  color: BIGBOARD.accent,
+                  fontWeight: 600,
+                  lineHeight: 1,
+                }}
+                title={`Drill into ${r.label}`}
+              >
+                {r.count}
+              </button>
             </div>
-            <button
-              type="button"
-              onClick={r.onClick}
-              style={{
-                background: 'transparent',
-                border: 'none',
-                padding: '2px 4px',
-                cursor: 'pointer',
-                fontFamily: BIGBOARD.fontMono,
-                fontSize: 12,
-                color: BIGBOARD.accent,
-                fontWeight: 600,
-                lineHeight: 1,
-              }}
-              title={`Drill into ${r.label}`}
-            >
-              {r.count}
-            </button>
-          </div>
-        ))}
-        {canExpand && (
-          <button
-            type="button"
-            onClick={() => setExpanded(v => !v)}
-            style={{
-              width: '100%',
-              background: 'transparent',
-              border: 'none',
-              borderTop: `1px solid ${BIGBOARD.line}`,
-              padding: '6px 0 2px',
-              marginTop: 2,
-              cursor: 'pointer',
-              fontFamily: BIGBOARD.fontMono,
-              fontSize: 10,
-              letterSpacing: '0.08em',
-              textTransform: 'uppercase',
-              color: BIGBOARD.accent,
-              fontWeight: 600,
-              textAlign: 'center',
-            }}
-          >
-            {expanded ? 'Show less' : `Show ${hiddenCount} more`}
-          </button>
-        )}
+          ))}
+        </div>
         <div style={{
           display: 'flex',
           justifyContent: 'space-between',
@@ -213,6 +193,7 @@ export default function BookingReportCard({ data, comboChart, windowLabel = 'Thi
   const hvacLane       = data.byLane.find(l => l.lane === 'HVAC');
 
   const [includeSolrite, setIncludeSolrite] = useState(false);
+  const [breakdownExpanded, setBreakdownExpanded] = useState(false);
 
   const solriteCount = data.solriteCount ?? 0;
   const effectiveTotal = includeSolrite ? data.totalBookings + solriteCount : data.totalBookings;
@@ -407,36 +388,80 @@ export default function BookingReportCard({ data, comboChart, windowLabel = 'Thi
         }
         const stateTotal = stateRows.reduce((s, x) => s + x.count, 0);
 
+        const regionRows = data.byRegion.map(r => ({ label: r.region, count: r.count, onClick: () => openDrill({ kind: 'region', value: r.region }) }));
+        const finRowsMapped = financierRows.map(f => ({
+          label: cleanFinancier(f.financier),
+          count: f.count,
+          sub: f.byState.map(s => `${s.state} ${s.count}`).join(' \u00b7 '),
+          onClick: () => openDrill({ kind: 'financier', value: f.financier }),
+        }));
+        const epcRows = data.byEpc.map(e => ({ label: e.epc, count: e.count, onClick: () => openDrill({ kind: 'epc', value: e.epc }) }));
+        const stRows = stateRows.map(s => ({ label: s.state, count: s.count, onClick: () => openDrill({ kind: 'state', value: s.state }) }));
+
+        // Max hidden rows across all four cards -- drives the shared toggle label
+        const hiddenMax = Math.max(
+          Math.max(0, regionRows.length - COLLAPSED_LIMIT),
+          Math.max(0, finRowsMapped.length - COLLAPSED_LIMIT),
+          Math.max(0, epcRows.length - COLLAPSED_LIMIT),
+          Math.max(0, stRows.length - COLLAPSED_LIMIT),
+        );
+        const anyCanExpand = hiddenMax > 0;
+
         return (
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1.3fr 1fr 0.8fr', gap: 12, alignItems: 'start' }}>
-          <CompactBreakdown
-            title="Region"
-            rows={data.byRegion.map(r => ({ label: r.region, count: r.count, onClick: () => openDrill({ kind: 'region', value: r.region }) }))}
-            totalLabel={data.totalBookings}
-          />
+        <div>
+          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1.3fr 1fr 0.8fr', gap: 12, alignItems: 'stretch' }}>
+            <CompactBreakdown
+              title="Region"
+              rows={regionRows}
+              totalLabel={data.totalBookings}
+              expanded={breakdownExpanded}
+            />
 
-          <CompactBreakdown
-            title="Financier"
-            rows={financierRows.map(f => ({
-              label: cleanFinancier(f.financier),
-              count: f.count,
-              sub: f.byState.map(s => `${s.state} ${s.count}`).join(' \u00b7 '),
-              onClick: () => openDrill({ kind: 'financier', value: f.financier }),
-            }))}
-            totalLabel={financierTotal}
-          />
+            <CompactBreakdown
+              title="Financier"
+              rows={finRowsMapped}
+              totalLabel={financierTotal}
+              expanded={breakdownExpanded}
+            />
 
-          <CompactBreakdown
-            title="3rd Party by EPC"
-            rows={data.byEpc.map(e => ({ label: e.epc, count: e.count, onClick: () => openDrill({ kind: 'epc', value: e.epc }) }))}
-            totalLabel={data.byEpc.reduce((s, e) => s + e.count, 0)}
-          />
+            <CompactBreakdown
+              title="3rd Party by EPC"
+              rows={epcRows}
+              totalLabel={data.byEpc.reduce((s, e) => s + e.count, 0)}
+              expanded={breakdownExpanded}
+            />
 
-          <CompactBreakdown
-            title="State"
-            rows={stateRows.map(s => ({ label: s.state, count: s.count, onClick: () => openDrill({ kind: 'state', value: s.state }) }))}
-            totalLabel={stateTotal}
-          />
+            <CompactBreakdown
+              title="State"
+              rows={stRows}
+              totalLabel={stateTotal}
+              expanded={breakdownExpanded}
+            />
+          </div>
+
+          {anyCanExpand && (
+            <div style={{ display: 'flex', justifyContent: 'center', marginTop: 10 }}>
+              <button
+                type="button"
+                onClick={() => setBreakdownExpanded(v => !v)}
+                style={{
+                  background: 'transparent',
+                  border: `1px solid ${BIGBOARD.line}`,
+                  borderRadius: 999,
+                  padding: '4px 14px',
+                  cursor: 'pointer',
+                  fontFamily: BIGBOARD.fontMono,
+                  fontSize: 10,
+                  letterSpacing: '0.08em',
+                  textTransform: 'uppercase',
+                  color: BIGBOARD.accent,
+                  fontWeight: 600,
+                }}
+              >
+                {breakdownExpanded ? 'Show less' : `Show ${hiddenMax} more`}
+              </button>
+            </div>
+          )}
         </div>
         );
       })()}
