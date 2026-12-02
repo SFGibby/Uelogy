@@ -22,12 +22,13 @@ import {
 import type { ComboWindow } from '../../../../lib/sales-ops/booking-aggregates';
 import { BIGBOARD } from '../../../../lib/sales-ops/reporting-design';
 
-const VALID_WINDOWS = new Set<string>(['week', 'month', 'quarter']);
+const VALID_WINDOWS = new Set<string>(['week', 'last_week', 'month', 'quarter']);
 
 const WINDOW_LABELS: Record<ComboWindow, string> = {
-  week:    'This Week',
-  month:   'This Month',
-  quarter: 'This Quarter',
+  week:      'This Week',
+  last_week: 'Last Week',
+  month:     'This Month',
+  quarter:   'This Quarter',
 };
 
 function SectionHeader({ label, sub }: { label: string; sub?: string }) {

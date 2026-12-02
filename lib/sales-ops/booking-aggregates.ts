@@ -74,7 +74,7 @@ export function isoDateStr(d: Date): string {
 
 // Returns [start, end] YYYY-MM-DD inclusive for a given window
 export function windowRange(
-  window: 'week' | 'month' | 'quarter',
+  window: ComboWindow,
   today: Date = new Date('2026-11-26')
 ): { start: string; end: string } {
   const y = today.getFullYear();
@@ -82,6 +82,14 @@ export function windowRange(
 
   if (window === 'week') {
     const mon = mondayOf(today);
+    const sun = new Date(mon);
+    sun.setDate(sun.getDate() + 6);
+    return { start: isoDateStr(mon), end: isoDateStr(sun) };
+  }
+
+  if (window === 'last_week') {
+    const mon = mondayOf(today);
+    mon.setDate(mon.getDate() - 7);
     const sun = new Date(mon);
     sun.setDate(sun.getDate() + 6);
     return { start: isoDateStr(mon), end: isoDateStr(sun) };
@@ -277,7 +285,7 @@ export function buildBookingReport(
 // Combo chart data: actual vs goal by time block
 // ---------------------------------------------------------------------------
 
-export type ComboWindow = 'week' | 'month' | 'quarter';
+export type ComboWindow = 'week' | 'last_week' | 'month' | 'quarter';
 
 export interface ComboChartBucket {
   label: string;       // "Mon", "Tue" / "W1" / "W1" (week number)

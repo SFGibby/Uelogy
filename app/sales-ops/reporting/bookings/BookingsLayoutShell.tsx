@@ -5,9 +5,8 @@ import type { ReactNode } from 'react';
 import { BIGBOARD } from '../../../../lib/sales-ops/reporting-design';
 
 const WINDOWS = [
-  { id: 'week',    label: 'This Week' },
-  { id: 'month',   label: 'This Month' },
-  { id: 'quarter', label: 'This Quarter' },
+  { id: 'week',      label: 'This Week' },
+  { id: 'last_week', label: 'Last Week' },
 ];
 
 const VALID_WINDOWS = new Set(WINDOWS.map(w => w.id));
