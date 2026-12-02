@@ -1,12 +1,9 @@
-import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
-import SalesOpsUnlock from '../../components/sales-ops/SalesOpsUnlock';
 
 export const dynamic = 'force-dynamic';
 
-export default async function SalesOpsPage() {
-  const store = await cookies();
-  const authed = store.get('sales_ops_auth')?.value === '1';
-  if (authed) redirect('/sales-ops/map');
-  return <SalesOpsUnlock />;
+// Hub landing: default to the shareable Big Board. No login required.
+// Internal unlock (for edit access) still lives at /sales-ops/unlock.
+export default function SalesOpsPage() {
+  redirect('/sales-ops/reporting/bookings');
 }
