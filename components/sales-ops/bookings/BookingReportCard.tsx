@@ -466,11 +466,13 @@ export default function BookingReportCard({ data, comboChart, windowLabel = 'Thi
       })()}
 
       {/* Full-width combo chart (passed in from page). Inject onSegmentClick
-          so bar clicks open the drilldown scoped to that bucket + lane. */}
+          so bar clicks open the drilldown scoped to that bucket + lane,
+          and pass includeSolrite so the top KPI-row toggle also drives the chart. */}
       {React.isValidElement(comboChart)
-        ? React.cloneElement(comboChart as React.ReactElement<{ onSegmentClick?: (start: string, end: string, lane: string) => void }>, {
+        ? React.cloneElement(comboChart as React.ReactElement<{ onSegmentClick?: (start: string, end: string, lane: string) => void; includeSolrite?: boolean }>, {
             onSegmentClick: (start: string, end: string, lane: string) =>
               openDrill({ kind: 'segment', start, end, lane }),
+            includeSolrite,
           })
         : comboChart}
 
