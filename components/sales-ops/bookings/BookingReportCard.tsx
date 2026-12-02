@@ -15,7 +15,15 @@ import type { BookingReportSummary } from '../../../lib/sales-ops/booking-aggreg
 import { BIGBOARD } from '../../../lib/sales-ops/reporting-design';
 import { BBCard, BBStatTile, BBTable, BBChip } from '../reporting/primitives';
 import type { BigBoardChipVariant } from '../../../lib/sales-ops/reporting-design';
-import type { ReactNode } from 'react';
+import { MOCK_BOOKINGS } from '../../../lib/sales-ops/fake-bookings-data';
+import BookingsDrilldownDrawer from './BookingsDrilldownDrawer';
+import { useState, type ReactNode } from 'react';
+
+type DrillFilter =
+  | { kind: 'financier'; value: string }
+  | { kind: 'region';    value: string }
+  | { kind: 'state';     value: string }
+  | { kind: 'lane';      value: string };
 
 // Lane accent map matching WIN card chart line colors
 const LANE_COLORS: Record<string, string> = {
@@ -40,6 +48,29 @@ export default function BookingReportCard({ data, comboChart }: BookingReportCar
   const directLane     = data.byLane.find(l => l.lane === 'Direct');
   const thirdPartyLane = data.byLane.find(l => l.lane === '3rd Party');
   const hvacLane       = data.byLane.find(l => l.lane === 'HVAC');
+
+  const [drill, setDrill] = useState<DrillFilter | null>(null);
+
+  function openDrill(f: DrillFilter) {
+    setDrill(f);
+  }
+
+  const drillBookings = drill
+    ? MOCK_BOOKINGS.filter(b => {
+        if (drill.kind === 'financier') return b.financier === drill.value;
+        if (drill.kind === 'region')    return b.region === drill.value;
+        if (drill.kind === 'state')     return b.state === drill.value;
+        if (drill.kind === 'lane')      return b.dealer_channel === drill.value;
+        return false;
+      })
+    : [];
+
+  const drillTitle = drill
+    ? drill.kind === 'financier' ? `Financier: ${drill.value}` :
+      drill.kind === 'region'    ? `Region: ${drill.value}` :
+      drill.kind === 'state'     ? `State: ${drill.value}` :
+      drill.kind === 'lane'      ? `Channel: ${drill.value}` : ''
+    : '';
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
@@ -177,7 +208,24 @@ export default function BookingReportCard({ data, comboChart }: BookingReportCar
             rows={[
               ...data.byRegion.map(r => ({
                 cells: [
-                  r.region,
+                  <button
+                    key="r"
+                    type="button"
+                    onClick={() => openDrill({ kind: 'region', value: r.region })}
+                    style={{
+                      background: 'transparent',
+                      border: 'none',
+                      padding: 0,
+                      textAlign: 'left',
+                      cursor: 'pointer',
+                      color: BIGBOARD.accent,
+                      textDecoration: 'underline',
+                      textDecorationStyle: 'dotted',
+                      font: 'inherit',
+                    }}
+                  >
+                    {r.region}
+                  </button>,
                   <span key="c" style={{ fontFamily: BIGBOARD.fontMono }}>{r.count}</span>,
                 ],
               })),
@@ -206,8 +254,24 @@ export default function BookingReportCard({ data, comboChart }: BookingReportCar
                   .join(' · ');
                 return {
                   cells: [
-                    <div key="f">
-                      <div>{f.financier}</div>
+                    <button
+                      key="f"
+                      type="button"
+                      onClick={() => openDrill({ kind: 'financier', value: f.financier })}
+                      style={{
+                        background: 'transparent',
+                        border: 'none',
+                        padding: 0,
+                        textAlign: 'left',
+                        cursor: 'pointer',
+                        color: 'inherit',
+                        font: 'inherit',
+                        width: '100%',
+                      }}
+                    >
+                      <div style={{ color: BIGBOARD.accent, textDecoration: 'underline', textDecorationStyle: 'dotted' }}>
+                        {f.financier}
+                      </div>
                       {stateStr && (
                         <div style={{
                           fontFamily: BIGBOARD.fontMono,
@@ -219,7 +283,7 @@ export default function BookingReportCard({ data, comboChart }: BookingReportCar
                           {stateStr}
                         </div>
                       )}
-                    </div>,
+                    </button>,
                     <span key="c" style={{ fontFamily: BIGBOARD.fontMono }}>{f.count}</span>,
                   ],
                 };
@@ -240,6 +304,15 @@ export default function BookingReportCard({ data, comboChart }: BookingReportCar
 
       {/* Full-width combo chart (passed in from page) */}
       {comboChart}
+
+      {/* Drilldown drawer */}
+      <BookingsDrilldownDrawer
+        open={drill !== null}
+        onClose={() => setDrill(null)}
+        title={drillTitle}
+        subtitle={`${data.quarter.replace('-', ' ')} bookings`}
+        bookings={drillBookings}
+      />
     </div>
   );
 }
