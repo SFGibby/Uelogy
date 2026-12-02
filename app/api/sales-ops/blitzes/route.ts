@@ -14,7 +14,12 @@ import type { BlitzEntry, BlitzFocus } from '../../../../lib/sales-ops/types';
 
 export const dynamic = 'force-dynamic';
 
-const TODAY = '2026-11-26';
+// Local-date (not UTC) YYYY-MM-DD for today. Server runs in UTC which can
+// flip ahead of local date by an evening request.
+function todayLocal(): string {
+  const n = new Date();
+  return `${n.getFullYear()}-${String(n.getMonth() + 1).padStart(2, '0')}-${String(n.getDate()).padStart(2, '0')}`;
+}
 const VALID_FOCUS: BlitzFocus[] = ['3rd Party', 'HVAC', 'Battery Only', 'Direct'];
 const VALID_STATES = new Set([
   'AL','AK','AZ','AR','CA','CO','CT','DE','DC','FL','GA','HI','ID','IL','IN',
@@ -28,9 +33,12 @@ function authed(store: Awaited<ReturnType<typeof cookies>>): boolean {
 }
 
 function blitzStatus(b: BlitzEntry, today: string): 'current' | 'upcoming' | 'past' {
-  if (!b.endDate || b.endDate < today) return 'past';
-  if (!b.startDate || b.startDate <= today) return 'current';
-  return 'upcoming';
+  // Past only if endDate is set AND strictly before today.
+  if (b.endDate && b.endDate < today) return 'past';
+  // Upcoming only if startDate is set AND strictly after today.
+  if (b.startDate && b.startDate > today) return 'upcoming';
+  // Otherwise (no dates, or current in range) = current.
+  return 'current';
 }
 
 export async function GET(req: NextRequest) {
@@ -41,13 +49,12 @@ export async function GET(req: NextRequest) {
   const status = req.nextUrl.searchParams.get('status'); // 'current' | 'upcoming'
 
   let blitzes = await fetchAllBlitzes();
+  const today = todayLocal();
 
-  // Filter out past blitzes (not shown in v1)
-  blitzes = blitzes.filter(b => blitzStatus(b, TODAY) !== 'past');
-
+  // No API-side past filter — client handles past toggle. Return all.
   if (region) blitzes = blitzes.filter(b => b.region === region);
-  if (status === 'current') blitzes = blitzes.filter(b => blitzStatus(b, TODAY) === 'current');
-  if (status === 'upcoming') blitzes = blitzes.filter(b => blitzStatus(b, TODAY) === 'upcoming');
+  if (status === 'current') blitzes = blitzes.filter(b => blitzStatus(b, today) === 'current');
+  if (status === 'upcoming') blitzes = blitzes.filter(b => blitzStatus(b, today) === 'upcoming');
 
   return NextResponse.json(blitzes);
 }

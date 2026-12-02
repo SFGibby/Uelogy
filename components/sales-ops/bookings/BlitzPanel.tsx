@@ -13,7 +13,9 @@ import { BIGBOARD } from '../../../lib/sales-ops/reporting-design';
 import { BBCard, BBChip, BBButton, BBStatTile } from '../reporting/primitives';
 import type { BigBoardChipVariant } from '../../../lib/sales-ops/reporting-design';
 
-const TODAY = new Date().toISOString().slice(0, 10);
+// Local-date (not UTC) YYYY-MM-DD. UTC flips ahead of local evening.
+const _now = new Date();
+const TODAY = `${_now.getFullYear()}-${String(_now.getMonth() + 1).padStart(2, '0')}-${String(_now.getDate()).padStart(2, '0')}`;
 
 // Map blitz focus to chip variant
 const FOCUS_CHIP: Record<BlitzFocus, BigBoardChipVariant> = {
