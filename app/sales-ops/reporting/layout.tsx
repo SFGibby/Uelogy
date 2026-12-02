@@ -1,15 +1,13 @@
 import type { ReactNode } from 'react';
-import { cookies } from 'next/headers';
-import { redirect } from 'next/navigation';
 import PrimaryNav from '../../../components/sales-ops/PrimaryNav';
 import ReportingLayoutShell from './ReportingLayoutShell';
 
 export const dynamic = 'force-dynamic';
 
-export default async function ReportingLayout({ children }: { children: ReactNode }) {
-  const store = await cookies();
-  if (store.get('sales_ops_auth')?.value !== '1') redirect('/sales-ops');
-
+// Reporting is intentionally public: anyone with the link can view the Big Board.
+// Edit controls (Add Blitz, inline forecast editing, etc.) still require the
+// salesops role via useRole(), so read-only is the default without a login.
+export default function ReportingLayout({ children }: { children: ReactNode }) {
   return (
     <>
       <PrimaryNav />

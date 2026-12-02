@@ -42,9 +42,8 @@ function blitzStatus(b: BlitzEntry, today: string): 'current' | 'upcoming' | 'pa
 }
 
 export async function GET(req: NextRequest) {
-  const store = await cookies();
-  if (!authed(store)) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
-
+  // Public read: reporting Big Board is link-shareable. Writes (POST/PATCH/DELETE)
+  // still require sales_ops_auth + salesops role.
   const region = req.nextUrl.searchParams.get('region');
   const status = req.nextUrl.searchParams.get('status'); // 'current' | 'upcoming'
 
