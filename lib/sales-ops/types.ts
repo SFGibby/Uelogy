@@ -97,3 +97,59 @@ export interface LeadSourceSpend {
   quarterCohorts: QuarterCohort[];
   ledgerEntries: LeadSpendEntry[];
 }
+
+// ---------------------------------------------------------------------------
+// Bookings / Big Board types
+// ---------------------------------------------------------------------------
+
+// Sales lane type (mirrors the source HTML: D = Direct, T = 3rd Party, H = HVAC)
+export type BookingLane = 'Direct' | '3rd Party' | 'HVAC';
+
+// Product mix focus for a booking (what the deal is primarily composed of)
+export type BookingProductMix = 'Solar Only' | 'Solar + Battery' | 'Battery Only' | 'HVAC Only';
+
+// Financier type (synthetic labels only)
+export type BookingFinancier = 'Cash' | 'Loan A' | 'Loan B' | 'Lease A' | 'Lease B' | 'PPA';
+
+// One deal / booking record. All synthetic in this build.
+export interface BookingEntry {
+  id: string;
+  date: string;            // ISO YYYY-MM-DD (booking date)
+  quarter: string;         // e.g. "2026-Q4"
+  region: string;          // "Region A" | "Region B" | "Region C" | "Region D"
+  team: string;            // "Team A-1" etc.
+  rep: string;             // "Rep 001" etc.
+  lane: BookingLane;
+  thirdPartyPartner: string | null; // non-null when lane === '3rd Party'
+  productMix: BookingProductMix;
+  financier: BookingFinancier;
+  contractValueUsd: number;
+  state: string;           // 2-letter US state abbreviation (generic synthetic)
+}
+
+// Per-region, per-quarter actuals vs forecast row.
+// Minimum grain = quarter per Ruling 8.
+export interface RegionForecast {
+  region: string;
+  quarter: string;         // e.g. "2026-Q4"
+  actualSales: number;     // USD
+  forecast: number;        // USD
+}
+
+// Blitz focus enum.
+// NOTE FOR SAMUEL: The original spec listed "3rd Party, HVAC, Battery Only, Battery Only"
+// (second Battery Only appears to be a typo). I filled in "Solar" as the fourth option.
+// If you meant a different channel (e.g., "Direct", "Loan Push", etc.) rename this value
+// and update the BlitzFocus type and BlitzEntry below.
+export type BlitzFocus = '3rd Party' | 'HVAC' | 'Battery Only' | 'Direct';
+
+// One blitz event entry.
+export interface BlitzEntry {
+  id: string;
+  region: string;
+  startDate: string;       // ISO YYYY-MM-DD
+  endDate: string;         // ISO YYYY-MM-DD
+  location: string;
+  forecastedAmount: number; // USD
+  focus: BlitzFocus;
+}

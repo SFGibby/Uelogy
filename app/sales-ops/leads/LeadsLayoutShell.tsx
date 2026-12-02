@@ -59,6 +59,17 @@ export default function LeadsLayoutShell({ children }: LeadsLayoutShellProps) {
 
   return (
     <div style={{ background: INK, color: TEXT, fontFamily: SANS, minHeight: 'calc(100vh - 55px)' }}>
+      {/* Top-level Reporting tab strip: Bookings | Lead Tracker */}
+      <div style={{ borderBottom: `1px solid ${LINE}`, padding: '12px 32px' }}>
+        <LinkTabStrip
+          tabs={[
+            { id: 'bookings', label: 'Bookings', href: '/sales-ops/reporting/bookings' },
+            { id: 'leads',    label: 'Lead Tracker', href: '/sales-ops/leads' },
+          ]}
+          activeId="leads"
+        />
+      </div>
+
       {/* Controls bar */}
       <div
         style={{

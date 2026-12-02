@@ -21,7 +21,7 @@ const NAV = [
   { key: 'map',        label: 'Map',        href: '/sales-ops/map',       salesOpsOnly: false },
   { key: 'scorecard',  label: 'Scorecard',  href: '/sales-ops/scorecard', salesOpsOnly: false },
   { key: 'resources',  label: 'Resources',  href: '/sales-ops/resources', salesOpsOnly: false },
-  { key: 'reporting',  label: 'Reporting',  href: '/sales-ops/leads',     salesOpsOnly: false },
+  { key: 'reporting',  label: 'Reporting',  href: '/sales-ops/reporting', salesOpsOnly: false },
 ];
 
 export default function PrimaryNav() {
@@ -64,7 +64,10 @@ export default function PrimaryNav() {
 
       <nav style={{ display: 'flex', alignItems: 'center', gap: 4, marginLeft: 10 }}>
         {visibleNav.map(item => {
-          const active = path?.startsWith(item.href) ?? false;
+          // Reporting tab is active on both /sales-ops/reporting* and /sales-ops/leads*
+          const active = item.key === 'reporting'
+            ? ((path?.startsWith('/sales-ops/reporting') || path?.startsWith('/sales-ops/leads')) ?? false)
+            : (path?.startsWith(item.href) ?? false);
           const style: React.CSSProperties = {
             padding: '10px 16px',
             fontFamily: DISPLAY,
