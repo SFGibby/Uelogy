@@ -1,14 +1,15 @@
-// GET  /api/sales-ops/blitzes       -> BlitzEntry[] (all, filtered by ?region= and/or ?status=)
-// POST /api/sales-ops/blitzes       -> create new blitz (in-memory)
-// Role gate follows the same pattern as /api/sales-ops/spend/ledger/.
+// GET  /api/sales-ops/blitzes       -> BlitzEntry[] (filtered by ?region= and/or ?status=)
+// POST /api/sales-ops/blitzes       -> create new blitz, persisted to Supabase
+// Source of truth is now the Supabase blitzes table (not the in-memory write buffer).
 // BYPASS_ROLE_GATE is respected from lib/sales-ops/config.ts.
-// Writes are in-memory only. No DB persistence until WIN port.
-// Validation: only region is required. All other fields are optional.
 
 import { cookies } from 'next/headers';
 import { NextRequest, NextResponse } from 'next/server';
 import { getRole } from '../../../../lib/sales-ops/auth';
-import { allBlitzes, pushToBlitzBuffer } from '../../../../lib/sales-ops/fake-bookings-data';
+import {
+  fetchAllBlitzes,
+  createBlitz,
+} from '../../../../lib/sales-ops/blitz-store';
 import type { BlitzEntry, BlitzFocus } from '../../../../lib/sales-ops/types';
 
 export const dynamic = 'force-dynamic';
@@ -39,7 +40,7 @@ export async function GET(req: NextRequest) {
   const region = req.nextUrl.searchParams.get('region');
   const status = req.nextUrl.searchParams.get('status'); // 'current' | 'upcoming'
 
-  let blitzes = allBlitzes();
+  let blitzes = await fetchAllBlitzes();
 
   // Filter out past blitzes (not shown in v1)
   blitzes = blitzes.filter(b => blitzStatus(b, TODAY) !== 'past');
@@ -70,8 +71,7 @@ export async function POST(req: NextRequest) {
 
   const raw = body as Record<string, unknown>;
 
-  const entry: BlitzEntry = {
-    id: `blitz-w-${Date.now()}`,
+  const input: Omit<BlitzEntry, 'id'> = {
     region: String(raw.region),
     ...(raw.startDate != null ? { startDate: String(raw.startDate) } : {}),
     ...(raw.endDate != null ? { endDate: String(raw.endDate) } : {}),
@@ -80,8 +80,12 @@ export async function POST(req: NextRequest) {
     ...(Array.isArray(raw.focus) ? { focus: raw.focus as BlitzFocus[] } : {}),
   };
 
-  pushToBlitzBuffer(entry);
-  return NextResponse.json(entry, { status: 201 });
+  const result = await createBlitz(input);
+  if (!result.ok) {
+    return NextResponse.json({ error: result.error ?? 'Supabase write failed' }, { status: 500 });
+  }
+
+  return NextResponse.json(result.blitz, { status: 201 });
 }
 
 function validateBlitz(body: unknown): string[] {

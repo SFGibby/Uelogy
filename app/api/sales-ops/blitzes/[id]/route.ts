@@ -1,12 +1,16 @@
-// PATCH  /api/sales-ops/blitzes/[id]  -> edit blitz (in-memory)
-// DELETE /api/sales-ops/blitzes/[id]  -> delete blitz (in-memory)
+// PATCH  /api/sales-ops/blitzes/[id]  -> edit blitz in Supabase
+// DELETE /api/sales-ops/blitzes/[id]  -> delete blitz from Supabase
+// Source of truth is now the Supabase blitzes table (not the in-memory write buffer).
 // Both require salesops role.
 // BYPASS_ROLE_GATE is respected from lib/sales-ops/config.ts.
 
 import { cookies } from 'next/headers';
 import { NextRequest, NextResponse } from 'next/server';
 import { getRole } from '../../../../../lib/sales-ops/auth';
-import { updateInBlitzBuffer, deleteFromBlitzBuffer } from '../../../../../lib/sales-ops/fake-bookings-data';
+import {
+  updateBlitz,
+  deleteBlitz,
+} from '../../../../../lib/sales-ops/blitz-store';
 import type { BlitzFocus } from '../../../../../lib/sales-ops/types';
 
 export const dynamic = 'force-dynamic';
@@ -79,10 +83,15 @@ export async function PATCH(
   }
   if (errors.length) return NextResponse.json({ error: errors.join('; ') }, { status: 400 });
 
-  const updated = updateInBlitzBuffer(id, raw as Parameters<typeof updateInBlitzBuffer>[1]);
-  if (!updated) return NextResponse.json({ error: `Blitz ${id} not found` }, { status: 404 });
+  const result = await updateBlitz(id, raw as Parameters<typeof updateBlitz>[1]);
+  if (!result.ok) {
+    return NextResponse.json(
+      { error: result.error ?? `Blitz ${id} not found` },
+      { status: result.error === 'Not found' ? 404 : 500 },
+    );
+  }
 
-  return NextResponse.json(updated);
+  return NextResponse.json(result.blitz);
 }
 
 export async function DELETE(
@@ -96,8 +105,10 @@ export async function DELETE(
   if (role !== 'salesops') return NextResponse.json({ error: 'Forbidden: Sales Ops role required' }, { status: 403 });
 
   const { id } = await params;
-  const deleted = deleteFromBlitzBuffer(id);
-  if (!deleted) return NextResponse.json({ error: `Blitz ${id} not found` }, { status: 404 });
+  const result = await deleteBlitz(id);
+  if (!result.ok) {
+    return NextResponse.json({ error: result.error ?? `Blitz ${id} not found` }, { status: 500 });
+  }
 
   return NextResponse.json({ deleted: true, id });
 }

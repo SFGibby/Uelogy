@@ -229,20 +229,27 @@ export const MOCK_REGION_FORECASTS: RegionForecast[] = rawData.forecast.map(mapF
 export const MOCK_BLITZES: BlitzEntry[] = [];
 
 // ---------------------------------------------------------------------------
-// In-memory write buffer for blitzes (same pattern as spend ledger)
+// DEPRECATED: In-memory write buffer for blitzes.
+// Source of truth moved to Supabase blitzes table (2026-12-01).
+// Use lib/sales-ops/blitz-store.ts for all reads and writes.
+// These shims are kept only so any stray imports don't break the build.
+// Nothing writes to them anymore.
 // ---------------------------------------------------------------------------
 
 let blitzWriteBuffer: BlitzEntry[] = [];
 const deletedBlitzIds = new Set<string>();
 
+/** @deprecated Use fetchAllBlitzes from blitz-store.ts */
 export function getBlitzWriteBuffer(): BlitzEntry[] {
   return [...blitzWriteBuffer];
 }
 
+/** @deprecated Use createBlitz from blitz-store.ts */
 export function pushToBlitzBuffer(entry: BlitzEntry): void {
   blitzWriteBuffer.push(entry);
 }
 
+/** @deprecated Use updateBlitz from blitz-store.ts */
 export function updateInBlitzBuffer(id: string, patch: Partial<BlitzEntry>): BlitzEntry | null {
   const bufIdx = blitzWriteBuffer.findIndex(e => e.id === id);
   if (bufIdx !== -1) {
@@ -259,6 +266,7 @@ export function updateInBlitzBuffer(id: string, patch: Partial<BlitzEntry>): Bli
   return null;
 }
 
+/** @deprecated Use deleteBlitz from blitz-store.ts */
 export function deleteFromBlitzBuffer(id: string): boolean {
   const inBuf = blitzWriteBuffer.findIndex(e => e.id === id);
   if (inBuf !== -1) {
@@ -273,6 +281,7 @@ export function deleteFromBlitzBuffer(id: string): boolean {
   return false;
 }
 
+/** @deprecated Use fetchAllBlitzes from blitz-store.ts */
 export function allBlitzes(): BlitzEntry[] {
   const seed = MOCK_BLITZES.filter(e => !deletedBlitzIds.has(e.id));
   return [...seed, ...blitzWriteBuffer];
