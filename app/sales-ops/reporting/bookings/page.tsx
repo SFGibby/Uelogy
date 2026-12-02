@@ -17,6 +17,8 @@ import {
   buildBookingReport,
   buildForecastTable,
   buildComboChart,
+  fetchRegionGoals,
+  availableRegionsForWindow,
   windowRangeLabel,
 } from '../../../../lib/sales-ops/booking-aggregates';
 import type { ComboWindow } from '../../../../lib/sales-ops/booking-aggregates';
@@ -78,6 +80,8 @@ export default async function BookingsPage({ searchParams }: BookingsPageProps) 
   const TODAY = new Date();
   const forecastMap = await fetchAllForecasts();
   const comboData = buildComboChart(view, TODAY, [], forecastMap);
+  const regionGoals = fetchRegionGoals(view, TODAY, forecastMap);
+  const availableRegions = availableRegionsForWindow(comboData, regionGoals);
   const viewLabel = WINDOW_LABELS[view];
   const bookingReport = buildBookingReport(view, TODAY);
   const forecastData = buildForecastTable(view, TODAY, forecastMap);
@@ -100,7 +104,12 @@ export default async function BookingsPage({ searchParams }: BookingsPageProps) 
               windowStart={comboData[0]?.startDate}
               windowEnd={comboData[comboData.length - 1]?.endDate}
               comboChart={
-                <BookingComboChart data={comboData} viewLabel={viewLabel} />
+                <BookingComboChart
+                  data={comboData}
+                  viewLabel={viewLabel}
+                  regionGoals={regionGoals}
+                  availableRegions={availableRegions}
+                />
               }
             />
           </div>

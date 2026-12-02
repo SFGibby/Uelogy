@@ -332,6 +332,7 @@ export interface ComboChartBucket {
   hvac: number;
   batteryOnly: number;
   solrite: number;     // Solrite-only count (financier === 'Solrite', Unassigned region)
+  byRegion: Record<string, number>; // actual count per named region (Unassigned excluded)
 }
 
 // Get Monday-based week number within a month (1-indexed)
@@ -351,7 +352,7 @@ function weekBuckets(weekStart: Date): ComboChartBucket[] {
     const d = new Date(weekStart);
     d.setDate(d.getDate() + i);
     const ds = isoDateStr(d);
-    return { label, startDate: ds, endDate: ds, actual: 0, goal: 0, direct: 0, thirdParty: 0, hvac: 0, batteryOnly: 0, solrite: 0 };
+    return { label, startDate: ds, endDate: ds, actual: 0, goal: 0, direct: 0, thirdParty: 0, hvac: 0, batteryOnly: 0, solrite: 0, byRegion: {} };
   });
 }
 
@@ -385,6 +386,7 @@ function monthBuckets(year: number, month: number): ComboChartBucket[] {
       hvac: 0,
       batteryOnly: 0,
       solrite: 0,
+      byRegion: {},
     });
     cur = new Date(cur);
     cur.setDate(cur.getDate() + 7);
@@ -418,6 +420,7 @@ function quarterBuckets(year: number, q: number): ComboChartBucket[] {
       hvac: 0,
       batteryOnly: 0,
       solrite: 0,
+      byRegion: {},
     });
     cur = new Date(cur);
     cur.setDate(cur.getDate() + 7);
@@ -508,12 +511,57 @@ export function buildComboChart(
     else if (b.lane === 'Direct') bucket.direct++;
     else if (b.lane === '3rd Party') bucket.thirdParty++;
     else bucket.hvac++;
+    // Per-region tally (Unassigned already excluded above)
+    bucket.byRegion[b.region] = (bucket.byRegion[b.region] ?? 0) + 1;
   }
 
   // Assign weekly-based goal values to each bucket
   assignGoals(buckets, view, forecastMap);
 
   return buckets;
+}
+
+// ---------------------------------------------------------------------------
+// Region goal helpers for the combo chart region filter
+// ---------------------------------------------------------------------------
+
+// Returns a Record<region, goal> for each non-Unassigned FORECAST_REGIONS entry.
+// Day view (week): goal = weekly_forecast / 5 (workday pace).
+// Week view (month / quarter): goal = weekly total (bucket = one week).
+// forecastMap keyed as `region|windowKey` (same as rest of system).
+export function fetchRegionGoals(
+  view: ComboWindow,
+  today: Date,
+  forecastMap: Map<string, number>,
+): Record<string, number> {
+  const wKey = windowKey(view, today);
+  const result: Record<string, number> = {};
+  for (const region of FORECAST_REGIONS) {
+    if (region === 'Unassigned') continue;
+    const weekly = forecastMap.get(`${region}|${wKey}`) ?? 0;
+    result[region] = view === 'week' ? getWorkdayGoal(weekly) : weekly;
+  }
+  return result;
+}
+
+// Returns the sorted list of regions that have at least one actual booking OR a
+// non-zero forecast in the given window. Used to determine which chips to show.
+export function availableRegionsForWindow(
+  buckets: ComboChartBucket[],
+  regionGoals: Record<string, number>,
+): string[] {
+  const regionSet = new Set<string>();
+  // Regions with actuals
+  for (const bucket of buckets) {
+    for (const region of Object.keys(bucket.byRegion)) {
+      if (bucket.byRegion[region] > 0) regionSet.add(region);
+    }
+  }
+  // Regions with a non-zero goal
+  for (const [region, goal] of Object.entries(regionGoals)) {
+    if (goal > 0) regionSet.add(region);
+  }
+  return [...regionSet].sort();
 }
 
 // ---------------------------------------------------------------------------
