@@ -70,7 +70,7 @@ interface BookingReportCardProps {
 // Compact breakdown: label + clickable count. Count is the drilldown trigger.
 // Collapses to COLLAPSED_LIMIT rows. Expand state is lifted to the parent so
 // all four breakdown cards expand/collapse together via a single shared toggle.
-const COLLAPSED_LIMIT = 5;
+const COLLAPSED_LIMIT = 6;
 
 function CompactBreakdown({
   title,
@@ -392,7 +392,6 @@ export default function BookingReportCard({ data, comboChart, windowLabel = 'Thi
         const finRowsMapped = financierRows.map(f => ({
           label: cleanFinancier(f.financier),
           count: f.count,
-          sub: f.byState.map(s => `${s.state} ${s.count}`).join(' \u00b7 '),
           onClick: () => openDrill({ kind: 'financier', value: f.financier }),
         }));
         const epcRows = data.byEpc.map(e => ({ label: e.epc, count: e.count, onClick: () => openDrill({ kind: 'epc', value: e.epc }) }));
@@ -409,7 +408,7 @@ export default function BookingReportCard({ data, comboChart, windowLabel = 'Thi
 
         return (
         <div>
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1.3fr 1fr 0.8fr', gap: 12, alignItems: 'stretch' }}>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 12, alignItems: 'stretch' }}>
             <CompactBreakdown
               title="Region"
               rows={regionRows}
