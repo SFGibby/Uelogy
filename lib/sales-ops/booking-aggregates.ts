@@ -40,11 +40,10 @@ export function getWeekKey(date: Date): string {
   return isoWeekKey(date);
 }
 
-// Returns weekly_forecast / 5: flat workday pace for a given week total.
-// Assumption: workdays = Mon-Fri (5 days). Flag for Samuel: change divisor
-// here if you want Mon-Sat (6) or any other count.
+// Returns weekly_forecast / 6: flat workday pace for a given week total.
+// Workdays = Mon-Sat (6 days). Sunday has no daily goal.
 export function getWorkdayGoal(weeklyForecast: number): number {
-  return weeklyForecast / 5;
+  return weeklyForecast / 6;
 }
 
 // Sum all-region manually-entered forecasts for a given ISO week key.
@@ -452,7 +451,7 @@ function quarterBuckets(year: number, q: number): ComboChartBucket[] {
 // Assign goal values to buckets using weekly forecast data.
 //
 // Day view (week window): flat run-rate pace.
-//   Each workday gets weekTotal / 5. Weekends get 0.
+//   Each workday (Mon-Sat) gets weekTotal / 6. Sunday gets 0.
 //   Cumulative goal (what you should be at by end of day N) is computed
 //   client-side in the chart's hover tooltip, not here.
 //
@@ -470,11 +469,11 @@ function assignGoals(
   if (view === 'week') {
     const weekKey = isoWeekKey(new Date(buckets[0].startDate + 'T00:00:00'));
     const weekTotal = weeklyForecastTotal(weekKey, forecastMap);
-    const dailyGoal = getWorkdayGoal(weekTotal); // weekTotal / 5
+    const dailyGoal = getWorkdayGoal(weekTotal); // weekTotal / 6
     for (const b of buckets) {
       const d = new Date(b.startDate + 'T00:00:00');
       const dow = d.getDay(); // 0=Sun, 6=Sat
-      b.goal = (dow === 0 || dow === 6) ? 0 : dailyGoal;
+      b.goal = dow === 0 ? 0 : dailyGoal; // Sun off; Mon-Sat on
     }
   } else {
     for (const b of buckets) {
@@ -546,7 +545,7 @@ export function buildComboChart(
 // ---------------------------------------------------------------------------
 
 // Returns a Record<region, goal> for each non-Unassigned FORECAST_REGIONS entry.
-// Day view (week): goal = weekly_forecast / 5 (workday pace).
+// Day view (week): goal = weekly_forecast / 6 (Mon-Sat workday pace).
 // Week view (month / quarter): goal = weekly total (bucket = one week).
 // forecastMap keyed as `region|windowKey` (same as rest of system).
 export function fetchRegionGoals(

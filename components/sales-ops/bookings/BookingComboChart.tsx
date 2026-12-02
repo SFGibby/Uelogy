@@ -6,10 +6,10 @@
 // Goal line: dashed, lighter  |  Actual line: solid, BIGBOARD.accent
 //
 // Day view (week window):
-//   Goal = weekly_forecast / 5 for Mon-Fri; 0 on Sat-Sun.
+//   Goal = weekly_forecast / 6 for Mon-Sat; 0 on Sun.
 //   The goal line renders as connected flat segments on workdays only.
-//   Weekend slots have goal = 0 so the line dips to baseline, making it
-//   clear no daily goal applies on those days.
+//   Sunday slot has goal = 0 so the line dips to baseline, making it
+//   clear no daily goal applies that day.
 //
 // Week view (month/quarter window):
 //   Goal = sum of all-region weekly forecasts for each week bucket.
@@ -78,9 +78,10 @@ interface BookingComboChartProps {
   includeSolrite?: boolean;
 }
 
-// Returns true when the bucket is a weekend day (goal = 0 and label is Sat/Sun)
+// Returns true when the bucket is the Sunday no-goal day.
+// Mon-Sat count as workdays; only Sunday is treated as off.
 function isWeekendBucket(d: ComboChartBucket): boolean {
-  return d.goal === 0 && (d.label === 'Sat' || d.label === 'Sun');
+  return d.goal === 0 && d.label === 'Sun';
 }
 
 // Local-date YYYY-MM-DD (not UTC)
@@ -405,7 +406,7 @@ export default function BookingComboChart({ data, viewLabel, regionGoals, availa
     `Bars = stacked by booking type (Direct, 3rd Party, HVAC, Battery Only).`,
     `Actual line = total bookings per ${isDayView ? 'day' : 'week'}.`,
     `Goal line = pro-rated booking target.`,
-    isDayView ? 'Goal = weekly forecast / 5 workdays. No goal on weekends.' : 'Goal = sum of all-region weekly forecasts per bucket.',
+    isDayView ? 'Goal = weekly forecast / 6 workdays (Mon-Sat). No goal on Sunday.' : 'Goal = sum of all-region weekly forecasts per bucket.',
   ].join(' ');
 
   // Legend rows: when region filter active, show selected regions with palette colors.
