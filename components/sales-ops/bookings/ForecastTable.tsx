@@ -11,7 +11,7 @@ import { useRef, useState, useEffect, useCallback } from 'react';
 import type { ForecastTableData, RegionForecastRow } from '../../../lib/sales-ops/booking-aggregates';
 import { useRole } from '../../../lib/sales-ops/auth';
 import { BIGBOARD } from '../../../lib/sales-ops/reporting-design';
-import { BBCard, BBBulletBar, BBDeltaBadge, BBButton } from '../reporting/primitives';
+import { BBCard, BBButton } from '../reporting/primitives';
 
 const TH: React.CSSProperties = {
   textAlign: 'right',
@@ -306,8 +306,6 @@ export default function ForecastTable({ data, onForecastUpdate }: ForecastTableP
             <th style={TH}>Bookings</th>
             <th style={{ ...TH, color: BIGBOARD.inkBody, opacity: 0.8 }}>Forecast</th>
             <th style={TH}>Variance</th>
-            <th style={TH}>Var %</th>
-            <th style={{ ...TH, width: 110 }}></th>
           </tr>
         </thead>
         <tbody>
@@ -328,18 +326,6 @@ export default function ForecastTable({ data, onForecastUpdate }: ForecastTableP
                 <td style={{ ...TD, color: row.varianceCount !== null ? varColor : BIGBOARD.inkMuted, fontWeight: row.varianceCount !== null ? 700 : 400 }}>
                   {row.varianceCount !== null ? fmtVariance(row.varianceCount) : '--'}
                 </td>
-                <td style={{ ...TD, fontWeight: 700 }}>
-                  {row.variancePct !== null
-                    ? <BBDeltaBadge value={row.variancePct} positive={isPositive} />
-                    : <span style={{ color: BIGBOARD.inkMuted, fontWeight: 400 }}>--</span>
-                  }
-                </td>
-                <td style={{ ...TD, paddingRight: 16 }}>
-                  {row.forecastBookings !== null
-                    ? <BBBulletBar actual={row.actualBookings} forecast={row.forecastBookings} />
-                    : null
-                  }
-                </td>
               </tr>
             );
           })}
@@ -357,18 +343,6 @@ export default function ForecastTable({ data, onForecastUpdate }: ForecastTableP
             </td>
             <td style={{ ...TD, color: totalVarianceCount !== null ? (totalVarianceCount >= 0 ? BIGBOARD.good : BIGBOARD.bad) : BIGBOARD.inkMuted, fontWeight: totalVarianceCount !== null ? 700 : 400, borderTop: `1.5px solid ${BIGBOARD.ink}`, borderBottom: 'none' }}>
               {totalVarianceCount !== null ? fmtVariance(totalVarianceCount) : '--'}
-            </td>
-            <td style={{ ...TD, fontWeight: 700, borderTop: `1.5px solid ${BIGBOARD.ink}`, borderBottom: 'none' }}>
-              {totalVariancePct !== null
-                ? <BBDeltaBadge value={totalVariancePct} positive={totalVariancePct >= 0} />
-                : <span style={{ color: BIGBOARD.inkMuted, fontWeight: 400 }}>--</span>
-              }
-            </td>
-            <td style={{ ...TD, paddingRight: 16, borderTop: `1.5px solid ${BIGBOARD.ink}`, borderBottom: 'none' }}>
-              {totalForecast !== null
-                ? <BBBulletBar actual={totalActual} forecast={totalForecast} />
-                : null
-              }
             </td>
           </tr>
         </tfoot>
