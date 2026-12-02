@@ -23,8 +23,8 @@ import type { ComboChartBucket } from '../../../lib/sales-ops/booking-aggregates
 import { BIGBOARD } from '../../../lib/sales-ops/reporting-design';
 import { BBCard } from '../reporting/primitives';
 
-// Solrite violet. Matches the Solrite tile warn-chip hue intention; tune here if needed.
-const SOLRITE_COLOR = '#6b46c1';
+// Solrite gold -- matches BIGBOARD.warn (#E8A317) used on the KPI Solrite chip.
+const SOLRITE_COLOR = '#E8A317';
 
 const LANE_COLORS = {
   direct:      BIGBOARD.lnDirect,     // '#0B2E59'
