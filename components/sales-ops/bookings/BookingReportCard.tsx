@@ -37,6 +37,14 @@ const SEG_TO_LABEL: Record<string, string> = {
   solrite:     'Solrite',
 };
 
+// Display-only label scrubber for financier names. Keeps raw name for drilldown.
+// "LightReach Finance" -> "LightReach"; "Sungage Finance" -> "Sungage";
+// "EnFin Finance (TPO)" -> "EnFin (TPO)"; any "Concert *" -> "Propel".
+function cleanFinancier(name: string): string {
+  if (name.startsWith('Concert')) return 'Propel';
+  return name.replace(/ Finance\b/g, '');
+}
+
 // Lane accent map matching WIN card chart line colors
 const LANE_COLORS: Record<string, string> = {
   Direct:       BIGBOARD.lnDirect,
@@ -286,7 +294,7 @@ export default function BookingReportCard({ data, comboChart, windowLabel = 'Thi
           <CompactBreakdown
             title="Financier"
             rows={data.byFinancier.map(f => ({
-              label: f.financier,
+              label: cleanFinancier(f.financier),
               count: f.count,
               sub: f.byState.map(s => `${s.state} ${s.count}`).join(' · '),
               onClick: () => openDrill({ kind: 'financier', value: f.financier }),
