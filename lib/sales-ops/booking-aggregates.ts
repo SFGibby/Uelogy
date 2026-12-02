@@ -113,6 +113,7 @@ export interface BookingReportSummary {
   byPartner: Array<{ partner: string; count: number; value: number }>;
   byProductMix: Array<{ mix: string; count: number; value: number }>;
   byFinancier: Array<{ financier: string; count: number; value: number; byState: Array<{ state: string; count: number }> }>;
+  byEpc: Array<{ epc: string; count: number }>;    // 3rd Party only
   byState: Array<{ state: string; count: number }>;
   // weeklyTrend kept for internal use by combo chart; still built per quarter
   weeklyTrend: Array<{ week: string; direct: number; thirdParty: number; hvac: number; batteryOnly: number; total: number }>;
@@ -220,6 +221,17 @@ export function buildBookingReport(
     .map(([state, count]) => ({ state, count }))
     .sort((a, b) => b.count - a.count);
 
+  // 3rd Party by EPC (dealer/installer partner). Includes nulls as 'Unknown'.
+  const epcMap = new Map<string, number>();
+  for (const e of entries) {
+    if (e.lane !== '3rd Party') continue;
+    const k = e.epc ?? 'Unknown';
+    epcMap.set(k, (epcMap.get(k) ?? 0) + 1);
+  }
+  const byEpc = [...epcMap.entries()]
+    .map(([epc, count]) => ({ epc, count }))
+    .sort((a, b) => b.count - a.count);
+
   // Weekly trend (last 8 weeks of data for the quarter)
   // batteryOnly uses is_battery_only flag directly (cleaner than product_mix string compare)
   const weekMap = new Map<string, { direct: number; thirdParty: number; hvac: number; batteryOnly: number }>();
@@ -253,6 +265,7 @@ export function buildBookingReport(
     byPartner,
     byProductMix,
     byFinancier,
+    byEpc,
     byState,
     weeklyTrend,
   };

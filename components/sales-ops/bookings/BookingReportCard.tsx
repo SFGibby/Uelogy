@@ -23,7 +23,8 @@ type DrillFilter =
   | { kind: 'financier'; value: string }
   | { kind: 'region';    value: string }
   | { kind: 'state';     value: string }
-  | { kind: 'lane';      value: string };
+  | { kind: 'lane';      value: string }
+  | { kind: 'epc';       value: string };
 
 // Lane accent map matching WIN card chart line colors
 const LANE_COLORS: Record<string, string> = {
@@ -169,6 +170,7 @@ export default function BookingReportCard({ data, comboChart }: BookingReportCar
         if (drill.kind === 'region')    return b.region === drill.value;
         if (drill.kind === 'state')     return b.state === drill.value;
         if (drill.kind === 'lane')      return b.dealer_channel === drill.value;
+        if (drill.kind === 'epc')       return b.dealer_channel === '3rd Party' && ((b.epc ?? 'Unknown') === drill.value);
         return false;
       })
     : [];
@@ -177,7 +179,8 @@ export default function BookingReportCard({ data, comboChart }: BookingReportCar
     ? drill.kind === 'financier' ? `Financier: ${drill.value}` :
       drill.kind === 'region'    ? `Region: ${drill.value}` :
       drill.kind === 'state'     ? `State: ${drill.value}` :
-      drill.kind === 'lane'      ? `Channel: ${drill.value}` : ''
+      drill.kind === 'lane'      ? `Channel: ${drill.value}` :
+      drill.kind === 'epc'       ? `3rd Party EPC: ${drill.value}` : ''
     : '';
 
   return (
@@ -210,8 +213,8 @@ export default function BookingReportCard({ data, comboChart }: BookingReportCar
         />
       </div>
 
-      {/* Compact tables row: Region | Financier | State */}
-      <div style={{ display: 'grid', gridTemplateColumns: '1.1fr 1.3fr 0.9fr', gap: 12, alignItems: 'start' }}>
+      {/* Compact tables row: Region / Financier / 3P by EPC / State */}
+      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1.3fr 1fr 0.8fr', gap: 12, alignItems: 'start' }}>
         <CompactBreakdown
           title="Region"
           rows={data.byRegion.map(r => ({ label: r.region, count: r.count, onClick: () => openDrill({ kind: 'region', value: r.region }) }))}
@@ -227,6 +230,12 @@ export default function BookingReportCard({ data, comboChart }: BookingReportCar
             onClick: () => openDrill({ kind: 'financier', value: f.financier }),
           }))}
           totalLabel={data.byFinancier.reduce((s, f) => s + f.count, 0)}
+        />
+
+        <CompactBreakdown
+          title="3rd Party by EPC"
+          rows={data.byEpc.map(e => ({ label: e.epc, count: e.count, onClick: () => openDrill({ kind: 'epc', value: e.epc }) }))}
+          totalLabel={data.byEpc.reduce((s, e) => s + e.count, 0)}
         />
 
         <CompactBreakdown
