@@ -35,8 +35,8 @@ function formatDate(iso: string): string {
   return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
 }
 
-// em-space placeholder for missing optional fields (not an em dash)
-const MISSING = '\u2003';
+// Placeholder for missing optional blitz fields.
+const MISSING = 'TBD';
 
 function BlitzRow({
   blitz,
