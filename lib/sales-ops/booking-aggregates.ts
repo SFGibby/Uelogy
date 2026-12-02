@@ -190,10 +190,11 @@ export function buildBookingReport(
     .map(([mix, d]) => ({ mix, count: d.count, value: d.value }))
     .sort((a, b) => b.count - a.count);
 
-  // By financier (includes Unassigned rows so Solrite / LightReach show full counts).
-  // Each financier carries a per-state breakdown for drilldown.
+  // By financier: DIRECT bookings only (per Samuel). 3rd Party + HVAC excluded.
+  // Includes Unassigned-region Direct rows so Solrite / LightReach show full counts.
   const finMap = new Map<string, { count: number; value: number; states: Map<string, number> }>();
   for (const e of allEntries) {
+    if (e.lane !== 'Direct') continue;
     const cur = finMap.get(e.financier) ?? { count: 0, value: 0, states: new Map<string, number>() };
     cur.count += 1;
     cur.value += e.contractValueUsd;
