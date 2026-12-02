@@ -134,8 +134,9 @@ export interface BookingEntry {
   booked_iso_week: string;        // e.g. "2026-W47"
   booked_iso_year: number;
   fiscal_quarter: string;         // e.g. "2026-Q4" (use directly, do not re-derive)
-  region: string;
-  division: string | null;
+  region: string;              // Big Board region (post-rollup)
+  source_region?: string | null; // raw region before Big Board rollup (v2 field)
+  division?: string | null;    // legacy alias for source_region
   team: string;
   rep_id: string;
   rep_name: string;

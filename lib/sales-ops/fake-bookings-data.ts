@@ -34,7 +34,8 @@ interface RawBooking {
   booked_iso_year: number;
   fiscal_quarter: string;
   region: string;
-  division: string | null;
+  source_region?: string | null;  // v2 field (renamed from division)
+  division?: string | null;        // v1 legacy, kept for backward compat
   team: string;
   rep_id: string;
   rep_name: string;
@@ -139,7 +140,8 @@ function mapBooking(raw: RawBooking): BookingEntry {
     booked_iso_year: raw.booked_iso_year,
     fiscal_quarter: quarter,
     region: raw.region ?? 'Unassigned',
-    division: raw.division,
+    source_region: raw.source_region ?? raw.division ?? null,
+    division: raw.source_region ?? raw.division ?? null,  // legacy alias
     team: raw.team ?? 'Unassigned',
     rep_id: raw.rep_id,
     rep_name: raw.rep_name,
