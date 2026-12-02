@@ -200,17 +200,37 @@ export default function BookingReportCard({ data, comboChart }: BookingReportCar
               { label: 'Count', align: 'right', mono: true },
             ]}
             rows={[
-              ...data.byFinancier.map(f => ({
-                cells: [
-                  f.financier,
-                  <span key="c" style={{ fontFamily: BIGBOARD.fontMono }}>{f.count}</span>,
-                ],
-              })),
+              ...data.byFinancier.map(f => {
+                const stateStr = f.byState
+                  .map(s => `${s.state} ${s.count}`)
+                  .join(' · ');
+                return {
+                  cells: [
+                    <div key="f">
+                      <div>{f.financier}</div>
+                      {stateStr && (
+                        <div style={{
+                          fontFamily: BIGBOARD.fontMono,
+                          fontSize: 10,
+                          color: BIGBOARD.inkSubtle,
+                          marginTop: 2,
+                          letterSpacing: '0.02em',
+                        }}>
+                          {stateStr}
+                        </div>
+                      )}
+                    </div>,
+                    <span key="c" style={{ fontFamily: BIGBOARD.fontMono }}>{f.count}</span>,
+                  ],
+                };
+              }),
               {
                 isTotal: true,
                 cells: [
                   'Total',
-                  <span key="tc" style={{ fontFamily: BIGBOARD.fontMono }}>{data.totalBookings}</span>,
+                  <span key="tc" style={{ fontFamily: BIGBOARD.fontMono }}>
+                    {data.byFinancier.reduce((s, f) => s + f.count, 0)}
+                  </span>,
                 ],
               },
             ]}

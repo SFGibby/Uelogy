@@ -112,7 +112,7 @@ export interface BookingReportSummary {
   byRegion: Array<{ region: string; count: number; value: number }>;
   byPartner: Array<{ partner: string; count: number; value: number }>;
   byProductMix: Array<{ mix: string; count: number; value: number }>;
-  byFinancier: Array<{ financier: string; count: number; value: number }>;
+  byFinancier: Array<{ financier: string; count: number; value: number; byState: Array<{ state: string; count: number }> }>;
   byState: Array<{ state: string; count: number }>;
   // weeklyTrend kept for internal use by combo chart; still built per quarter
   weeklyTrend: Array<{ week: string; direct: number; thirdParty: number; hvac: number; batteryOnly: number; total: number }>;
@@ -129,11 +129,14 @@ function isoWeek(date: string): string {
 }
 
 export function buildBookingReport(quarter: string = '2026-Q4'): BookingReportSummary {
-  const entries = MOCK_BOOKINGS.filter(b => b.quarter === quarter);
+  const allEntries = MOCK_BOOKINGS.filter(b => b.quarter === quarter);
+  // Region-oriented aggregates exclude Unassigned (Solrite + stragglers).
+  // Financier aggregate still includes them so Solrite / LightReach show full counts.
+  const entries = allEntries.filter(b => b.region !== 'Unassigned');
   const totalBookings = entries.length;
   const totalContractValue = entries.reduce((s, b) => s + b.contractValueUsd, 0);
 
-  // By lane
+  // By lane (region-attributed only)
   const laneMap = new Map<BookingLane, { count: number; value: number }>();
   for (const e of entries) {
     const cur = laneMap.get(e.lane) ?? { count: 0, value: 0 };
@@ -144,7 +147,7 @@ export function buildBookingReport(quarter: string = '2026-Q4'): BookingReportSu
     return { lane, count: d.count, value: d.value, pct: totalBookings ? Math.round(d.count / totalBookings * 100) : 0 };
   });
 
-  // By region
+  // By region (Unassigned already filtered above)
   const regionMap = new Map<string, { count: number; value: number }>();
   for (const e of entries) {
     const cur = regionMap.get(e.region) ?? { count: 0, value: 0 };
@@ -178,14 +181,26 @@ export function buildBookingReport(quarter: string = '2026-Q4'): BookingReportSu
     .map(([mix, d]) => ({ mix, count: d.count, value: d.value }))
     .sort((a, b) => b.count - a.count);
 
-  // By financier
-  const finMap = new Map<string, { count: number; value: number }>();
-  for (const e of entries) {
-    const cur = finMap.get(e.financier) ?? { count: 0, value: 0 };
-    finMap.set(e.financier, { count: cur.count + 1, value: cur.value + e.contractValueUsd });
+  // By financier (includes Unassigned rows so Solrite / LightReach show full counts).
+  // Each financier carries a per-state breakdown for drilldown.
+  const finMap = new Map<string, { count: number; value: number; states: Map<string, number> }>();
+  for (const e of allEntries) {
+    const cur = finMap.get(e.financier) ?? { count: 0, value: 0, states: new Map<string, number>() };
+    cur.count += 1;
+    cur.value += e.contractValueUsd;
+    const st = e.state || 'Unknown';
+    cur.states.set(st, (cur.states.get(st) ?? 0) + 1);
+    finMap.set(e.financier, cur);
   }
   const byFinancier = [...finMap.entries()]
-    .map(([financier, d]) => ({ financier, count: d.count, value: d.value }))
+    .map(([financier, d]) => ({
+      financier,
+      count: d.count,
+      value: d.value,
+      byState: [...d.states.entries()]
+        .map(([state, count]) => ({ state, count }))
+        .sort((a, b) => b.count - a.count),
+    }))
     .sort((a, b) => b.count - a.count);
 
   // By state
@@ -396,8 +411,11 @@ export function buildComboChart(
     buckets = quarterBuckets(y, q);
   }
 
-  // Fill actuals from MOCK_BOOKINGS
+  // Fill actuals from MOCK_BOOKINGS.
+  // Exclude Unassigned region: Solrite + unmatched reps don't count on the
+  // Big Board region-attributed chart; they live on the financier table only.
   for (const b of MOCK_BOOKINGS) {
+    if (b.region === 'Unassigned') continue;
     if (b.date < range.start || b.date > range.end) continue;
     const bucket = buckets.find(bk => b.date >= bk.startDate && b.date <= bk.endDate);
     if (!bucket) continue;
@@ -485,7 +503,11 @@ export function buildForecastTable(quarter: string = '2026-Q4'): ForecastTableDa
 
   // Use FORECAST_REGIONS so all regions with a forecast line show up even if
   // actuals are zero (forecast region set is wider than bookings_fact region set).
-  const rows: RegionForecastRow[] = FORECAST_REGIONS.map(region => {
+  // Exclude 'Unassigned' from the region table per Samuel (it lives on the
+  // financier table only).
+  const rows: RegionForecastRow[] = FORECAST_REGIONS
+    .filter(region => region !== 'Unassigned')
+    .map(region => {
     const forecastBookings = MOCK_REGION_FORECASTS
       .filter(f => f.region === region && weeks.includes(f.week))
       .reduce((s, f) => s + f.forecast, 0);
