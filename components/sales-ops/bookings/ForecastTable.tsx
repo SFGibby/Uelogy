@@ -3,10 +3,13 @@
 // ForecastTable -- Big Board skin
 // Booking COUNT forecast vs actual (not dollars).
 // Columns: Region | Actual Bookings | Forecast Bookings | Variance (count) | Variance %
-// Variance columns use good/bad color and inline delta badge.
-// Bullet bar: actual count vs forecast count per row.
+// Forecast column is click-to-edit (same pattern as RevenueCell in Lead Tracker).
+// Forecast is null by default -- renders as "--". Enter a number to set it.
+// Variance columns show "--" when forecast is null.
 
-import type { ForecastTableData } from '../../../lib/sales-ops/booking-aggregates';
+import { useRef, useState, useEffect, useCallback } from 'react';
+import type { ForecastTableData, RegionForecastRow } from '../../../lib/sales-ops/booking-aggregates';
+import { useRole } from '../../../lib/sales-ops/auth';
 import { BIGBOARD } from '../../../lib/sales-ops/reporting-design';
 import { BBCard, BBBulletBar, BBDeltaBadge } from '../reporting/primitives';
 
@@ -36,11 +39,219 @@ function fmtVariance(n: number): string {
   return n >= 0 ? `+${n}` : String(n);
 }
 
-interface ForecastTableProps {
-  data: ForecastTableData;
+// Inline-editable forecast cell. Saves to /api/sales-ops/region-forecast on Enter.
+function ForecastCell({
+  row,
+  canEdit,
+  onSaved,
+}: {
+  row: RegionForecastRow;
+  canEdit: boolean;
+  onSaved: (region: string, quarter: string, newForecast: number | null) => void;
+}) {
+  const [editing, setEditing] = useState(false);
+  const [inputVal, setInputVal] = useState('');
+  const [saving, setSaving] = useState(false);
+  const [cellError, setCellError] = useState<string | null>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    if (editing && inputRef.current) {
+      inputRef.current.focus();
+      inputRef.current.select();
+    }
+  }, [editing]);
+
+  function startEdit(e: React.MouseEvent) {
+    if (!canEdit) return;
+    e.stopPropagation();
+    setInputVal(row.forecastBookings != null ? String(row.forecastBookings) : '');
+    setCellError(null);
+    setEditing(true);
+  }
+
+  function cancelEdit() {
+    setEditing(false);
+    setCellError(null);
+  }
+
+  async function commitEdit() {
+    const raw = inputVal.trim();
+    const newForecast = raw === '' ? null : Number(raw);
+    if (raw !== '') {
+      if (isNaN(newForecast!) || !Number.isInteger(newForecast!) || (newForecast as number) < 0) {
+        setCellError('Must be a whole number');
+        return;
+      }
+    }
+    setSaving(true);
+    try {
+      const res = await fetch('/api/sales-ops/region-forecast', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ region: row.region, quarter: row.quarter, forecast: newForecast }),
+      });
+      if (!res.ok) {
+        const data = await res.json().catch(() => ({}));
+        setCellError((data as { error?: string }).error ?? `Error ${res.status}`);
+        return;
+      }
+      setEditing(false);
+      setCellError(null);
+      onSaved(row.region, row.quarter, newForecast);
+    } catch {
+      setCellError('Network error');
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  function handleKeyDown(e: React.KeyboardEvent<HTMLInputElement>) {
+    if (e.key === 'Enter') commitEdit();
+    if (e.key === 'Escape') cancelEdit();
+  }
+
+  if (editing) {
+    return (
+      <div
+        style={{ display: 'inline-flex', flexDirection: 'column', gap: 2, alignItems: 'flex-end' }}
+        onClick={e => e.stopPropagation()}
+      >
+        <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
+          <input
+            ref={inputRef}
+            type="number"
+            value={inputVal}
+            onChange={e => { setInputVal(e.target.value); setCellError(null); }}
+            onKeyDown={handleKeyDown}
+            onBlur={cancelEdit}
+            disabled={saving}
+            placeholder="e.g. 40"
+            min={0}
+            step={1}
+            style={{
+              width: 72,
+              padding: '4px 8px',
+              background: BIGBOARD.surface,
+              border: `1.5px solid ${cellError ? BIGBOARD.bad : BIGBOARD.accent}`,
+              borderRadius: BIGBOARD.radius,
+              color: BIGBOARD.ink,
+              fontFamily: BIGBOARD.fontMono,
+              fontSize: 13,
+              outline: 'none',
+              textAlign: 'right',
+            }}
+          />
+          <button
+            onMouseDown={e => { e.preventDefault(); commitEdit(); }}
+            style={{
+              background: BIGBOARD.accent,
+              border: 'none',
+              borderRadius: BIGBOARD.radius,
+              color: '#fff',
+              cursor: 'pointer',
+              width: 22,
+              height: 22,
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              fontSize: 11,
+              flexShrink: 0,
+            }}
+            title="Save"
+          >
+            {'\u2713'}
+          </button>
+        </div>
+        {cellError && (
+          <span style={{ fontFamily: BIGBOARD.fontSans, fontSize: 11, color: BIGBOARD.bad }}>
+            {cellError}
+          </span>
+        )}
+        {saving && (
+          <span style={{ fontFamily: BIGBOARD.fontSans, fontSize: 11, color: BIGBOARD.inkBody }}>
+            Saving...
+          </span>
+        )}
+      </div>
+    );
+  }
+
+  const displayVal = row.forecastBookings != null ? String(row.forecastBookings) : '--';
+
+  return (
+    <span
+      onClick={canEdit ? startEdit : undefined}
+      title={canEdit ? 'Click to set forecast' : undefined}
+      style={{
+        fontFamily: BIGBOARD.fontMono,
+        fontSize: 14,
+        color: row.forecastBookings != null ? BIGBOARD.inkBody : BIGBOARD.inkMuted,
+        cursor: canEdit ? 'text' : 'default',
+        padding: '2px 4px',
+        borderRadius: BIGBOARD.radius,
+        display: 'inline-block',
+        borderBottom: canEdit ? `1px dashed ${BIGBOARD.lineHi}` : 'none',
+      }}
+    >
+      {displayVal}
+      {canEdit && row.forecastBookings == null && (
+        <span style={{ fontFamily: BIGBOARD.fontSans, fontSize: 10, color: BIGBOARD.accentAlt, marginLeft: 4, opacity: 0.75 }}>
+          set
+        </span>
+      )}
+    </span>
+  );
 }
 
-export default function ForecastTable({ data }: ForecastTableProps) {
+interface ForecastTableProps {
+  data: ForecastTableData;
+  onForecastUpdate?: (region: string, quarter: string, forecast: number | null) => void;
+}
+
+export default function ForecastTable({ data, onForecastUpdate }: ForecastTableProps) {
+  const role = useRole();
+  const canEdit = role === 'salesops';
+
+  // Local optimistic state: overlay of manual forecast values by region
+  const [localForecasts, setLocalForecasts] = useState<Map<string, number | null>>(new Map());
+
+  // Reset local overrides when base data changes (e.g. quarter switch)
+  useEffect(() => {
+    setLocalForecasts(new Map());
+  }, [data.quarter]);
+
+  const handleForecastSaved = useCallback((region: string, quarter: string, newForecast: number | null) => {
+    setLocalForecasts(prev => {
+      const next = new Map(prev);
+      next.set(region, newForecast);
+      return next;
+    });
+    onForecastUpdate?.(region, quarter, newForecast);
+  }, [onForecastUpdate]);
+
+  // Merge local optimistic overrides into rows
+  const rows = data.rows.map(row => {
+    if (!localForecasts.has(row.region)) return row;
+    const forecastBookings = localForecasts.get(row.region) ?? null;
+    const varianceCount = forecastBookings !== null ? row.actualBookings - forecastBookings : null;
+    const variancePct = (forecastBookings !== null && forecastBookings > 0)
+      ? Math.round((row.actualBookings - forecastBookings) / forecastBookings * 1000) / 10
+      : null;
+    return { ...row, forecastBookings, varianceCount, variancePct };
+  });
+
+  // Recompute totals from merged rows
+  const totalActual = rows.reduce((s, r) => s + r.actualBookings, 0);
+  const rowsWithForecast = rows.filter(r => r.forecastBookings !== null);
+  const totalForecast = rowsWithForecast.length > 0
+    ? rowsWithForecast.reduce((s, r) => s + (r.forecastBookings as number), 0)
+    : null;
+  const totalVarianceCount = totalForecast !== null ? totalActual - totalForecast : null;
+  const totalVariancePct = (totalForecast !== null && totalForecast > 0)
+    ? Math.round((totalActual - totalForecast) / totalForecast * 1000) / 10
+    : null;
+
   return (
     <BBCard title="Bookings vs Forecast by Region" noPad>
       {/* Forecast grain sub-header */}
@@ -55,6 +266,11 @@ export default function ForecastTable({ data }: ForecastTableProps) {
         }}
       >
         Forecast grain: {data.forecastGrain}
+        {canEdit && (
+          <span style={{ marginLeft: 8, fontFamily: BIGBOARD.fontSans, fontSize: 11, color: BIGBOARD.accentAlt, opacity: 0.9 }}>
+            Click a forecast cell to edit
+          </span>
+        )}
       </div>
       <table style={{ width: '100%', borderCollapse: 'collapse' }}>
         <thead>
@@ -68,8 +284,8 @@ export default function ForecastTable({ data }: ForecastTableProps) {
           </tr>
         </thead>
         <tbody>
-          {data.rows.map((row) => {
-            const isPositive = row.varianceCount >= 0;
+          {rows.map((row) => {
+            const isPositive = (row.varianceCount ?? 0) >= 0;
             const varColor = isPositive ? BIGBOARD.good : BIGBOARD.bad;
             return (
               <tr key={row.region}>
@@ -80,16 +296,22 @@ export default function ForecastTable({ data }: ForecastTableProps) {
                   {row.actualBookings}
                 </td>
                 <td style={{ ...TD, color: BIGBOARD.inkBody }}>
-                  {row.forecastBookings}
+                  <ForecastCell row={row} canEdit={canEdit} onSaved={handleForecastSaved} />
                 </td>
-                <td style={{ ...TD, color: varColor, fontWeight: 700 }}>
-                  {fmtVariance(row.varianceCount)}
+                <td style={{ ...TD, color: row.varianceCount !== null ? varColor : BIGBOARD.inkMuted, fontWeight: row.varianceCount !== null ? 700 : 400 }}>
+                  {row.varianceCount !== null ? fmtVariance(row.varianceCount) : '--'}
                 </td>
                 <td style={{ ...TD, fontWeight: 700 }}>
-                  <BBDeltaBadge value={row.variancePct} positive={isPositive} />
+                  {row.variancePct !== null
+                    ? <BBDeltaBadge value={row.variancePct} positive={isPositive} />
+                    : <span style={{ color: BIGBOARD.inkMuted, fontWeight: 400 }}>--</span>
+                  }
                 </td>
                 <td style={{ ...TD, paddingRight: 16 }}>
-                  <BBBulletBar actual={row.actualBookings} forecast={row.forecastBookings} />
+                  {row.forecastBookings !== null
+                    ? <BBBulletBar actual={row.actualBookings} forecast={row.forecastBookings} />
+                    : null
+                  }
                 </td>
               </tr>
             );
@@ -101,19 +323,25 @@ export default function ForecastTable({ data }: ForecastTableProps) {
               Total
             </td>
             <td style={{ ...TD, fontWeight: 700, borderTop: `1.5px solid ${BIGBOARD.ink}`, borderBottom: 'none' }}>
-              {data.totals.actualBookings}
+              {totalActual}
             </td>
             <td style={{ ...TD, color: BIGBOARD.inkBody, fontWeight: 700, borderTop: `1.5px solid ${BIGBOARD.ink}`, borderBottom: 'none' }}>
-              {data.totals.forecastBookings}
+              {totalForecast !== null ? totalForecast : '--'}
             </td>
-            <td style={{ ...TD, color: data.totals.varianceCount >= 0 ? BIGBOARD.good : BIGBOARD.bad, fontWeight: 700, borderTop: `1.5px solid ${BIGBOARD.ink}`, borderBottom: 'none' }}>
-              {fmtVariance(data.totals.varianceCount)}
+            <td style={{ ...TD, color: totalVarianceCount !== null ? (totalVarianceCount >= 0 ? BIGBOARD.good : BIGBOARD.bad) : BIGBOARD.inkMuted, fontWeight: totalVarianceCount !== null ? 700 : 400, borderTop: `1.5px solid ${BIGBOARD.ink}`, borderBottom: 'none' }}>
+              {totalVarianceCount !== null ? fmtVariance(totalVarianceCount) : '--'}
             </td>
             <td style={{ ...TD, fontWeight: 700, borderTop: `1.5px solid ${BIGBOARD.ink}`, borderBottom: 'none' }}>
-              <BBDeltaBadge value={data.totals.variancePct} positive={data.totals.variancePct >= 0} />
+              {totalVariancePct !== null
+                ? <BBDeltaBadge value={totalVariancePct} positive={totalVariancePct >= 0} />
+                : <span style={{ color: BIGBOARD.inkMuted, fontWeight: 400 }}>--</span>
+              }
             </td>
             <td style={{ ...TD, paddingRight: 16, borderTop: `1.5px solid ${BIGBOARD.ink}`, borderBottom: 'none' }}>
-              <BBBulletBar actual={data.totals.actualBookings} forecast={data.totals.forecastBookings} />
+              {totalForecast !== null
+                ? <BBBulletBar actual={totalActual} forecast={totalForecast} />
+                : null
+              }
             </td>
           </tr>
         </tfoot>

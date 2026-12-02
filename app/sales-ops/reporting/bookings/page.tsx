@@ -71,7 +71,7 @@ export default async function BookingsPage({ searchParams }: BookingsPageProps) 
   const view: ComboWindow = VALID_WINDOWS.has(rawWindow) ? (rawWindow as ComboWindow) : 'week';
 
   // Build combo chart data and booking report — both honor the window
-  const TODAY = new Date('2026-11-26');
+  const TODAY = new Date();
   const comboData = buildComboChart(view, TODAY);
   const viewLabel = WINDOW_LABELS[view];
   const bookingReport = buildBookingReport(view, TODAY);

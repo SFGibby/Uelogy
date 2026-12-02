@@ -14,6 +14,35 @@ import { BBButton } from '../reporting/primitives';
 
 const FOCUS_OPTIONS: BlitzFocus[] = ['3rd Party', 'HVAC', 'Battery Only', 'Direct'];
 
+const US_STATES: { code: string; name: string }[] = [
+  { code: 'AL', name: 'Alabama' }, { code: 'AK', name: 'Alaska' },
+  { code: 'AZ', name: 'Arizona' }, { code: 'AR', name: 'Arkansas' },
+  { code: 'CA', name: 'California' }, { code: 'CO', name: 'Colorado' },
+  { code: 'CT', name: 'Connecticut' }, { code: 'DE', name: 'Delaware' },
+  { code: 'DC', name: 'DC' }, { code: 'FL', name: 'Florida' },
+  { code: 'GA', name: 'Georgia' }, { code: 'HI', name: 'Hawaii' },
+  { code: 'ID', name: 'Idaho' }, { code: 'IL', name: 'Illinois' },
+  { code: 'IN', name: 'Indiana' }, { code: 'IA', name: 'Iowa' },
+  { code: 'KS', name: 'Kansas' }, { code: 'KY', name: 'Kentucky' },
+  { code: 'LA', name: 'Louisiana' }, { code: 'ME', name: 'Maine' },
+  { code: 'MD', name: 'Maryland' }, { code: 'MA', name: 'Massachusetts' },
+  { code: 'MI', name: 'Michigan' }, { code: 'MN', name: 'Minnesota' },
+  { code: 'MS', name: 'Mississippi' }, { code: 'MO', name: 'Missouri' },
+  { code: 'MT', name: 'Montana' }, { code: 'NE', name: 'Nebraska' },
+  { code: 'NV', name: 'Nevada' }, { code: 'NH', name: 'New Hampshire' },
+  { code: 'NJ', name: 'New Jersey' }, { code: 'NM', name: 'New Mexico' },
+  { code: 'NY', name: 'New York' }, { code: 'NC', name: 'North Carolina' },
+  { code: 'ND', name: 'North Dakota' }, { code: 'OH', name: 'Ohio' },
+  { code: 'OK', name: 'Oklahoma' }, { code: 'OR', name: 'Oregon' },
+  { code: 'PA', name: 'Pennsylvania' }, { code: 'RI', name: 'Rhode Island' },
+  { code: 'SC', name: 'South Carolina' }, { code: 'SD', name: 'South Dakota' },
+  { code: 'TN', name: 'Tennessee' }, { code: 'TX', name: 'Texas' },
+  { code: 'UT', name: 'Utah' }, { code: 'VT', name: 'Vermont' },
+  { code: 'VA', name: 'Virginia' }, { code: 'WA', name: 'Washington' },
+  { code: 'WV', name: 'West Virginia' }, { code: 'WI', name: 'Wisconsin' },
+  { code: 'WY', name: 'Wyoming' },
+];
+
 interface BlitzEntryDrawerProps {
   mode: 'create' | 'edit';
   initial?: BlitzEntry;
@@ -82,11 +111,11 @@ export default function BlitzEntryDrawer({ mode, initial, onClose, onSaved }: Bl
   const [region, setRegion] = useState(initial?.region ?? BOOKING_REGIONS[0]);
   const [startDate, setStartDate] = useState(initial?.startDate ?? '');
   const [endDate, setEndDate] = useState(initial?.endDate ?? '');
-  const [location, setLocation] = useState(initial?.location ?? '');
-  const [forecastedAmount, setForecastedAmount] = useState(
-    initial?.forecastedAmount != null ? String(initial.forecastedAmount) : ''
+  const [state, setState] = useState(initial?.state ?? '');
+  const [forecastedBookings, setForecastedBookings] = useState(
+    initial?.forecastedBookings != null ? String(initial.forecastedBookings) : ''
   );
-  const [focus, setFocus] = useState<BlitzFocus | ''>(initial?.focus ?? '');
+  const [focus, setFocus] = useState<BlitzFocus[]>(initial?.focus ?? []);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [showConfirm, setShowConfirm] = useState(false);
@@ -105,6 +134,12 @@ export default function BlitzEntryDrawer({ mode, initial, onClose, onSaved }: Bl
     return () => document.removeEventListener('keydown', onKey);
   }, [onClose, showConfirm]);
 
+  function toggleFocus(f: BlitzFocus) {
+    setFocus(prev =>
+      prev.includes(f) ? prev.filter(x => x !== f) : [...prev, f]
+    );
+  }
+
   // Submit enabled as long as region is non-empty
   const canSubmit = region.trim().length > 0 && !saving;
 
@@ -116,10 +151,10 @@ export default function BlitzEntryDrawer({ mode, initial, onClose, onSaved }: Bl
       setError('Start date must be on or before end date.');
       return;
     }
-    if (forecastedAmount) {
-      const amount = Number(forecastedAmount);
-      if (isNaN(amount) || amount < 0) {
-        setError('Forecasted amount must be a non-negative number.');
+    if (forecastedBookings) {
+      const n = Number(forecastedBookings);
+      if (isNaN(n) || !Number.isInteger(n) || n < 0) {
+        setError('Forecasted bookings must be a non-negative whole number.');
         return;
       }
     }
@@ -135,9 +170,9 @@ export default function BlitzEntryDrawer({ mode, initial, onClose, onSaved }: Bl
       const payload: Record<string, unknown> = { region };
       if (startDate) payload.startDate = startDate;
       if (endDate) payload.endDate = endDate;
-      if (location) payload.location = location;
-      if (forecastedAmount) payload.forecastedAmount = Number(forecastedAmount);
-      if (focus) payload.focus = focus;
+      if (state) payload.state = state;
+      if (forecastedBookings) payload.forecastedBookings = Number(forecastedBookings);
+      payload.focus = focus; // always send (can be empty array)
 
       const res = await fetch(url, {
         method,
@@ -260,14 +295,30 @@ export default function BlitzEntryDrawer({ mode, initial, onClose, onSaved }: Bl
 
           <div>
             <FieldLabel optional>Focus</FieldLabel>
-            <select
-              value={focus}
-              onChange={e => setFocus(e.target.value as BlitzFocus | '')}
-              style={selectStyle()}
-            >
-              <option value="">Select focus (optional)</option>
-              {FOCUS_OPTIONS.map(f => <option key={f} value={f}>{f}</option>)}
-            </select>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+              {FOCUS_OPTIONS.map(f => (
+                <label
+                  key={f}
+                  style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: 8,
+                    cursor: 'pointer',
+                    fontFamily: BIGBOARD.fontSans,
+                    fontSize: 14,
+                    color: BIGBOARD.ink,
+                  }}
+                >
+                  <input
+                    type="checkbox"
+                    checked={focus.includes(f)}
+                    onChange={() => toggleFocus(f)}
+                    style={{ cursor: 'pointer', width: 15, height: 15 }}
+                  />
+                  {f}
+                </label>
+              ))}
+            </div>
           </div>
 
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
@@ -292,25 +343,29 @@ export default function BlitzEntryDrawer({ mode, initial, onClose, onSaved }: Bl
           </div>
 
           <div>
-            <FieldLabel optional>Location</FieldLabel>
-            <input
-              type="text"
-              value={location}
-              onChange={e => setLocation(e.target.value)}
-              placeholder="e.g. Metro A-West"
-              style={inputStyle()}
-            />
+            <FieldLabel optional>State</FieldLabel>
+            <select
+              value={state}
+              onChange={e => setState(e.target.value)}
+              style={selectStyle()}
+            >
+              <option value="">State (optional)</option>
+              {US_STATES.map(s => (
+                <option key={s.code} value={s.code}>{s.code} -- {s.name}</option>
+              ))}
+            </select>
           </div>
 
           <div>
-            <FieldLabel optional>Forecasted Amount (USD)</FieldLabel>
+            <FieldLabel optional>Forecasted Bookings</FieldLabel>
             <input
               type="number"
-              value={forecastedAmount}
-              onChange={e => setForecastedAmount(e.target.value)}
-              placeholder="e.g. 500000"
+              value={forecastedBookings}
+              onChange={e => setForecastedBookings(e.target.value)}
+              placeholder="e.g. 12"
               min={0}
-              style={inputStyle(!!forecastedAmount && isNaN(Number(forecastedAmount)))}
+              step={1}
+              style={inputStyle(!!forecastedBookings && (isNaN(Number(forecastedBookings)) || !Number.isInteger(Number(forecastedBookings))))}
             />
           </div>
 

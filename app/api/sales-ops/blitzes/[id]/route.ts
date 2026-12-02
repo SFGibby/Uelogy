@@ -12,6 +12,12 @@ import type { BlitzFocus } from '../../../../../lib/sales-ops/types';
 export const dynamic = 'force-dynamic';
 
 const VALID_FOCUS: BlitzFocus[] = ['3rd Party', 'HVAC', 'Battery Only', 'Direct'];
+const VALID_STATES = new Set([
+  'AL','AK','AZ','AR','CA','CO','CT','DE','DC','FL','GA','HI','ID','IL','IN',
+  'IA','KS','KY','LA','ME','MD','MA','MI','MN','MS','MO','MT','NE','NV','NH',
+  'NJ','NM','NY','NC','ND','OH','OK','OR','PA','RI','SC','SD','TN','TX','UT',
+  'VT','VA','WA','WV','WI','WY',
+]);
 
 function authed(store: Awaited<ReturnType<typeof cookies>>): boolean {
   return store.get('sales_ops_auth')?.value === '1';
@@ -50,8 +56,26 @@ export async function PATCH(
   if (raw.endDate != null && (typeof raw.endDate !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(raw.endDate as string))) {
     errors.push('endDate must be YYYY-MM-DD');
   }
-  if (raw.focus != null && !VALID_FOCUS.includes(raw.focus as BlitzFocus)) {
-    errors.push(`focus must be one of: ${VALID_FOCUS.join(', ')}`);
+  if (raw.state != null && raw.state !== '') {
+    if (typeof raw.state !== 'string' || !VALID_STATES.has(raw.state as string)) {
+      errors.push('state must be a valid 2-letter US state code (e.g. CA) or omitted');
+    }
+  }
+  if (raw.forecastedBookings != null) {
+    const n = Number(raw.forecastedBookings);
+    if (isNaN(n) || !Number.isInteger(n) || n < 0) {
+      errors.push('forecastedBookings must be a non-negative integer');
+    }
+  }
+  if (raw.focus != null) {
+    if (!Array.isArray(raw.focus)) {
+      errors.push('focus must be an array of BlitzFocus values');
+    } else {
+      const invalid = (raw.focus as unknown[]).filter(f => !VALID_FOCUS.includes(f as BlitzFocus));
+      if (invalid.length) {
+        errors.push(`focus contains invalid values: ${invalid.join(', ')}. Valid: ${VALID_FOCUS.join(', ')}`);
+      }
+    }
   }
   if (errors.length) return NextResponse.json({ error: errors.join('; ') }, { status: 400 });
 

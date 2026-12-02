@@ -11,7 +11,6 @@ import type {
   BookingProductMix,
   RegionForecast,
   BlitzEntry,
-  BlitzFocus,
 } from './types';
 
 // eslint-disable-next-line @typescript-eslint/no-require-imports
@@ -223,90 +222,11 @@ function mapForecast(raw: RawForecast): RegionForecast {
 export const MOCK_REGION_FORECASTS: RegionForecast[] = rawData.forecast.map(mapForecast);
 
 // ---------------------------------------------------------------------------
-// Blitz entries: synthetic set kept for visual weight (JSON has 0 blitzes).
-// NOTE FOR SAMUEL: Replace MOCK_BLITZES once real blitz data is available.
-// The 8 entries below use the new real region names as placeholders where
-// sensible; the original synthetic region names (Region A-D) are replaced
-// with actual regions from bookings_fact.
+// Blitz entries: cleared. All 8 synthetic rows removed per rework 2026-12-01.
+// Add entries via the UI (Add Blitz) or the API POST /api/sales-ops/blitzes.
 // ---------------------------------------------------------------------------
 
-export const MOCK_BLITZES: BlitzEntry[] = [
-  // Current (started, not yet ended as of 2026-11-26)
-  {
-    id: 'blitz-001',
-    region: 'Movement',
-    startDate: '2026-11-18',
-    endDate: '2026-11-30',
-    location: 'Metro West',
-    forecastedAmount: 420_000,
-    focus: 'Direct' as BlitzFocus,
-  },
-  {
-    id: 'blitz-002',
-    region: 'Precision',
-    startDate: '2026-11-20',
-    endDate: '2026-11-28',
-    location: 'City South',
-    forecastedAmount: 310_000,
-    focus: 'Battery Only' as BlitzFocus,
-  },
-  {
-    id: 'blitz-003',
-    region: 'NEEI',
-    startDate: '2026-11-11',
-    endDate: '2026-11-29',
-    location: 'District Central',
-    forecastedAmount: 580_000,
-    focus: '3rd Party' as BlitzFocus,
-  },
-  {
-    id: 'blitz-004',
-    region: 'Blue Raven',
-    startDate: '2026-11-24',
-    endDate: '2026-12-05',
-    location: 'Zone North',
-    forecastedAmount: 275_000,
-    focus: 'HVAC' as BlitzFocus,
-  },
-  {
-    id: 'blitz-005',
-    region: 'Movement',
-    startDate: '2026-11-25',
-    endDate: '2026-12-12',
-    location: 'Metro East',
-    forecastedAmount: 650_000,
-    focus: 'Direct' as BlitzFocus,
-  },
-
-  // Upcoming (start date after 2026-11-26)
-  {
-    id: 'blitz-006',
-    region: 'Precision',
-    startDate: '2026-12-01',
-    endDate: '2026-12-14',
-    location: 'City North',
-    forecastedAmount: 490_000,
-    focus: 'Direct' as BlitzFocus,
-  },
-  {
-    id: 'blitz-007',
-    region: 'NEEI',
-    startDate: '2026-12-01',
-    endDate: '2026-12-10',
-    location: 'District East',
-    forecastedAmount: 360_000,
-    focus: 'Battery Only' as BlitzFocus,
-  },
-  {
-    id: 'blitz-008',
-    region: 'Blue Raven',
-    startDate: '2026-12-08',
-    endDate: '2026-12-20',
-    location: 'Zone South',
-    forecastedAmount: 520_000,
-    focus: '3rd Party' as BlitzFocus,
-  },
-];
+export const MOCK_BLITZES: BlitzEntry[] = [];
 
 // ---------------------------------------------------------------------------
 // In-memory write buffer for blitzes (same pattern as spend ledger)
@@ -356,4 +276,32 @@ export function deleteFromBlitzBuffer(id: string): boolean {
 export function allBlitzes(): BlitzEntry[] {
   const seed = MOCK_BLITZES.filter(e => !deletedBlitzIds.has(e.id));
   return [...seed, ...blitzWriteBuffer];
+}
+
+// ---------------------------------------------------------------------------
+// Manual forecasts for the ForecastTable (Section B).
+// Keyed by `region + '|' + quarter`, e.g. "Movement|2026-Q4".
+// Empty by default -- Samuel inputs his own forecast numbers.
+// Values are booking counts (not USD).
+// ---------------------------------------------------------------------------
+
+export const MANUAL_FORECASTS: Map<string, number> = new Map();
+
+export function manualForecastKey(region: string, quarter: string): string {
+  return `${region}|${quarter}`;
+}
+
+export function getManualForecast(region: string, quarter: string): number | null {
+  const key = manualForecastKey(region, quarter);
+  const val = MANUAL_FORECASTS.get(key);
+  return val !== undefined ? val : null;
+}
+
+export function setManualForecast(region: string, quarter: string, forecast: number | null): void {
+  const key = manualForecastKey(region, quarter);
+  if (forecast === null) {
+    MANUAL_FORECASTS.delete(key);
+  } else {
+    MANUAL_FORECASTS.set(key, forecast);
+  }
 }

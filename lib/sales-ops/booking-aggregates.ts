@@ -16,6 +16,7 @@ import {
   FORECAST_REGIONS,
   isoWeekKey,
   mondayOfIsoWeek,
+  getManualForecast,
 } from './fake-bookings-data';
 
 // ---------------------------------------------------------------------------
@@ -463,9 +464,9 @@ export interface RegionForecastRow {
   region: string;
   quarter: string;
   actualBookings: number;
-  forecastBookings: number;
-  varianceCount: number;
-  variancePct: number;
+  forecastBookings: number | null;  // null = no manual forecast entered yet
+  varianceCount: number | null;     // null when forecast is null
+  variancePct: number | null;       // null when forecast is null
 }
 
 export interface ForecastTableData {
@@ -475,9 +476,9 @@ export interface ForecastTableData {
   rows: RegionForecastRow[];
   totals: {
     actualBookings: number;
-    forecastBookings: number;
-    varianceCount: number;
-    variancePct: number;
+    forecastBookings: number | null;
+    varianceCount: number | null;
+    variancePct: number | null;
   };
 }
 
@@ -520,33 +521,37 @@ export function buildForecastTable(quarter: string = '2026-Q4'): ForecastTableDa
     }
   }
 
-  // Sum weekly forecasts for each region across all weeks in this quarter
-  const weeks = weeksInQuarter(quarter);
-
   // Use FORECAST_REGIONS so all regions with a forecast line show up even if
   // actuals are zero (forecast region set is wider than bookings_fact region set).
   // Exclude 'Unassigned' from the region table per Samuel (it lives on the
   // financier table only).
+  // Forecast column reads from MANUAL_FORECASTS; null means not entered yet.
   const rows: RegionForecastRow[] = FORECAST_REGIONS
     .filter(region => region !== 'Unassigned')
     .map(region => {
-    const forecastBookings = MOCK_REGION_FORECASTS
-      .filter(f => f.region === region && weeks.includes(f.week))
-      .reduce((s, f) => s + f.forecast, 0);
+    const forecastBookings = getManualForecast(region, quarter); // null if not entered
     const actualBookings = actualByRegion.get(region) ?? 0;
-    const varianceCount = actualBookings - forecastBookings;
-    const variancePct = forecastBookings > 0 ? Math.round(varianceCount / forecastBookings * 1000) / 10 : 0;
+    const varianceCount = forecastBookings !== null ? actualBookings - forecastBookings : null;
+    const variancePct = (forecastBookings !== null && forecastBookings > 0)
+      ? Math.round((actualBookings - forecastBookings) / forecastBookings * 1000) / 10
+      : null;
     return { region, quarter, actualBookings, forecastBookings, varianceCount, variancePct };
   }).sort((a, b) => b.actualBookings - a.actualBookings);
 
   const totalActual = rows.reduce((s, r) => s + r.actualBookings, 0);
-  const totalForecast = rows.reduce((s, r) => s + r.forecastBookings, 0);
-  const totalVarianceCount = totalActual - totalForecast;
-  const totalVariancePct = totalForecast > 0 ? Math.round(totalVarianceCount / totalForecast * 1000) / 10 : 0;
+  // Total forecast: sum only regions that have a manual forecast entered
+  const rowsWithForecast = rows.filter(r => r.forecastBookings !== null);
+  const totalForecast = rowsWithForecast.length > 0
+    ? rowsWithForecast.reduce((s, r) => s + (r.forecastBookings as number), 0)
+    : null;
+  const totalVarianceCount = totalForecast !== null ? totalActual - totalForecast : null;
+  const totalVariancePct = (totalForecast !== null && totalForecast > 0)
+    ? Math.round((totalActual - totalForecast) / totalForecast * 1000) / 10
+    : null;
 
   // Human-readable label for the grain sub-header
   const displayQuarter = quarter.replace('-Q', ' Q');
-  const forecastGrain = `weekly (summed over ${displayQuarter})`;
+  const forecastGrain = `manual entry per region, ${displayQuarter}`;
 
   return {
     quarter,

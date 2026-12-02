@@ -15,6 +15,12 @@ export const dynamic = 'force-dynamic';
 
 const TODAY = '2026-11-26';
 const VALID_FOCUS: BlitzFocus[] = ['3rd Party', 'HVAC', 'Battery Only', 'Direct'];
+const VALID_STATES = new Set([
+  'AL','AK','AZ','AR','CA','CO','CT','DE','DC','FL','GA','HI','ID','IL','IN',
+  'IA','KS','KY','LA','ME','MD','MA','MI','MN','MS','MO','MT','NE','NV','NH',
+  'NJ','NM','NY','NC','ND','OH','OK','OR','PA','RI','SC','SD','TN','TX','UT',
+  'VT','VA','WA','WV','WI','WY',
+]);
 
 function authed(store: Awaited<ReturnType<typeof cookies>>): boolean {
   return store.get('sales_ops_auth')?.value === '1';
@@ -69,9 +75,9 @@ export async function POST(req: NextRequest) {
     region: String(raw.region),
     ...(raw.startDate != null ? { startDate: String(raw.startDate) } : {}),
     ...(raw.endDate != null ? { endDate: String(raw.endDate) } : {}),
-    ...(raw.location != null ? { location: String(raw.location) } : {}),
-    ...(raw.forecastedAmount != null ? { forecastedAmount: Number(raw.forecastedAmount) } : {}),
-    ...(raw.focus != null ? { focus: raw.focus as BlitzFocus } : {}),
+    ...(raw.state != null ? { state: raw.state === '' ? null : String(raw.state) } : {}),
+    ...(raw.forecastedBookings != null ? { forecastedBookings: Number(raw.forecastedBookings) } : {}),
+    ...(Array.isArray(raw.focus) ? { focus: raw.focus as BlitzFocus[] } : {}),
   };
 
   pushToBlitzBuffer(entry);
@@ -96,11 +102,26 @@ function validateBlitz(body: unknown): string[] {
   if (b.startDate && b.endDate && String(b.startDate) > String(b.endDate)) {
     errors.push('startDate must be on or before endDate');
   }
-  if (b.forecastedAmount != null && isNaN(Number(b.forecastedAmount))) {
-    errors.push('forecastedAmount must be a number when provided');
+  if (b.state != null && b.state !== '') {
+    if (typeof b.state !== 'string' || !VALID_STATES.has(b.state as string)) {
+      errors.push('state must be a valid 2-letter US state code (e.g. CA) or omitted');
+    }
   }
-  if (b.focus != null && !VALID_FOCUS.includes(b.focus as BlitzFocus)) {
-    errors.push(`focus must be one of: ${VALID_FOCUS.join(', ')}`);
+  if (b.forecastedBookings != null) {
+    const n = Number(b.forecastedBookings);
+    if (isNaN(n) || !Number.isInteger(n) || n < 0) {
+      errors.push('forecastedBookings must be a non-negative integer when provided');
+    }
+  }
+  if (b.focus != null) {
+    if (!Array.isArray(b.focus)) {
+      errors.push('focus must be an array of BlitzFocus values');
+    } else {
+      const invalid = (b.focus as unknown[]).filter(f => !VALID_FOCUS.includes(f as BlitzFocus));
+      if (invalid.length) {
+        errors.push(`focus contains invalid values: ${invalid.join(', ')}. Valid: ${VALID_FOCUS.join(', ')}`);
+      }
+    }
   }
   return errors;
 }

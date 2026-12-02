@@ -30,12 +30,6 @@ function blitzStatus(b: BlitzEntry): BlitzStatus {
   return 'active';
 }
 
-function fmt$(n: number): string {
-  if (n >= 1_000_000) return `$${(n / 1_000_000).toFixed(1)}M`;
-  if (n >= 1_000) return `$${Math.round(n / 1_000)}K`;
-  return `$${n}`;
-}
-
 function formatDate(iso: string): string {
   const d = new Date(iso + 'T00:00:00');
   return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
@@ -59,20 +53,30 @@ function BlitzRow({
     ? `${formatDate(blitz.startDate!)} \u2013 ${formatDate(blitz.endDate!)}`
     : MISSING;
 
+  const focusChips = blitz.focus && blitz.focus.length > 0
+    ? blitz.focus
+    : null;
+
   return (
     <tr>
       <td style={{ padding: '8px 12px', borderBottom: `1px solid ${BIGBOARD.line}`, color: BIGBOARD.ink, fontFamily: BIGBOARD.fontSans, fontSize: 14 }}>
         {blitz.region}
       </td>
-      <td style={{ padding: '8px 12px', borderBottom: `1px solid ${BIGBOARD.line}`, color: BIGBOARD.ink, fontFamily: BIGBOARD.fontSans, fontSize: 14 }}>
-        {blitz.location ?? MISSING}
+      <td style={{ padding: '8px 12px', borderBottom: `1px solid ${BIGBOARD.line}`, color: BIGBOARD.ink, fontFamily: BIGBOARD.fontMono, fontSize: 13 }}>
+        {blitz.state ?? MISSING}
       </td>
       <td style={{ padding: '8px 12px', borderBottom: `1px solid ${BIGBOARD.line}`, color: BIGBOARD.inkBody, fontFamily: BIGBOARD.fontMono, fontSize: 12, whiteSpace: 'nowrap' }}>
         {dateRange}
       </td>
       <td style={{ padding: '8px 12px', borderBottom: `1px solid ${BIGBOARD.line}` }}>
-        {blitz.focus
-          ? <BBChip variant={FOCUS_CHIP[blitz.focus] ?? 'mute'}>{blitz.focus}</BBChip>
+        {focusChips
+          ? (
+            <div style={{ display: 'flex', gap: 4, flexWrap: 'wrap' }}>
+              {focusChips.map(f => (
+                <BBChip key={f} variant={FOCUS_CHIP[f] ?? 'mute'}>{f}</BBChip>
+              ))}
+            </div>
+          )
           : <span style={{ color: BIGBOARD.inkMuted, fontSize: 13 }}>{MISSING}</span>
         }
       </td>
@@ -82,7 +86,7 @@ function BlitzRow({
         </BBChip>
       </td>
       <td style={{ padding: '8px 12px', borderBottom: `1px solid ${BIGBOARD.line}`, textAlign: 'right', fontFamily: BIGBOARD.fontMono, fontSize: 13, color: BIGBOARD.ink }}>
-        {blitz.forecastedAmount != null ? fmt$(blitz.forecastedAmount) : MISSING}
+        {blitz.forecastedBookings != null ? String(blitz.forecastedBookings) : MISSING}
       </td>
       <td style={{ padding: '8px 12px', borderBottom: `1px solid ${BIGBOARD.line}`, textAlign: 'right' }}>
         {canEdit && (
@@ -133,7 +137,7 @@ export default function BlitzPanel() {
 
   const activeCount = blitzes.filter(b => blitzStatus(b) === 'active').length;
   const upcomingCount = blitzes.filter(b => blitzStatus(b) === 'upcoming').length;
-  const totalForecasted = blitzes.reduce((s, b) => s + (b.forecastedAmount ?? 0), 0);
+  const totalForecasted = blitzes.reduce((s, b) => s + (b.forecastedBookings ?? 0), 0);
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
@@ -143,7 +147,7 @@ export default function BlitzPanel() {
           <BBStatTile label="Active" value={String(activeCount)} style={{ minWidth: 90 }} />
           <BBStatTile label="Upcoming" value={String(upcomingCount)} style={{ minWidth: 90 }} />
           {totalForecasted > 0 && (
-            <BBStatTile label="Total Forecasted" value={fmt$(totalForecasted)} style={{ minWidth: 140 }} />
+            <BBStatTile label="Total Forecasted Bookings" value={String(totalForecasted)} style={{ minWidth: 160 }} />
           )}
         </div>
         {canEdit && (
@@ -177,7 +181,7 @@ export default function BlitzPanel() {
           <table style={{ width: '100%', borderCollapse: 'collapse' }}>
             <thead>
               <tr style={{ background: BIGBOARD.surfaceSub }}>
-                {['Region', 'Location', 'Date Range', 'Focus', 'Status', 'Forecasted', ''].map((h, i) => (
+                {['Region', 'State', 'Date Range', 'Focus', 'Status', 'Forecasted Bookings', ''].map((h, i) => (
                   <th
                     key={i}
                     style={{

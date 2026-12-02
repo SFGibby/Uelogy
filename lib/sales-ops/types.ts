@@ -187,9 +187,9 @@ export type BlitzFocus = '3rd Party' | 'HVAC' | 'Battery Only' | 'Direct';
 export interface BlitzEntry {
   id: string;
   region: string;
-  startDate?: string;       // ISO YYYY-MM-DD
-  endDate?: string;         // ISO YYYY-MM-DD
-  location?: string;
-  forecastedAmount?: number; // USD
-  focus?: BlitzFocus;
+  startDate?: string;             // ISO YYYY-MM-DD
+  endDate?: string;               // ISO YYYY-MM-DD
+  state?: string | null;          // 2-letter US state code, e.g. "CA"
+  forecastedBookings?: number | null; // booking count target (not USD)
+  focus?: BlitzFocus[];           // multi-select; empty array = no focus set
 }
