@@ -70,15 +70,12 @@ export default async function BookingsPage({ searchParams }: BookingsPageProps) 
   const rawWindow = sp.window ?? 'week';
   const view: ComboWindow = VALID_WINDOWS.has(rawWindow) ? (rawWindow as ComboWindow) : 'week';
 
-  // Build combo chart data (uses today = 2026-11-26 by default)
-  const comboData = buildComboChart(view);
-  const viewLabel = WINDOW_LABELS[view];
-
-  // For the booking report and forecast table, derive the current quarter from today
+  // Build combo chart data and booking report — both honor the window
   const TODAY = new Date('2026-11-26');
+  const comboData = buildComboChart(view, TODAY);
+  const viewLabel = WINDOW_LABELS[view];
+  const bookingReport = buildBookingReport(view, TODAY);
   const currentQuarter = quarterOf(TODAY.toISOString().slice(0, 10));
-
-  const bookingReport = buildBookingReport(currentQuarter);
   const forecastData = buildForecastTable(currentQuarter);
 
   return (
@@ -90,7 +87,7 @@ export default async function BookingsPage({ searchParams }: BookingsPageProps) 
           <div>
             <SectionHeader
               label="Booking Report"
-              sub={`${currentQuarter.replace('-', ' ')}. All synthetic data. No real rep / customer / dealer names.`}
+              sub={`${viewLabel}. All synthetic data. No real rep / customer / dealer names.`}
             />
             <BookingReportCard
               data={bookingReport}

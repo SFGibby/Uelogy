@@ -128,8 +128,16 @@ function isoWeek(date: string): string {
   return mon.toISOString().slice(0, 10);
 }
 
-export function buildBookingReport(quarter: string = '2026-Q4'): BookingReportSummary {
-  const allEntries = MOCK_BOOKINGS.filter(b => b.quarter === quarter);
+export function buildBookingReport(
+  window: ComboWindow = 'week',
+  today: Date = new Date('2026-11-26'),
+): BookingReportSummary {
+  const range = windowRange(window, today);
+  const allEntries = MOCK_BOOKINGS.filter(b => b.date >= range.start && b.date <= range.end);
+  const quarter = (() => {
+    const [y, mo] = range.start.split('-').map(Number);
+    return `${y}-Q${Math.ceil(mo / 3)}`;
+  })();
   // Region-oriented aggregates exclude Unassigned (Solrite + stragglers).
   // Financier aggregate still includes them so Solrite / LightReach show full counts.
   const entries = allEntries.filter(b => b.region !== 'Unassigned');

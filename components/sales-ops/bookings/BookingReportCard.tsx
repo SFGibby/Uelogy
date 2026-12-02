@@ -44,6 +44,114 @@ interface BookingReportCardProps {
   comboChart: ReactNode;
 }
 
+// Compact breakdown: label + clickable count. Count is the drilldown trigger.
+function CompactBreakdown({
+  title,
+  rows,
+  totalLabel,
+}: {
+  title: string;
+  rows: Array<{ label: string; count: number; sub?: string; onClick: () => void }>;
+  totalLabel: number;
+}) {
+  return (
+    <div style={{
+      background: BIGBOARD.surface,
+      border: `1px solid ${BIGBOARD.line}`,
+      borderRadius: BIGBOARD.radiusCard,
+      padding: '10px 12px',
+    }}>
+      <div style={{
+        fontFamily: BIGBOARD.fontMono,
+        fontSize: 10,
+        letterSpacing: '0.14em',
+        textTransform: 'uppercase',
+        color: BIGBOARD.inkSubtle,
+        paddingBottom: 6,
+        borderBottom: `1px solid ${BIGBOARD.line}`,
+        marginBottom: 4,
+      }}>
+        {title}
+      </div>
+      <div>
+        {rows.map((r, i) => (
+          <div
+            key={`${r.label}-${i}`}
+            style={{
+              display: 'flex',
+              alignItems: 'baseline',
+              justifyContent: 'space-between',
+              gap: 10,
+              padding: '4px 0',
+              borderBottom: i === rows.length - 1 ? 'none' : `1px solid ${BIGBOARD.line}`,
+            }}
+          >
+            <div style={{ minWidth: 0, flex: 1 }}>
+              <div style={{
+                fontFamily: BIGBOARD.fontSans,
+                fontSize: 12,
+                color: BIGBOARD.ink,
+                whiteSpace: 'nowrap',
+                overflow: 'hidden',
+                textOverflow: 'ellipsis',
+              }}>
+                {r.label}
+              </div>
+              {r.sub && (
+                <div style={{
+                  fontFamily: BIGBOARD.fontMono,
+                  fontSize: 9,
+                  color: BIGBOARD.inkSubtle,
+                  marginTop: 1,
+                  letterSpacing: '0.02em',
+                  whiteSpace: 'nowrap',
+                  overflow: 'hidden',
+                  textOverflow: 'ellipsis',
+                }}>
+                  {r.sub}
+                </div>
+              )}
+            </div>
+            <button
+              type="button"
+              onClick={r.onClick}
+              style={{
+                background: 'transparent',
+                border: 'none',
+                padding: '2px 4px',
+                cursor: 'pointer',
+                fontFamily: BIGBOARD.fontMono,
+                fontSize: 12,
+                color: BIGBOARD.accent,
+                fontWeight: 600,
+                lineHeight: 1,
+              }}
+              title={`Drill into ${r.label}`}
+            >
+              {r.count}
+            </button>
+          </div>
+        ))}
+        <div style={{
+          display: 'flex',
+          justifyContent: 'space-between',
+          padding: '6px 0 0',
+          marginTop: 4,
+          borderTop: `1px solid ${BIGBOARD.lineHi}`,
+          fontFamily: BIGBOARD.fontMono,
+          fontSize: 11,
+          color: BIGBOARD.inkSubtle,
+          letterSpacing: '0.1em',
+          textTransform: 'uppercase',
+        }}>
+          <span>Total</span>
+          <span style={{ color: BIGBOARD.ink, fontWeight: 700 }}>{totalLabel}</span>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 export default function BookingReportCard({ data, comboChart }: BookingReportCardProps) {
   const directLane     = data.byLane.find(l => l.lane === 'Direct');
   const thirdPartyLane = data.byLane.find(l => l.lane === '3rd Party');
@@ -102,240 +210,30 @@ export default function BookingReportCard({ data, comboChart }: BookingReportCar
         />
       </div>
 
-      {/* Top row: state table / 3rd party / lane mix */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 16, flexWrap: 'wrap' }}>
-        <BBCard title="Direct by State" accentTop={BIGBOARD.lnDirect}>
-          <BBTable
-            compact
-            headers={[
-              { label: 'State', align: 'left' },
-              { label: 'Bookings', align: 'right', mono: true },
-            ]}
-            rows={[
-              ...data.byState.slice(0, 10).map(s => ({
-                cells: [
-                  <button
-                    key="s"
-                    type="button"
-                    onClick={() => openDrill({ kind: 'state', value: s.state })}
-                    style={{
-                      background: 'transparent',
-                      border: 'none',
-                      padding: 0,
-                      textAlign: 'left',
-                      cursor: 'pointer',
-                      font: 'inherit',
-                      color: BIGBOARD.accent,
-                      textDecoration: 'underline',
-                      textDecorationStyle: 'dotted',
-                      fontFamily: BIGBOARD.fontSans,
-                    }}
-                  >
-                    {s.state}
-                  </button>,
-                  <span key="c" style={{ fontFamily: BIGBOARD.fontMono }}>{s.count}</span>,
-                ],
-              })),
-              {
-                isTotal: true,
-                cells: [
-                  'Total',
-                  <span key="t" style={{ fontFamily: BIGBOARD.fontMono }}>{directLane?.count ?? 0}</span>,
-                ],
-              },
-            ]}
-          />
-        </BBCard>
+      {/* Compact tables row: Region | Financier | State */}
+      <div style={{ display: 'grid', gridTemplateColumns: '1.1fr 1.3fr 0.9fr', gap: 12, alignItems: 'start' }}>
+        <CompactBreakdown
+          title="Region"
+          rows={data.byRegion.map(r => ({ label: r.region, count: r.count, onClick: () => openDrill({ kind: 'region', value: r.region }) }))}
+          totalLabel={data.totalBookings}
+        />
 
-        <BBCard title="3rd Party by Partner" accentTop={BIGBOARD.lnSunder}>
-          <BBTable
-            compact
-            headers={[
-              { label: 'Partner', align: 'left' },
-              { label: 'Bookings', align: 'right', mono: true },
-            ]}
-            rows={[
-              ...data.byPartner.map(p => ({
-                cells: [
-                  <span key="n" style={{ fontFamily: BIGBOARD.fontSans, color: BIGBOARD.ink }}>{p.partner}</span>,
-                  <span key="c" style={{ fontFamily: BIGBOARD.fontMono }}>{p.count}</span>,
-                ],
-              })),
-              {
-                isTotal: true,
-                cells: [
-                  'Total',
-                  <span key="tc" style={{ fontFamily: BIGBOARD.fontMono }}>{thirdPartyLane?.count ?? 0}</span>,
-                ],
-              },
-            ]}
-          />
-        </BBCard>
+        <CompactBreakdown
+          title="Financier"
+          rows={data.byFinancier.map(f => ({
+            label: f.financier,
+            count: f.count,
+            sub: f.byState.map(s => `${s.state} ${s.count}`).join(' · '),
+            onClick: () => openDrill({ kind: 'financier', value: f.financier }),
+          }))}
+          totalLabel={data.byFinancier.reduce((s, f) => s + f.count, 0)}
+        />
 
-        <BBCard title="Direct vs 3rd Party">
-          <BBTable
-            compact
-            headers={[
-              { label: 'Lane', align: 'left' },
-              { label: 'Bookings', align: 'right', mono: true },
-              { label: 'Share', align: 'right' },
-            ]}
-            rows={[
-              ...data.byLane.map(l => ({
-                cells: [
-                  <button
-                    key="n"
-                    type="button"
-                    onClick={() => openDrill({ kind: 'lane', value: l.lane })}
-                    style={{
-                      background: 'transparent',
-                      border: 'none',
-                      padding: 0,
-                      textAlign: 'left',
-                      cursor: 'pointer',
-                      font: 'inherit',
-                      color: BIGBOARD.accent,
-                      display: 'flex',
-                      alignItems: 'center',
-                      gap: 6,
-                      textDecoration: 'underline',
-                      textDecorationStyle: 'dotted',
-                    }}
-                  >
-                    <span
-                      key="sw"
-                      style={{
-                        display: 'inline-block',
-                        width: 8,
-                        height: 8,
-                        borderRadius: 2,
-                        background: LANE_COLORS[l.lane] ?? BIGBOARD.inkBody,
-                        flexShrink: 0,
-                      }}
-                    />
-                    {l.lane}
-                  </button>,
-                  <span key="c" style={{ fontFamily: BIGBOARD.fontMono }}>{l.count}</span>,
-                  <BBChip key="chip" variant={LANE_CHIP[l.lane] ?? 'mute'}>{l.pct}%</BBChip>,
-                ],
-              })),
-              {
-                isTotal: true,
-                cells: [
-                  'Total',
-                  <span key="tc" style={{ fontFamily: BIGBOARD.fontMono }}>{data.totalBookings}</span>,
-                  '100%',
-                ],
-              },
-            ]}
-          />
-        </BBCard>
-      </div>
-
-      {/* Second row: region / financier (Product Mix removed) */}
-      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16 }}>
-        <BBCard title="Sales Region">
-          <BBTable
-            compact
-            headers={[
-              { label: 'Region', align: 'left' },
-              { label: 'Bookings', align: 'right', mono: true },
-            ]}
-            rows={[
-              ...data.byRegion.map(r => ({
-                cells: [
-                  <button
-                    key="r"
-                    type="button"
-                    onClick={() => openDrill({ kind: 'region', value: r.region })}
-                    style={{
-                      background: 'transparent',
-                      border: 'none',
-                      padding: 0,
-                      textAlign: 'left',
-                      cursor: 'pointer',
-                      color: BIGBOARD.accent,
-                      textDecoration: 'underline',
-                      textDecorationStyle: 'dotted',
-                      font: 'inherit',
-                    }}
-                  >
-                    {r.region}
-                  </button>,
-                  <span key="c" style={{ fontFamily: BIGBOARD.fontMono }}>{r.count}</span>,
-                ],
-              })),
-              {
-                isTotal: true,
-                cells: [
-                  'Total',
-                  <span key="tc" style={{ fontFamily: BIGBOARD.fontMono }}>{data.totalBookings}</span>,
-                ],
-              },
-            ]}
-          />
-        </BBCard>
-
-        <BBCard title="By Financier">
-          <BBTable
-            compact
-            headers={[
-              { label: 'Financier', align: 'left' },
-              { label: 'Count', align: 'right', mono: true },
-            ]}
-            rows={[
-              ...data.byFinancier.map(f => {
-                const stateStr = f.byState
-                  .map(s => `${s.state} ${s.count}`)
-                  .join(' · ');
-                return {
-                  cells: [
-                    <button
-                      key="f"
-                      type="button"
-                      onClick={() => openDrill({ kind: 'financier', value: f.financier })}
-                      style={{
-                        background: 'transparent',
-                        border: 'none',
-                        padding: 0,
-                        textAlign: 'left',
-                        cursor: 'pointer',
-                        color: 'inherit',
-                        font: 'inherit',
-                        width: '100%',
-                      }}
-                    >
-                      <div style={{ color: BIGBOARD.accent, textDecoration: 'underline', textDecorationStyle: 'dotted' }}>
-                        {f.financier}
-                      </div>
-                      {stateStr && (
-                        <div style={{
-                          fontFamily: BIGBOARD.fontMono,
-                          fontSize: 10,
-                          color: BIGBOARD.inkSubtle,
-                          marginTop: 2,
-                          letterSpacing: '0.02em',
-                        }}>
-                          {stateStr}
-                        </div>
-                      )}
-                    </button>,
-                    <span key="c" style={{ fontFamily: BIGBOARD.fontMono }}>{f.count}</span>,
-                  ],
-                };
-              }),
-              {
-                isTotal: true,
-                cells: [
-                  'Total',
-                  <span key="tc" style={{ fontFamily: BIGBOARD.fontMono }}>
-                    {data.byFinancier.reduce((s, f) => s + f.count, 0)}
-                  </span>,
-                ],
-              },
-            ]}
-          />
-        </BBCard>
+        <CompactBreakdown
+          title="State"
+          rows={data.byState.slice(0, 10).map(s => ({ label: s.state, count: s.count, onClick: () => openDrill({ kind: 'state', value: s.state }) }))}
+          totalLabel={data.byState.reduce((s, x) => s + x.count, 0)}
+        />
       </div>
 
       {/* Full-width combo chart (passed in from page) */}
