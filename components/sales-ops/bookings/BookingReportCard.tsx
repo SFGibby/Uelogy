@@ -180,7 +180,17 @@ export default function BookingReportCard({ data, comboChart, windowLabel = 'Thi
   const thirdPartyLane = data.byLane.find(l => l.lane === '3rd Party');
   const hvacLane       = data.byLane.find(l => l.lane === 'HVAC');
 
-  const isEmpty = data.totalBookings === 0;
+  const [includeSolrite, setIncludeSolrite] = useState(false);
+
+  const solriteCount = data.solriteCount ?? 0;
+  const effectiveTotal = includeSolrite ? data.totalBookings + solriteCount : data.totalBookings;
+  const pct = (n: number) => effectiveTotal > 0 ? Math.round((n / effectiveTotal) * 100) : 0;
+  const directPct     = pct(directLane?.count ?? 0);
+  const thirdPartyPct = pct(thirdPartyLane?.count ?? 0);
+  const hvacPct       = pct(hvacLane?.count ?? 0);
+  const solritePct    = pct(solriteCount);
+
+  const isEmpty = effectiveTotal === 0;
 
   const [drill, setDrill] = useState<DrillFilter | null>(null);
 
@@ -223,31 +233,82 @@ export default function BookingReportCard({ data, comboChart, windowLabel = 'Thi
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
 
+      {/* Solrite toggle sits above the KPI row */}
+      {solriteCount > 0 && (
+        <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
+          <span
+            onClick={() => setIncludeSolrite(v => !v)}
+            style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: 6,
+              cursor: 'pointer',
+              userSelect: 'none',
+              fontFamily: BIGBOARD.fontSans,
+              fontSize: 12,
+              color: BIGBOARD.inkBody,
+            }}
+            title="Adds Solrite to Total Bookings and shows a Solrite tile with share. Does not affect breakdowns."
+          >
+            <span style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              width: 30,
+              height: 16,
+              borderRadius: 8,
+              background: includeSolrite ? BIGBOARD.accent : BIGBOARD.line,
+              padding: '0 2px',
+              transition: 'background 0.15s',
+              flexShrink: 0,
+            }}>
+              <span style={{
+                width: 12,
+                height: 12,
+                borderRadius: '50%',
+                background: '#fff',
+                transform: includeSolrite ? 'translateX(14px)' : 'translateX(0px)',
+                transition: 'transform 0.15s',
+                boxShadow: '0 1px 2px rgba(0,0,0,0.18)',
+              }} />
+            </span>
+            Include Solrite
+          </span>
+        </div>
+      )}
+
       {/* KPI stat tile row -- count only, no revenue */}
       <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
         <BBStatTile
           label="Total Bookings"
-          value={String(data.totalBookings)}
+          value={String(effectiveTotal)}
           style={{ flex: '1 1 140px' }}
         />
         <BBStatTile
           label="Direct"
           value={String(directLane?.count ?? 0)}
-          delta={!isEmpty ? <BBChip variant="acc">{directLane?.pct ?? 0}% share</BBChip> : undefined}
+          delta={!isEmpty ? <BBChip variant="acc">{directPct}% share</BBChip> : undefined}
           style={{ flex: '1 1 120px' }}
         />
         <BBStatTile
           label="3rd Party"
           value={String(thirdPartyLane?.count ?? 0)}
-          delta={!isEmpty ? <BBChip variant="good">{thirdPartyLane?.pct ?? 0}% share</BBChip> : undefined}
+          delta={!isEmpty ? <BBChip variant="good">{thirdPartyPct}% share</BBChip> : undefined}
           style={{ flex: '1 1 120px' }}
         />
         <BBStatTile
           label="HVAC"
           value={String(hvacLane?.count ?? 0)}
-          delta={!isEmpty ? <BBChip variant="mute">{hvacLane?.pct ?? 0}% share</BBChip> : undefined}
+          delta={!isEmpty ? <BBChip variant="mute">{hvacPct}% share</BBChip> : undefined}
           style={{ flex: '1 1 120px' }}
         />
+        {includeSolrite && (
+          <BBStatTile
+            label="Solrite"
+            value={String(solriteCount)}
+            delta={!isEmpty ? <BBChip variant="warn">{solritePct}% share</BBChip> : undefined}
+            style={{ flex: '1 1 120px' }}
+          />
+        )}
       </div>
 
       {/* Breakdown cards -- hidden when no bookings for the window */}

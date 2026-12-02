@@ -149,7 +149,8 @@ export function windowKey(
 
 export interface BookingReportSummary {
   quarter: string;
-  totalBookings: number;
+  totalBookings: number;         // region-attributed, excludes Solrite
+  solriteCount: number;          // Solrite bookings in the window (opt-in on KPI tiles)
   totalContractValue: number;
   byLane: Array<{ lane: BookingLane; count: number; value: number; pct: number }>;
   byRegion: Array<{ region: string; count: number; value: number }>;
@@ -187,6 +188,8 @@ export function buildBookingReport(
   const entries = allEntries.filter(b => b.region !== 'Unassigned');
   const totalBookings = entries.length;
   const totalContractValue = entries.reduce((s, b) => s + b.contractValueUsd, 0);
+  // Count Solrite rows in the window (region=Unassigned + financier=Solrite).
+  const solriteCount = allEntries.filter(b => b.financier === 'Solrite').length;
 
   // By lane (region-attributed only)
   const laneMap = new Map<BookingLane, { count: number; value: number }>();
@@ -303,6 +306,7 @@ export function buildBookingReport(
   return {
     quarter,
     totalBookings,
+    solriteCount,
     totalContractValue,
     byLane,
     byRegion,
