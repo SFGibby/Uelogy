@@ -11,7 +11,7 @@ import { useRef, useState, useEffect, useCallback } from 'react';
 import type { ForecastTableData, RegionForecastRow } from '../../../lib/sales-ops/booking-aggregates';
 import { useRole } from '../../../lib/sales-ops/auth';
 import { BIGBOARD } from '../../../lib/sales-ops/reporting-design';
-import { BBCard, BBBulletBar, BBDeltaBadge } from '../reporting/primitives';
+import { BBCard, BBBulletBar, BBDeltaBadge, BBButton } from '../reporting/primitives';
 
 const TH: React.CSSProperties = {
   textAlign: 'right',
@@ -213,6 +213,8 @@ export default function ForecastTable({ data, onForecastUpdate }: ForecastTableP
   const role = useRole();
   const canEdit = role === 'salesops';
 
+  const [editMode, setEditMode] = useState(false);
+
   // Local optimistic state: overlay of manual forecast values by region
   const [localForecasts, setLocalForecasts] = useState<Map<string, number | null>>(new Map());
 
@@ -231,7 +233,7 @@ export default function ForecastTable({ data, onForecastUpdate }: ForecastTableP
   }, [onForecastUpdate]);
 
   // Merge local optimistic overrides into rows
-  const rows = data.rows.map(row => {
+  const mergedRows = data.rows.map(row => {
     if (!localForecasts.has(row.region)) return row;
     const forecastBookings = localForecasts.get(row.region) ?? null;
     const varianceCount = forecastBookings !== null ? row.actualBookings - forecastBookings : null;
@@ -240,6 +242,12 @@ export default function ForecastTable({ data, onForecastUpdate }: ForecastTableP
       : null;
     return { ...row, forecastBookings, varianceCount, variancePct };
   });
+
+  // Display mode: show only regions with a forecast OR actual bookings.
+  // Edit mode: show all regions so Samuel can fill them in.
+  const rows = editMode
+    ? mergedRows
+    : mergedRows.filter(r => r.forecastBookings !== null || r.actualBookings > 0);
 
   // Recompute totals from merged rows
   const totalActual = rows.reduce((s, r) => s + r.actualBookings, 0);
@@ -253,31 +261,49 @@ export default function ForecastTable({ data, onForecastUpdate }: ForecastTableP
     : null;
 
   return (
-    <BBCard title="Bookings vs Forecast by Region" noPad>
-      {/* Forecast grain sub-header */}
+    <BBCard title="Bookings and Forecast by Region" noPad>
+      {/* Header strip: grain + edit toggle */}
       <div
         style={{
-          padding: '8px 16px 4px',
-          fontFamily: BIGBOARD.fontMono,
-          fontSize: 11,
-          color: BIGBOARD.inkBody,
-          opacity: 0.75,
-          letterSpacing: '0.03em',
+          padding: '8px 16px 6px',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          gap: 12,
+          borderBottom: `1px solid ${BIGBOARD.line}`,
         }}
       >
-        Forecast grain: {data.forecastGrain}
+        <div
+          style={{
+            fontFamily: BIGBOARD.fontMono,
+            fontSize: 11,
+            color: BIGBOARD.inkBody,
+            opacity: 0.75,
+            letterSpacing: '0.03em',
+          }}
+        >
+          Forecast grain: {data.forecastGrain}
+          {editMode && (
+            <span style={{ marginLeft: 8, fontFamily: BIGBOARD.fontSans, fontSize: 11, color: BIGBOARD.accentAlt }}>
+              Editing: all regions visible. Fill in forecasts and press Save.
+            </span>
+          )}
+        </div>
         {canEdit && (
-          <span style={{ marginLeft: 8, fontFamily: BIGBOARD.fontSans, fontSize: 11, color: BIGBOARD.accentAlt, opacity: 0.9 }}>
-            Click a forecast cell to edit
-          </span>
+          <BBButton
+            variant={editMode ? 'primary' : 'ghost'}
+            onClick={() => setEditMode(m => !m)}
+          >
+            {editMode ? 'Save' : 'Edit'}
+          </BBButton>
         )}
       </div>
       <table style={{ width: '100%', borderCollapse: 'collapse' }}>
         <thead>
           <tr>
             <th style={{ ...TH, textAlign: 'left' }}>Region</th>
-            <th style={TH}>Actual Bookings</th>
-            <th style={{ ...TH, color: BIGBOARD.inkBody, opacity: 0.8 }}>Forecast Bookings</th>
+            <th style={TH}>Bookings</th>
+            <th style={{ ...TH, color: BIGBOARD.inkBody, opacity: 0.8 }}>Forecast</th>
             <th style={TH}>Variance</th>
             <th style={TH}>Var %</th>
             <th style={{ ...TH, width: 110 }}></th>
