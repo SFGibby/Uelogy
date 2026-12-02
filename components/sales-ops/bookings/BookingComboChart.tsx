@@ -18,19 +18,10 @@
 //   Each rect has onMouseEnter/Leave. Hovered segment opacity = 1 with white stroke.
 //   Non-hovered segments dim to 0.65. Tooltip floats near cursor.
 //
-// Enhancement 2: Solrite toggle.
-//   Off by default. When on, adds Solrite count on top of each bar (violet segment)
-//   and updates the actual line and effective totals for the chart only.
-//   Does not affect KPI tiles, region/financier tables, or ForecastTable.
-
 import { useState, useRef, useCallback, useEffect } from 'react';
 import type { ComboChartBucket } from '../../../lib/sales-ops/booking-aggregates';
 import { BIGBOARD } from '../../../lib/sales-ops/reporting-design';
 import { BBCard } from '../reporting/primitives';
-
-// Solrite violet -- distinct from Direct (#0B2E59), 3rd Party (#00897B),
-// HVAC (#6D7F99), Battery Only (#B45309). Tune here if needed.
-const SOLRITE_COLOR = '#6b46c1';
 
 const LANE_COLORS = {
   direct:      BIGBOARD.lnDirect,     // '#0B2E59'
@@ -48,8 +39,7 @@ const LANE_LABELS: Record<LaneKey, string> = {
 };
 const LANE_ORDER: LaneKey[] = ['direct', 'thirdParty', 'hvac', 'batteryOnly'];
 
-// All segment keys including the optional Solrite segment
-type SegKey = LaneKey | 'solrite';
+type SegKey = LaneKey;
 
 interface HoverState {
   bucketIdx: number;
@@ -93,7 +83,6 @@ function todayLocal(): string {
 
 export default function BookingComboChart({ data, viewLabel, regionGoals, availableRegions, onSegmentClick }: BookingComboChartProps) {
   const [hover, setHover] = useState<HoverState | null>(null);
-  const [includeSolrite, setIncludeSolrite] = useState(false);
   // null = all regions; Set = filtered subset
   const [selectedRegions, setSelectedRegions] = useState<Set<string> | null>(null);
   const containerRef = useRef<HTMLDivElement>(null);
@@ -141,11 +130,7 @@ export default function BookingComboChart({ data, viewLabel, regionGoals, availa
     return sum;
   };
 
-  // Effective actual per bucket: add solrite when toggle is on (only in all-region mode)
-  const effectiveActual = (b: ComboChartBucket) => {
-    const base = regionActual(b);
-    return (includeSolrite && selectedRegions === null) ? base + b.solrite : base;
-  };
+  const effectiveActual = (b: ComboChartBucket) => regionActual(b);
 
   // Goal per bucket when region filter is active: sum per-region daily goals.
   // When all regions: use the existing bucket.goal (computed server-side from forecast total).
@@ -279,32 +264,6 @@ export default function BookingComboChart({ data, viewLabel, regionGoals, availa
       baseY -= segH;
     }
 
-    // Solrite segment on top (only when toggle is on and no region filter)
-    if (includeSolrite && d.solrite > 0) {
-      const count = d.solrite;
-      const segH = (count / yMax) * chartH;
-      const isHovered = hover?.bucketIdx === i && hover?.segKey === 'solrite';
-      const anyHovered = hover !== null;
-      const opacity = anyHovered ? (isHovered ? 1 : 0.65) : 0.78;
-      segs.push(
-        <rect
-          key="solrite"
-          x={X(i) - barW / 2}
-          y={baseY - segH}
-          width={barW}
-          height={segH}
-          fill={SOLRITE_COLOR}
-          opacity={opacity}
-          stroke={isHovered ? '#ffffff' : 'none'}
-          strokeWidth={isHovered ? 1 : 0}
-          style={{ cursor: onSegmentClick ? 'pointer' : 'default' }}
-          onMouseEnter={e => handleSegEnter(e, i, 'solrite', 'Solrite', count, d.label)}
-          onMouseLeave={handleSegLeave}
-          onClick={() => onSegmentClick?.(d.startDate, d.endDate, 'solrite')}
-        />
-      );
-    }
-
     return segs;
   }
 
@@ -382,7 +341,7 @@ export default function BookingComboChart({ data, viewLabel, regionGoals, availa
               const cumGoalRounded = Math.round(capturedCumGoal * 10) / 10;
               setHover({
                 bucketIdx: i,
-                segKey: 'solrite', // reused for label rendering, overridden by label/count below
+                segKey: 'direct', // placeholder; tooltip uses label/bucketLabel directly
                 label: `Cumulative by ${d.label}`,
                 count: capturedCumActual,
                 bucketLabel: `Goal to date: ${cumGoalRounded} -- Actual: ${capturedCumActual}`,
@@ -412,10 +371,8 @@ export default function BookingComboChart({ data, viewLabel, regionGoals, availa
   ].join(' ');
 
   // Legend rows: when region filter active, show selected regions with palette colors.
-  // When all-regions, show lane split + optional solrite.
-  const legendLanes = includeSolrite
-    ? [...LANE_ORDER, 'solrite' as const]
-    : [...LANE_ORDER];
+  // When all-regions, show lane split only.
+  const legendLanes = [...LANE_ORDER];
 
   return (
     <BBCard
@@ -445,45 +402,8 @@ export default function BookingComboChart({ data, viewLabel, regionGoals, availa
         </span>
       }
       titleRight={
-        <span style={{ display: 'inline-flex', alignItems: 'center', gap: 10 }}>
-          <span style={{ fontFamily: BIGBOARD.fontSans, fontSize: 12, color: BIGBOARD.inkBody }}>
-            {viewLabel}. Bars = by type. Lines = actual vs goal.
-          </span>
-          {/* Solrite toggle */}
-          <span
-            title="Adds Solrite bookings to the bars for an at-a-glance check. Does not affect region tables or breakdowns."
-            style={{ display: 'inline-flex', alignItems: 'center', gap: 5, cursor: 'pointer', userSelect: 'none' }}
-            onClick={() => setIncludeSolrite(v => !v)}
-          >
-            <span
-              style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                width: 30,
-                height: 16,
-                borderRadius: 8,
-                background: includeSolrite ? BIGBOARD.accent : BIGBOARD.line,
-                padding: '0 2px',
-                transition: 'background 0.15s',
-                flexShrink: 0,
-              }}
-            >
-              <span
-                style={{
-                  width: 12,
-                  height: 12,
-                  borderRadius: '50%',
-                  background: '#fff',
-                  transform: includeSolrite ? 'translateX(14px)' : 'translateX(0px)',
-                  transition: 'transform 0.15s',
-                  boxShadow: '0 1px 2px rgba(0,0,0,0.18)',
-                }}
-              />
-            </span>
-            <span style={{ fontFamily: BIGBOARD.fontSans, fontSize: 11, color: BIGBOARD.inkBody }}>
-              Include Solrite
-            </span>
-          </span>
+        <span style={{ fontFamily: BIGBOARD.fontSans, fontSize: 12, color: BIGBOARD.inkBody }}>
+          {viewLabel}. Bars = by type. Lines = actual vs goal.
         </span>
       }
     >
@@ -690,18 +610,14 @@ export default function BookingComboChart({ data, viewLabel, regionGoals, availa
               );
             })
           ) : (
-            legendLanes.map((key, li) => {
-              const color = key === 'solrite' ? SOLRITE_COLOR : LANE_COLORS[key as LaneKey];
-              const label = key === 'solrite' ? 'Solrite' : LANE_LABELS[key as LaneKey];
-              return (
-                <g key={key} transform={`translate(${W - PAD.right + 12}, ${PAD.top + 48 + li * 20})`}>
-                  <rect width={10} height={10} fill={color} opacity={hasAnyActual ? 0.78 : 0.25} rx={2} />
-                  <text x={14} y={9} fill={BIGBOARD.inkBody} fontSize={12} fontFamily={BIGBOARD.fontSans} opacity={hasAnyActual ? 1 : 0.3}>
-                    {label}
-                  </text>
-                </g>
-              );
-            })
+            legendLanes.map((key, li) => (
+              <g key={key} transform={`translate(${W - PAD.right + 12}, ${PAD.top + 48 + li * 20})`}>
+                <rect width={10} height={10} fill={LANE_COLORS[key]} opacity={hasAnyActual ? 0.78 : 0.25} rx={2} />
+                <text x={14} y={9} fill={BIGBOARD.inkBody} fontSize={12} fontFamily={BIGBOARD.fontSans} opacity={hasAnyActual ? 1 : 0.3}>
+                  {LANE_LABELS[key]}
+                </text>
+              </g>
+            ))
           )}
         </svg>
 
