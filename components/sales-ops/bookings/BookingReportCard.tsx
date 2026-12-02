@@ -114,7 +114,25 @@ export default function BookingReportCard({ data, comboChart }: BookingReportCar
             rows={[
               ...data.byState.slice(0, 10).map(s => ({
                 cells: [
-                  <span key="s" style={{ fontFamily: BIGBOARD.fontSans, color: BIGBOARD.ink }}>{s.state}</span>,
+                  <button
+                    key="s"
+                    type="button"
+                    onClick={() => openDrill({ kind: 'state', value: s.state })}
+                    style={{
+                      background: 'transparent',
+                      border: 'none',
+                      padding: 0,
+                      textAlign: 'left',
+                      cursor: 'pointer',
+                      font: 'inherit',
+                      color: BIGBOARD.accent,
+                      textDecoration: 'underline',
+                      textDecorationStyle: 'dotted',
+                      fontFamily: BIGBOARD.fontSans,
+                    }}
+                  >
+                    {s.state}
+                  </button>,
                   <span key="c" style={{ fontFamily: BIGBOARD.fontMono }}>{s.count}</span>,
                 ],
               })),
@@ -165,7 +183,25 @@ export default function BookingReportCard({ data, comboChart }: BookingReportCar
             rows={[
               ...data.byLane.map(l => ({
                 cells: [
-                  <span key="n" style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+                  <button
+                    key="n"
+                    type="button"
+                    onClick={() => openDrill({ kind: 'lane', value: l.lane })}
+                    style={{
+                      background: 'transparent',
+                      border: 'none',
+                      padding: 0,
+                      textAlign: 'left',
+                      cursor: 'pointer',
+                      font: 'inherit',
+                      color: BIGBOARD.accent,
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: 6,
+                      textDecoration: 'underline',
+                      textDecorationStyle: 'dotted',
+                    }}
+                  >
                     <span
                       key="sw"
                       style={{
@@ -178,7 +214,7 @@ export default function BookingReportCard({ data, comboChart }: BookingReportCar
                       }}
                     />
                     {l.lane}
-                  </span>,
+                  </button>,
                   <span key="c" style={{ fontFamily: BIGBOARD.fontMono }}>{l.count}</span>,
                   <BBChip key="chip" variant={LANE_CHIP[l.lane] ?? 'mute'}>{l.pct}%</BBChip>,
                 ],
