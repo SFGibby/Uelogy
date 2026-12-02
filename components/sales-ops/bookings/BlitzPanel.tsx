@@ -13,7 +13,7 @@ import { BIGBOARD } from '../../../lib/sales-ops/reporting-design';
 import { BBCard, BBChip, BBButton, BBStatTile } from '../reporting/primitives';
 import type { BigBoardChipVariant } from '../../../lib/sales-ops/reporting-design';
 
-const TODAY = '2026-11-26';
+const TODAY = new Date().toISOString().slice(0, 10);
 
 // Map blitz focus to chip variant
 const FOCUS_CHIP: Record<BlitzFocus, BigBoardChipVariant> = {
@@ -23,9 +23,10 @@ const FOCUS_CHIP: Record<BlitzFocus, BigBoardChipVariant> = {
   '3rd Party':    'good',
 };
 
-type BlitzStatus = 'active' | 'upcoming';
+type BlitzStatus = 'active' | 'upcoming' | 'past';
 
 function blitzStatus(b: BlitzEntry): BlitzStatus {
+  if (b.endDate && b.endDate < TODAY) return 'past';
   if (!b.startDate || b.startDate > TODAY) return 'upcoming';
   return 'active';
 }
@@ -81,8 +82,8 @@ function BlitzRow({
         }
       </td>
       <td style={{ padding: '8px 12px', borderBottom: `1px solid ${BIGBOARD.line}` }}>
-        <BBChip variant={status === 'active' ? 'good' : 'mute'}>
-          {status === 'active' ? 'ACTIVE' : 'UPCOMING'}
+        <BBChip variant={status === 'active' ? 'good' : status === 'past' ? 'mute' : 'acc'}>
+          {status.toUpperCase()}
         </BBChip>
       </td>
       <td style={{ padding: '8px 12px', borderBottom: `1px solid ${BIGBOARD.line}`, textAlign: 'right', fontFamily: BIGBOARD.fontMono, fontSize: 13, color: BIGBOARD.ink }}>
@@ -107,6 +108,7 @@ export default function BlitzPanel() {
   const [loading, setLoading] = useState(true);
   const [drawerMode, setDrawerMode] = useState<'create' | 'edit' | null>(null);
   const [editingBlitz, setEditingBlitz] = useState<BlitzEntry | undefined>(undefined);
+  const [showPast, setShowPast] = useState(false);
 
   const fetchBlitzes = useCallback(async () => {
     setLoading(true);
@@ -128,8 +130,11 @@ export default function BlitzPanel() {
   function closeDrawer() { setDrawerMode(null); setEditingBlitz(undefined); }
   function onSaved() { closeDrawer(); fetchBlitzes(); }
 
-  // Flat list sorted by startDate ascending (no startDate sorts to end)
-  const sorted = [...blitzes].sort((a, b) => {
+  // Filter past out unless toggled on; then sort by startDate ascending (no date → end)
+  const visible = showPast
+    ? blitzes
+    : blitzes.filter(b => blitzStatus(b) !== 'past');
+  const sorted = [...visible].sort((a, b) => {
     const aDate = a.startDate ?? '9999-12-31';
     const bDate = b.startDate ?? '9999-12-31';
     return aDate.localeCompare(bDate);
@@ -137,7 +142,8 @@ export default function BlitzPanel() {
 
   const activeCount = blitzes.filter(b => blitzStatus(b) === 'active').length;
   const upcomingCount = blitzes.filter(b => blitzStatus(b) === 'upcoming').length;
-  const totalForecasted = blitzes.reduce((s, b) => s + (b.forecastedBookings ?? 0), 0);
+  const pastCount = blitzes.filter(b => blitzStatus(b) === 'past').length;
+  const totalForecasted = sorted.reduce((s, b) => s + (b.forecastedBookings ?? 0), 0);
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
@@ -152,14 +158,36 @@ export default function BlitzPanel() {
             </>
           )}
           {totalForecasted > 0 && (
-            <BBStatTile label="Total Forecasted Bookings" value={String(totalForecasted)} style={{ minWidth: 160 }} />
+            <BBStatTile label="Forecast Total" value={String(totalForecasted)} style={{ minWidth: 120 }} />
           )}
         </div>
-        {canEdit && (
-          <BBButton variant="primary" onClick={openAdd}>
-            + Add Blitz
-          </BBButton>
-        )}
+        <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+          {pastCount > 0 && (
+            <label style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: 6,
+              fontFamily: BIGBOARD.fontSans,
+              fontSize: 12,
+              color: BIGBOARD.inkBody,
+              cursor: 'pointer',
+              userSelect: 'none',
+            }}>
+              <input
+                type="checkbox"
+                checked={showPast}
+                onChange={e => setShowPast(e.target.checked)}
+                style={{ cursor: 'pointer' }}
+              />
+              Show past ({pastCount})
+            </label>
+          )}
+          {canEdit && (
+            <BBButton variant="primary" onClick={openAdd}>
+              + Add Blitz
+            </BBButton>
+          )}
+        </div>
       </div>
 
       {loading && (
@@ -186,7 +214,7 @@ export default function BlitzPanel() {
           <table style={{ width: '100%', borderCollapse: 'collapse' }}>
             <thead>
               <tr style={{ background: BIGBOARD.surfaceSub }}>
-                {['Region', 'State', 'Date Range', 'Focus', 'Status', 'Forecasted Bookings', ''].map((h, i) => (
+                {['Region', 'State', 'Date Range', 'Focus', 'Status', 'Forecast', ''].map((h, i) => (
                   <th
                     key={i}
                     style={{
