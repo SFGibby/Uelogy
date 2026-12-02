@@ -281,8 +281,9 @@ export function BBTabStrip({ tabs, activeId, onSelect, style }: BBTabStripProps)
             style={{
               border: 'none',
               borderLeft: i > 0 ? `1px solid ${BIGBOARD.lineHi}` : 'none',
-              background: active ? BIGBOARD.accent : BIGBOARD.surface,
-              color: active ? '#fff' : BIGBOARD.inkBody,
+              background: BIGBOARD.surface,
+              color: active ? BIGBOARD.accent : BIGBOARD.inkBody,
+              boxShadow: active ? `inset 0 -3px 0 ${BIGBOARD.accent}` : 'none',
               fontFamily: BIGBOARD.fontSans,
               fontSize: 14,
               fontWeight: active ? 700 : 400,
@@ -330,8 +331,9 @@ export function BBLinkTabStrip({ tabs, activeId, style }: BBLinkTabStripProps) {
             style={{
               display: 'block',
               borderLeft: i > 0 ? `1px solid ${BIGBOARD.lineHi}` : 'none',
-              background: active ? BIGBOARD.accent : BIGBOARD.surface,
-              color: active ? '#fff' : BIGBOARD.inkBody,
+              background: BIGBOARD.surface,
+              color: active ? BIGBOARD.accent : BIGBOARD.inkBody,
+              boxShadow: active ? `inset 0 -3px 0 ${BIGBOARD.accent}` : 'none',
               fontFamily: BIGBOARD.fontSans,
               fontSize: 14,
               fontWeight: active ? 700 : 400,
