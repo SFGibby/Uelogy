@@ -326,12 +326,13 @@ export interface ComboChartBucket {
   label: string;       // "Mon", "Tue" / "W1" / "W1" (week number)
   startDate: string;   // YYYY-MM-DD
   endDate: string;     // YYYY-MM-DD
-  actual: number;      // booking count
+  actual: number;      // booking count (region-attributed only, Unassigned excluded)
   goal: number;        // pro-rated booking count goal
   direct: number;
   thirdParty: number;
   hvac: number;
   batteryOnly: number;
+  solrite: number;     // Solrite-only count (financier === 'Solrite', Unassigned region)
 }
 
 // Get Monday-based week number within a month (1-indexed)
@@ -351,7 +352,7 @@ function weekBuckets(weekStart: Date): ComboChartBucket[] {
     const d = new Date(weekStart);
     d.setDate(d.getDate() + i);
     const ds = isoDateStr(d);
-    return { label, startDate: ds, endDate: ds, actual: 0, goal: 0, direct: 0, thirdParty: 0, hvac: 0, batteryOnly: 0 };
+    return { label, startDate: ds, endDate: ds, actual: 0, goal: 0, direct: 0, thirdParty: 0, hvac: 0, batteryOnly: 0, solrite: 0 };
   });
 }
 
@@ -384,6 +385,7 @@ function monthBuckets(year: number, month: number): ComboChartBucket[] {
       thirdParty: 0,
       hvac: 0,
       batteryOnly: 0,
+      solrite: 0,
     });
     cur = new Date(cur);
     cur.setDate(cur.getDate() + 7);
@@ -416,6 +418,7 @@ function quarterBuckets(year: number, q: number): ComboChartBucket[] {
       thirdParty: 0,
       hvac: 0,
       batteryOnly: 0,
+      solrite: 0,
     });
     cur = new Date(cur);
     cur.setDate(cur.getDate() + 7);
@@ -480,11 +483,20 @@ export function buildComboChart(
   // Fill actuals from MOCK_BOOKINGS.
   // Exclude Unassigned region: Solrite + unmatched reps don't count on the
   // Big Board region-attributed chart; they live on the financier table only.
+  // Separately tally Solrite rows so the opt-in toggle can surface them.
   for (const b of MOCK_BOOKINGS) {
-    if (b.region === 'Unassigned') continue;
     if (b.date < range.start || b.date > range.end) continue;
     const bucket = buckets.find(bk => b.date >= bk.startDate && b.date <= bk.endDate);
     if (!bucket) continue;
+
+    if (b.region === 'Unassigned' && b.financier === 'Solrite') {
+      // Solrite-only count: not part of `actual` unless toggle is on (handled in chart)
+      bucket.solrite++;
+      continue;
+    }
+
+    if (b.region === 'Unassigned') continue; // non-Solrite unassigned: skip entirely
+
     bucket.actual++;
     // Use is_battery_only flag directly rather than product_mix string compare
     if (b.is_battery_only) bucket.batteryOnly++;
