@@ -199,33 +199,87 @@ function generateBookings(): BookingEntry[] {
 export const MOCK_BOOKINGS: BookingEntry[] = generateBookings();
 
 // ---------------------------------------------------------------------------
-// Per-region, per-quarter forecasts
+// ISO week helpers for forecast generation
+// ---------------------------------------------------------------------------
+
+// Returns ISO week key "YYYY-Www" for a given Date (Monday-anchored weeks,
+// following ISO 8601 where W01 is the week containing the first Thursday).
+function isoWeekKey(date: Date): string {
+  // Clone and move to nearest Thursday (ISO week year defined by its Thursday)
+  const d = new Date(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()));
+  const dow = d.getUTCDay(); // 0 = Sunday
+  const thursdayOffset = 4 - (dow === 0 ? 7 : dow); // days to Thursday of this week
+  d.setUTCDate(d.getUTCDate() + thursdayOffset);
+  const year = d.getUTCFullYear();
+  // Week number: days from Jan 4 of that year (Jan 4 is always in W01)
+  const jan4 = new Date(Date.UTC(year, 0, 4));
+  const startOfW01 = new Date(jan4);
+  startOfW01.setUTCDate(jan4.getUTCDate() - ((jan4.getUTCDay() + 6) % 7)); // back to Monday
+  const weekNum = Math.round((d.getTime() - startOfW01.getTime()) / (7 * 86400000)) + 1;
+  return `${year}-W${String(weekNum).padStart(2, '0')}`;
+}
+
+// Returns the Monday Date for a given ISO week key "YYYY-Www"
+function mondayOfIsoWeek(weekKey: string): Date {
+  const [yearStr, wPart] = weekKey.split('-W');
+  const year = Number(yearStr);
+  const week = Number(wPart);
+  // Jan 4 is always in W01; find its Monday
+  const jan4 = new Date(Date.UTC(year, 0, 4));
+  const startOfW01 = new Date(jan4);
+  startOfW01.setUTCDate(jan4.getUTCDate() - ((jan4.getUTCDay() + 6) % 7));
+  const mon = new Date(startOfW01);
+  mon.setUTCDate(mon.getUTCDate() + (week - 1) * 7);
+  return mon;
+}
+
+// ---------------------------------------------------------------------------
+// Per-region, per-week forecasts
+// Last ~26 weeks + next ~8 weeks from today (2026-11-26)
+// Base values: Region A 20, Region B 15, Region C 25, Region D 22. Noise +/-4.
 // ---------------------------------------------------------------------------
 
 function generateForecasts(): RegionForecast[] {
   const rand = seededRand(0xcafe1234);
   const rows: RegionForecast[] = [];
 
-  // Base forecast per region per quarter (booking COUNT targets)
   const baseByRegion: Record<string, number> = {
-    'Region A': 22,
-    'Region B': 18,
-    'Region C': 30,
-    'Region D': 25,
+    'Region A': 20,
+    'Region B': 15,
+    'Region C': 25,
+    'Region D': 22,
   };
 
-  for (const quarter of BOOKING_QUARTERS) {
+  // Build the list of ISO week keys: 26 weeks back through 8 weeks forward
+  // from today (2026-11-26).
+  const today = new Date(Date.UTC(2026, 10, 26)); // 2026-11-26 UTC
+  const startDate = new Date(today);
+  startDate.setUTCDate(startDate.getUTCDate() - 26 * 7);
+  const endDate = new Date(today);
+  endDate.setUTCDate(endDate.getUTCDate() + 8 * 7);
+
+  // Collect all unique week keys in range
+  const weekKeys: string[] = [];
+  const seen = new Set<string>();
+  let cur = new Date(startDate);
+  while (cur <= endDate) {
+    const key = isoWeekKey(cur);
+    if (!seen.has(key)) {
+      seen.add(key);
+      weekKeys.push(key);
+    }
+    cur.setUTCDate(cur.getUTCDate() + 7);
+  }
+
+  for (const week of weekKeys) {
     for (const region of BOOKING_REGIONS) {
       const base = baseByRegion[region];
-      // Forecast grows ~5% per quarter with some variance
-      const qIdx = BOOKING_QUARTERS.indexOf(quarter);
-      const growthFactor = 1 + qIdx * 0.05;
-      const forecast = Math.round(base * growthFactor * (0.92 + rand() * 0.16));
-
-      // actualSales (booking count) filled in by aggregates; 0 here as placeholder
+      // Noise: rand() in [0,1) -> [-4, +4]
+      const noise = Math.round((rand() * 8) - 4);
+      const forecast = Math.max(1, base + noise);
       rows.push({
         region,
-        quarter,
+        week,
         actualSales: 0, // filled in by aggregates
         forecast,
       });
@@ -236,6 +290,9 @@ function generateForecasts(): RegionForecast[] {
 }
 
 export const MOCK_REGION_FORECASTS: RegionForecast[] = generateForecasts();
+
+// Exported helper so aggregates can call the same logic without duplicating it
+export { isoWeekKey, mondayOfIsoWeek };
 
 // ---------------------------------------------------------------------------
 // Blitz entries: 10-15 mixed Current + Upcoming

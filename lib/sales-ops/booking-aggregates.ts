@@ -13,6 +13,8 @@ import {
   MOCK_REGION_FORECASTS,
   BOOKING_QUARTERS,
   BOOKING_REGIONS,
+  isoWeekKey,
+  mondayOfIsoWeek,
 } from './fake-bookings-data';
 
 // ---------------------------------------------------------------------------
@@ -26,6 +28,29 @@ export function quarterOf(date: string): string {
 
 function isInQuarter(date: string, quarter: string): boolean {
   return quarterOf(date) === quarter;
+}
+
+// ---------------------------------------------------------------------------
+// Week helpers (re-exported from fake-bookings-data for external callers)
+// ---------------------------------------------------------------------------
+
+// Returns ISO week key "YYYY-Www" for any Date.
+export function getWeekKey(date: Date): string {
+  return isoWeekKey(date);
+}
+
+// Returns weekly_forecast / 5: flat workday pace for a given week total.
+// Assumption: workdays = Mon-Fri (5 days). Flag for Samuel: change divisor
+// here if you want Mon-Sat (6) or any other count.
+export function getWorkdayGoal(weeklyForecast: number): number {
+  return weeklyForecast / 5;
+}
+
+// Sum all-region weekly forecasts for a given ISO week key.
+function weeklyForecastTotal(weekKey: string): number {
+  return MOCK_REGION_FORECASTS
+    .filter(r => r.week === weekKey)
+    .reduce((s, r) => s + r.forecast, 0);
 }
 
 // ---------------------------------------------------------------------------
@@ -315,23 +340,36 @@ function quarterBuckets(year: number, q: number): ComboChartBucket[] {
   return buckets;
 }
 
-// Compute goal from MOCK_REGION_FORECASTS: sum all regions' quarterly forecast
-// then pro-rate into each bucket by its share of total days in the window.
-function proRateGoal(
-  quarterlyGoalTotal: number,
-  buckets: ComboChartBucket[],
-  windowStart: string,
-  windowEnd: string
-): void {
-  const wsDate = new Date(windowStart + 'T00:00:00');
-  const weDate = new Date(windowEnd + 'T00:00:00');
-  const totalWindowDays = Math.round((weDate.getTime() - wsDate.getTime()) / 86400000) + 1;
-
-  for (const b of buckets) {
-    const bStart = new Date(b.startDate + 'T00:00:00');
-    const bEnd = new Date(b.endDate + 'T00:00:00');
-    const bucketDays = Math.round((bEnd.getTime() - bStart.getTime()) / 86400000) + 1;
-    b.goal = Math.round(quarterlyGoalTotal * (bucketDays / totalWindowDays));
+// Assign goal values to buckets using weekly forecast data.
+//
+// Day view (week window):
+//   Each bucket is a single day. Workdays (Mon-Fri) get the run-rate goal:
+//   total_weekly_forecast_all_regions / 5. Weekends get goal = 0 so the
+//   goal line visually drops to baseline on Sat and Sun, making it clear
+//   no daily goal applies on those days.
+//
+// Week view (month or quarter window):
+//   Each bucket spans one week. Goal = sum of all-region forecasts for that
+//   exact ISO week from MOCK_REGION_FORECASTS.
+function assignGoals(buckets: ComboChartBucket[], view: ComboWindow): void {
+  if (view === 'week') {
+    // All buckets share the same ISO week
+    const weekKey = isoWeekKey(new Date(buckets[0].startDate + 'T00:00:00'));
+    const weekTotal = weeklyForecastTotal(weekKey);
+    const dailyGoal = getWorkdayGoal(weekTotal); // weekTotal / 5
+    for (const b of buckets) {
+      const d = new Date(b.startDate + 'T00:00:00');
+      const dow = d.getDay(); // 0=Sun, 6=Sat
+      b.goal = (dow === 0 || dow === 6) ? 0 : dailyGoal;
+    }
+  } else {
+    // Week buckets: each bucket's goal = sum of all-region forecasts for
+    // the ISO week that contains its startDate.
+    for (const b of buckets) {
+      const d = new Date(b.startDate + 'T00:00:00');
+      const weekKey = isoWeekKey(d);
+      b.goal = weeklyForecastTotal(weekKey);
+    }
   }
 }
 
@@ -367,13 +405,8 @@ export function buildComboChart(
     else bucket.hvac++;
   }
 
-  // Compute goal: sum per-region quarterly forecast for current quarter
-  const currentQuarter = `${y}-Q${q}`;
-  const quarterlyGoalTotal = MOCK_REGION_FORECASTS
-    .filter(r => r.quarter === currentQuarter)
-    .reduce((s, r) => s + r.forecast, 0);
-
-  proRateGoal(quarterlyGoalTotal, buckets, range.start, range.end);
+  // Assign weekly-based goal values to each bucket
+  assignGoals(buckets, view);
 
   return buckets;
 }
@@ -393,6 +426,8 @@ export interface RegionForecastRow {
 
 export interface ForecastTableData {
   quarter: string;
+  // forecastGrain describes what the weekly forecasts were summed over
+  forecastGrain: string; // e.g. "weekly (summed over Q4 2026)"
   rows: RegionForecastRow[];
   totals: {
     actualBookings: number;
@@ -400,6 +435,36 @@ export interface ForecastTableData {
     varianceCount: number;
     variancePct: number;
   };
+}
+
+// Collect the ISO week keys that fall inside a quarter.
+// A week belongs to a quarter if its Monday is in that quarter's date range.
+function weeksInQuarter(quarter: string): string[] {
+  const [yearStr, qPart] = quarter.split('-Q');
+  const year = Number(yearStr);
+  const q = Number(qPart);
+  const qStartMonth = (q - 1) * 3; // 0-based
+  const qStart = new Date(Date.UTC(year, qStartMonth, 1));
+  const qEnd = new Date(Date.UTC(year, qStartMonth + 3, 0));
+
+  const keys: string[] = [];
+  const seen = new Set<string>();
+  let cur = new Date(qStart);
+  while (cur <= qEnd) {
+    const key = isoWeekKey(cur);
+    if (!seen.has(key)) {
+      // Only include if the Monday of this week is within the quarter
+      const mon = mondayOfIsoWeek(key);
+      if (mon >= qStart && mon <= qEnd) {
+        seen.add(key);
+        keys.push(key);
+      } else {
+        seen.add(key); // skip but mark seen so we don't retry
+      }
+    }
+    cur.setUTCDate(cur.getUTCDate() + 7);
+  }
+  return keys;
 }
 
 export function buildForecastTable(quarter: string = '2026-Q4'): ForecastTableData {
@@ -411,9 +476,13 @@ export function buildForecastTable(quarter: string = '2026-Q4'): ForecastTableDa
     }
   }
 
+  // Sum weekly forecasts for each region across all weeks in this quarter
+  const weeks = weeksInQuarter(quarter);
+
   const rows: RegionForecastRow[] = BOOKING_REGIONS.map(region => {
-    const forecastRow = MOCK_REGION_FORECASTS.find(f => f.region === region && f.quarter === quarter);
-    const forecastBookings = forecastRow?.forecast ?? 0;
+    const forecastBookings = MOCK_REGION_FORECASTS
+      .filter(f => f.region === region && weeks.includes(f.week))
+      .reduce((s, f) => s + f.forecast, 0);
     const actualBookings = actualByRegion.get(region) ?? 0;
     const varianceCount = actualBookings - forecastBookings;
     const variancePct = forecastBookings > 0 ? Math.round(varianceCount / forecastBookings * 1000) / 10 : 0;
@@ -425,8 +494,13 @@ export function buildForecastTable(quarter: string = '2026-Q4'): ForecastTableDa
   const totalVarianceCount = totalActual - totalForecast;
   const totalVariancePct = totalForecast > 0 ? Math.round(totalVarianceCount / totalForecast * 1000) / 10 : 0;
 
+  // Human-readable label for the grain sub-header
+  const displayQuarter = quarter.replace('-Q', ' Q');
+  const forecastGrain = `weekly (summed over ${displayQuarter})`;
+
   return {
     quarter,
+    forecastGrain,
     rows,
     totals: {
       actualBookings: totalActual,

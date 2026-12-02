@@ -127,14 +127,14 @@ export interface BookingEntry {
   state: string;           // 2-letter US state abbreviation (generic synthetic)
 }
 
-// Per-region, per-quarter actuals vs forecast row.
-// Minimum grain = quarter per Ruling 8.
+// Per-region, per-week actuals vs forecast row.
+// Minimum grain = week. Format: YYYY-Www (ISO week), e.g. "2026-W49".
 // forecast is BOOKING COUNT (not dollars) as of the reporting rework.
 export interface RegionForecast {
   region: string;
-  quarter: string;         // e.g. "2026-Q4"
+  week: string;            // e.g. "2026-W49" (ISO week)
   actualSales: number;     // booking count (field name kept for compat)
-  forecast: number;        // booking count target
+  forecast: number;        // booking count target for that region that week
 }
 
 // Blitz focus enum.

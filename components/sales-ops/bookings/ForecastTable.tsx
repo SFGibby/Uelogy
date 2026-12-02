@@ -43,6 +43,19 @@ interface ForecastTableProps {
 export default function ForecastTable({ data }: ForecastTableProps) {
   return (
     <BBCard title="Bookings vs Forecast by Region" noPad>
+      {/* Forecast grain sub-header */}
+      <div
+        style={{
+          padding: '8px 16px 4px',
+          fontFamily: BIGBOARD.fontMono,
+          fontSize: 11,
+          color: BIGBOARD.inkBody,
+          opacity: 0.75,
+          letterSpacing: '0.03em',
+        }}
+      >
+        Forecast grain: {data.forecastGrain}
+      </div>
       <table style={{ width: '100%', borderCollapse: 'collapse' }}>
         <thead>
           <tr>
