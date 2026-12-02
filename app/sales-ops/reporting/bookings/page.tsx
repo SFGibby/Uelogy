@@ -97,6 +97,8 @@ export default async function BookingsPage({ searchParams }: BookingsPageProps) 
             <BookingReportCard
               data={bookingReport}
               windowLabel={viewLabel}
+              windowStart={comboData[0]?.startDate}
+              windowEnd={comboData[comboData.length - 1]?.endDate}
               comboChart={
                 <BookingComboChart data={comboData} viewLabel={viewLabel} />
               }

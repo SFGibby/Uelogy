@@ -17,14 +17,25 @@ import { BBCard, BBStatTile, BBTable, BBChip } from '../reporting/primitives';
 import type { BigBoardChipVariant } from '../../../lib/sales-ops/reporting-design';
 import { MOCK_BOOKINGS } from '../../../lib/sales-ops/fake-bookings-data';
 import BookingsDrilldownDrawer from './BookingsDrilldownDrawer';
-import { useState, type ReactNode } from 'react';
+import React, { useState, type ReactNode } from 'react';
 
 type DrillFilter =
   | { kind: 'financier'; value: string }
   | { kind: 'region';    value: string }
   | { kind: 'state';     value: string }
   | { kind: 'lane';      value: string }
-  | { kind: 'epc';       value: string };
+  | { kind: 'epc';       value: string }
+  | { kind: 'segment';   start: string; end: string; lane: string };
+
+// Reverse lane key (combo chart uses direct/thirdParty/hvac/batteryOnly/solrite)
+// → human-readable label for drilldown title + the dealer_channel / flag to filter on.
+const SEG_TO_LABEL: Record<string, string> = {
+  direct:      'Direct',
+  thirdParty:  '3rd Party',
+  hvac:        'HVAC',
+  batteryOnly: 'Battery Only',
+  solrite:     'Solrite',
+};
 
 // Lane accent map matching WIN card chart line colors
 const LANE_COLORS: Record<string, string> = {
@@ -44,6 +55,8 @@ interface BookingReportCardProps {
   data: BookingReportSummary;
   comboChart: ReactNode;
   windowLabel?: string;
+  windowStart?: string; // YYYY-MM-DD; used to scope drilldown to the window
+  windowEnd?: string;
 }
 
 // Compact breakdown: label + clickable count. Count is the drilldown trigger.
@@ -154,7 +167,7 @@ function CompactBreakdown({
   );
 }
 
-export default function BookingReportCard({ data, comboChart, windowLabel = 'This Window' }: BookingReportCardProps) {
+export default function BookingReportCard({ data, comboChart, windowLabel = 'This Window', windowStart, windowEnd }: BookingReportCardProps) {
   const directLane     = data.byLane.find(l => l.lane === 'Direct');
   const thirdPartyLane = data.byLane.find(l => l.lane === '3rd Party');
   const hvacLane       = data.byLane.find(l => l.lane === 'HVAC');
@@ -167,8 +180,20 @@ export default function BookingReportCard({ data, comboChart, windowLabel = 'Thi
     setDrill(f);
   }
 
+  // Filter drilldown bookings. Non-segment drills respect the active window
+  // (windowStart / windowEnd). Segment drills carry their own bucket range.
   const drillBookings = drill
     ? MOCK_BOOKINGS.filter(b => {
+        if (drill.kind === 'segment') {
+          if (b.date < drill.start || b.date > drill.end) return false;
+          if (drill.lane === 'solrite') return b.financier === 'Solrite';
+          if (drill.lane === 'batteryOnly') return b.is_battery_only && b.region !== 'Unassigned';
+          const laneLabel = SEG_TO_LABEL[drill.lane];
+          return b.region !== 'Unassigned' && b.dealer_channel === laneLabel && !b.is_battery_only;
+        }
+        // Scope to current window
+        if (windowStart && b.date < windowStart) return false;
+        if (windowEnd && b.date > windowEnd) return false;
         if (drill.kind === 'financier') return b.financier === drill.value;
         if (drill.kind === 'region')    return b.region === drill.value;
         if (drill.kind === 'state')     return b.state === drill.value;
@@ -183,7 +208,8 @@ export default function BookingReportCard({ data, comboChart, windowLabel = 'Thi
       drill.kind === 'region'    ? `Region: ${drill.value}` :
       drill.kind === 'state'     ? `State: ${drill.value}` :
       drill.kind === 'lane'      ? `Channel: ${drill.value}` :
-      drill.kind === 'epc'       ? `3rd Party EPC: ${drill.value}` : ''
+      drill.kind === 'epc'       ? `3rd Party EPC: ${drill.value}` :
+      drill.kind === 'segment'   ? `${SEG_TO_LABEL[drill.lane] ?? drill.lane} on ${drill.start}${drill.start !== drill.end ? ` — ${drill.end}` : ''}` : ''
     : '';
 
   return (
@@ -282,8 +308,14 @@ export default function BookingReportCard({ data, comboChart, windowLabel = 'Thi
         </div>
       )}
 
-      {/* Full-width combo chart (passed in from page) */}
-      {comboChart}
+      {/* Full-width combo chart (passed in from page). Inject onSegmentClick
+          so bar clicks open the drilldown scoped to that bucket + lane. */}
+      {React.isValidElement(comboChart)
+        ? React.cloneElement(comboChart as React.ReactElement<{ onSegmentClick?: (start: string, end: string, lane: string) => void }>, {
+            onSegmentClick: (start: string, end: string, lane: string) =>
+              openDrill({ kind: 'segment', start, end, lane }),
+          })
+        : comboChart}
 
       {/* Drilldown drawer */}
       <BookingsDrilldownDrawer

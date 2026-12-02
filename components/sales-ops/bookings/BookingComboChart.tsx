@@ -64,6 +64,7 @@ interface HoverState {
 interface BookingComboChartProps {
   data: ComboChartBucket[];
   viewLabel: string; // "This Week" | "This Month" | "This Quarter"
+  onSegmentClick?: (bucketStart: string, bucketEnd: string, lane: SegKey) => void;
 }
 
 // Returns true when the bucket is a weekend day (goal = 0 and label is Sat/Sun)
@@ -71,7 +72,7 @@ function isWeekendBucket(d: ComboChartBucket): boolean {
   return d.goal === 0 && (d.label === 'Sat' || d.label === 'Sun');
 }
 
-export default function BookingComboChart({ data, viewLabel }: BookingComboChartProps) {
+export default function BookingComboChart({ data, viewLabel, onSegmentClick }: BookingComboChartProps) {
   const [hover, setHover] = useState<HoverState | null>(null);
   const [includeSolrite, setIncludeSolrite] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
@@ -155,9 +156,10 @@ export default function BookingComboChart({ data, viewLabel }: BookingComboChart
           opacity={opacity}
           stroke={isHovered ? '#ffffff' : 'none'}
           strokeWidth={isHovered ? 1 : 0}
-          style={{ cursor: 'default' }}
+          style={{ cursor: onSegmentClick ? 'pointer' : 'default' }}
           onMouseEnter={e => handleSegEnter(e, i, key, LANE_LABELS[key], count, d.label)}
           onMouseLeave={handleSegLeave}
+          onClick={() => onSegmentClick?.(d.startDate, d.endDate, key)}
         />
       );
       baseY -= segH;
@@ -181,9 +183,10 @@ export default function BookingComboChart({ data, viewLabel }: BookingComboChart
           opacity={opacity}
           stroke={isHovered ? '#ffffff' : 'none'}
           strokeWidth={isHovered ? 1 : 0}
-          style={{ cursor: 'default' }}
+          style={{ cursor: onSegmentClick ? 'pointer' : 'default' }}
           onMouseEnter={e => handleSegEnter(e, i, 'solrite', 'Solrite', count, d.label)}
           onMouseLeave={handleSegLeave}
+          onClick={() => onSegmentClick?.(d.startDate, d.endDate, 'solrite')}
         />
       );
     }
