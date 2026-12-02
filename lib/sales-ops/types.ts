@@ -105,26 +105,62 @@ export interface LeadSourceSpend {
 // Sales lane type (mirrors the source HTML: D = Direct, T = 3rd Party, H = HVAC)
 export type BookingLane = 'Direct' | '3rd Party' | 'HVAC';
 
-// Product mix focus for a booking (what the deal is primarily composed of)
-export type BookingProductMix = 'Solar Only' | 'Solar + Battery' | 'Battery Only' | 'HVAC Only';
+// Product mix focus for a booking.
+// Incoming data uses 'Solar', 'Solar + Storage', 'Storage Only', 'HVAC Only'.
+// Legacy synthetic data used 'Solar Only', 'Solar + Battery', 'Battery Only', 'HVAC Only'.
+// Both sets are valid here for backward compat.
+export type BookingProductMix =
+  | 'Solar Only'
+  | 'Solar + Battery'
+  | 'Battery Only'
+  | 'HVAC Only'
+  | 'Solar'
+  | 'Solar + Storage'
+  | 'Storage Only';
 
-// Financier type (synthetic labels only)
-export type BookingFinancier = 'Cash' | 'Loan A' | 'Loan B' | 'Lease A' | 'Lease B' | 'PPA';
+// Financier type. Realistic data uses full lender names; legacy used short labels.
+// Open string to accommodate any incoming financier name without an exhaustive enum.
+export type BookingFinancier = string;
 
-// One deal / booking record. All synthetic in this build.
+// One deal / booking record.
+// snake_case field names match the live data contract (bookings_fact).
+// Legacy camelCase fields kept for backward compat; both sets present on all rows.
 export interface BookingEntry {
-  id: string;
-  date: string;            // ISO YYYY-MM-DD (booking date)
-  quarter: string;         // e.g. "2026-Q4"
-  region: string;          // "Region A" | "Region B" | "Region C" | "Region D"
-  team: string;            // "Team A-1" etc.
-  rep: string;             // "Rep 001" etc.
-  lane: BookingLane;
-  thirdPartyPartner: string | null; // non-null when lane === '3rd Party'
-  productMix: BookingProductMix;
+  // ---- core identity (snake_case, matches bookings_fact) ----
+  booking_id: string;
+  deal_id: string | null;
+  booked_at: string;              // ISO datetime string
+  booked_date: string;            // ISO YYYY-MM-DD
+  booked_iso_week: string;        // e.g. "2026-W47"
+  booked_iso_year: number;
+  fiscal_quarter: string;         // e.g. "2026-Q4" (use directly, do not re-derive)
+  region: string;
+  division: string | null;
+  team: string;
+  rep_id: string;
+  rep_name: string;
+  dealer_channel: BookingLane;
+  product_mix: BookingProductMix;
+  is_battery_only: boolean;
   financier: BookingFinancier;
-  contractValueUsd: number;
-  state: string;           // 2-letter US state abbreviation (generic synthetic)
+  epc: string | null;
+  state: string;
+  template_id: string | null;
+  signed_at: string | null;       // ISO date YYYY-MM-DD
+  installed_at: string | null;    // ISO date YYYY-MM-DD
+  cancelled_at: string | null;    // ISO date YYYY-MM-DD
+  status_current: 'booked' | 'installed' | 'cancelled';
+  current_contract_value_usd: number;
+
+  // ---- legacy camelCase aliases (populated by mapping layer in fake-bookings-data.ts) ----
+  id: string;                     // alias: booking_id
+  date: string;                   // alias: booked_date
+  quarter: string;                // alias: fiscal_quarter
+  lane: BookingLane;              // alias: dealer_channel
+  thirdPartyPartner: string | null; // non-null when lane === '3rd Party' (not in raw data; set null)
+  productMix: BookingProductMix;  // alias: product_mix
+  contractValueUsd: number;       // alias: current_contract_value_usd
+  rep: string;                    // alias: rep_name
 }
 
 // Per-region, per-week actuals vs forecast row.

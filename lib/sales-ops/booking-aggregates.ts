@@ -13,6 +13,7 @@ import {
   MOCK_REGION_FORECASTS,
   BOOKING_QUARTERS,
   BOOKING_REGIONS,
+  FORECAST_REGIONS,
   isoWeekKey,
   mondayOfIsoWeek,
 } from './fake-bookings-data';
@@ -154,6 +155,8 @@ export function buildBookingReport(quarter: string = '2026-Q4'): BookingReportSu
     .sort((a, b) => b.count - a.count);
 
   // By 3rd party partner
+  // Raw data does not include a partner name field; thirdPartyPartner is null on all rows.
+  // This block is kept for compat when partner data is added later.
   const partnerMap = new Map<string, { count: number; value: number }>();
   for (const e of entries) {
     if (e.lane === '3rd Party' && e.thirdPartyPartner) {
@@ -188,19 +191,19 @@ export function buildBookingReport(quarter: string = '2026-Q4'): BookingReportSu
   // By state
   const stateMap = new Map<string, number>();
   for (const e of entries) {
-    stateMap.set(e.state, (stateMap.get(e.state) ?? 0) + 1);
+    if (e.state) stateMap.set(e.state, (stateMap.get(e.state) ?? 0) + 1);
   }
   const byState = [...stateMap.entries()]
     .map(([state, count]) => ({ state, count }))
     .sort((a, b) => b.count - a.count);
 
   // Weekly trend (last 8 weeks of data for the quarter)
-  // batteryOnly = productMix === 'Battery Only' across any lane
+  // batteryOnly uses is_battery_only flag directly (cleaner than product_mix string compare)
   const weekMap = new Map<string, { direct: number; thirdParty: number; hvac: number; batteryOnly: number }>();
   for (const e of entries) {
     const w = isoWeek(e.date);
     const cur = weekMap.get(w) ?? { direct: 0, thirdParty: 0, hvac: 0, batteryOnly: 0 };
-    if (e.productMix === 'Battery Only') cur.batteryOnly++;
+    if (e.is_battery_only) cur.batteryOnly++;
     else if (e.lane === 'Direct') cur.direct++;
     else if (e.lane === '3rd Party') cur.thirdParty++;
     else cur.hvac++;
@@ -399,7 +402,8 @@ export function buildComboChart(
     const bucket = buckets.find(bk => b.date >= bk.startDate && b.date <= bk.endDate);
     if (!bucket) continue;
     bucket.actual++;
-    if (b.productMix === 'Battery Only') bucket.batteryOnly++;
+    // Use is_battery_only flag directly rather than product_mix string compare
+    if (b.is_battery_only) bucket.batteryOnly++;
     else if (b.lane === 'Direct') bucket.direct++;
     else if (b.lane === '3rd Party') bucket.thirdParty++;
     else bucket.hvac++;
@@ -479,7 +483,9 @@ export function buildForecastTable(quarter: string = '2026-Q4'): ForecastTableDa
   // Sum weekly forecasts for each region across all weeks in this quarter
   const weeks = weeksInQuarter(quarter);
 
-  const rows: RegionForecastRow[] = BOOKING_REGIONS.map(region => {
+  // Use FORECAST_REGIONS so all regions with a forecast line show up even if
+  // actuals are zero (forecast region set is wider than bookings_fact region set).
+  const rows: RegionForecastRow[] = FORECAST_REGIONS.map(region => {
     const forecastBookings = MOCK_REGION_FORECASTS
       .filter(f => f.region === region && weeks.includes(f.week))
       .reduce((s, f) => s + f.forecast, 0);
@@ -529,7 +535,10 @@ export interface BlitzGroup {
 }
 
 export function groupBlitzesByRegion(blitzes: BlitzEntry[], today: string = '2026-11-26'): BlitzGroup[] {
-  return BOOKING_REGIONS.map(region => {
+  // Use all unique regions from the blitzes array rather than the static BOOKING_REGIONS list,
+  // so blitz regions not present in bookings_fact still appear.
+  const allRegions = [...new Set(blitzes.map(b => b.region))].sort();
+  return allRegions.map(region => {
     const regionBlitzes = blitzes.filter(b => b.region === region);
     const current = regionBlitzes.filter(b => (b.startDate ?? '') <= today && (b.endDate ?? '') >= today);
     const upcoming = regionBlitzes.filter(b => (b.startDate ?? '') > today);
