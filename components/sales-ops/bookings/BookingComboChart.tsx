@@ -169,6 +169,7 @@ export default function BookingComboChart({ data, viewLabel, regionGoals, availa
   // Determine whether there are any actuals or goals to render
   const hasAnyActual = data.some(b => effectiveActual(b) > 0);
   const hasAnyGoal = data.some(b => effectiveGoal(b) > 0);
+  const hasAnyCompany = data.some(b => (b.companyForecast ?? 0) > 0);
 
   const W = 860;
   const H = 220;
@@ -176,7 +177,7 @@ export default function BookingComboChart({ data, viewLabel, regionGoals, availa
   const chartW = W - PAD.left - PAD.right;
   const chartH = H - PAD.top - PAD.bottom;
 
-  const maxVal = Math.max(...data.map(d => Math.max(effectiveActual(d), effectiveGoal(d))), 1);
+  const maxVal = Math.max(...data.map(d => Math.max(effectiveActual(d), effectiveGoal(d), d.companyForecast ?? 0)), 1);
   const yMax = Math.ceil(maxVal / 5) * 5 + 2;
   const yTickCount = 5;
   const yTicks = Array.from({ length: yTickCount + 1 }, (_, i) => Math.round((yMax / yTickCount) * i));
@@ -602,6 +603,37 @@ export default function BookingComboChart({ data, viewLabel, regionGoals, availa
             </text>
           ))}
 
+          {/* Company sales forecast line (memo Exhibit A). Dotted violet, drawn
+              across all buckets. Rendered independently of actuals so the
+              forecast still shows on a quiet week. */}
+          {hasAnyCompany && (() => {
+            const COMPANY_COLOR = '#7B3D8E';
+            const pts = data.map((d, i) => `${X(i)},${Y(d.companyForecast ?? 0)}`).join(' ');
+            return (
+              <g>
+                <polyline
+                  points={pts}
+                  fill="none"
+                  stroke={COMPANY_COLOR}
+                  strokeWidth={2}
+                  strokeDasharray="2 3"
+                  strokeLinejoin="round"
+                  opacity={0.75}
+                />
+                {data.map((d, i) => (
+                  <circle
+                    key={i}
+                    cx={X(i)}
+                    cy={Y(d.companyForecast ?? 0)}
+                    r={2.5}
+                    fill={COMPANY_COLOR}
+                    opacity={0.75}
+                  />
+                ))}
+              </g>
+            );
+          })()}
+
           {/* No-actuals overlay message */}
           {!hasAnyActual && (
             <text
@@ -645,6 +677,13 @@ export default function BookingComboChart({ data, viewLabel, regionGoals, availa
             <circle cx={7} cy={5} r={2.5} fill={BIGBOARD.accentAlt} opacity={hasAnyActual && hasAnyGoal ? 0.75 : 0.25} />
             <text x={18} y={9} fill={BIGBOARD.inkBody} fontSize={12} fontFamily={BIGBOARD.fontSans} opacity={hasAnyActual && hasAnyGoal ? 1 : 0.3}>Goal</text>
           </g>
+          {hasAnyCompany && (
+            <g transform={`translate(${W - PAD.right + 12}, ${PAD.top + 40})`}>
+              <line x1={0} y1={5} x2={14} y2={5} stroke="#7B3D8E" strokeWidth={2} strokeDasharray="2 3" opacity={0.75} />
+              <circle cx={7} cy={5} r={2.5} fill="#7B3D8E" opacity={0.75} />
+              <text x={18} y={9} fill={BIGBOARD.inkBody} fontSize={12} fontFamily={BIGBOARD.fontSans}>Company</text>
+            </g>
+          )}
           {selectedRegions !== null ? (
             // Region-filter legend: selected regions with palette colors
             [...selectedRegions].sort().map((region, ri) => {
@@ -663,7 +702,7 @@ export default function BookingComboChart({ data, viewLabel, regionGoals, availa
               const color = key === 'solrite' ? SOLRITE_COLOR : LANE_COLORS[key];
               const label = key === 'solrite' ? 'Solrite' : LANE_LABELS[key];
               return (
-                <g key={key} transform={`translate(${W - PAD.right + 12}, ${PAD.top + 48 + li * 20})`}>
+                <g key={key} transform={`translate(${W - PAD.right + 12}, ${PAD.top + (hasAnyCompany ? 68 : 48) + li * 20})`}>
                   <rect width={10} height={10} fill={color} opacity={hasAnyActual ? 0.78 : 0.25} rx={2} />
                   <text x={14} y={9} fill={BIGBOARD.inkBody} fontSize={12} fontFamily={BIGBOARD.fontSans} opacity={hasAnyActual ? 1 : 0.3}>
                     {label}

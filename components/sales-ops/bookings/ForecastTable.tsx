@@ -207,11 +207,15 @@ function ForecastCell({
 interface ForecastTableProps {
   data: ForecastTableData;
   onForecastUpdate?: (region: string, windowKey: string, forecast: number | null) => void;
+  // When true, the table is read-only even for salesops users. Used for
+  // quarter / annual views where the stored forecast grain is still weekly
+  // and a rollup cell can't round-trip safely.
+  readOnly?: boolean;
 }
 
-export default function ForecastTable({ data, onForecastUpdate }: ForecastTableProps) {
+export default function ForecastTable({ data, onForecastUpdate, readOnly = false }: ForecastTableProps) {
   const role = useRole();
-  const canEdit = role === 'salesops';
+  const canEdit = role === 'salesops' && !readOnly;
 
   const [editMode, setEditMode] = useState(false);
 

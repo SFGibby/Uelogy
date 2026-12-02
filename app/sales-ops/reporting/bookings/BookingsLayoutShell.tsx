@@ -7,6 +7,8 @@ import { BIGBOARD } from '../../../../lib/sales-ops/reporting-design';
 const WINDOWS = [
   { id: 'week',      label: 'This Week' },
   { id: 'last_week', label: 'Last Week' },
+  { id: 'quarter',   label: 'Quarter' },
+  { id: 'year',      label: 'Annual' },
 ];
 
 const VALID_WINDOWS = new Set(WINDOWS.map(w => w.id));

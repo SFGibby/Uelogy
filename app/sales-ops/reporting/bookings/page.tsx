@@ -25,13 +25,14 @@ import type { ComboWindow } from '../../../../lib/sales-ops/booking-aggregates';
 import { fetchAllForecasts } from '../../../../lib/sales-ops/region-forecast-store';
 import { BIGBOARD } from '../../../../lib/sales-ops/reporting-design';
 
-const VALID_WINDOWS = new Set<string>(['week', 'last_week', 'month', 'quarter']);
+const VALID_WINDOWS = new Set<string>(['week', 'last_week', 'month', 'quarter', 'year']);
 
 const WINDOW_LABELS: Record<ComboWindow, string> = {
   week:      'This Week',
   last_week: 'Last Week',
   month:     'This Month',
   quarter:   'This Quarter',
+  year:      'This Year',
 };
 
 function SectionHeader({ label, sub }: { label: string; sub?: string }) {
@@ -117,9 +118,13 @@ export default async function BookingsPage({ searchParams }: BookingsPageProps) 
           <Divider />
 
           {/* Section B: Bookings vs Forecast per Region */}
-          {/* No outer section header -- the card title + sub-label carry the context */}
+          {/* Rollup views (quarter / year) are read-only: cells aggregate
+              weekly entries and can't round-trip a single edited value. */}
           <div>
-            <ForecastTable data={forecastData} />
+            <ForecastTable
+              data={forecastData}
+              readOnly={view === 'quarter' || view === 'year'}
+            />
           </div>
 
           <Divider />

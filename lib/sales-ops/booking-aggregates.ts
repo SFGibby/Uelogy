@@ -17,6 +17,7 @@ import {
   isoWeekKey,
   mondayOfIsoWeek,
 } from './fake-bookings-data';
+import { companyForecastForRange } from './company-forecast-data';
 
 // ---------------------------------------------------------------------------
 // Quarter helpers
@@ -105,11 +106,17 @@ export function windowRange(
     return { start: isoDateStr(start), end: isoDateStr(end) };
   }
 
-  // quarter
-  const q = Math.ceil((m + 1) / 3);
-  const qStartMonth = (q - 1) * 3;
-  const start = new Date(y, qStartMonth, 1);
-  const end = new Date(y, qStartMonth + 3, 0);
+  if (window === 'quarter') {
+    const q = Math.ceil((m + 1) / 3);
+    const qStartMonth = (q - 1) * 3;
+    const start = new Date(y, qStartMonth, 1);
+    const end = new Date(y, qStartMonth + 3, 0);
+    return { start: isoDateStr(start), end: isoDateStr(end) };
+  }
+
+  // year
+  const start = new Date(y, 0, 1);
+  const end = new Date(y, 11, 31);
   return { start: isoDateStr(start), end: isoDateStr(end) };
 }
 
@@ -137,9 +144,12 @@ export function windowKey(
   if (window === 'month') {
     return `${y}-${String(m + 1).padStart(2, '0')}`;
   }
-  // quarter
-  const q = Math.ceil((m + 1) / 3);
-  return `${y}-Q${q}`;
+  if (window === 'quarter') {
+    const q = Math.ceil((m + 1) / 3);
+    return `${y}-Q${q}`;
+  }
+  // year
+  return `${y}`;
 }
 
 // ---------------------------------------------------------------------------
@@ -341,19 +351,20 @@ export function buildBookingReport(
 // Combo chart data: actual vs goal by time block
 // ---------------------------------------------------------------------------
 
-export type ComboWindow = 'week' | 'last_week' | 'month' | 'quarter';
+export type ComboWindow = 'week' | 'last_week' | 'month' | 'quarter' | 'year';
 
 export interface ComboChartBucket {
-  label: string;       // "Mon", "Tue" / "W1" / "W1" (week number)
-  startDate: string;   // YYYY-MM-DD
-  endDate: string;     // YYYY-MM-DD
-  actual: number;      // booking count (region-attributed only, Unassigned excluded)
-  goal: number;        // pro-rated booking count goal
+  label: string;           // "Mon", "Tue" / "W1" / "W1" (week number) / "Jan" ... "Dec"
+  startDate: string;       // YYYY-MM-DD
+  endDate: string;         // YYYY-MM-DD
+  actual: number;          // booking count (region-attributed only, Unassigned excluded)
+  goal: number;            // pro-rated booking count goal (region manual forecasts)
+  companyForecast: number; // company sales forecast (memo Exhibit A) apportioned to this bucket
   direct: number;
   thirdParty: number;
   hvac: number;
   batteryOnly: number;
-  solrite: number;     // Solrite-only count (financier === 'Solrite', Unassigned region)
+  solrite: number;         // Solrite-only count (financier === 'Solrite', Unassigned region)
   byRegion: Record<string, number>; // actual count per named region (Unassigned excluded)
 }
 
@@ -374,7 +385,7 @@ function weekBuckets(weekStart: Date): ComboChartBucket[] {
     const d = new Date(weekStart);
     d.setDate(d.getDate() + i);
     const ds = isoDateStr(d);
-    return { label, startDate: ds, endDate: ds, actual: 0, goal: 0, direct: 0, thirdParty: 0, hvac: 0, batteryOnly: 0, solrite: 0, byRegion: {} };
+    return { label, startDate: ds, endDate: ds, actual: 0, goal: 0, companyForecast: 0, direct: 0, thirdParty: 0, hvac: 0, batteryOnly: 0, solrite: 0, byRegion: {} };
   });
 }
 
@@ -403,6 +414,7 @@ function monthBuckets(year: number, month: number): ComboChartBucket[] {
       endDate: isoDateStr(bucketEnd),
       actual: 0,
       goal: 0,
+      companyForecast: 0,
       direct: 0,
       thirdParty: 0,
       hvac: 0,
@@ -414,6 +426,29 @@ function monthBuckets(year: number, month: number): ComboChartBucket[] {
     cur.setDate(cur.getDate() + 7);
   }
   return buckets;
+}
+
+// Generate buckets for a year: 12 monthly buckets Jan-Dec.
+function yearBuckets(year: number): ComboChartBucket[] {
+  const labels = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  return labels.map((label, i) => {
+    const first = new Date(year, i, 1);
+    const last  = new Date(year, i + 1, 0);
+    return {
+      label,
+      startDate: isoDateStr(first),
+      endDate:   isoDateStr(last),
+      actual: 0,
+      goal: 0,
+      companyForecast: 0,
+      direct: 0,
+      thirdParty: 0,
+      hvac: 0,
+      batteryOnly: 0,
+      solrite: 0,
+      byRegion: {},
+    };
+  });
 }
 
 // Generate buckets for a quarter: one per week (Mon start) spanning the quarter
@@ -437,6 +472,7 @@ function quarterBuckets(year: number, q: number): ComboChartBucket[] {
       endDate: isoDateStr(bucketEnd),
       actual: 0,
       goal: 0,
+      companyForecast: 0,
       direct: 0,
       thirdParty: 0,
       hvac: 0,
@@ -469,7 +505,7 @@ function assignGoals(
   view: ComboWindow,
   forecastMap: Map<string, number>,
 ): void {
-  if (view === 'week') {
+  if (view === 'week' || view === 'last_week') {
     const weekKey = isoWeekKey(new Date(buckets[0].startDate + 'T00:00:00'));
     const weekTotal = weeklyForecastTotal(weekKey, forecastMap);
     const dailyGoal = getWorkdayGoal(weekTotal); // weekTotal / 6
@@ -478,7 +514,23 @@ function assignGoals(
       const dow = d.getDay(); // 0=Sun, 6=Sat
       b.goal = dow === 0 ? 0 : dailyGoal; // Sun off; Mon-Sat on
     }
+  } else if (view === 'year') {
+    // Annual view: monthly buckets. Sum weekly manual forecasts for every
+    // Monday that falls inside the bucket's month.
+    for (const b of buckets) {
+      const first = new Date(b.startDate + 'T00:00:00');
+      const last  = new Date(b.endDate   + 'T00:00:00');
+      let sum = 0;
+      const cur = mondayOf(first);
+      if (cur < first) cur.setDate(cur.getDate() + 7);
+      while (cur <= last) {
+        sum += weeklyForecastTotal(isoWeekKey(cur), forecastMap);
+        cur.setDate(cur.getDate() + 7);
+      }
+      b.goal = sum;
+    }
   } else {
+    // Month / quarter: one bucket per week. Goal = that week's manual forecast total.
     for (const b of buckets) {
       const d = new Date(b.startDate + 'T00:00:00');
       const weekKey = isoWeekKey(d);
@@ -502,10 +554,16 @@ export function buildComboChart(
 
   // Build buckets
   let buckets: ComboChartBucket[];
-  if (view === 'week') {
-    buckets = weekBuckets(mondayOf(today));
+  if (view === 'week' || view === 'last_week') {
+    // last_week range is already set; walk back one week for the Monday start
+    const anchor = view === 'last_week'
+      ? (() => { const d = new Date(today); d.setDate(d.getDate() - 7); return d; })()
+      : today;
+    buckets = weekBuckets(mondayOf(anchor));
   } else if (view === 'month') {
     buckets = monthBuckets(y, m);
+  } else if (view === 'year') {
+    buckets = yearBuckets(y);
   } else {
     buckets = quarterBuckets(y, q);
   }
@@ -539,6 +597,12 @@ export function buildComboChart(
 
   // Assign weekly-based goal values to each bucket
   assignGoals(buckets, view, forecastMap);
+
+  // Company sales forecast (Exhibit A, state x month). Apportions each month's
+  // total across its workdays and sums the daily rate for each bucket's range.
+  for (const b of buckets) {
+    b.companyForecast = companyForecastForRange(b.startDate, b.endDate);
+  }
 
   return buckets;
 }
@@ -652,6 +716,7 @@ const WINDOW_LABEL_MAP: Record<ComboWindow, string> = {
   last_week: 'Last Week',
   month:     'This Month',
   quarter:   'This Quarter',
+  year:      'This Year',
 };
 
 // Returns a human-readable date range label like "Mon Nov 23 -- Sun Nov 29"
@@ -685,16 +750,40 @@ export function buildForecastTable(
     }
   }
 
+  // For week / last_week views: forecast = single weekly entry keyed by windowKey.
+  // For quarter / year views: aggregate = sum of weekly forecasts whose Monday
+  // falls inside the window range. Keeps a rollup number so the table stays
+  // useful even though edits still live at the weekly grain.
+  const isRollupView = view === 'quarter' || view === 'year';
+  const weekKeysInRange: string[] = [];
+  if (isRollupView) {
+    const cur = mondayOf(new Date(range.start + 'T00:00:00'));
+    const last = new Date(range.end + 'T00:00:00');
+    while (cur <= last) {
+      weekKeysInRange.push(isoWeekKey(cur));
+      cur.setDate(cur.getDate() + 7);
+    }
+  }
+  function forecastForRegion(region: string): number | null {
+    if (!isRollupView) {
+      const raw = forecastMap.get(`${region}|${wKey}`);
+      return raw !== undefined ? raw : null;
+    }
+    let sum = 0;
+    let found = false;
+    for (const wk of weekKeysInRange) {
+      const v = forecastMap.get(`${region}|${wk}`);
+      if (v !== undefined) { sum += v; found = true; }
+    }
+    return found ? sum : null;
+  }
+
   // Use FORECAST_REGIONS so all regions with a forecast line show up even if
-  // actuals are zero (forecast region set is wider than bookings_fact region set).
-  // Exclude 'Unassigned' from the region table per Samuel (it lives on the
-  // financier table only).
-  // Forecast column reads from forecastMap (Supabase-backed); null = not entered yet.
+  // actuals are zero. Exclude 'Unassigned'.
   const rows: RegionForecastRow[] = FORECAST_REGIONS
     .filter(region => region !== 'Unassigned')
     .map(region => {
-      const raw = forecastMap.get(`${region}|${wKey}`);
-      const forecastBookings = raw !== undefined ? raw : null;
+      const forecastBookings = forecastForRegion(region);
       const actualBookings = actualByRegion.get(region) ?? 0;
       const varianceCount = forecastBookings !== null ? actualBookings - forecastBookings : null;
       const variancePct = (forecastBookings !== null && forecastBookings > 0)
@@ -715,7 +804,9 @@ export function buildForecastTable(
     : null;
 
   const windowLabel = WINDOW_LABEL_MAP[view];
-  const forecastGrain = `manual entry per region, ${windowLabel.toLowerCase()} (${wKey})`;
+  const forecastGrain = isRollupView
+    ? `manual entry per region, aggregated across ${weekKeysInRange.length} week${weekKeysInRange.length === 1 ? '' : 's'} (${wKey})`
+    : `manual entry per region, ${windowLabel.toLowerCase()} (${wKey})`;
 
   return {
     windowKey: wKey,
