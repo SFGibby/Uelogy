@@ -1,15 +1,5 @@
-// Sales Ops locked placeholder. Shown when the user is auth-gated (sales_ops_auth=1)
-// but does not hold the salesops role. No action buttons per spec.
-
-const INK = '#0D1023';
-const SURFACE = '#171B38';
-const LINE_HI = 'rgba(255,255,255,0.15)';
-const TEXT = '#FFFFFF';
-const MUTED = '#8B91B5';
-const SUN = '#FAD646';
-const SANS = 'var(--font-gibson-sans), -apple-system, system-ui, sans-serif';
-const DISPLAY = 'var(--font-gibson-display), "Archivo Black", Impact, sans-serif';
-const MONO = 'var(--font-gibson-mono), ui-monospace, monospace';
+// SalesOpsLockedPlaceholder -- Big Board skin
+import { BIGBOARD } from '../../../lib/sales-ops/reporting-design';
 
 export default function SalesOpsLockedPlaceholder() {
   return (
@@ -20,14 +10,15 @@ export default function SalesOpsLockedPlaceholder() {
         alignItems: 'center',
         justifyContent: 'center',
         padding: '48px 24px',
-        fontFamily: SANS,
+        fontFamily: BIGBOARD.fontSans,
       }}
     >
       <div
         style={{
-          background: SURFACE,
-          border: `1px solid ${LINE_HI}`,
-          borderRadius: 16,
+          background: BIGBOARD.surface,
+          border: `1px solid ${BIGBOARD.lineHi}`,
+          borderRadius: BIGBOARD.radiusDrawer,
+          boxShadow: BIGBOARD.shadowCard,
           padding: '48px 56px',
           maxWidth: 480,
           textAlign: 'center',
@@ -35,24 +26,24 @@ export default function SalesOpsLockedPlaceholder() {
       >
         <div
           style={{
-            fontFamily: MONO,
+            fontFamily: BIGBOARD.fontSans,
             fontSize: 11,
-            letterSpacing: '0.3em',
+            fontWeight: 600,
+            letterSpacing: '0.08em',
             textTransform: 'uppercase',
-            color: SUN,
-            marginBottom: 20,
+            color: BIGBOARD.inkBody,
+            marginBottom: 16,
           }}
         >
           Access Restricted
         </div>
         <h2
           style={{
-            margin: '0 0 16px',
-            fontFamily: DISPLAY,
-            fontSize: 28,
-            letterSpacing: '-0.01em',
-            textTransform: 'uppercase',
-            color: TEXT,
+            margin: '0 0 14px',
+            fontFamily: BIGBOARD.fontSans,
+            fontSize: 22,
+            fontWeight: 700,
+            color: BIGBOARD.ink,
           }}
         >
           Sales Ops Only
@@ -60,9 +51,10 @@ export default function SalesOpsLockedPlaceholder() {
         <p
           style={{
             margin: 0,
-            fontSize: 15,
+            fontFamily: BIGBOARD.fontSans,
+            fontSize: 14,
             lineHeight: 1.6,
-            color: MUTED,
+            color: BIGBOARD.inkBody,
           }}
         >
           This surface requires the Sales Ops role. Contact an admin if you think you should have access.

@@ -8,19 +8,20 @@
 import { useEffect, useCallback, useState } from 'react';
 import type { LeadRecord } from '../../../lib/sales-ops/types';
 
-const INK = '#0D1023';
-const LINE_HI = 'rgba(255,255,255,0.15)';
-const LINE = 'rgba(255,255,255,0.08)';
-const TEXT = '#FFFFFF';
-const SUBTLE = '#CED3E8';
-const MUTED = '#8B91B5';
-const SUN = '#FAD646';
-const GOOD = '#5EE493';
-const WARN = '#FFD54F';
-const BAD = '#FF5E7A';
-const SANS = 'var(--font-gibson-sans), -apple-system, system-ui, sans-serif';
-const DISPLAY = 'var(--font-gibson-display), "Archivo Black", Impact, sans-serif';
-const MONO = 'var(--font-gibson-mono), ui-monospace, monospace';
+import { BIGBOARD } from '../../../lib/sales-ops/reporting-design';
+const INK = BIGBOARD.ink;
+const LINE_HI = BIGBOARD.lineHi;
+const LINE = BIGBOARD.line;
+const TEXT = BIGBOARD.ink;
+const SUBTLE = BIGBOARD.ink;
+const MUTED = BIGBOARD.inkBody;
+const SUN = BIGBOARD.accent;
+const GOOD = BIGBOARD.good;
+const WARN = BIGBOARD.warn;
+const BAD = BIGBOARD.bad;
+const SANS = BIGBOARD.fontSans;
+const DISPLAY = BIGBOARD.fontSans;
+const MONO = BIGBOARD.fontMono;
 
 const SOURCE_NAMES: Record<string, string> = {
   'src-a': 'Source A',
@@ -98,7 +99,8 @@ export default function LeadDrilldownDrawer({ lead, onClose }: LeadDrilldownDraw
         style={{
           position: 'fixed',
           inset: 0,
-          background: 'rgba(5,7,20,0.72)',
+          background: 'rgba(238,241,245,0.70)',
+          backdropFilter: 'blur(1px)',
           zIndex: 90,
         }}
         onClick={onClose}
@@ -116,8 +118,9 @@ export default function LeadDrilldownDrawer({ lead, onClose }: LeadDrilldownDraw
           right: 0,
           bottom: 0,
           width: 'min(480px, 100%)',
-          background: INK,
-          borderLeft: `1px solid ${LINE_HI}`,
+          background: BIGBOARD.surface,
+          borderLeft: `1px solid ${BIGBOARD.lineHi}`,
+          boxShadow: BIGBOARD.shadowDrawer,
           zIndex: 91,
           display: 'flex',
           flexDirection: 'column',

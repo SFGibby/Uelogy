@@ -11,19 +11,22 @@ import { useState, useEffect, useCallback } from 'react';
 import type { LeadSpendEntry } from '../../../lib/sales-ops/types';
 import ConfirmModal from '../ConfirmModal';
 
-const INK = '#0D1023';
-const SURFACE = '#171B38';
-const SURFACE_HI = '#242A58';
-const LINE = 'rgba(255,255,255,0.08)';
-const LINE_HI = 'rgba(255,255,255,0.15)';
-const TEXT = '#FFFFFF';
-const SUBTLE = '#CED3E8';
-const MUTED = '#8B91B5';
-const SUN = '#FAD646';
-const BAD = '#FF5E7A';
-const SANS = 'var(--font-gibson-sans), -apple-system, system-ui, sans-serif';
-const DISPLAY = 'var(--font-gibson-display), "Archivo Black", Impact, sans-serif';
-const MONO = 'var(--font-gibson-mono), ui-monospace, monospace';
+// Big Board tokens (replaces dark navy Uelogy tokens)
+import { BIGBOARD } from '../../../lib/sales-ops/reporting-design';
+import { BBButton } from '../reporting/primitives';
+const INK = BIGBOARD.ink;
+const SURFACE = BIGBOARD.surface;
+const SURFACE_HI = BIGBOARD.surfaceSub;
+const LINE = BIGBOARD.line;
+const LINE_HI = BIGBOARD.lineHi;
+const TEXT = BIGBOARD.ink;
+const SUBTLE = BIGBOARD.ink;
+const MUTED = BIGBOARD.inkBody;
+const SUN = BIGBOARD.accent;
+const BAD = BIGBOARD.bad;
+const SANS = BIGBOARD.fontSans;
+const DISPLAY = BIGBOARD.fontSans;
+const MONO = BIGBOARD.fontMono;
 
 const SOURCES = [
   { id: 'src-a', name: 'Source A' },
@@ -87,13 +90,14 @@ function FieldLabel({ children }: { children: React.ReactNode }) {
   return (
     <label
       style={{
-        fontFamily: MONO,
-        fontSize: 10,
-        letterSpacing: '0.2em',
+        fontFamily: BIGBOARD.fontSans,
+        fontSize: 12,
+        fontWeight: 600,
+        color: BIGBOARD.inkBody,
         textTransform: 'uppercase',
-        color: MUTED,
+        letterSpacing: '0.04em',
         display: 'block',
-        marginBottom: 6,
+        marginBottom: 5,
       }}
     >
       {children}
@@ -104,14 +108,13 @@ function FieldLabel({ children }: { children: React.ReactNode }) {
 function inputStyle(disabled?: boolean): React.CSSProperties {
   return {
     width: '100%',
-    padding: '10px 12px',
-    background: disabled ? 'rgba(255,255,255,0.03)' : SURFACE_HI,
-    border: `1px solid ${LINE_HI}`,
-    borderRadius: 8,
-    color: disabled ? MUTED : TEXT,
-    fontFamily: MONO,
-    fontSize: 13,
-    letterSpacing: '0.04em',
+    padding: '8px 10px',
+    background: disabled ? BIGBOARD.surfaceSub : BIGBOARD.surface,
+    border: `1px solid ${BIGBOARD.lineHi}`,
+    borderRadius: BIGBOARD.radius,
+    color: disabled ? BIGBOARD.inkBody : BIGBOARD.ink,
+    fontFamily: BIGBOARD.fontSans,
+    fontSize: 14,
     outline: 'none',
     boxSizing: 'border-box',
     opacity: disabled ? 0.6 : 1,
@@ -276,7 +279,8 @@ export default function SpendEntryDrawer({
         style={{
           position: 'fixed',
           inset: 0,
-          background: 'rgba(5,7,20,0.72)',
+          background: 'rgba(238,241,245,0.70)',
+          backdropFilter: 'blur(1px)',
           zIndex: 90,
         }}
         onClick={onClose}
@@ -294,8 +298,9 @@ export default function SpendEntryDrawer({
           right: 0,
           bottom: 0,
           width: 'min(480px, 100%)',
-          background: INK,
-          borderLeft: `1px solid ${LINE_HI}`,
+          background: BIGBOARD.surface,
+          borderLeft: `1px solid ${BIGBOARD.lineHi}`,
+          boxShadow: BIGBOARD.shadowDrawer,
           zIndex: 91,
           display: 'flex',
           flexDirection: 'column',
@@ -321,12 +326,13 @@ export default function SpendEntryDrawer({
           <div style={{ flex: 1 }}>
             <div
               style={{
-                fontFamily: MONO,
-                fontSize: 10,
-                letterSpacing: '0.3em',
-                color: SUN,
+                fontFamily: BIGBOARD.fontSans,
+                fontSize: 11,
+                fontWeight: 600,
+                color: BIGBOARD.inkBody,
                 textTransform: 'uppercase',
-                marginBottom: 6,
+                letterSpacing: '0.06em',
+                marginBottom: 4,
               }}
             >
               Spend ledger
@@ -334,12 +340,11 @@ export default function SpendEntryDrawer({
             <h2
               style={{
                 margin: 0,
-                fontFamily: DISPLAY,
-                fontSize: 22,
-                letterSpacing: '-0.01em',
-                textTransform: 'uppercase',
-                color: TEXT,
-                lineHeight: 1.1,
+                fontFamily: BIGBOARD.fontSans,
+                fontSize: 18,
+                fontWeight: 700,
+                color: BIGBOARD.ink,
+                lineHeight: 1.2,
               }}
             >
               {mode === 'create' ? 'Add entry' : 'Edit entry'}
@@ -350,18 +355,15 @@ export default function SpendEntryDrawer({
             aria-label="Close"
             style={{
               background: 'transparent',
-              border: `1px solid ${LINE_HI}`,
-              color: SUBTLE,
-              borderRadius: 999,
-              padding: '8px 14px',
-              fontFamily: MONO,
-              fontSize: 11,
-              letterSpacing: '0.2em',
-              textTransform: 'uppercase',
+              border: 'none',
+              color: BIGBOARD.inkBody,
               cursor: 'pointer',
+              fontSize: 20,
+              lineHeight: 1,
+              padding: '4px 8px',
             }}
           >
-            Close
+            &times;
           </button>
         </div>
 
@@ -511,8 +513,9 @@ export default function SpendEntryDrawer({
         {/* Footer actions */}
         <div
           style={{
-            padding: '16px 24px',
-            borderTop: `1px solid ${LINE_HI}`,
+            padding: '14px 20px',
+            borderTop: `1px solid ${BIGBOARD.line}`,
+            background: BIGBOARD.surfaceSub,
             flexShrink: 0,
             display: 'flex',
             flexDirection: 'column',
@@ -522,14 +525,13 @@ export default function SpendEntryDrawer({
           {apiError && (
             <div
               style={{
-                fontFamily: MONO,
+                fontFamily: BIGBOARD.fontSans,
                 fontSize: 12,
-                color: BAD,
-                letterSpacing: '0.06em',
+                color: BIGBOARD.bad,
                 padding: '8px 12px',
-                background: 'rgba(255,94,122,0.1)',
-                borderRadius: 6,
-                border: `1px solid rgba(255,94,122,0.3)`,
+                background: BIGBOARD.chipBg.bad,
+                borderRadius: BIGBOARD.radius,
+                border: `1px solid ${BIGBOARD.bad}`,
               }}
             >
               {apiError}
@@ -537,73 +539,22 @@ export default function SpendEntryDrawer({
           )}
 
           <div style={{ display: 'flex', gap: 10, alignItems: 'center' }}>
-            {/* Delete button: edit mode only, bottom-left */}
             {mode === 'edit' && (
-              <button
+              <BBButton
+                variant="destructive"
                 onClick={() => setShowDeleteConfirm(true)}
                 disabled={deleting || saving}
-                aria-label="Delete this entry"
-                style={{
-                  padding: '10px 18px',
-                  borderRadius: 999,
-                  border: `1px solid rgba(255,94,122,0.4)`,
-                  background: 'transparent',
-                  color: BAD,
-                  fontFamily: MONO,
-                  fontSize: 11,
-                  letterSpacing: '0.18em',
-                  textTransform: 'uppercase',
-                  cursor: deleting || saving ? 'not-allowed' : 'pointer',
-                  opacity: deleting || saving ? 0.5 : 1,
-                }}
               >
                 {deleting ? 'Deleting...' : 'Delete'}
-              </button>
+              </BBButton>
             )}
-
             <div style={{ flex: 1 }} />
-
-            {/* Cancel */}
-            <button
-              onClick={onClose}
-              disabled={saving}
-              style={{
-                padding: '10px 18px',
-                borderRadius: 999,
-                border: `1px solid ${LINE_HI}`,
-                background: 'transparent',
-                color: MUTED,
-                fontFamily: MONO,
-                fontSize: 11,
-                letterSpacing: '0.18em',
-                textTransform: 'uppercase',
-                cursor: saving ? 'not-allowed' : 'pointer',
-                opacity: saving ? 0.5 : 1,
-              }}
-            >
+            <BBButton variant="ghost" onClick={onClose} disabled={saving}>
               Cancel
-            </button>
-
-            {/* Save */}
-            <button
-              onClick={handleSave}
-              disabled={!isFormValid || saving}
-              style={{
-                padding: '10px 20px',
-                borderRadius: 999,
-                border: 'none',
-                background: !isFormValid || saving ? SURFACE_HI : SUN,
-                color: !isFormValid || saving ? MUTED : INK,
-                fontFamily: MONO,
-                fontSize: 11,
-                letterSpacing: '0.18em',
-                textTransform: 'uppercase',
-                cursor: !isFormValid || saving ? 'not-allowed' : 'pointer',
-                fontWeight: 700,
-              }}
-            >
+            </BBButton>
+            <BBButton variant="primary" onClick={handleSave} disabled={!isFormValid || saving}>
               {saving ? 'Saving...' : 'Save'}
-            </button>
+            </BBButton>
           </div>
         </div>
       </div>

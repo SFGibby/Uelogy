@@ -1,29 +1,13 @@
 'use client';
 
+// LeadSpendOverviewCard -- Big Board skin
+// KPI tiles -> BBStatTile, by-source table -> BBTable, cohort cards -> BBCard.
+
 import { useState } from 'react';
 import Link from 'next/link';
 import type { LeadSpendOverview, QuarterCohort } from '../../../lib/sales-ops/types';
-
-// Design tokens
-const INK = '#0D1023';
-const SURFACE = '#171B38';
-const SURFACE_HI = '#242A58';
-const LINE = 'rgba(255,255,255,0.08)';
-const LINE_HI = 'rgba(255,255,255,0.15)';
-const TEXT = '#FFFFFF';
-const SUBTLE = '#CED3E8';
-const MUTED = '#8B91B5';
-const SUN = '#FAD646';
-const GOOD = '#5EE493';
-const WARN = '#FFD54F';
-const BAD = '#FF5E7A';
-const SANS = 'var(--font-gibson-sans), -apple-system, system-ui, sans-serif';
-const DISPLAY = 'var(--font-gibson-display), "Archivo Black", Impact, sans-serif';
-const MONO = 'var(--font-gibson-mono), ui-monospace, monospace';
-
-// ---------------------------------------------------------------------------
-// Helpers
-// ---------------------------------------------------------------------------
+import { BIGBOARD } from '../../../lib/sales-ops/reporting-design';
+import { BBCard, BBStatTile, BBTable } from '../reporting/primitives';
 
 function fmt$$(n: number | null): string {
   if (n === null) return '-';
@@ -37,223 +21,38 @@ function fmtRatio(n: number | null): string {
   return `${n.toFixed(2)}x`;
 }
 
-function fmtMono(n: number | null): string {
-  if (n === null) return '-';
-  return n.toLocaleString();
-}
-
 type SortKey = 'sourceName' | 'spend' | 'revenue' | 'leadCount' | 'bookingCount' | 'installCount';
 
-// ---------------------------------------------------------------------------
-// KPI Tile
-// ---------------------------------------------------------------------------
-
-function KpiTile({ label, value, accent }: { label: string; value: string; accent?: boolean }) {
+function CohortCard({ cohort, maxTotal }: { cohort: QuarterCohort; maxTotal: number }) {
+  const barPct = (cohort.totalRealized / Math.max(maxTotal, 1)) * 100;
   return (
-    <div
-      style={{
-        background: SURFACE_HI,
-        border: `1px solid ${LINE_HI}`,
-        borderRadius: 10,
-        padding: '18px 20px',
-        display: 'flex',
-        flexDirection: 'column',
-        gap: 6,
-        minWidth: 110,
-      }}
-    >
-      <span
-        style={{
-          fontFamily: DISPLAY,
-          fontSize: 28,
-          letterSpacing: '-0.01em',
-          color: accent ? SUN : TEXT,
-          lineHeight: 1,
-        }}
-      >
-        {value}
-      </span>
-      <span
-        style={{
-          fontFamily: MONO,
-          fontSize: 10,
-          letterSpacing: '0.18em',
-          textTransform: 'uppercase',
-          color: MUTED,
-        }}
-      >
-        {label}
-      </span>
-    </div>
-  );
-}
-
-// ---------------------------------------------------------------------------
-// Quarter Cohort Waterfall
-// ---------------------------------------------------------------------------
-
-function CohortWaterfall({ cohorts }: { cohorts: QuarterCohort[] }) {
-  // Show up to last 8 quarters, chronological left-to-right
-  const display = cohorts.slice(-8);
-
-  if (display.length === 0) {
-    return (
-      <div style={{ color: MUTED, fontFamily: MONO, fontSize: 12, padding: '16px 0' }}>
-        No cohort data for this window.
+    <BBCard style={{ minWidth: 150, flex: '0 0 auto' }}>
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+        <div style={{ fontFamily: BIGBOARD.fontSans, fontSize: 11, fontWeight: 700, color: BIGBOARD.accent, letterSpacing: '0.06em', textTransform: 'uppercase' }}>
+          {cohort.quarter}
+        </div>
+        <div style={{ height: 4, background: BIGBOARD.line, borderRadius: 2, overflow: 'hidden' }}>
+          <div style={{ height: '100%', width: `${barPct}%`, background: BIGBOARD.goodAlt, borderRadius: 2 }} />
+        </div>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+          {[
+            { label: 'Same Q',       value: fmt$$(cohort.convertsSameQ),  color: BIGBOARD.good },
+            { label: 'Lands later',  value: fmt$$(cohort.landsLaterQ),    color: BIGBOARD.warn },
+            { label: 'Total',        value: fmt$$(cohort.totalRealized),   color: BIGBOARD.ink, bold: true },
+          ].map(r => (
+            <div key={r.label} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 8 }}>
+              <span style={{ fontFamily: BIGBOARD.fontSans, fontSize: 11, color: BIGBOARD.inkBody, whiteSpace: 'nowrap' }}>{r.label}</span>
+              <span style={{ fontFamily: BIGBOARD.fontMono, fontSize: 13, color: r.color, fontWeight: r.bold ? 700 : 400 }}>{r.value}</span>
+            </div>
+          ))}
+        </div>
+        <div style={{ fontFamily: BIGBOARD.fontSans, fontSize: 11, color: BIGBOARD.inkBody }}>
+          {cohort.leadsCreated} leads created
+        </div>
       </div>
-    );
-  }
-
-  const maxTotal = Math.max(...display.map(c => c.totalRealized), 1);
-
-  return (
-    <div
-      style={{
-        display: 'flex',
-        gap: 10,
-        overflowX: 'auto',
-        paddingBottom: 8,
-      }}
-    >
-      {display.map((cohort) => {
-        const barPct = (cohort.totalRealized / maxTotal) * 100;
-        return (
-          <div
-            key={cohort.quarter}
-            style={{
-              background: SURFACE_HI,
-              border: `1px solid ${LINE_HI}`,
-              borderRadius: 10,
-              padding: '14px 16px',
-              minWidth: 150,
-              flex: '0 0 auto',
-              display: 'flex',
-              flexDirection: 'column',
-              gap: 10,
-            }}
-          >
-            {/* Quarter label */}
-            <div
-              style={{
-                fontFamily: MONO,
-                fontSize: 11,
-                letterSpacing: '0.2em',
-                textTransform: 'uppercase',
-                color: SUN,
-              }}
-            >
-              {cohort.quarter}
-            </div>
-
-            {/* Progress bar representing totalRealized vs max */}
-            <div
-              style={{
-                height: 4,
-                background: LINE_HI,
-                borderRadius: 2,
-                overflow: 'hidden',
-              }}
-            >
-              <div
-                style={{
-                  height: '100%',
-                  width: `${barPct}%`,
-                  background: GOOD,
-                  borderRadius: 2,
-                  transition: 'width 0.3s',
-                }}
-              />
-            </div>
-
-            {/* Three columns per Ruling 8 */}
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-              <CohortRow label="Same Q" value={fmt$$(cohort.convertsSameQ)} accent={GOOD} />
-              <CohortRow label="Lands later" value={fmt$$(cohort.landsLaterQ)} accent={WARN} />
-              <CohortRow label="Total realized" value={fmt$$(cohort.totalRealized)} accent={TEXT} bold />
-            </div>
-
-            {/* Leads created footnote */}
-            <div
-              style={{
-                fontFamily: MONO,
-                fontSize: 10,
-                letterSpacing: '0.12em',
-                color: MUTED,
-              }}
-            >
-              {cohort.leadsCreated} leads created
-            </div>
-          </div>
-        );
-      })}
-    </div>
+    </BBCard>
   );
 }
-
-function CohortRow({
-  label,
-  value,
-  accent,
-  bold,
-}: {
-  label: string;
-  value: string;
-  accent: string;
-  bold?: boolean;
-}) {
-  return (
-    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 8 }}>
-      <span
-        style={{
-          fontFamily: MONO,
-          fontSize: 10,
-          letterSpacing: '0.1em',
-          textTransform: 'uppercase',
-          color: MUTED,
-          whiteSpace: 'nowrap',
-        }}
-      >
-        {label}
-      </span>
-      <span
-        style={{
-          fontFamily: MONO,
-          fontSize: 13,
-          color: accent,
-          fontWeight: bold ? 700 : 400,
-          letterSpacing: '0.04em',
-        }}
-      >
-        {value}
-      </span>
-    </div>
-  );
-}
-
-// ---------------------------------------------------------------------------
-// Section heading
-// ---------------------------------------------------------------------------
-
-function SectionLabel({ children }: { children: React.ReactNode }) {
-  return (
-    <div
-      style={{
-        fontFamily: MONO,
-        fontSize: 10,
-        letterSpacing: '0.28em',
-        textTransform: 'uppercase',
-        color: MUTED,
-        marginBottom: 12,
-      }}
-    >
-      {children}
-    </div>
-  );
-}
-
-// ---------------------------------------------------------------------------
-// LeadSpendOverviewCard
-// ---------------------------------------------------------------------------
 
 interface LeadSpendOverviewCardProps {
   data: LeadSpendOverview;
@@ -280,161 +79,110 @@ export default function LeadSpendOverviewCard({ data }: LeadSpendOverviewCardPro
     if (typeof av === 'string' && typeof bv === 'string') {
       return sortAsc ? av.localeCompare(bv) : bv.localeCompare(av);
     }
-    const an = av as number;
-    const bn = bv as number;
-    return sortAsc ? an - bn : bn - an;
+    return sortAsc ? (av as number) - (bv as number) : (bv as number) - (av as number);
   });
 
   const kpis: Array<{ label: string; value: string; accent?: boolean }> = [
-    { label: 'Spend', value: fmt$$(totals.spend) },
-    { label: 'Revenue', value: fmt$$(totals.revenue), accent: true },
-    { label: 'Rev / Spend', value: fmtRatio(totals.revenuePerSpend) },
-    { label: 'Rev Less Spend', value: fmt$$(totals.revenueLessSpend) },
-    { label: 'Cost / Lead', value: fmt$$(totals.costPerLead) },
-    { label: 'Cost / Booking', value: fmt$$(totals.costPerBooking) },
-    { label: 'Cost / Install', value: fmt$$(totals.costPerInstall) },
+    { label: 'Spend',         value: fmt$$(totals.spend) },
+    { label: 'Revenue',       value: fmt$$(totals.revenue),          accent: true },
+    { label: 'Rev / Spend',   value: fmtRatio(totals.revenuePerSpend) },
+    { label: 'Rev - Spend',   value: fmt$$(totals.revenueLessSpend) },
+    { label: 'Cost / Lead',   value: fmt$$(totals.costPerLead) },
+    { label: 'Cost / Booking',value: fmt$$(totals.costPerBooking) },
+    { label: 'Cost / Install',value: fmt$$(totals.costPerInstall) },
   ];
 
-  const colHeaders: Array<{ key: SortKey; label: string }> = [
-    { key: 'sourceName', label: 'Source' },
-    { key: 'spend', label: 'Spend' },
-    { key: 'revenue', label: 'Revenue' },
-    { key: 'leadCount', label: 'Leads' },
-    { key: 'bookingCount', label: 'Bookings' },
-    { key: 'installCount', label: 'Installs' },
+  const colHeaders = [
+    { key: 'sourceName'   as SortKey, label: 'Source',   align: 'left'  as const },
+    { key: 'spend'        as SortKey, label: 'Spend',    align: 'right' as const },
+    { key: 'revenue'      as SortKey, label: 'Revenue',  align: 'right' as const },
+    { key: 'leadCount'    as SortKey, label: 'Leads',    align: 'right' as const },
+    { key: 'bookingCount' as SortKey, label: 'Bookings', align: 'right' as const },
+    { key: 'installCount' as SortKey, label: 'Installs', align: 'right' as const },
   ];
+
+  const display = (quarterCohorts ?? []).slice(-8);
+  const maxTotal = Math.max(...display.map(c => c.totalRealized), 1);
 
   return (
-    <div
-      style={{
-        background: SURFACE,
-        border: `1px solid ${LINE_HI}`,
-        borderRadius: 16,
-        padding: '28px 28px 32px',
-        fontFamily: SANS,
-        color: TEXT,
-        display: 'flex',
-        flexDirection: 'column',
-        gap: 32,
-      }}
-    >
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
       {/* Header */}
       <div>
-        <div style={{ fontFamily: MONO, fontSize: 10, letterSpacing: '0.3em', textTransform: 'uppercase', color: SUN, marginBottom: 6 }}>
+        <div style={{ fontFamily: BIGBOARD.fontSans, fontSize: 20, fontWeight: 700, color: BIGBOARD.ink, marginBottom: 2 }}>
           Lead Spend Overview
         </div>
-        <h2 style={{ margin: 0, fontFamily: DISPLAY, fontSize: 32, letterSpacing: '-0.01em', textTransform: 'uppercase', lineHeight: 1 }}>
-          All Sources
-        </h2>
+        <div style={{ fontFamily: BIGBOARD.fontSans, fontSize: 13, color: BIGBOARD.inkBody }}>
+          All sources
+        </div>
       </div>
 
       {/* KPI tiles */}
-      <div>
-        <SectionLabel>Key metrics</SectionLabel>
-        <div
-          style={{
-            display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fill, minmax(130px, 1fr))',
-            gap: 10,
-          }}
-        >
+      <BBCard title="Key Metrics">
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(120px, 1fr))', gap: 10 }}>
           {kpis.map(k => (
-            <KpiTile key={k.label} label={k.label} value={k.value} accent={k.accent} />
+            <BBStatTile key={k.label} label={k.label} value={k.value} accent={k.accent} />
           ))}
         </div>
-      </div>
+      </BBCard>
 
       {/* By-source table */}
-      <div>
-        <SectionLabel>By source</SectionLabel>
-        <div style={{ overflowX: 'auto' }}>
-          <table
-            style={{
-              width: '100%',
-              borderCollapse: 'collapse',
-              fontFamily: MONO,
-              fontSize: 13,
-            }}
-          >
-            <thead>
-              <tr style={{ borderBottom: `1px solid ${LINE_HI}` }}>
-                {colHeaders.map(col => (
-                  <th
-                    key={col.key}
-                    onClick={() => handleSort(col.key)}
-                    style={{
-                      padding: '8px 12px',
-                      textAlign: col.key === 'sourceName' ? 'left' : 'right',
-                      cursor: 'pointer',
-                      fontFamily: MONO,
-                      fontSize: 10,
-                      letterSpacing: '0.2em',
-                      textTransform: 'uppercase',
-                      color: sortKey === col.key ? SUN : MUTED,
-                      userSelect: 'none',
-                      whiteSpace: 'nowrap',
-                    }}
-                  >
-                    {col.label}
-                    {sortKey === col.key && (
-                      <span style={{ marginLeft: 4 }}>{sortAsc ? '\u2191' : '\u2193'}</span>
-                    )}
-                  </th>
-                ))}
-              </tr>
-            </thead>
-            <tbody>
-              {sortedSources.map((row, i) => (
-                <tr
-                  key={row.sourceId}
-                  style={{
-                    borderBottom: `1px solid ${LINE}`,
-                    background: i % 2 === 0 ? 'transparent' : 'rgba(255,255,255,0.02)',
-                    transition: 'background 0.1s',
-                  }}
-                >
-                  <td style={{ padding: '10px 12px', textAlign: 'left' }}>
-                    <Link
-                      href={`/sales-ops/leads/${row.sourceId}`}
-                      style={{
-                        color: SUN,
-                        textDecoration: 'none',
-                        fontFamily: MONO,
-                        fontSize: 13,
-                        letterSpacing: '0.08em',
-                      }}
-                    >
-                      {row.sourceName}
-                    </Link>
-                  </td>
-                  <td style={{ padding: '10px 12px', textAlign: 'right', color: SUBTLE }}>{fmt$$(row.spend)}</td>
-                  <td style={{ padding: '10px 12px', textAlign: 'right', color: GOOD }}>{fmt$$(row.revenue)}</td>
-                  <td style={{ padding: '10px 12px', textAlign: 'right', color: SUBTLE }}>{fmtMono(row.leadCount)}</td>
-                  <td style={{ padding: '10px 12px', textAlign: 'right', color: SUBTLE }}>{fmtMono(row.bookingCount)}</td>
-                  <td style={{ padding: '10px 12px', textAlign: 'right', color: SUBTLE }}>{fmtMono(row.installCount)}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </div>
+      <BBCard title="By Source" noPad>
+        <BBTable
+          headers={colHeaders.map(h => ({
+            label: (
+              <button
+                type="button"
+                onClick={() => handleSort(h.key)}
+                style={{
+                  background: 'none',
+                  border: 'none',
+                  cursor: 'pointer',
+                  fontFamily: BIGBOARD.fontSans,
+                  fontSize: 13,
+                  fontWeight: 700,
+                  color: sortKey === h.key ? BIGBOARD.accent : BIGBOARD.inkBody,
+                  padding: 0,
+                  textAlign: h.align,
+                }}
+              >
+                {h.label}
+                <span style={{ marginLeft: 4, opacity: 0.5 }}>
+                  {sortKey === h.key ? (sortAsc ? '\u2191' : '\u2193') : '\u2195'}
+                </span>
+              </button>
+            ),
+            align: h.align,
+            mono: h.align === 'right',
+          }))}
+          rows={sortedSources.map(s => ({
+            cells: [
+              <Link
+                key="link"
+                href={`/sales-ops/leads/${s.sourceId}`}
+                style={{ color: BIGBOARD.accent, textDecoration: 'none', fontFamily: BIGBOARD.fontSans, fontSize: 14 }}
+              >
+                {s.sourceName}
+              </Link>,
+              <span key="sp" style={{ fontFamily: BIGBOARD.fontMono }}>{fmt$$(s.spend)}</span>,
+              <span key="rev" style={{ fontFamily: BIGBOARD.fontMono, color: BIGBOARD.good }}>{fmt$$(s.revenue)}</span>,
+              <span key="lc" style={{ fontFamily: BIGBOARD.fontMono }}>{s.leadCount}</span>,
+              <span key="bc" style={{ fontFamily: BIGBOARD.fontMono }}>{s.bookingCount}</span>,
+              <span key="ic" style={{ fontFamily: BIGBOARD.fontMono }}>{s.installCount}</span>,
+            ],
+          }))}
+        />
+      </BBCard>
 
-      {/* Quarter cohort waterfall */}
-      <div>
-        <SectionLabel>Quarter cohort waterfall</SectionLabel>
-        <div
-          style={{
-            fontFamily: MONO,
-            fontSize: 10,
-            letterSpacing: '0.12em',
-            color: MUTED,
-            marginBottom: 14,
-          }}
-        >
-          Leads created per Q. Converts same Q = booked within that quarter. Lands later = installs in Q+1 or beyond.
-        </div>
-        <CohortWaterfall cohorts={quarterCohorts} />
-      </div>
+      {/* Cohort waterfall */}
+      {display.length > 0 && (
+        <BBCard title="Quarter Cohorts">
+          <div style={{ display: 'flex', gap: 10, overflowX: 'auto', paddingBottom: 4 }}>
+            {display.map(c => (
+              <CohortCard key={c.quarter} cohort={c} maxTotal={maxTotal} />
+            ))}
+          </div>
+        </BBCard>
+      )}
     </div>
   );
 }

@@ -11,19 +11,21 @@ import type { LeadRecord } from '../../../lib/sales-ops/types';
 import RevenueCell from './RevenueCell';
 import LeadDrilldownDrawer from './LeadDrilldownDrawer';
 
-const SURFACE = '#171B38';
-const LINE = 'rgba(255,255,255,0.08)';
-const LINE_HI = 'rgba(255,255,255,0.15)';
-const TEXT = '#FFFFFF';
-const SUBTLE = '#CED3E8';
-const MUTED = '#8B91B5';
-const SUN = '#FAD646';
-const GOOD = '#5EE493';
-const WARN = '#FFD54F';
-const BAD = '#FF5E7A';
-const MONO = 'var(--font-gibson-mono), ui-monospace, monospace';
-const SANS = 'var(--font-gibson-sans), -apple-system, system-ui, sans-serif';
-const DISPLAY = 'var(--font-gibson-display), "Archivo Black", Impact, sans-serif';
+import { BIGBOARD } from '../../../lib/sales-ops/reporting-design';
+import { BBButton, BBChip } from '../reporting/primitives';
+const SURFACE = BIGBOARD.surface;
+const LINE = BIGBOARD.line;
+const LINE_HI = BIGBOARD.lineHi;
+const TEXT = BIGBOARD.ink;
+const SUBTLE = BIGBOARD.ink;
+const MUTED = BIGBOARD.inkBody;
+const SUN = BIGBOARD.accent;
+const GOOD = BIGBOARD.good;
+const WARN = BIGBOARD.warn;
+const BAD = BIGBOARD.bad;
+const MONO = BIGBOARD.fontMono;
+const SANS = BIGBOARD.fontSans;
+const DISPLAY = BIGBOARD.fontSans;
 
 const SOURCE_NAMES: Record<string, string> = {
   'src-a': 'Source A',
@@ -31,11 +33,12 @@ const SOURCE_NAMES: Record<string, string> = {
   'src-c': 'Source C',
 };
 
-const STATUS_CHIP: Record<string, { color: string; bg: string }> = {
-  'Completed':   { color: GOOD, bg: 'rgba(94,228,147,0.1)' },
-  'In Progress': { color: WARN, bg: 'rgba(255,213,79,0.1)' },
-  'Cancelled':   { color: BAD,  bg: 'rgba(255,94,122,0.1)' },
-  'Unclosed':    { color: MUTED, bg: 'rgba(139,145,181,0.1)' },
+// Map lead status to BBChip variant
+const STATUS_VARIANT: Record<string, 'good' | 'warn' | 'bad' | 'mute'> = {
+  'Completed':   'good',
+  'In Progress': 'warn',
+  'Cancelled':   'bad',
+  'Unclosed':    'mute',
 };
 
 type SortKey = 'created' | 'source' | 'status' | 'rep';
@@ -93,102 +96,87 @@ export default function LeadTable({ leads, onRevenueChange }: LeadTableProps) {
   return (
     <div
       style={{
-        background: SURFACE,
-        border: `1px solid ${LINE_HI}`,
-        borderRadius: 16,
-        padding: '24px 24px 28px',
-        fontFamily: SANS,
-        color: TEXT,
+        background: BIGBOARD.surface,
+        border: `1px solid ${BIGBOARD.lineHi}`,
+        borderRadius: BIGBOARD.radiusCard,
+        boxShadow: BIGBOARD.shadowCard,
+        fontFamily: BIGBOARD.fontSans,
+        color: BIGBOARD.ink,
         display: 'flex',
         flexDirection: 'column',
-        gap: 20,
+        overflow: 'hidden',
       }}
     >
       {/* Header */}
-      <div>
-        <div style={{ fontFamily: MONO, fontSize: 10, letterSpacing: '0.3em', textTransform: 'uppercase', color: SUN, marginBottom: 4 }}>
-          Leads
+      <div style={{ padding: '12px 16px', borderBottom: `1px solid ${BIGBOARD.line}`, display: 'flex', alignItems: 'center', gap: 10 }}>
+        <div style={{ fontFamily: BIGBOARD.fontSans, fontSize: 15, fontWeight: 700, color: BIGBOARD.ink }}>
+          Lead Table
         </div>
-        <h3 style={{ margin: 0, fontFamily: DISPLAY, fontSize: 20, letterSpacing: '-0.01em', textTransform: 'uppercase', color: TEXT, lineHeight: 1 }}>
-          Lead table
-        </h3>
-        <div style={{ fontFamily: MONO, fontSize: 10, color: MUTED, marginTop: 5, letterSpacing: '0.12em' }}>
-          {leads.length} {leads.length === 1 ? 'lead' : 'leads'} total. Click a row to view detail.
+        <div style={{ fontFamily: BIGBOARD.fontSans, fontSize: 13, color: BIGBOARD.inkBody, marginLeft: 4 }}>
+          {leads.length} {leads.length === 1 ? 'lead' : 'leads'}. Click a row to view detail.
         </div>
       </div>
 
       {leads.length === 0 ? (
-        <div style={{ fontFamily: MONO, fontSize: 13, color: MUTED, padding: '32px 0', textAlign: 'center', letterSpacing: '0.08em' }}>
+        <div style={{ fontFamily: BIGBOARD.fontSans, fontSize: 13, color: BIGBOARD.inkBody, padding: '32px 16px', textAlign: 'center' }}>
           No leads for this source and window.
         </div>
       ) : (
         <>
           <div style={{ overflowX: 'auto' }}>
-            <table style={{ width: '100%', borderCollapse: 'collapse', fontFamily: MONO, fontSize: 12 }}>
+            <table style={{ width: '100%', borderCollapse: 'collapse', fontFamily: BIGBOARD.fontSans, fontSize: 14 }}>
               <thead>
-                <tr style={{ borderBottom: `1px solid ${LINE_HI}` }}>
+                <tr>
                   {colHeaders.map(col => (
                     <th
                       key={col.key}
                       onClick={() => toggleSort(col.key)}
                       style={{
-                        padding: '8px 10px',
+                        padding: '7px 12px',
                         textAlign: 'left',
-                        fontFamily: MONO,
-                        fontSize: 10,
-                        letterSpacing: '0.18em',
-                        textTransform: 'uppercase',
-                        color: sortKey === col.key ? SUN : MUTED,
+                        fontFamily: BIGBOARD.fontSans,
+                        fontSize: 13,
+                        fontWeight: 700,
+                        borderBottom: `1.5px solid ${BIGBOARD.ink}`,
+                        color: sortKey === col.key ? BIGBOARD.accent : BIGBOARD.inkBody,
                         cursor: 'pointer',
                         userSelect: 'none',
                         whiteSpace: 'nowrap',
                       }}
                     >
-                      {col.label}<SortIcon col={col.key} />
+                      {col.label}
+                      <span style={{ marginLeft: 3, opacity: sortKey === col.key ? 1 : 0.3 }}>
+                        {sortKey === col.key ? (sortDir === 'asc' ? '\u2191' : '\u2193') : '\u2195'}
+                      </span>
                     </th>
                   ))}
-                  <th style={{ padding: '8px 10px', textAlign: 'right', fontFamily: MONO, fontSize: 10, letterSpacing: '0.18em', textTransform: 'uppercase', color: MUTED, whiteSpace: 'nowrap' }}>
+                  <th style={{ padding: '7px 12px', textAlign: 'right', fontFamily: BIGBOARD.fontSans, fontSize: 13, fontWeight: 700, borderBottom: `1.5px solid ${BIGBOARD.ink}`, color: BIGBOARD.inkBody }}>
                     Revenue
                   </th>
                 </tr>
               </thead>
               <tbody>
                 {pageLeads.map((lead, i) => {
-                  const chip = STATUS_CHIP[lead.status] ?? STATUS_CHIP['Unclosed'];
+                  const chipVariant = STATUS_VARIANT[lead.status] ?? 'mute';
                   return (
                     <tr
                       key={lead.id}
                       onClick={() => setOpenLead(lead)}
                       style={{
-                        borderBottom: `1px solid ${LINE}`,
-                        background: i % 2 === 0 ? 'transparent' : 'rgba(255,255,255,0.02)',
+                        borderBottom: `1px solid ${BIGBOARD.line}`,
                         cursor: 'pointer',
                       }}
                     >
-                      <td style={{ padding: '10px 10px', color: SUBTLE, whiteSpace: 'nowrap', letterSpacing: '0.06em' }}>
+                      <td style={{ padding: '8px 12px', color: BIGBOARD.ink, whiteSpace: 'nowrap', fontFamily: BIGBOARD.fontMono, fontSize: 13 }}>
                         {lead.created}
                       </td>
-                      <td style={{ padding: '10px 10px', color: SUBTLE, whiteSpace: 'nowrap' }}>
+                      <td style={{ padding: '8px 12px', color: BIGBOARD.ink, whiteSpace: 'nowrap', fontSize: 14 }}>
                         {SOURCE_NAMES[lead.source] ?? lead.source}
                       </td>
-                      <td style={{ padding: '10px 10px', whiteSpace: 'nowrap' }}>
-                        <span
-                          style={{
-                            fontFamily: MONO,
-                            fontSize: 10,
-                            letterSpacing: '0.14em',
-                            textTransform: 'uppercase',
-                            color: chip.color,
-                            background: chip.bg,
-                            padding: '3px 9px',
-                            borderRadius: 999,
-                            border: `1px solid ${chip.color}33`,
-                          }}
-                        >
-                          {lead.status}
-                        </span>
+                      <td style={{ padding: '8px 12px', whiteSpace: 'nowrap' }}>
+                        <BBChip variant={chipVariant}>{lead.status}</BBChip>
                       </td>
-                      <td style={{ padding: '10px 10px', color: MUTED, whiteSpace: 'nowrap' }}>
+                      <td style={{ padding: '8px 12px', color: BIGBOARD.inkBody, whiteSpace: 'nowrap', fontSize: 14 }}>
                         {lead.rep ?? '-'}
                       </td>
                       <td
@@ -209,55 +197,16 @@ export default function LeadTable({ leads, onRevenueChange }: LeadTableProps) {
 
           {/* Pagination */}
           {totalPages > 1 && (
-            <div
-              style={{
-                display: 'flex',
-                alignItems: 'center',
-                gap: 14,
-                justifyContent: 'flex-end',
-              }}
-            >
-              <span style={{ fontFamily: MONO, fontSize: 11, color: MUTED, letterSpacing: '0.1em' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 10, justifyContent: 'flex-end', padding: '10px 16px', borderTop: `1px solid ${BIGBOARD.line}` }}>
+              <span style={{ fontFamily: BIGBOARD.fontSans, fontSize: 13, color: BIGBOARD.inkBody }}>
                 Page {page} of {totalPages}
               </span>
-              <button
-                onClick={() => setPage(p => Math.max(1, p - 1))}
-                disabled={page <= 1}
-                style={{
-                  padding: '7px 16px',
-                  borderRadius: 999,
-                  border: `1px solid ${LINE_HI}`,
-                  background: 'transparent',
-                  color: page <= 1 ? MUTED : SUBTLE,
-                  fontFamily: MONO,
-                  fontSize: 10,
-                  letterSpacing: '0.16em',
-                  textTransform: 'uppercase',
-                  cursor: page <= 1 ? 'not-allowed' : 'pointer',
-                  opacity: page <= 1 ? 0.4 : 1,
-                }}
-              >
+              <BBButton variant="ghost" small onClick={() => setPage(p => Math.max(1, p - 1))} disabled={page <= 1}>
                 Previous
-              </button>
-              <button
-                onClick={() => setPage(p => Math.min(totalPages, p + 1))}
-                disabled={page >= totalPages}
-                style={{
-                  padding: '7px 16px',
-                  borderRadius: 999,
-                  border: `1px solid ${LINE_HI}`,
-                  background: 'transparent',
-                  color: page >= totalPages ? MUTED : SUBTLE,
-                  fontFamily: MONO,
-                  fontSize: 10,
-                  letterSpacing: '0.16em',
-                  textTransform: 'uppercase',
-                  cursor: page >= totalPages ? 'not-allowed' : 'pointer',
-                  opacity: page >= totalPages ? 0.4 : 1,
-                }}
-              >
+              </BBButton>
+              <BBButton variant="ghost" small onClick={() => setPage(p => Math.min(totalPages, p + 1))} disabled={page >= totalPages}>
                 Next
-              </button>
+              </BBButton>
             </div>
           )}
         </>

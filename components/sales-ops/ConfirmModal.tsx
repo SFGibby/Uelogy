@@ -1,23 +1,12 @@
 'use client';
 
-// ConfirmModal
-// Themed confirm dialog. No native window.confirm. Used by SpendEntryDrawer delete flow.
-// Scrim 82% opacity. Centered card. Destructive confirm = red, neutral = yellow.
+// ConfirmModal -- Big Board skin
+// White surface card, light scrim, blue neutral confirm, red destructive confirm.
+// Used by both SpendEntryDrawer and BlitzEntryDrawer.
 
 import { useEffect } from 'react';
-
-const INK = '#0D1023';
-const SURFACE = '#171B38';
-const SURFACE_HI = '#242A58';
-const LINE_HI = 'rgba(255,255,255,0.15)';
-const TEXT = '#FFFFFF';
-const SUBTLE = '#CED3E8';
-const MUTED = '#8B91B5';
-const SUN = '#FAD646';
-const BAD = '#FF5E7A';
-const SANS = 'var(--font-gibson-sans), -apple-system, system-ui, sans-serif';
-const DISPLAY = 'var(--font-gibson-display), "Archivo Black", Impact, sans-serif';
-const MONO = 'var(--font-gibson-mono), ui-monospace, monospace';
+import { BIGBOARD } from '../../lib/sales-ops/reporting-design';
+import { BBButton } from './reporting/primitives';
 
 export interface ConfirmModalProps {
   title: string;
@@ -38,14 +27,12 @@ export default function ConfirmModal({
   onConfirm,
   onCancel,
 }: ConfirmModalProps) {
-  // Lock scroll while open
   useEffect(() => {
     const prev = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
     return () => { document.body.style.overflow = prev; };
   }, []);
 
-  // Esc to cancel
   useEffect(() => {
     function onKey(e: KeyboardEvent) {
       if (e.key === 'Escape') onCancel();
@@ -53,9 +40,6 @@ export default function ConfirmModal({
     document.addEventListener('keydown', onKey);
     return () => document.removeEventListener('keydown', onKey);
   }, [onCancel]);
-
-  const confirmBg = variant === 'destructive' ? BAD : SUN;
-  const confirmColor = variant === 'destructive' ? '#fff' : INK;
 
   return (
     <div
@@ -65,12 +49,13 @@ export default function ConfirmModal({
       style={{
         position: 'fixed',
         inset: 0,
-        background: 'rgba(5,7,20,0.82)',
+        background: 'rgba(238,241,245,0.75)',
+        backdropFilter: 'blur(2px)',
         zIndex: 200,
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
-        fontFamily: SANS,
+        fontFamily: BIGBOARD.fontSans,
         padding: '0 16px',
       }}
       onClick={onCancel}
@@ -78,41 +63,38 @@ export default function ConfirmModal({
       <div
         onClick={(e) => e.stopPropagation()}
         style={{
-          background: SURFACE,
-          border: `1px solid ${LINE_HI}`,
-          borderRadius: 16,
+          background: BIGBOARD.surface,
+          border: `1px solid ${BIGBOARD.lineHi}`,
+          borderRadius: BIGBOARD.radiusDrawer,
+          boxShadow: BIGBOARD.shadowDrawer,
           padding: '28px 28px 24px',
           width: '100%',
-          maxWidth: 420,
+          maxWidth: 400,
           display: 'flex',
           flexDirection: 'column',
-          gap: 16,
+          gap: 14,
         }}
       >
-        <div>
-          <h2
-            id="confirm-modal-title"
-            style={{
-              margin: 0,
-              fontFamily: DISPLAY,
-              fontSize: 22,
-              letterSpacing: '-0.01em',
-              textTransform: 'uppercase',
-              color: TEXT,
-              lineHeight: 1.1,
-            }}
-          >
-            {title}
-          </h2>
-        </div>
+        <h2
+          id="confirm-modal-title"
+          style={{
+            margin: 0,
+            fontFamily: BIGBOARD.fontSans,
+            fontSize: 18,
+            fontWeight: 700,
+            color: BIGBOARD.ink,
+            lineHeight: 1.2,
+          }}
+        >
+          {title}
+        </h2>
         <p
           style={{
             margin: 0,
-            fontFamily: MONO,
-            fontSize: 13,
-            color: SUBTLE,
-            lineHeight: 1.6,
-            letterSpacing: '0.03em',
+            fontFamily: BIGBOARD.fontSans,
+            fontSize: 14,
+            color: BIGBOARD.inkBody,
+            lineHeight: 1.5,
           }}
         >
           {body}
@@ -125,41 +107,16 @@ export default function ConfirmModal({
             marginTop: 4,
           }}
         >
-          <button
-            onClick={onCancel}
-            style={{
-              padding: '9px 20px',
-              borderRadius: 999,
-              border: `1px solid ${LINE_HI}`,
-              background: 'transparent',
-              color: MUTED,
-              fontFamily: MONO,
-              fontSize: 11,
-              letterSpacing: '0.18em',
-              textTransform: 'uppercase',
-              cursor: 'pointer',
-            }}
-          >
+          <BBButton variant="ghost" onClick={onCancel}>
             {cancelLabel}
-          </button>
-          <button
+          </BBButton>
+          <BBButton
+            variant={variant === 'destructive' ? 'destructive' : 'primary'}
             onClick={onConfirm}
-            style={{
-              padding: '9px 20px',
-              borderRadius: 999,
-              border: 'none',
-              background: confirmBg,
-              color: confirmColor,
-              fontFamily: MONO,
-              fontSize: 11,
-              letterSpacing: '0.18em',
-              textTransform: 'uppercase',
-              cursor: 'pointer',
-              fontWeight: 700,
-            }}
+            style={variant === 'destructive' ? { background: BIGBOARD.bad, border: `1px solid ${BIGBOARD.bad}`, color: '#fff' } : {}}
           >
             {confirmLabel}
-          </button>
+          </BBButton>
         </div>
       </div>
     </div>

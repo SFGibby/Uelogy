@@ -1,28 +1,15 @@
 'use client';
 
-// BlitzEntryDrawer
-// Slide-in panel from the right. Modes: 'create' | 'edit'.
-// Fields: Region, Start Date, End Date, Location, Forecasted Amount, Focus.
-// Save: POST (create) or PATCH (edit). Delete (edit mode): ConfirmModal before DELETE.
-// Same slide-in pattern as SpendEntryDrawer.
+// BlitzEntryDrawer -- Big Board skin
+// White surface, light paper scrim, blue primary button, ghost cancel.
+// Drawer chrome matches Big Board (not dark navy).
 
 import { useEffect, useState } from 'react';
 import ConfirmModal from '../ConfirmModal';
 import type { BlitzEntry, BlitzFocus } from '../../../lib/sales-ops/types';
 import { BOOKING_REGIONS } from '../../../lib/sales-ops/fake-bookings-data';
-
-const INK = '#0D1023';
-const SURFACE = '#171B38';
-const SURFACE_HI = '#1E2347';
-const LINE_HI = 'rgba(255,255,255,0.15)';
-const TEXT = '#FFFFFF';
-const SUBTLE = '#CED3E8';
-const MUTED = '#8B91B5';
-const SUN = '#FAD646';
-const RED = '#FF5E7A';
-const SANS = 'var(--font-gibson-sans), -apple-system, system-ui, sans-serif';
-const MONO = 'var(--font-gibson-mono), ui-monospace, monospace';
-const DISPLAY = 'var(--font-gibson-display), "Archivo Black", Impact, sans-serif';
+import { BIGBOARD } from '../../../lib/sales-ops/reporting-design';
+import { BBButton } from '../reporting/primitives';
 
 const FOCUS_OPTIONS: BlitzFocus[] = ['3rd Party', 'HVAC', 'Battery Only', 'Direct'];
 
@@ -35,7 +22,18 @@ interface BlitzEntryDrawerProps {
 
 function FieldLabel({ children }: { children: React.ReactNode }) {
   return (
-    <label style={{ fontFamily: MONO, fontSize: 10, letterSpacing: '0.16em', textTransform: 'uppercase', color: MUTED, display: 'block', marginBottom: 6 }}>
+    <label
+      style={{
+        fontFamily: BIGBOARD.fontSans,
+        fontSize: 12,
+        fontWeight: 600,
+        color: BIGBOARD.inkBody,
+        display: 'block',
+        marginBottom: 5,
+        textTransform: 'uppercase',
+        letterSpacing: '0.04em',
+      }}
+    >
       {children}
     </label>
   );
@@ -44,13 +42,13 @@ function FieldLabel({ children }: { children: React.ReactNode }) {
 function inputStyle(error?: boolean): React.CSSProperties {
   return {
     width: '100%',
-    padding: '10px 12px',
-    background: SURFACE_HI,
-    border: `1px solid ${error ? RED : LINE_HI}`,
-    borderRadius: 6,
-    color: TEXT,
-    fontFamily: MONO,
-    fontSize: 12,
+    padding: '8px 10px',
+    background: BIGBOARD.surface,
+    border: `1px solid ${error ? BIGBOARD.bad : BIGBOARD.lineHi}`,
+    borderRadius: BIGBOARD.radius,
+    color: BIGBOARD.ink,
+    fontFamily: BIGBOARD.fontSans,
+    fontSize: 14,
     outline: 'none',
     boxSizing: 'border-box',
   };
@@ -59,13 +57,13 @@ function inputStyle(error?: boolean): React.CSSProperties {
 function selectStyle(): React.CSSProperties {
   return {
     width: '100%',
-    padding: '10px 12px',
-    background: SURFACE_HI,
-    border: `1px solid ${LINE_HI}`,
-    borderRadius: 6,
-    color: TEXT,
-    fontFamily: MONO,
-    fontSize: 12,
+    padding: '8px 10px',
+    background: BIGBOARD.surface,
+    border: `1px solid ${BIGBOARD.lineHi}`,
+    borderRadius: BIGBOARD.radius,
+    color: BIGBOARD.ink,
+    fontFamily: BIGBOARD.fontSans,
+    fontSize: 14,
     outline: 'none',
     boxSizing: 'border-box',
     cursor: 'pointer',
@@ -85,12 +83,10 @@ export default function BlitzEntryDrawer({ mode, initial, onClose, onSaved }: Bl
   const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
-    // Trigger slide-in transition
     const t = setTimeout(() => setMounted(true), 10);
     return () => clearTimeout(t);
   }, []);
 
-  // Esc to close
   useEffect(() => {
     function onKey(e: KeyboardEvent) {
       if (e.key === 'Escape' && !showConfirm) onClose();
@@ -114,7 +110,6 @@ export default function BlitzEntryDrawer({ mode, initial, onClose, onSaved }: Bl
       setError('Forecasted amount must be a positive number.');
       return;
     }
-
     setSaving(true);
     try {
       const url = mode === 'create'
@@ -160,16 +155,17 @@ export default function BlitzEntryDrawer({ mode, initial, onClose, onSaved }: Bl
 
   return (
     <>
-      {/* Scrim */}
+      {/* Scrim -- light paper tone, matches Big Board */}
       <div
         onClick={onClose}
         style={{
           position: 'fixed',
           inset: 0,
-          background: 'rgba(5,7,20,0.72)',
+          background: 'rgba(238,241,245,0.70)',
           zIndex: 90,
           transition: 'opacity 0.2s',
           opacity: mounted ? 1 : 0,
+          backdropFilter: 'blur(1px)',
         }}
       />
 
@@ -182,12 +178,13 @@ export default function BlitzEntryDrawer({ mode, initial, onClose, onSaved }: Bl
           bottom: 0,
           width: 420,
           maxWidth: '100vw',
-          background: SURFACE,
-          borderLeft: `1px solid ${LINE_HI}`,
+          background: BIGBOARD.surface,
+          borderLeft: `1px solid ${BIGBOARD.lineHi}`,
+          boxShadow: BIGBOARD.shadowDrawer,
           zIndex: 91,
           display: 'flex',
           flexDirection: 'column',
-          fontFamily: SANS,
+          fontFamily: BIGBOARD.fontSans,
           transform: mounted ? 'translateX(0)' : 'translateX(100%)',
           transition: 'transform 0.22s cubic-bezier(0.4,0,0.2,1)',
           overflowY: 'auto',
@@ -196,15 +193,15 @@ export default function BlitzEntryDrawer({ mode, initial, onClose, onSaved }: Bl
         {/* Header */}
         <div
           style={{
-            padding: '24px 24px 16px',
-            borderBottom: `1px solid ${LINE_HI}`,
+            padding: '20px 20px 14px',
+            borderBottom: `1px solid ${BIGBOARD.line}`,
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'space-between',
             gap: 12,
           }}
         >
-          <span style={{ fontFamily: DISPLAY, fontSize: 16, letterSpacing: '0.06em', textTransform: 'uppercase', color: SUN }}>
+          <span style={{ fontFamily: BIGBOARD.fontSans, fontSize: 16, fontWeight: 700, color: BIGBOARD.ink }}>
             {mode === 'create' ? 'Add Blitz' : 'Edit Blitz'}
           </span>
           <button
@@ -213,7 +210,7 @@ export default function BlitzEntryDrawer({ mode, initial, onClose, onSaved }: Bl
             style={{
               background: 'transparent',
               border: 'none',
-              color: MUTED,
+              color: BIGBOARD.inkBody,
               cursor: 'pointer',
               fontSize: 20,
               lineHeight: 1,
@@ -225,19 +222,19 @@ export default function BlitzEntryDrawer({ mode, initial, onClose, onSaved }: Bl
         </div>
 
         {/* Form body */}
-        <div style={{ padding: '24px', display: 'flex', flexDirection: 'column', gap: 20, flex: 1 }}>
-          {/* Region */}
+        <div style={{ padding: '20px', display: 'flex', flexDirection: 'column', gap: 18, flex: 1 }}>
           <div>
             <FieldLabel>Region</FieldLabel>
             <select value={region} onChange={e => setRegion(e.target.value)} style={selectStyle()} disabled={mode === 'edit'}>
               {BOOKING_REGIONS.map(r => <option key={r} value={r}>{r}</option>)}
             </select>
             {mode === 'edit' && (
-              <div style={{ fontFamily: MONO, fontSize: 10, color: MUTED, marginTop: 4 }}>Region cannot be changed in edit mode.</div>
+              <div style={{ fontFamily: BIGBOARD.fontSans, fontSize: 11, color: BIGBOARD.inkBody, marginTop: 4 }}>
+                Region cannot be changed in edit mode.
+              </div>
             )}
           </div>
 
-          {/* Focus */}
           <div>
             <FieldLabel>Focus</FieldLabel>
             <select value={focus} onChange={e => setFocus(e.target.value as BlitzFocus)} style={selectStyle()}>
@@ -245,7 +242,6 @@ export default function BlitzEntryDrawer({ mode, initial, onClose, onSaved }: Bl
             </select>
           </div>
 
-          {/* Date range */}
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
             <div>
               <FieldLabel>Start Date</FieldLabel>
@@ -267,7 +263,6 @@ export default function BlitzEntryDrawer({ mode, initial, onClose, onSaved }: Bl
             </div>
           </div>
 
-          {/* Location */}
           <div>
             <FieldLabel>Location</FieldLabel>
             <input
@@ -279,7 +274,6 @@ export default function BlitzEntryDrawer({ mode, initial, onClose, onSaved }: Bl
             />
           </div>
 
-          {/* Forecasted amount */}
           <div>
             <FieldLabel>Forecasted Amount (USD)</FieldLabel>
             <input
@@ -292,90 +286,42 @@ export default function BlitzEntryDrawer({ mode, initial, onClose, onSaved }: Bl
             />
           </div>
 
-          {/* Error */}
           {error && (
-            <div style={{ fontFamily: MONO, fontSize: 11, color: RED, letterSpacing: '0.03em' }}>
+            <div style={{ fontFamily: BIGBOARD.fontSans, fontSize: 12, color: BIGBOARD.bad }}>
               {error}
             </div>
           )}
         </div>
 
-        {/* Footer actions */}
+        {/* Footer */}
         <div
           style={{
-            padding: '16px 24px',
-            borderTop: `1px solid ${LINE_HI}`,
+            padding: '14px 20px',
+            borderTop: `1px solid ${BIGBOARD.line}`,
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'space-between',
             gap: 12,
+            background: BIGBOARD.surfaceSub,
           }}
         >
-          {/* Delete (edit mode only) */}
           {mode === 'edit' && (
-            <button
-              onClick={() => setShowConfirm(true)}
-              disabled={saving}
-              style={{
-                padding: '9px 18px',
-                borderRadius: 999,
-                border: `1px solid ${RED}`,
-                background: 'transparent',
-                color: RED,
-                fontFamily: MONO,
-                fontSize: 11,
-                letterSpacing: '0.16em',
-                textTransform: 'uppercase',
-                cursor: 'pointer',
-              }}
-            >
+            <BBButton variant="destructive" onClick={() => setShowConfirm(true)} disabled={saving}>
               Delete
-            </button>
+            </BBButton>
           )}
 
           <div style={{ display: 'flex', gap: 10, marginLeft: 'auto' }}>
-            <button
-              onClick={onClose}
-              style={{
-                padding: '9px 20px',
-                borderRadius: 999,
-                border: `1px solid rgba(255,255,255,0.14)`,
-                background: 'transparent',
-                color: MUTED,
-                fontFamily: MONO,
-                fontSize: 11,
-                letterSpacing: '0.16em',
-                textTransform: 'uppercase',
-                cursor: 'pointer',
-              }}
-            >
+            <BBButton variant="ghost" onClick={onClose}>
               Cancel
-            </button>
-            <button
-              onClick={handleSave}
-              disabled={saving}
-              style={{
-                padding: '9px 20px',
-                borderRadius: 999,
-                border: 'none',
-                background: SUN,
-                color: INK,
-                fontFamily: MONO,
-                fontSize: 11,
-                letterSpacing: '0.16em',
-                textTransform: 'uppercase',
-                cursor: saving ? 'not-allowed' : 'pointer',
-                fontWeight: 700,
-                opacity: saving ? 0.6 : 1,
-              }}
-            >
+            </BBButton>
+            <BBButton variant="primary" onClick={handleSave} disabled={saving}>
               {saving ? 'Saving...' : 'Save'}
-            </button>
+            </BBButton>
           </div>
         </div>
       </div>
 
-      {/* Delete confirm modal */}
       {showConfirm && (
         <ConfirmModal
           title="Delete Blitz"

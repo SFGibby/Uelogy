@@ -1,39 +1,27 @@
 'use client';
 
-// Section C: Blitzes (Current + Upcoming) per Region
-// Groups blitzes by region, splits into Current vs Upcoming.
-// Past blitzes not shown in v1.
-// Add Blitz drawer + Edit/Delete per row via same drawer + ConfirmModal.
-// All writes are in-memory. BYPASS_ROLE_GATE respected.
+// BlitzPanel -- Big Board skin
+// Blitzes grouped by region, current then upcoming.
+// Focus chips: 4 variants from BIGBOARD.chipBg family.
+// Add Blitz = BBButton primary (blue). Edit = BBButton ghost small.
 
 import { useCallback, useEffect, useState } from 'react';
 import BlitzEntryDrawer from './BlitzEntryDrawer';
 import type { BlitzEntry, BlitzFocus } from '../../../lib/sales-ops/types';
 import { useRole } from '../../../lib/sales-ops/auth';
 import { BOOKING_REGIONS } from '../../../lib/sales-ops/fake-bookings-data';
-
-const INK = '#0D1023';
-const SURFACE = '#171B38';
-const SURFACE_HI = '#1E2347';
-const LINE = 'rgba(255,255,255,0.08)';
-const LINE_HI = 'rgba(255,255,255,0.14)';
-const TEXT = '#FFFFFF';
-const SUBTLE = '#CED3E8';
-const MUTED = '#8B91B5';
-const SUN = '#FAD646';
-const GREEN = '#5EE493';
-const RED = '#FF5E7A';
-const DISPLAY = 'var(--font-gibson-display), "Archivo Black", Impact, sans-serif';
-const MONO = 'var(--font-gibson-mono), ui-monospace, monospace';
-const SANS = 'var(--font-gibson-sans), -apple-system, system-ui, sans-serif';
+import { BIGBOARD } from '../../../lib/sales-ops/reporting-design';
+import { BBCard, BBChip, BBButton, BBStatTile } from '../reporting/primitives';
+import type { BigBoardChipVariant } from '../../../lib/sales-ops/reporting-design';
 
 const TODAY = '2026-11-26';
 
-const FOCUS_COLORS: Record<BlitzFocus, string> = {
-  'Direct':       SUN,
-  'Battery Only': '#4A90D9',
-  'HVAC':        '#A78BFA',
-  '3rd Party':   GREEN,
+// Map blitz focus to chip variant
+const FOCUS_CHIP: Record<BlitzFocus, BigBoardChipVariant> = {
+  'Direct':       'acc',
+  'Battery Only': 'mute',
+  'HVAC':         'warn',
+  '3rd Party':    'good',
 };
 
 function blitzStatus(b: BlitzEntry): 'current' | 'upcoming' {
@@ -51,48 +39,6 @@ function formatDate(iso: string): string {
   return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
 }
 
-function FocusChip({ focus }: { focus: BlitzFocus }) {
-  const color = FOCUS_COLORS[focus];
-  return (
-    <span
-      style={{
-        display: 'inline-block',
-        padding: '2px 8px',
-        borderRadius: 999,
-        border: `1px solid ${color}`,
-        color,
-        fontFamily: MONO,
-        fontSize: 10,
-        letterSpacing: '0.1em',
-        textTransform: 'uppercase',
-      }}
-    >
-      {focus}
-    </span>
-  );
-}
-
-function StatusChip({ status }: { status: 'current' | 'upcoming' }) {
-  const isActive = status === 'current';
-  return (
-    <span
-      style={{
-        display: 'inline-block',
-        padding: '2px 8px',
-        borderRadius: 999,
-        background: isActive ? 'rgba(94,228,147,0.12)' : 'rgba(139,145,181,0.12)',
-        color: isActive ? GREEN : MUTED,
-        fontFamily: MONO,
-        fontSize: 10,
-        letterSpacing: '0.1em',
-        textTransform: 'uppercase',
-      }}
-    >
-      {isActive ? 'Active' : 'Upcoming'}
-    </span>
-  );
-}
-
 function BlitzRow({
   blitz,
   onEdit,
@@ -105,40 +51,28 @@ function BlitzRow({
   const status = blitzStatus(blitz);
   return (
     <tr>
-      <td style={{ padding: '12px 14px', borderBottom: `1px solid ${LINE}`, color: SUBTLE }}>
+      <td style={{ padding: '8px 12px', borderBottom: `1px solid ${BIGBOARD.line}`, color: BIGBOARD.ink, fontFamily: BIGBOARD.fontSans, fontSize: 14 }}>
         {blitz.location}
       </td>
-      <td style={{ padding: '12px 14px', borderBottom: `1px solid ${LINE}`, color: MUTED, fontFamily: MONO, fontSize: 11, whiteSpace: 'nowrap' }}>
+      <td style={{ padding: '8px 12px', borderBottom: `1px solid ${BIGBOARD.line}`, color: BIGBOARD.inkBody, fontFamily: BIGBOARD.fontMono, fontSize: 12, whiteSpace: 'nowrap' }}>
         {formatDate(blitz.startDate)} &ndash; {formatDate(blitz.endDate)}
       </td>
-      <td style={{ padding: '12px 14px', borderBottom: `1px solid ${LINE}` }}>
-        <FocusChip focus={blitz.focus} />
+      <td style={{ padding: '8px 12px', borderBottom: `1px solid ${BIGBOARD.line}` }}>
+        <BBChip variant={FOCUS_CHIP[blitz.focus] ?? 'mute'}>{blitz.focus}</BBChip>
       </td>
-      <td style={{ padding: '12px 14px', borderBottom: `1px solid ${LINE}` }}>
-        <StatusChip status={status} />
+      <td style={{ padding: '8px 12px', borderBottom: `1px solid ${BIGBOARD.line}` }}>
+        <BBChip variant={status === 'current' ? 'good' : 'mute'}>
+          {status === 'current' ? 'Active' : 'Upcoming'}
+        </BBChip>
       </td>
-      <td style={{ padding: '12px 14px', borderBottom: `1px solid ${LINE}`, textAlign: 'right', fontFamily: MONO, fontSize: 12, color: TEXT }}>
+      <td style={{ padding: '8px 12px', borderBottom: `1px solid ${BIGBOARD.line}`, textAlign: 'right', fontFamily: BIGBOARD.fontMono, fontSize: 13, color: BIGBOARD.ink }}>
         {fmt$(blitz.forecastedAmount)}
       </td>
-      <td style={{ padding: '12px 14px', borderBottom: `1px solid ${LINE}`, textAlign: 'right' }}>
+      <td style={{ padding: '8px 12px', borderBottom: `1px solid ${BIGBOARD.line}`, textAlign: 'right' }}>
         {canEdit && (
-          <button
-            onClick={() => onEdit(blitz)}
-            style={{
-              padding: '5px 12px',
-              borderRadius: 999,
-              border: `1px solid ${LINE_HI}`,
-              background: 'transparent',
-              color: MUTED,
-              fontFamily: MONO,
-              fontSize: 10,
-              letterSpacing: '0.12em',
-              textTransform: 'uppercase',
-              cursor: 'pointer',
-            }}
-          >
+          <BBButton variant="ghost" small onClick={() => onEdit(blitz)}>
             Edit
-          </button>
+          </BBButton>
         )}
       </td>
     </tr>
@@ -164,63 +98,38 @@ function RegionGroup({
   const totalForecast = blitzes.reduce((s, b) => s + b.forecastedAmount, 0);
 
   return (
-    <div
-      style={{
-        background: SURFACE,
-        border: `1px solid ${LINE_HI}`,
-        borderRadius: 8,
-        overflow: 'hidden',
-      }}
-    >
-      {/* Region header */}
-      <div
-        style={{
-          padding: '14px 20px',
-          background: SURFACE_HI,
-          borderBottom: `1px solid ${LINE_HI}`,
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          gap: 12,
-        }}
-      >
-        <span style={{ fontFamily: DISPLAY, fontSize: 15, letterSpacing: '0.06em', textTransform: 'uppercase', color: SUN }}>
-          {region}
-        </span>
-        <div style={{ display: 'flex', gap: 16, alignItems: 'center' }}>
+    <BBCard
+      accentTop={BIGBOARD.lnDirect}
+      title={region}
+      titleRight={
+        <span style={{ display: 'flex', gap: 16, fontFamily: BIGBOARD.fontSans, fontSize: 13 }}>
           {current.length > 0 && (
-            <span style={{ fontFamily: MONO, fontSize: 11, color: GREEN }}>
-              {current.length} active
-            </span>
+            <span style={{ color: BIGBOARD.good, fontWeight: 600 }}>{current.length} active</span>
           )}
           {upcoming.length > 0 && (
-            <span style={{ fontFamily: MONO, fontSize: 11, color: MUTED }}>
-              {upcoming.length} upcoming
-            </span>
+            <span style={{ color: BIGBOARD.inkBody }}>{upcoming.length} upcoming</span>
           )}
-          <span style={{ fontFamily: MONO, fontSize: 11, color: SUBTLE }}>
-            {fmt$(totalForecast)} forecasted
-          </span>
-        </div>
-      </div>
-
-      {/* Table */}
-      <table style={{ width: '100%', borderCollapse: 'collapse', fontFamily: SANS, fontSize: 13 }}>
+          <span style={{ color: BIGBOARD.inkBody }}>{fmt$(totalForecast)} forecasted</span>
+        </span>
+      }
+      noPad
+    >
+      <table style={{ width: '100%', borderCollapse: 'collapse' }}>
         <thead>
-          <tr style={{ background: SURFACE_HI }}>
+          <tr style={{ background: BIGBOARD.surfaceSub }}>
             {['Location', 'Date Range', 'Focus', 'Status', 'Forecasted', ''].map((h, i) => (
               <th
                 key={i}
                 style={{
                   textAlign: i >= 4 ? 'right' : 'left',
-                  padding: '8px 14px',
-                  color: MUTED,
-                  fontSize: 10,
-                  letterSpacing: '0.12em',
+                  padding: '7px 12px',
+                  borderBottom: `1px solid ${BIGBOARD.line}`,
+                  fontFamily: BIGBOARD.fontSans,
+                  fontSize: 12,
+                  fontWeight: 600,
+                  color: BIGBOARD.inkBody,
                   textTransform: 'uppercase',
-                  fontWeight: 400,
-                  borderBottom: `1px solid ${LINE_HI}`,
-                  fontFamily: MONO,
+                  letterSpacing: '0.04em',
                 }}
               >
                 {h}
@@ -229,17 +138,15 @@ function RegionGroup({
           </tr>
         </thead>
         <tbody>
-          {/* Current first */}
           {current.map(b => (
             <BlitzRow key={b.id} blitz={b} onEdit={onEdit} canEdit={canEdit} />
           ))}
-          {/* Upcoming */}
           {upcoming.map(b => (
             <BlitzRow key={b.id} blitz={b} onEdit={onEdit} canEdit={canEdit} />
           ))}
         </tbody>
       </table>
-    </div>
+    </BBCard>
   );
 }
 
@@ -265,31 +172,13 @@ export default function BlitzPanel() {
     }
   }, []);
 
-  useEffect(() => {
-    fetchBlitzes();
-  }, [fetchBlitzes]);
+  useEffect(() => { fetchBlitzes(); }, [fetchBlitzes]);
 
-  function openAdd() {
-    setEditingBlitz(undefined);
-    setDrawerMode('create');
-  }
+  function openAdd() { setEditingBlitz(undefined); setDrawerMode('create'); }
+  function openEdit(b: BlitzEntry) { setEditingBlitz(b); setDrawerMode('edit'); }
+  function closeDrawer() { setDrawerMode(null); setEditingBlitz(undefined); }
+  function onSaved() { closeDrawer(); fetchBlitzes(); }
 
-  function openEdit(b: BlitzEntry) {
-    setEditingBlitz(b);
-    setDrawerMode('edit');
-  }
-
-  function closeDrawer() {
-    setDrawerMode(null);
-    setEditingBlitz(undefined);
-  }
-
-  function onSaved() {
-    closeDrawer();
-    fetchBlitzes();
-  }
-
-  // Group blitzes by region (only regions with blitzes)
   const byRegion: Record<string, BlitzEntry[]> = {};
   for (const b of blitzes) {
     if (!byRegion[b.region]) byRegion[b.region] = [];
@@ -302,85 +191,39 @@ export default function BlitzPanel() {
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
-      {/* Header row */}
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 16, flexWrap: 'wrap' }}>
-        <div style={{ display: 'flex', gap: 24, alignItems: 'center', flexWrap: 'wrap' }}>
-          <div>
-            <div style={{ fontFamily: MONO, fontSize: 10, letterSpacing: '0.16em', textTransform: 'uppercase', color: MUTED, marginBottom: 2 }}>
-              Active
-            </div>
-            <div style={{ fontFamily: DISPLAY, fontSize: 24, color: GREEN }}>
-              {currentCount}
-            </div>
-          </div>
-          <div>
-            <div style={{ fontFamily: MONO, fontSize: 10, letterSpacing: '0.16em', textTransform: 'uppercase', color: MUTED, marginBottom: 2 }}>
-              Upcoming
-            </div>
-            <div style={{ fontFamily: DISPLAY, fontSize: 24, color: SUBTLE }}>
-              {upcomingCount}
-            </div>
-          </div>
-          <div>
-            <div style={{ fontFamily: MONO, fontSize: 10, letterSpacing: '0.16em', textTransform: 'uppercase', color: MUTED, marginBottom: 2 }}>
-              Total Forecasted
-            </div>
-            <div style={{ fontFamily: DISPLAY, fontSize: 24, color: TEXT }}>
-              {fmt$(totalForecasted)}
-            </div>
-          </div>
+      {/* Summary row + Add button */}
+      <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 16, flexWrap: 'wrap' }}>
+        <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
+          <BBStatTile label="Active" value={String(currentCount)} style={{ minWidth: 90 }} />
+          <BBStatTile label="Upcoming" value={String(upcomingCount)} style={{ minWidth: 90 }} />
+          <BBStatTile label="Total Forecasted" value={fmt$(totalForecasted)} style={{ minWidth: 140 }} />
         </div>
-
         {canEdit && (
-          <button
-            onClick={openAdd}
-            style={{
-              padding: '10px 22px',
-              borderRadius: 999,
-              border: 'none',
-              background: SUN,
-              color: INK,
-              fontFamily: MONO,
-              fontSize: 11,
-              letterSpacing: '0.16em',
-              textTransform: 'uppercase',
-              cursor: 'pointer',
-              fontWeight: 700,
-            }}
-          >
+          <BBButton variant="primary" onClick={openAdd}>
             + Add Blitz
-          </button>
+          </BBButton>
         )}
       </div>
 
-      {/* Loading state */}
       {loading && (
-        <div style={{ fontFamily: MONO, fontSize: 12, color: MUTED, padding: '24px 0' }}>
+        <div style={{ fontFamily: BIGBOARD.fontSans, fontSize: 13, color: BIGBOARD.inkBody, padding: '24px 0' }}>
           Loading blitzes...
         </div>
       )}
 
-      {/* Empty state */}
       {!loading && blitzes.length === 0 && (
-        <div
-          style={{
-            background: SURFACE,
-            border: `1px solid ${LINE_HI}`,
-            borderRadius: 8,
-            padding: '40px 32px',
-            textAlign: 'center',
-          }}
-        >
-          <div style={{ fontFamily: DISPLAY, fontSize: 18, letterSpacing: '0.04em', textTransform: 'uppercase', color: MUTED, marginBottom: 8 }}>
-            No Active or Upcoming Blitzes
+        <BBCard>
+          <div style={{ textAlign: 'center', padding: '32px 0' }}>
+            <div style={{ fontFamily: BIGBOARD.fontSans, fontSize: 15, fontWeight: 600, color: BIGBOARD.inkBody, marginBottom: 8 }}>
+              No Active or Upcoming Blitzes
+            </div>
+            <div style={{ fontFamily: BIGBOARD.fontSans, fontSize: 13, color: BIGBOARD.inkBody }}>
+              {canEdit ? 'Use "Add Blitz" to schedule one.' : 'Check back later.'}
+            </div>
           </div>
-          <div style={{ fontFamily: MONO, fontSize: 12, color: MUTED }}>
-            {canEdit ? 'Use "Add Blitz" to schedule one.' : 'Check back later.'}
-          </div>
-        </div>
+        </BBCard>
       )}
 
-      {/* Grouped by region */}
       {!loading && BOOKING_REGIONS.filter(r => byRegion[r]?.length).map(region => (
         <RegionGroup
           key={region}
@@ -391,7 +234,6 @@ export default function BlitzPanel() {
         />
       ))}
 
-      {/* Drawer */}
       {drawerMode && (
         <BlitzEntryDrawer
           mode={drawerMode}

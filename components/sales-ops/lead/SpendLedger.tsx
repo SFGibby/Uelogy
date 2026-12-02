@@ -1,29 +1,14 @@
 'use client';
 
-// SpendLedger
-// Paginated, sortable table of LeadSpendEntry rows.
-// Sales Ops: sees Add + Edit buttons.
-// Non-salesops: display-only (empty state = "No entries.").
-// Fetches from /api/sales-ops/spend/ledger with server-side pagination (?page=N).
-// sourceId: when set, scopes to that source. When null/undefined, shows all sources.
+// SpendLedger -- Big Board skin
+// BBTable, BBButton. Add entry = BBButton primary. Edit per row = BBButton ghost small.
 
 import { useState, useEffect, useCallback } from 'react';
 import type { LeadSpendEntry } from '../../../lib/sales-ops/types';
 import { useRole } from '../../../lib/sales-ops/auth';
 import SpendEntryDrawer from './SpendEntryDrawer';
-
-const INK = '#0D1023';
-const SURFACE = '#171B38';
-const SURFACE_HI = '#242A58';
-const LINE = 'rgba(255,255,255,0.08)';
-const LINE_HI = 'rgba(255,255,255,0.15)';
-const TEXT = '#FFFFFF';
-const SUBTLE = '#CED3E8';
-const MUTED = '#8B91B5';
-const SUN = '#FAD646';
-const SANS = 'var(--font-gibson-sans), -apple-system, system-ui, sans-serif';
-const DISPLAY = 'var(--font-gibson-display), "Archivo Black", Impact, sans-serif';
-const MONO = 'var(--font-gibson-mono), ui-monospace, monospace';
+import { BIGBOARD } from '../../../lib/sales-ops/reporting-design';
+import { BBCard, BBButton } from '../reporting/primitives';
 
 function fmt$$(n: number): string {
   if (Math.abs(n) >= 1_000_000) return `$${(n / 1_000_000).toFixed(1)}M`;
@@ -48,8 +33,8 @@ interface LedgerApiResponse {
 }
 
 export interface SpendLedgerProps {
-  sourceId?: string;      // undefined = all sources (overview mode)
-  initialPage?: number;   // defaults to 1
+  sourceId?: string;
+  initialPage?: number;
 }
 
 export default function SpendLedger({ sourceId, initialPage = 1 }: SpendLedgerProps) {
@@ -62,13 +47,12 @@ export default function SpendLedger({ sourceId, initialPage = 1 }: SpendLedgerPr
   const [totalPages, setTotalPages] = useState(1);
   const [loading, setLoading] = useState(true);
   const [fetchError, setFetchError] = useState<string | null>(null);
-
   const [sortKey, setSortKey] = useState<SortKey>('date');
   const [sortDir, setSortDir] = useState<SortDir>('desc');
-
-  // Drawer state
   const [drawerMode, setDrawerMode] = useState<'create' | 'edit' | null>(null);
   const [editEntry, setEditEntry] = useState<LeadSpendEntry | undefined>(undefined);
+
+  const showOverviewSource = !sourceId;
 
   const fetchPage = useCallback(async (p: number) => {
     setLoading(true);
@@ -94,11 +78,8 @@ export default function SpendLedger({ sourceId, initialPage = 1 }: SpendLedgerPr
     }
   }, [sourceId]);
 
-  useEffect(() => {
-    fetchPage(page);
-  }, [fetchPage, page]);
+  useEffect(() => { fetchPage(page); }, [fetchPage, page]);
 
-  // Client-side sort of the current page
   const sorted = [...entries].sort((a, b) => {
     const av = a[sortKey] ?? '';
     const bv = b[sortKey] ?? '';
@@ -116,220 +97,114 @@ export default function SpendLedger({ sourceId, initialPage = 1 }: SpendLedgerPr
     }
   }
 
-  function SortIcon({ col }: { col: SortKey }) {
-    if (sortKey !== col) return <span style={{ color: LINE_HI, marginLeft: 4 }}>+</span>;
-    return <span style={{ color: SUN, marginLeft: 4 }}>{sortDir === 'asc' ? '/' : '\\'}</span>;
-  }
-
-  function handleSave(saved: LeadSpendEntry) {
-    setDrawerMode(null);
-    setEditEntry(undefined);
-    // Refresh current page so the new/updated entry appears
-    fetchPage(page);
-  }
-
-  function handleDelete(_id: string) {
-    setDrawerMode(null);
-    setEditEntry(undefined);
-    fetchPage(page);
-  }
-
-  function openCreate() {
-    setEditEntry(undefined);
-    setDrawerMode('create');
-  }
-
-  function openEdit(entry: LeadSpendEntry) {
-    setEditEntry(entry);
-    setDrawerMode('edit');
-  }
-
-  const showOverviewSource = !sourceId; // show Source column only in all-source overview
+  function openCreate() { setEditEntry(undefined); setDrawerMode('create'); }
+  function openEdit(entry: LeadSpendEntry) { setEditEntry(entry); setDrawerMode('edit'); }
 
   const colHeaders: Array<{ key: SortKey; label: string; align: 'left' | 'right' }> = [
-    { key: 'date', label: 'Date', align: 'left' },
+    { key: 'date',      label: 'Date',   align: 'left' },
     ...(showOverviewSource ? [{ key: 'source' as SortKey, label: 'Source', align: 'left' as const }] : []),
     { key: 'amountUsd', label: 'Amount', align: 'right' },
-    { key: 'quantity', label: 'Qty', align: 'right' },
-    { key: 'rep', label: 'Rep', align: 'left' },
-    { key: 'team', label: 'Team', align: 'left' },
-    { key: 'region', label: 'Region', align: 'left' },
+    { key: 'quantity',  label: 'Qty',    align: 'right' },
+    { key: 'rep',       label: 'Rep',    align: 'left' },
+    { key: 'team',      label: 'Team',   align: 'left' },
+    { key: 'region',    label: 'Region', align: 'left' },
   ];
 
+  const sortArrow = (key: SortKey) => {
+    if (sortKey !== key) return <span style={{ opacity: 0.3, marginLeft: 3 }}>\u2195</span>;
+    return <span style={{ color: BIGBOARD.accent, marginLeft: 3 }}>{sortDir === 'asc' ? '\u2191' : '\u2193'}</span>;
+  };
+
   return (
-    <div
-      style={{
-        background: SURFACE,
-        border: `1px solid ${LINE_HI}`,
-        borderRadius: 16,
-        padding: '24px 24px 28px',
-        fontFamily: SANS,
-        color: TEXT,
-        display: 'flex',
-        flexDirection: 'column',
-        gap: 20,
-      }}
-    >
-      {/* Header row */}
-      <div style={{ display: 'flex', alignItems: 'center', gap: 14, flexWrap: 'wrap' }}>
-        <div style={{ flex: 1 }}>
-          <div style={{ fontFamily: MONO, fontSize: 10, letterSpacing: '0.3em', textTransform: 'uppercase', color: SUN, marginBottom: 4 }}>
-            {showOverviewSource ? 'All sources' : SOURCE_NAMES[sourceId ?? ''] ?? sourceId}
+    <BBCard
+      title={
+        <div style={{ display: 'flex', alignItems: 'center', gap: 14, flexWrap: 'wrap', width: '100%', justifyContent: 'space-between' }}>
+          <div>
+            <span style={{ fontFamily: BIGBOARD.fontSans, fontSize: 15, fontWeight: 700, color: BIGBOARD.ink }}>
+              Spend Ledger
+            </span>
+            {!loading && (
+              <span style={{ fontFamily: BIGBOARD.fontSans, fontSize: 12, color: BIGBOARD.inkBody, marginLeft: 10 }}>
+                {total} {total === 1 ? 'entry' : 'entries'}
+              </span>
+            )}
           </div>
-          <h3 style={{ margin: 0, fontFamily: DISPLAY, fontSize: 20, letterSpacing: '-0.01em', textTransform: 'uppercase', color: TEXT, lineHeight: 1 }}>
-            Spend ledger
-          </h3>
-          {!loading && (
-            <div style={{ fontFamily: MONO, fontSize: 10, color: MUTED, marginTop: 5, letterSpacing: '0.12em' }}>
-              {total} {total === 1 ? 'entry' : 'entries'} total
-            </div>
+          {isSalesOps && (
+            <BBButton variant="primary" small onClick={openCreate}>
+              + Add entry
+            </BBButton>
           )}
         </div>
-        {isSalesOps && (
-          <button
-            onClick={openCreate}
-            style={{
-              padding: '9px 18px',
-              borderRadius: 999,
-              border: 'none',
-              background: SUN,
-              color: INK,
-              fontFamily: MONO,
-              fontSize: 11,
-              letterSpacing: '0.18em',
-              textTransform: 'uppercase',
-              cursor: 'pointer',
-              fontWeight: 700,
-              flexShrink: 0,
-            }}
-          >
-            + Add entry
-          </button>
-        )}
-      </div>
-
-      {/* Loading state */}
+      }
+      noPad
+    >
       {loading && (
-        <div style={{ fontFamily: MONO, fontSize: 12, color: MUTED, padding: '24px 0', textAlign: 'center', letterSpacing: '0.1em' }}>
+        <div style={{ fontFamily: BIGBOARD.fontSans, fontSize: 13, color: BIGBOARD.inkBody, padding: '24px 16px', textAlign: 'center' }}>
           Loading...
         </div>
       )}
 
-      {/* Error state */}
       {!loading && fetchError && (
-        <div style={{ fontFamily: MONO, fontSize: 12, color: '#FF5E7A', padding: '12px 16px', background: 'rgba(255,94,122,0.08)', borderRadius: 8, letterSpacing: '0.06em' }}>
+        <div style={{ fontFamily: BIGBOARD.fontSans, fontSize: 13, color: BIGBOARD.bad, padding: '12px 16px', background: BIGBOARD.chipBg.bad, margin: '12px 16px', borderRadius: BIGBOARD.radius }}>
           {fetchError}
         </div>
       )}
 
-      {/* Empty state */}
       {!loading && !fetchError && sorted.length === 0 && (
-        <div style={{ fontFamily: MONO, fontSize: 13, color: MUTED, padding: '32px 0', textAlign: 'center', letterSpacing: '0.08em' }}>
-          {isSalesOps
-            ? 'No entries yet. Add one to get started.'
-            : 'No entries.'}
+        <div style={{ fontFamily: BIGBOARD.fontSans, fontSize: 13, color: BIGBOARD.inkBody, padding: '32px 16px', textAlign: 'center' }}>
+          {isSalesOps ? 'No entries yet. Add one to get started.' : 'No entries.'}
         </div>
       )}
 
-      {/* Table */}
       {!loading && !fetchError && sorted.length > 0 && (
         <div style={{ overflowX: 'auto' }}>
-          <table style={{ width: '100%', borderCollapse: 'collapse', fontFamily: MONO, fontSize: 12 }}>
+          <table style={{ width: '100%', borderCollapse: 'collapse', fontFamily: BIGBOARD.fontSans, fontSize: 14 }}>
             <thead>
-              <tr style={{ borderBottom: `1px solid ${LINE_HI}` }}>
+              <tr>
                 {colHeaders.map(col => (
                   <th
                     key={col.key}
                     onClick={() => toggleSort(col.key)}
                     style={{
-                      padding: '8px 10px',
+                      padding: '7px 12px',
                       textAlign: col.align,
-                      fontFamily: MONO,
-                      fontSize: 10,
-                      letterSpacing: '0.18em',
-                      textTransform: 'uppercase',
-                      color: sortKey === col.key ? SUN : MUTED,
+                      borderBottom: `1.5px solid ${BIGBOARD.ink}`,
+                      fontFamily: BIGBOARD.fontSans,
+                      fontSize: 13,
+                      fontWeight: 700,
+                      color: sortKey === col.key ? BIGBOARD.accent : BIGBOARD.inkBody,
                       cursor: 'pointer',
                       userSelect: 'none',
                       whiteSpace: 'nowrap',
                     }}
                   >
-                    {col.label}<SortIcon col={col.key} />
+                    {col.label}{sortArrow(col.key)}
                   </th>
                 ))}
-                {/* Note column (not sortable) */}
-                <th style={{ padding: '8px 10px', textAlign: 'left', fontFamily: MONO, fontSize: 10, letterSpacing: '0.18em', textTransform: 'uppercase', color: MUTED, whiteSpace: 'nowrap' }}>
-                  Note
-                </th>
-                {/* Entered by column */}
-                <th style={{ padding: '8px 10px', textAlign: 'left', fontFamily: MONO, fontSize: 10, letterSpacing: '0.18em', textTransform: 'uppercase', color: MUTED, whiteSpace: 'nowrap' }}>
-                  Entered by
-                </th>
-                {/* Actions column: only rendered for Sales Ops */}
-                {isSalesOps && (
-                  <th style={{ padding: '8px 10px', textAlign: 'right', fontFamily: MONO, fontSize: 10, letterSpacing: '0.18em', textTransform: 'uppercase', color: MUTED, whiteSpace: 'nowrap' }}>
-                    Actions
-                  </th>
-                )}
+                <th style={{ padding: '7px 12px', textAlign: 'left', borderBottom: `1.5px solid ${BIGBOARD.ink}`, fontFamily: BIGBOARD.fontSans, fontSize: 13, fontWeight: 700, color: BIGBOARD.inkBody }}>Note</th>
+                <th style={{ padding: '7px 12px', textAlign: 'left', borderBottom: `1.5px solid ${BIGBOARD.ink}`, fontFamily: BIGBOARD.fontSans, fontSize: 13, fontWeight: 700, color: BIGBOARD.inkBody }}>By</th>
+                {isSalesOps && <th style={{ padding: '7px 12px', borderBottom: `1.5px solid ${BIGBOARD.ink}` }} />}
               </tr>
             </thead>
             <tbody>
-              {sorted.map((entry, i) => (
-                <tr
-                  key={entry.id}
-                  style={{
-                    borderBottom: `1px solid ${LINE}`,
-                    background: i % 2 === 0 ? 'transparent' : 'rgba(255,255,255,0.02)',
-                  }}
-                >
-                  <td style={{ padding: '9px 10px', textAlign: 'left', color: SUBTLE, letterSpacing: '0.06em', whiteSpace: 'nowrap' }}>
-                    {entry.date}
-                  </td>
+              {sorted.map((entry) => (
+                <tr key={entry.id}>
+                  <td style={{ padding: '7px 12px', borderBottom: `1px solid ${BIGBOARD.line}`, color: BIGBOARD.ink, whiteSpace: 'nowrap', fontFamily: BIGBOARD.fontMono }}>{entry.date}</td>
                   {showOverviewSource && (
-                    <td style={{ padding: '9px 10px', textAlign: 'left', color: SUBTLE, letterSpacing: '0.06em', whiteSpace: 'nowrap' }}>
+                    <td style={{ padding: '7px 12px', borderBottom: `1px solid ${BIGBOARD.line}`, color: BIGBOARD.ink, whiteSpace: 'nowrap' }}>
                       {SOURCE_NAMES[entry.source] ?? entry.source}
                     </td>
                   )}
-                  <td style={{ padding: '9px 10px', textAlign: 'right', color: TEXT, fontFamily: MONO, letterSpacing: '0.06em', whiteSpace: 'nowrap' }}>
-                    {fmt$$(entry.amountUsd)}
-                  </td>
-                  <td style={{ padding: '9px 10px', textAlign: 'right', color: MUTED, whiteSpace: 'nowrap' }}>
-                    {entry.quantity ?? '-'}
-                  </td>
-                  <td style={{ padding: '9px 10px', textAlign: 'left', color: MUTED, whiteSpace: 'nowrap' }}>
-                    {entry.rep ?? '-'}
-                  </td>
-                  <td style={{ padding: '9px 10px', textAlign: 'left', color: MUTED, whiteSpace: 'nowrap' }}>
-                    {entry.team ?? '-'}
-                  </td>
-                  <td style={{ padding: '9px 10px', textAlign: 'left', color: MUTED, whiteSpace: 'nowrap' }}>
-                    {entry.region ?? '-'}
-                  </td>
-                  <td style={{ padding: '9px 10px', textAlign: 'left', color: SUBTLE, maxWidth: 220, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                    {entry.note || '-'}
-                  </td>
-                  <td style={{ padding: '9px 10px', textAlign: 'left', color: MUTED, whiteSpace: 'nowrap', letterSpacing: '0.06em' }}>
-                    {entry.enteredBy}
-                  </td>
+                  <td style={{ padding: '7px 12px', borderBottom: `1px solid ${BIGBOARD.line}`, textAlign: 'right', color: BIGBOARD.ink, fontFamily: BIGBOARD.fontMono, whiteSpace: 'nowrap' }}>{fmt$$(entry.amountUsd)}</td>
+                  <td style={{ padding: '7px 12px', borderBottom: `1px solid ${BIGBOARD.line}`, textAlign: 'right', color: BIGBOARD.inkBody, fontFamily: BIGBOARD.fontMono }}>{entry.quantity ?? '-'}</td>
+                  <td style={{ padding: '7px 12px', borderBottom: `1px solid ${BIGBOARD.line}`, color: BIGBOARD.inkBody, whiteSpace: 'nowrap' }}>{entry.rep ?? '-'}</td>
+                  <td style={{ padding: '7px 12px', borderBottom: `1px solid ${BIGBOARD.line}`, color: BIGBOARD.inkBody, whiteSpace: 'nowrap' }}>{entry.team ?? '-'}</td>
+                  <td style={{ padding: '7px 12px', borderBottom: `1px solid ${BIGBOARD.line}`, color: BIGBOARD.inkBody, whiteSpace: 'nowrap' }}>{entry.region ?? '-'}</td>
+                  <td style={{ padding: '7px 12px', borderBottom: `1px solid ${BIGBOARD.line}`, color: BIGBOARD.inkBody, maxWidth: 200, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{entry.note || '-'}</td>
+                  <td style={{ padding: '7px 12px', borderBottom: `1px solid ${BIGBOARD.line}`, color: BIGBOARD.inkBody, whiteSpace: 'nowrap' }}>{entry.enteredBy}</td>
                   {isSalesOps && (
-                    <td style={{ padding: '9px 10px', textAlign: 'right', whiteSpace: 'nowrap' }}>
-                      <button
-                        onClick={() => openEdit(entry)}
-                        style={{
-                          padding: '5px 12px',
-                          borderRadius: 999,
-                          border: `1px solid ${LINE_HI}`,
-                          background: 'transparent',
-                          color: SUBTLE,
-                          fontFamily: MONO,
-                          fontSize: 10,
-                          letterSpacing: '0.16em',
-                          textTransform: 'uppercase',
-                          cursor: 'pointer',
-                        }}
-                      >
-                        Edit
-                      </button>
+                    <td style={{ padding: '7px 12px', borderBottom: `1px solid ${BIGBOARD.line}`, textAlign: 'right' }}>
+                      <BBButton variant="ghost" small onClick={() => openEdit(entry)}>Edit</BBButton>
                     </td>
                   )}
                 </tr>
@@ -341,69 +216,29 @@ export default function SpendLedger({ sourceId, initialPage = 1 }: SpendLedgerPr
 
       {/* Pagination */}
       {!loading && totalPages > 1 && (
-        <div
-          style={{
-            display: 'flex',
-            alignItems: 'center',
-            gap: 14,
-            justifyContent: 'flex-end',
-          }}
-        >
-          <span style={{ fontFamily: MONO, fontSize: 11, color: MUTED, letterSpacing: '0.1em' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 10, justifyContent: 'flex-end', padding: '12px 16px', borderTop: `1px solid ${BIGBOARD.line}` }}>
+          <span style={{ fontFamily: BIGBOARD.fontSans, fontSize: 13, color: BIGBOARD.inkBody }}>
             Page {page} of {totalPages}
           </span>
-          <button
-            onClick={() => setPage(p => Math.max(1, p - 1))}
-            disabled={page <= 1}
-            style={{
-              padding: '7px 16px',
-              borderRadius: 999,
-              border: `1px solid ${LINE_HI}`,
-              background: 'transparent',
-              color: page <= 1 ? MUTED : SUBTLE,
-              fontFamily: MONO,
-              fontSize: 10,
-              letterSpacing: '0.16em',
-              textTransform: 'uppercase',
-              cursor: page <= 1 ? 'not-allowed' : 'pointer',
-              opacity: page <= 1 ? 0.4 : 1,
-            }}
-          >
+          <BBButton variant="ghost" small onClick={() => setPage(p => Math.max(1, p - 1))} disabled={page <= 1}>
             Previous
-          </button>
-          <button
-            onClick={() => setPage(p => Math.min(totalPages, p + 1))}
-            disabled={page >= totalPages}
-            style={{
-              padding: '7px 16px',
-              borderRadius: 999,
-              border: `1px solid ${LINE_HI}`,
-              background: 'transparent',
-              color: page >= totalPages ? MUTED : SUBTLE,
-              fontFamily: MONO,
-              fontSize: 10,
-              letterSpacing: '0.16em',
-              textTransform: 'uppercase',
-              cursor: page >= totalPages ? 'not-allowed' : 'pointer',
-              opacity: page >= totalPages ? 0.4 : 1,
-            }}
-          >
+          </BBButton>
+          <BBButton variant="ghost" small onClick={() => setPage(p => Math.min(totalPages, p + 1))} disabled={page >= totalPages}>
             Next
-          </button>
+          </BBButton>
         </div>
       )}
 
-      {/* Entry drawer */}
       {drawerMode && (
         <SpendEntryDrawer
           mode={drawerMode}
           entry={editEntry}
           defaultSource={sourceId}
-          onSave={handleSave}
-          onDelete={handleDelete}
+          onSave={(_saved: LeadSpendEntry) => { setDrawerMode(null); setEditEntry(undefined); fetchPage(page); }}
+          onDelete={(_id: string) => { setDrawerMode(null); setEditEntry(undefined); fetchPage(page); }}
           onClose={() => { setDrawerMode(null); setEditEntry(undefined); }}
         />
       )}
-    </div>
+    </BBCard>
   );
 }

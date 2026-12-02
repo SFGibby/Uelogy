@@ -1,30 +1,17 @@
 'use client';
 
-// Section B: Sales vs Forecast per Region
-// Quarter grain (Ruling 8). Columns: Region, Actual Sales, Forecast, Variance $, Variance %.
-// Modeled on win-sales-bookings-vs-forecast-r4_2026-11-20.html regional breakdown shape.
+// ForecastTable -- Big Board skin
+// Quarter-grain regional forecast vs actual.
+// Variance columns use good/bad color and inline delta badge.
+// Bullet bar: actual vs forecast sparkbar per row.
 
 import type { ForecastTableData } from '../../../lib/sales-ops/booking-aggregates';
-
-const INK = '#0D1023';
-const SURFACE = '#171B38';
-const SURFACE_HI = '#1E2347';
-const LINE = 'rgba(255,255,255,0.08)';
-const LINE_HI = 'rgba(255,255,255,0.14)';
-const TEXT = '#FFFFFF';
-const SUBTLE = '#CED3E8';
-const MUTED = '#8B91B5';
-const SUN = '#FAD646';
-const GREEN = '#5EE493';
-const RED = '#FF5E7A';
-
-const DISPLAY = 'var(--font-gibson-display), "Archivo Black", Impact, sans-serif';
-const MONO = 'var(--font-gibson-mono), ui-monospace, monospace';
-const SANS = 'var(--font-gibson-sans), -apple-system, system-ui, sans-serif';
+import { BIGBOARD } from '../../../lib/sales-ops/reporting-design';
+import { BBCard, BBBulletBar, BBDeltaBadge } from '../reporting/primitives';
 
 function fmt$(n: number): string {
   if (Math.abs(n) >= 1_000_000) return `$${(n / 1_000_000).toFixed(1)}M`;
-  if (Math.abs(n) >= 1_000) return `$${Math.round(Math.abs(n) / 1_000)}K${n < 0 ? '' : ''}`;
+  if (Math.abs(n) >= 1_000) return `$${Math.round(Math.abs(n) / 1_000)}K`;
   return `$${Math.abs(n)}`;
 }
 
@@ -38,43 +25,27 @@ function fmtVariance$(n: number): string {
   return n >= 0 ? `+${formatted}` : `-${formatted}`;
 }
 
-// Bullet bar: shows actual as a filled bar vs forecast as a marker line
-function BulletBar({ actual, forecast }: { actual: number; forecast: number }) {
-  const max = Math.max(actual, forecast) * 1.1;
-  const actualPct = (actual / max) * 100;
-  const forecastPct = (forecast / max) * 100;
+const TH: React.CSSProperties = {
+  textAlign: 'right',
+  padding: '6px 12px',
+  borderBottom: `1.5px solid ${BIGBOARD.ink}`,
+  fontFamily: BIGBOARD.fontSans,
+  fontSize: 13,
+  fontWeight: 700,
+  color: BIGBOARD.inkBody,
+  whiteSpace: 'nowrap',
+  verticalAlign: 'bottom',
+};
 
-  return (
-    <div style={{ position: 'relative', height: 8, background: 'rgba(255,255,255,0.06)', borderRadius: 2, minWidth: 80 }}>
-      {/* Actual fill */}
-      <div
-        style={{
-          position: 'absolute',
-          left: 0,
-          top: 0,
-          bottom: 0,
-          width: `${actualPct}%`,
-          background: actual >= forecast ? GREEN : RED,
-          borderRadius: 2,
-          opacity: 0.8,
-        }}
-      />
-      {/* Forecast marker */}
-      <div
-        style={{
-          position: 'absolute',
-          left: `${forecastPct}%`,
-          top: -3,
-          bottom: -3,
-          width: 2,
-          background: MUTED,
-          borderRadius: 1,
-          transform: 'translateX(-50%)',
-        }}
-      />
-    </div>
-  );
-}
+const TD: React.CSSProperties = {
+  textAlign: 'right',
+  padding: '7px 12px',
+  borderBottom: `1px solid ${BIGBOARD.line}`,
+  fontFamily: BIGBOARD.fontMono,
+  fontSize: 14,
+  color: BIGBOARD.ink,
+  whiteSpace: 'nowrap',
+};
 
 interface ForecastTableProps {
   data: ForecastTableData;
@@ -82,181 +53,69 @@ interface ForecastTableProps {
 
 export default function ForecastTable({ data }: ForecastTableProps) {
   return (
-    <div
-      style={{
-        background: SURFACE,
-        border: `1px solid ${LINE_HI}`,
-        borderRadius: 8,
-        overflow: 'hidden',
-      }}
-    >
-      <table style={{ width: '100%', borderCollapse: 'collapse', fontFamily: MONO, fontSize: 12 }}>
+    <BBCard title="Sales vs Forecast by Region" noPad>
+      <table style={{ width: '100%', borderCollapse: 'collapse' }}>
         <thead>
-          <tr style={{ background: SURFACE_HI }}>
-            <th
-              style={{
-                textAlign: 'left',
-                padding: '12px 16px',
-                color: MUTED,
-                fontSize: 10,
-                letterSpacing: '0.14em',
-                textTransform: 'uppercase',
-                fontWeight: 400,
-                borderBottom: `1px solid ${LINE_HI}`,
-              }}
-            >
-              Region
-            </th>
-            <th
-              style={{
-                textAlign: 'right',
-                padding: '12px 16px',
-                color: MUTED,
-                fontSize: 10,
-                letterSpacing: '0.14em',
-                textTransform: 'uppercase',
-                fontWeight: 400,
-                borderBottom: `1px solid ${LINE_HI}`,
-              }}
-            >
-              Actual Sales
-            </th>
-            <th
-              style={{
-                textAlign: 'right',
-                padding: '12px 16px',
-                color: MUTED,
-                fontSize: 10,
-                letterSpacing: '0.14em',
-                textTransform: 'uppercase',
-                fontWeight: 400,
-                borderBottom: `1px solid ${LINE_HI}`,
-              }}
-            >
-              Forecast
-            </th>
-            <th
-              style={{
-                textAlign: 'right',
-                padding: '12px 16px',
-                color: MUTED,
-                fontSize: 10,
-                letterSpacing: '0.14em',
-                textTransform: 'uppercase',
-                fontWeight: 400,
-                borderBottom: `1px solid ${LINE_HI}`,
-              }}
-            >
-              Variance
-            </th>
-            <th
-              style={{
-                textAlign: 'right',
-                padding: '12px 16px',
-                color: MUTED,
-                fontSize: 10,
-                letterSpacing: '0.14em',
-                textTransform: 'uppercase',
-                fontWeight: 400,
-                borderBottom: `1px solid ${LINE_HI}`,
-              }}
-            >
-              Var %
-            </th>
-            <th
-              style={{
-                padding: '12px 16px',
-                borderBottom: `1px solid ${LINE_HI}`,
-                width: 120,
-              }}
-            />
+          <tr>
+            <th style={{ ...TH, textAlign: 'left' }}>Region</th>
+            <th style={TH}>Actual Sales</th>
+            <th style={{ ...TH, color: BIGBOARD.inkBody, opacity: 0.8 }}>Forecast</th>
+            <th style={TH}>Variance</th>
+            <th style={TH}>Var %</th>
+            <th style={{ ...TH, width: 110 }}></th>
           </tr>
         </thead>
         <tbody>
-          {data.rows.map((row, i) => {
+          {data.rows.map((row) => {
             const isPositive = row.varianceDollar >= 0;
+            const varColor = isPositive ? BIGBOARD.good : BIGBOARD.bad;
             return (
-              <tr
-                key={row.region}
-                style={{ borderBottom: i < data.rows.length - 1 ? `1px solid ${LINE}` : 'none' }}
-              >
-                <td style={{ padding: '12px 16px', color: SUBTLE, fontWeight: 500 }}>
+              <tr key={row.region}>
+                <td style={{ ...TD, textAlign: 'left', fontFamily: BIGBOARD.fontSans, color: BIGBOARD.ink, fontWeight: 500 }}>
                   {row.region}
                 </td>
-                <td style={{ padding: '12px 16px', textAlign: 'right', color: TEXT, fontFamily: MONO }}>
+                <td style={{ ...TD, fontWeight: 600 }}>
                   {fmt$(row.actualSales)}
                 </td>
-                <td style={{ padding: '12px 16px', textAlign: 'right', color: MUTED, fontFamily: MONO }}>
+                <td style={{ ...TD, color: BIGBOARD.inkBody }}>
                   {fmt$(row.forecast)}
                 </td>
-                <td
-                  style={{
-                    padding: '12px 16px',
-                    textAlign: 'right',
-                    color: isPositive ? GREEN : RED,
-                    fontFamily: MONO,
-                    fontWeight: 600,
-                  }}
-                >
+                <td style={{ ...TD, color: varColor, fontWeight: 700 }}>
                   {fmtVariance$(row.varianceDollar)}
                 </td>
-                <td
-                  style={{
-                    padding: '12px 16px',
-                    textAlign: 'right',
-                    color: isPositive ? GREEN : RED,
-                    fontFamily: MONO,
-                    fontWeight: 600,
-                  }}
-                >
-                  {isPositive ? '+' : ''}{row.variancePct}%
+                <td style={{ ...TD, fontWeight: 700 }}>
+                  <BBDeltaBadge value={row.variancePct} positive={isPositive} />
                 </td>
-                <td style={{ padding: '12px 16px' }}>
-                  <BulletBar actual={row.actualSales} forecast={row.forecast} />
+                <td style={{ ...TD, paddingRight: 16 }}>
+                  <BBBulletBar actual={row.actualSales} forecast={row.forecast} />
                 </td>
               </tr>
             );
           })}
         </tbody>
         <tfoot>
-          <tr style={{ background: SURFACE_HI, borderTop: `1px solid ${LINE_HI}` }}>
-            <td style={{ padding: '12px 16px', color: SUN, fontFamily: DISPLAY, fontSize: 13, letterSpacing: '0.04em' }}>
+          <tr style={{ background: BIGBOARD.surfaceSub }}>
+            <td style={{ ...TD, textAlign: 'left', fontFamily: BIGBOARD.fontSans, fontWeight: 700, borderTop: `1.5px solid ${BIGBOARD.ink}`, borderBottom: 'none', color: BIGBOARD.ink }}>
               Total
             </td>
-            <td style={{ padding: '12px 16px', textAlign: 'right', color: SUN, fontFamily: MONO, fontWeight: 700 }}>
+            <td style={{ ...TD, fontWeight: 700, borderTop: `1.5px solid ${BIGBOARD.ink}`, borderBottom: 'none' }}>
               {fmt$(data.totals.actualSales)}
             </td>
-            <td style={{ padding: '12px 16px', textAlign: 'right', color: MUTED, fontFamily: MONO, fontWeight: 700 }}>
+            <td style={{ ...TD, color: BIGBOARD.inkBody, fontWeight: 700, borderTop: `1.5px solid ${BIGBOARD.ink}`, borderBottom: 'none' }}>
               {fmt$(data.totals.forecast)}
             </td>
-            <td
-              style={{
-                padding: '12px 16px',
-                textAlign: 'right',
-                color: data.totals.varianceDollar >= 0 ? GREEN : RED,
-                fontFamily: MONO,
-                fontWeight: 700,
-              }}
-            >
+            <td style={{ ...TD, color: data.totals.varianceDollar >= 0 ? BIGBOARD.good : BIGBOARD.bad, fontWeight: 700, borderTop: `1.5px solid ${BIGBOARD.ink}`, borderBottom: 'none' }}>
               {fmtVariance$(data.totals.varianceDollar)}
             </td>
-            <td
-              style={{
-                padding: '12px 16px',
-                textAlign: 'right',
-                color: data.totals.variancePct >= 0 ? GREEN : RED,
-                fontFamily: MONO,
-                fontWeight: 700,
-              }}
-            >
-              {data.totals.variancePct >= 0 ? '+' : ''}{data.totals.variancePct}%
+            <td style={{ ...TD, fontWeight: 700, borderTop: `1.5px solid ${BIGBOARD.ink}`, borderBottom: 'none' }}>
+              <BBDeltaBadge value={data.totals.variancePct} positive={data.totals.variancePct >= 0} />
             </td>
-            <td style={{ padding: '12px 16px' }}>
-              <BulletBar actual={data.totals.actualSales} forecast={data.totals.forecast} />
+            <td style={{ ...TD, paddingRight: 16, borderTop: `1.5px solid ${BIGBOARD.ink}`, borderBottom: 'none' }}>
+              <BBBulletBar actual={data.totals.actualSales} forecast={data.totals.forecast} />
             </td>
           </tr>
         </tfoot>
       </table>
-    </div>
+    </BBCard>
   );
 }
