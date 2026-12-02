@@ -150,7 +150,8 @@ export function windowKey(
 export interface BookingReportSummary {
   quarter: string;
   totalBookings: number;         // region-attributed, excludes Solrite
-  solriteCount: number;          // Solrite bookings in the window (opt-in on KPI tiles)
+  solriteCount: number;          // standalone Solrite (region=Unassigned + financier=Solrite) in the window
+  solriteByState: Array<{ state: string; count: number }>; // standalone Solrite state breakdown (opt-in on byState table)
   totalContractValue: number;
   byLane: Array<{ lane: BookingLane; count: number; value: number; pct: number }>;
   byRegion: Array<{ region: string; count: number; value: number }>;
@@ -184,12 +185,24 @@ export function buildBookingReport(
     return `${y}-Q${Math.ceil(mo / 3)}`;
   })();
   // Region-oriented aggregates exclude Unassigned (Solrite + stragglers).
-  // Financier aggregate still includes them so Solrite / LightReach show full counts.
+  // Standalone Solrite (region=Unassigned + financier=Solrite) is opt-in
+  // via the Include Solrite toggle on the KPI tile row + Financier/State tables.
+  // Direct-rep Solrite (region != Unassigned + financier=Solrite) stays in all
+  // aggregates regardless of toggle (same as any other Direct booking).
   const entries = allEntries.filter(b => b.region !== 'Unassigned');
   const totalBookings = entries.length;
   const totalContractValue = entries.reduce((s, b) => s + b.contractValueUsd, 0);
-  // Count Solrite rows in the window (region=Unassigned + financier=Solrite).
-  const solriteCount = allEntries.filter(b => b.financier === 'Solrite').length;
+  // Standalone Solrite rows (region=Unassigned + financier=Solrite).
+  const standaloneSolrite = allEntries.filter(b => b.region === 'Unassigned' && b.financier === 'Solrite');
+  const solriteCount = standaloneSolrite.length;
+  const solriteStateMap = new Map<string, number>();
+  for (const b of standaloneSolrite) {
+    const st = b.state || 'Unknown';
+    solriteStateMap.set(st, (solriteStateMap.get(st) ?? 0) + 1);
+  }
+  const solriteByState = [...solriteStateMap.entries()]
+    .map(([state, count]) => ({ state, count }))
+    .sort((a, b) => b.count - a.count);
 
   // By lane (region-attributed only)
   const laneMap = new Map<BookingLane, { count: number; value: number }>();
@@ -237,9 +250,11 @@ export function buildBookingReport(
     .sort((a, b) => b.count - a.count);
 
   // By financier: DIRECT bookings only (per Samuel). 3rd Party + HVAC excluded.
-  // Includes Unassigned-region Direct rows so Solrite / LightReach show full counts.
+  // Uses region-attributed entries only (excludes standalone Solrite / stragglers).
+  // Direct-rep Solrite (region != Unassigned + financier=Solrite) stays here.
+  // Standalone Solrite is injected by the client only when Include Solrite is on.
   const finMap = new Map<string, { count: number; value: number; states: Map<string, number> }>();
-  for (const e of allEntries) {
+  for (const e of entries) {
     if (e.lane !== 'Direct') continue;
     const cur = finMap.get(e.financier) ?? { count: 0, value: 0, states: new Map<string, number>() };
     cur.count += 1;
@@ -307,6 +322,7 @@ export function buildBookingReport(
     quarter,
     totalBookings,
     solriteCount,
+    solriteByState,
     totalContractValue,
     byLane,
     byRegion,

@@ -376,7 +376,38 @@ export default function BookingReportCard({ data, comboChart, windowLabel = 'Thi
             </div>
           </div>
         </div>
-      ) : (
+      ) : (() => {
+        // Financier rows: by default show region-attributed Direct financiers only
+        // (standalone Solrite excluded). When Include Solrite is on, add a Solrite
+        // row with the standalone count + state breakdown as sub.
+        const financierRows = [...data.byFinancier];
+        if (includeSolrite && solriteCount > 0) {
+          financierRows.push({
+            financier: 'Solrite',
+            count: solriteCount,
+            value: 0,
+            byState: data.solriteByState ?? [],
+          });
+          financierRows.sort((a, b) => b.count - a.count);
+        }
+        const financierTotal = financierRows.reduce((s, f) => s + f.count, 0);
+
+        // State rows: by default region-attributed only (standalone Solrite excluded).
+        // When Include Solrite is on, merge solriteByState counts into byState.
+        let stateRows = data.byState;
+        if (includeSolrite && solriteCount > 0 && data.solriteByState) {
+          const merged = new Map<string, number>();
+          for (const s of data.byState) merged.set(s.state, s.count);
+          for (const s of data.solriteByState) {
+            merged.set(s.state, (merged.get(s.state) ?? 0) + s.count);
+          }
+          stateRows = [...merged.entries()]
+            .map(([state, count]) => ({ state, count }))
+            .sort((a, b) => b.count - a.count);
+        }
+        const stateTotal = stateRows.reduce((s, x) => s + x.count, 0);
+
+        return (
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1.3fr 1fr 0.8fr', gap: 12, alignItems: 'start' }}>
           <CompactBreakdown
             title="Region"
@@ -386,13 +417,13 @@ export default function BookingReportCard({ data, comboChart, windowLabel = 'Thi
 
           <CompactBreakdown
             title="Financier"
-            rows={data.byFinancier.map(f => ({
+            rows={financierRows.map(f => ({
               label: cleanFinancier(f.financier),
               count: f.count,
-              sub: f.byState.map(s => `${s.state} ${s.count}`).join(' · '),
+              sub: f.byState.map(s => `${s.state} ${s.count}`).join(' \u00b7 '),
               onClick: () => openDrill({ kind: 'financier', value: f.financier }),
             }))}
-            totalLabel={data.byFinancier.reduce((s, f) => s + f.count, 0)}
+            totalLabel={financierTotal}
           />
 
           <CompactBreakdown
@@ -403,11 +434,12 @@ export default function BookingReportCard({ data, comboChart, windowLabel = 'Thi
 
           <CompactBreakdown
             title="State"
-            rows={data.byState.map(s => ({ label: s.state, count: s.count, onClick: () => openDrill({ kind: 'state', value: s.state }) }))}
-            totalLabel={data.byState.reduce((s, x) => s + x.count, 0)}
+            rows={stateRows.map(s => ({ label: s.state, count: s.count, onClick: () => openDrill({ kind: 'state', value: s.state }) }))}
+            totalLabel={stateTotal}
           />
         </div>
-      )}
+        );
+      })()}
 
       {/* Full-width combo chart (passed in from page). Inject onSegmentClick
           so bar clicks open the drilldown scoped to that bucket + lane. */}
