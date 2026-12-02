@@ -51,6 +51,7 @@ interface RawBooking {
   cancelled_at: string | null;
   status_current: string;
   current_contract_value_usd: number;
+  date_basis?: string | null;  // v3: 'signed' | 'created' | etc. — which date is booked_date derived from
 }
 
 interface RawForecast {

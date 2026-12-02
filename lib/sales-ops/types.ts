@@ -152,6 +152,7 @@ export interface BookingEntry {
   cancelled_at: string | null;    // ISO date YYYY-MM-DD
   status_current: 'booked' | 'installed' | 'cancelled';
   current_contract_value_usd: number;
+  date_basis?: string | null;    // v3: 'signed' | 'created' | etc.
 
   // ---- legacy camelCase aliases (populated by mapping layer in fake-bookings-data.ts) ----
   id: string;                     // alias: booking_id
