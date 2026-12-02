@@ -68,6 +68,9 @@ interface BookingReportCardProps {
 }
 
 // Compact breakdown: label + clickable count. Count is the drilldown trigger.
+// Collapses to COLLAPSED_LIMIT rows with an expand toggle so sibling cards line up.
+const COLLAPSED_LIMIT = 5;
+
 function CompactBreakdown({
   title,
   rows,
@@ -77,6 +80,11 @@ function CompactBreakdown({
   rows: Array<{ label: string; count: number; sub?: string; onClick: () => void }>;
   totalLabel: number;
 }) {
+  const [expanded, setExpanded] = useState(false);
+  const canExpand = rows.length > COLLAPSED_LIMIT;
+  const visibleRows = expanded || !canExpand ? rows : rows.slice(0, COLLAPSED_LIMIT);
+  const hiddenCount = rows.length - COLLAPSED_LIMIT;
+
   return (
     <div style={{
       background: BIGBOARD.surface,
@@ -97,7 +105,7 @@ function CompactBreakdown({
         {title}
       </div>
       <div>
-        {rows.map((r, i) => (
+        {visibleRows.map((r, i) => (
           <div
             key={`${r.label}-${i}`}
             style={{
@@ -106,7 +114,7 @@ function CompactBreakdown({
               justifyContent: 'space-between',
               gap: 10,
               padding: '4px 0',
-              borderBottom: i === rows.length - 1 ? 'none' : `1px solid ${BIGBOARD.line}`,
+              borderBottom: i === visibleRows.length - 1 ? 'none' : `1px solid ${BIGBOARD.line}`,
             }}
           >
             <div style={{ minWidth: 0, flex: 1 }}>
@@ -155,6 +163,30 @@ function CompactBreakdown({
             </button>
           </div>
         ))}
+        {canExpand && (
+          <button
+            type="button"
+            onClick={() => setExpanded(v => !v)}
+            style={{
+              width: '100%',
+              background: 'transparent',
+              border: 'none',
+              borderTop: `1px solid ${BIGBOARD.line}`,
+              padding: '6px 0 2px',
+              marginTop: 2,
+              cursor: 'pointer',
+              fontFamily: BIGBOARD.fontMono,
+              fontSize: 10,
+              letterSpacing: '0.08em',
+              textTransform: 'uppercase',
+              color: BIGBOARD.accent,
+              fontWeight: 600,
+              textAlign: 'center',
+            }}
+          >
+            {expanded ? 'Show less' : `Show ${hiddenCount} more`}
+          </button>
+        )}
         <div style={{
           display: 'flex',
           justifyContent: 'space-between',
@@ -371,7 +403,7 @@ export default function BookingReportCard({ data, comboChart, windowLabel = 'Thi
 
           <CompactBreakdown
             title="State"
-            rows={data.byState.slice(0, 10).map(s => ({ label: s.state, count: s.count, onClick: () => openDrill({ kind: 'state', value: s.state }) }))}
+            rows={data.byState.map(s => ({ label: s.state, count: s.count, onClick: () => openDrill({ kind: 'state', value: s.state }) }))}
             totalLabel={data.byState.reduce((s, x) => s + x.count, 0)}
           />
         </div>
