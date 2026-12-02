@@ -1,19 +1,19 @@
-// GET  /api/sales-ops/region-forecast  -> { [key: string]: number } current map
-// POST /api/sales-ops/region-forecast  -> { region, window, forecast } set manual forecast
+// GET  /api/sales-ops/region-forecast  -> { [key: string]: number } current map from Supabase
+// POST /api/sales-ops/region-forecast  -> { region, window, forecast } persist to Supabase
 // BYPASS_ROLE_GATE is respected from lib/sales-ops/config.ts.
-// Writes are in-memory only. No DB persistence until WIN port.
+// Source of truth is now the Supabase region_forecasts table (not the in-memory MANUAL_FORECASTS).
 // Key scheme: region + '|' + windowKey, e.g. "Movement|2026-W49" or "Movement|2026-Q4"
 // window: the period key string from windowKey() in booking-aggregates.ts
-// forecast: positive integer or null (null clears the entry, renders as "--" in UI).
+// forecast: positive integer or null (null deletes the row, renders as "--" in UI).
 
 import { cookies } from 'next/headers';
 import { NextRequest, NextResponse } from 'next/server';
 import { getRole } from '../../../../lib/sales-ops/auth';
+import { manualForecastKey } from '../../../../lib/sales-ops/fake-bookings-data';
 import {
-  MANUAL_FORECASTS,
-  setManualForecast,
-  manualForecastKey,
-} from '../../../../lib/sales-ops/fake-bookings-data';
+  fetchAllForecasts,
+  saveForecast,
+} from '../../../../lib/sales-ops/region-forecast-store';
 
 export const dynamic = 'force-dynamic';
 
@@ -25,9 +25,9 @@ export async function GET() {
   const store = await cookies();
   if (!authed(store)) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
 
-  // Return the current map as a plain object
+  const forecastMap = await fetchAllForecasts();
   const out: Record<string, number> = {};
-  MANUAL_FORECASTS.forEach((val, key) => { out[key] = val; });
+  forecastMap.forEach((val, key) => { out[key] = val; });
   return NextResponse.json(out);
 }
 
@@ -71,7 +71,10 @@ export async function POST(req: NextRequest) {
   const win = String(b.window);
   const forecast = b.forecast === null ? null : Number(b.forecast);
 
-  setManualForecast(region, win, forecast);
+  const result = await saveForecast(region, win, forecast);
+  if (!result.ok) {
+    return NextResponse.json({ error: result.error ?? 'Supabase write failed' }, { status: 500 });
+  }
 
   return NextResponse.json({
     key: manualForecastKey(region, win),

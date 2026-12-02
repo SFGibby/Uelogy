@@ -20,6 +20,7 @@ import {
   windowRangeLabel,
 } from '../../../../lib/sales-ops/booking-aggregates';
 import type { ComboWindow } from '../../../../lib/sales-ops/booking-aggregates';
+import { fetchAllForecasts } from '../../../../lib/sales-ops/region-forecast-store';
 import { BIGBOARD } from '../../../../lib/sales-ops/reporting-design';
 
 const VALID_WINDOWS = new Set<string>(['week', 'last_week', 'month', 'quarter']);
@@ -71,12 +72,15 @@ export default async function BookingsPage({ searchParams }: BookingsPageProps) 
   const rawWindow = sp.window ?? 'week';
   const view: ComboWindow = VALID_WINDOWS.has(rawWindow) ? (rawWindow as ComboWindow) : 'week';
 
-  // Build combo chart data and booking report -- both honor the window
+  // Fetch persisted forecasts from Supabase once; pass to both buildForecastTable
+  // and buildComboChart so the goal line and table row values share the same source.
+  // Falls back to an empty map if Supabase is unreachable (build still succeeds).
   const TODAY = new Date();
-  const comboData = buildComboChart(view, TODAY);
+  const forecastMap = await fetchAllForecasts();
+  const comboData = buildComboChart(view, TODAY, [], forecastMap);
   const viewLabel = WINDOW_LABELS[view];
   const bookingReport = buildBookingReport(view, TODAY);
-  const forecastData = buildForecastTable(view, TODAY);
+  const forecastData = buildForecastTable(view, TODAY, forecastMap);
   const dateRangeLabel = windowRangeLabel(view, TODAY);
 
   return (
@@ -88,7 +92,7 @@ export default async function BookingsPage({ searchParams }: BookingsPageProps) 
           <div>
             <SectionHeader
               label="Booking Report"
-              sub={`${viewLabel} -- ${dateRangeLabel}. All synthetic data.`}
+              sub={`${viewLabel} -- ${dateRangeLabel}.`}
             />
             <BookingReportCard
               data={bookingReport}

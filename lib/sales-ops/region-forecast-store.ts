@@ -1,0 +1,58 @@
+// Server-side forecast store backed by Supabase region_forecasts table.
+// Do NOT import from client components; this uses the service role key.
+//
+// Key scheme matches MANUAL_FORECASTS: `${region}|${windowKey}`
+// e.g. "Movement|2026-W49" or "Movement|2026-Q4"
+import { supabaseAdmin } from './supabase-admin';
+
+// Fetch all forecast rows and return them as a Map<`region|windowKey`, forecast>.
+// Returns an empty map if Supabase is unreachable or env is not set.
+export async function fetchAllForecasts(): Promise<Map<string, number>> {
+  const { data, error } = await supabaseAdmin
+    .from('region_forecasts')
+    .select('region,window_key,forecast');
+  if (error) {
+    console.error('[region-forecast-store] fetchAll error:', error.message);
+    return new Map();
+  }
+  const m = new Map<string, number>();
+  for (const row of data ?? []) {
+    if (row.forecast == null) continue;
+    m.set(`${row.region}|${row.window_key}`, row.forecast as number);
+  }
+  return m;
+}
+
+// Fetch a single forecast value. Returns null if not found or on error.
+export async function fetchForecast(region: string, windowKey: string): Promise<number | null> {
+  const { data, error } = await supabaseAdmin
+    .from('region_forecasts')
+    .select('forecast')
+    .eq('region', region)
+    .eq('window_key', windowKey)
+    .maybeSingle();
+  if (error || !data) return null;
+  return (data.forecast as number | null) ?? null;
+}
+
+// Persist a forecast. Null deletes the row; a number upserts it.
+export async function saveForecast(
+  region: string,
+  windowKey: string,
+  forecast: number | null,
+): Promise<{ ok: boolean; error?: string }> {
+  if (forecast == null) {
+    const { error } = await supabaseAdmin
+      .from('region_forecasts')
+      .delete()
+      .eq('region', region)
+      .eq('window_key', windowKey);
+    if (error) return { ok: false, error: error.message };
+    return { ok: true };
+  }
+  const { error } = await supabaseAdmin
+    .from('region_forecasts')
+    .upsert({ region, window_key: windowKey, forecast, updated_at: new Date().toISOString() });
+  if (error) return { ok: false, error: error.message };
+  return { ok: true };
+}

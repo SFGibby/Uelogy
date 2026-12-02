@@ -16,7 +16,6 @@ import {
   FORECAST_REGIONS,
   isoWeekKey,
   mondayOfIsoWeek,
-  getManualForecast,
 } from './fake-bookings-data';
 
 // ---------------------------------------------------------------------------
@@ -49,13 +48,13 @@ export function getWorkdayGoal(weeklyForecast: number): number {
 }
 
 // Sum all-region manually-entered forecasts for a given ISO week key.
-// Reads from MANUAL_FORECASTS (the table Samuel types into) rather than the
-// dead JSON mock. Returns 0 if nothing has been entered for this week.
-function weeklyForecastTotal(weekKey: string): number {
+// Reads from the pre-fetched forecastMap (keyed as `region|windowKey`).
+// Returns 0 if the map is empty or nothing has been entered for this week.
+function weeklyForecastTotal(weekKey: string, forecastMap: Map<string, number>): number {
   let total = 0;
   for (const region of FORECAST_REGIONS) {
     if (region === 'Unassigned') continue;
-    const v = getManualForecast(region, weekKey);
+    const v = forecastMap.get(`${region}|${weekKey}`);
     if (v != null) total += v;
   }
   return total;
@@ -437,12 +436,19 @@ function quarterBuckets(year: number, q: number): ComboChartBucket[] {
 //
 // Week view (month or quarter window):
 //   Each bucket spans one week. Goal = sum of all-region forecasts for that
-//   exact ISO week from MOCK_REGION_FORECASTS.
-function assignGoals(buckets: ComboChartBucket[], view: ComboWindow): void {
+//   exact ISO week from forecastMap.
+//
+// forecastMap is keyed as `region|windowKey` (e.g. "Movement|2026-W49").
+// If the map is empty, all goals stay at 0 and the goal line is hidden.
+function assignGoals(
+  buckets: ComboChartBucket[],
+  view: ComboWindow,
+  forecastMap: Map<string, number>,
+): void {
   if (view === 'week') {
     // All buckets share the same ISO week
     const weekKey = isoWeekKey(new Date(buckets[0].startDate + 'T00:00:00'));
-    const weekTotal = weeklyForecastTotal(weekKey);
+    const weekTotal = weeklyForecastTotal(weekKey, forecastMap);
     const dailyGoal = getWorkdayGoal(weekTotal); // weekTotal / 5
     for (const b of buckets) {
       const d = new Date(b.startDate + 'T00:00:00');
@@ -455,15 +461,18 @@ function assignGoals(buckets: ComboChartBucket[], view: ComboWindow): void {
     for (const b of buckets) {
       const d = new Date(b.startDate + 'T00:00:00');
       const weekKey = isoWeekKey(d);
-      b.goal = weeklyForecastTotal(weekKey);
+      b.goal = weeklyForecastTotal(weekKey, forecastMap);
     }
   }
 }
 
+// forecastMap: pre-fetched from Supabase region_forecasts. If not supplied (or empty),
+// goal values will all be 0 and the goal line will be hidden by the chart.
 export function buildComboChart(
   view: ComboWindow,
   today: Date = new Date('2026-11-26'),
   blitzes: BlitzEntry[] = [],
+  forecastMap: Map<string, number> = new Map(),
 ): ComboChartBucket[] {
   const range = windowRange(view, today);
   const y = today.getFullYear();
@@ -506,7 +515,7 @@ export function buildComboChart(
   }
 
   // Assign weekly-based goal values to each bucket
-  assignGoals(buckets, view);
+  assignGoals(buckets, view, forecastMap);
 
   return buckets;
 }
@@ -590,9 +599,12 @@ export function windowRangeLabel(window: ComboWindow, today: Date): string {
   return `${fmt(range.start)} -- ${fmt(range.end)}`;
 }
 
+// forecastMap: pre-fetched from Supabase region_forecasts (keyed as `region|windowKey`).
+// If not supplied, all forecast cells show "--" (not yet entered).
 export function buildForecastTable(
   view: ComboWindow = 'week',
   today: Date = new Date('2026-11-26'),
+  forecastMap: Map<string, number> = new Map(),
 ): ForecastTableData {
   const wKey = windowKey(view, today);
   const range = windowRange(view, today);
@@ -611,11 +623,12 @@ export function buildForecastTable(
   // actuals are zero (forecast region set is wider than bookings_fact region set).
   // Exclude 'Unassigned' from the region table per Samuel (it lives on the
   // financier table only).
-  // Forecast column reads from MANUAL_FORECASTS keyed by windowKey; null = not entered yet.
+  // Forecast column reads from forecastMap (Supabase-backed); null = not entered yet.
   const rows: RegionForecastRow[] = FORECAST_REGIONS
     .filter(region => region !== 'Unassigned')
     .map(region => {
-      const forecastBookings = getManualForecast(region, wKey);
+      const raw = forecastMap.get(`${region}|${wKey}`);
+      const forecastBookings = raw !== undefined ? raw : null;
       const actualBookings = actualByRegion.get(region) ?? 0;
       const varianceCount = forecastBookings !== null ? actualBookings - forecastBookings : null;
       const variancePct = (forecastBookings !== null && forecastBookings > 0)

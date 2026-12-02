@@ -279,12 +279,11 @@ export function allBlitzes(): BlitzEntry[] {
 }
 
 // ---------------------------------------------------------------------------
-// Manual forecasts for the ForecastTable (Section B).
-// Keyed by `region + '|' + windowKey`, e.g. "Movement|2026-W49" or
-// "Movement|2026-Q4". The windowKey matches whatever period is active in the
-// window picker so forecasts are scoped to the right time window.
-// Empty by default -- Samuel inputs his own forecast numbers.
-// Values are booking counts (not USD).
+// Manual forecasts -- COMPAT SHIM (deprecated).
+// Source of truth moved to Supabase region_forecasts table.
+// Use lib/sales-ops/region-forecast-store.ts for all reads and writes.
+// These helpers are kept only so any stray imports don't break the build.
+// MANUAL_FORECASTS is always empty; nothing writes to it anymore.
 // ---------------------------------------------------------------------------
 
 export const MANUAL_FORECASTS: Map<string, number> = new Map();
@@ -293,12 +292,14 @@ export function manualForecastKey(region: string, windowKey: string): string {
   return `${region}|${windowKey}`;
 }
 
+/** @deprecated Use fetchForecast from region-forecast-store.ts */
 export function getManualForecast(region: string, windowKey: string): number | null {
   const key = manualForecastKey(region, windowKey);
   const val = MANUAL_FORECASTS.get(key);
   return val !== undefined ? val : null;
 }
 
+/** @deprecated Use saveForecast from region-forecast-store.ts */
 export function setManualForecast(region: string, windowKey: string, forecast: number | null): void {
   const key = manualForecastKey(region, windowKey);
   if (forecast === null) {
