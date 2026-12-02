@@ -29,6 +29,52 @@ function isInQuarter(date: string, quarter: string): boolean {
 }
 
 // ---------------------------------------------------------------------------
+// Window helpers (This Week / This Month / This Quarter)
+// ---------------------------------------------------------------------------
+
+// Monday-start ISO week: returns YYYY-MM-DD of the Monday for this date
+export function mondayOf(date: Date): Date {
+  const d = new Date(date);
+  const dow = d.getDay(); // 0 = Sunday
+  const diff = dow === 0 ? -6 : 1 - dow; // shift to Monday
+  d.setDate(d.getDate() + diff);
+  return d;
+}
+
+export function isoDateStr(d: Date): string {
+  return d.toISOString().slice(0, 10);
+}
+
+// Returns [start, end] YYYY-MM-DD inclusive for a given window
+export function windowRange(
+  window: 'week' | 'month' | 'quarter',
+  today: Date = new Date('2026-11-26')
+): { start: string; end: string } {
+  const y = today.getFullYear();
+  const m = today.getMonth(); // 0-based
+
+  if (window === 'week') {
+    const mon = mondayOf(today);
+    const sun = new Date(mon);
+    sun.setDate(sun.getDate() + 6);
+    return { start: isoDateStr(mon), end: isoDateStr(sun) };
+  }
+
+  if (window === 'month') {
+    const start = new Date(y, m, 1);
+    const end = new Date(y, m + 1, 0);
+    return { start: isoDateStr(start), end: isoDateStr(end) };
+  }
+
+  // quarter
+  const q = Math.ceil((m + 1) / 3);
+  const qStartMonth = (q - 1) * 3;
+  const start = new Date(y, qStartMonth, 1);
+  const end = new Date(y, qStartMonth + 3, 0);
+  return { start: isoDateStr(start), end: isoDateStr(end) };
+}
+
+// ---------------------------------------------------------------------------
 // Section A: Booking Report aggregates
 // ---------------------------------------------------------------------------
 
@@ -42,7 +88,8 @@ export interface BookingReportSummary {
   byProductMix: Array<{ mix: string; count: number; value: number }>;
   byFinancier: Array<{ financier: string; count: number; value: number }>;
   byState: Array<{ state: string; count: number }>;
-  weeklyTrend: Array<{ week: string; direct: number; thirdParty: number; hvac: number; total: number }>;
+  // weeklyTrend kept for internal use by combo chart; still built per quarter
+  weeklyTrend: Array<{ week: string; direct: number; thirdParty: number; hvac: number; batteryOnly: number; total: number }>;
 }
 
 function isoWeek(date: string): string {
@@ -53,10 +100,6 @@ function isoWeek(date: string): string {
   const mon = new Date(d);
   mon.setDate(diff);
   return mon.toISOString().slice(0, 10);
-}
-
-function fmt$M(val: number): number {
-  return Math.round(val / 1000) * 1000;
 }
 
 export function buildBookingReport(quarter: string = '2026-Q4'): BookingReportSummary {
@@ -127,11 +170,13 @@ export function buildBookingReport(quarter: string = '2026-Q4'): BookingReportSu
     .sort((a, b) => b.count - a.count);
 
   // Weekly trend (last 8 weeks of data for the quarter)
-  const weekMap = new Map<string, { direct: number; thirdParty: number; hvac: number }>();
+  // batteryOnly = productMix === 'Battery Only' across any lane
+  const weekMap = new Map<string, { direct: number; thirdParty: number; hvac: number; batteryOnly: number }>();
   for (const e of entries) {
     const w = isoWeek(e.date);
-    const cur = weekMap.get(w) ?? { direct: 0, thirdParty: 0, hvac: 0 };
-    if (e.lane === 'Direct') cur.direct++;
+    const cur = weekMap.get(w) ?? { direct: 0, thirdParty: 0, hvac: 0, batteryOnly: 0 };
+    if (e.productMix === 'Battery Only') cur.batteryOnly++;
+    else if (e.lane === 'Direct') cur.direct++;
     else if (e.lane === '3rd Party') cur.thirdParty++;
     else cur.hvac++;
     weekMap.set(w, cur);
@@ -144,7 +189,8 @@ export function buildBookingReport(quarter: string = '2026-Q4'): BookingReportSu
       direct: d.direct,
       thirdParty: d.thirdParty,
       hvac: d.hvac,
-      total: d.direct + d.thirdParty + d.hvac,
+      batteryOnly: d.batteryOnly,
+      total: d.direct + d.thirdParty + d.hvac + d.batteryOnly,
     }));
 
   return {
@@ -162,15 +208,186 @@ export function buildBookingReport(quarter: string = '2026-Q4'): BookingReportSu
 }
 
 // ---------------------------------------------------------------------------
-// Section B: Sales vs Forecast per Region
+// Combo chart data: actual vs goal by time block
+// ---------------------------------------------------------------------------
+
+export type ComboWindow = 'week' | 'month' | 'quarter';
+
+export interface ComboChartBucket {
+  label: string;       // "Mon", "Tue" / "W1" / "W1" (week number)
+  startDate: string;   // YYYY-MM-DD
+  endDate: string;     // YYYY-MM-DD
+  actual: number;      // booking count
+  goal: number;        // pro-rated booking count goal
+  direct: number;
+  thirdParty: number;
+  hvac: number;
+  batteryOnly: number;
+}
+
+// Get Monday-based week number within a month (1-indexed)
+function weekOfMonth(d: Date): number {
+  const firstDay = new Date(d.getFullYear(), d.getMonth(), 1);
+  const firstMon = mondayOf(firstDay);
+  // If firstMon > firstDay, the first week starts on day 1 anyway
+  const startOfW1 = firstMon <= firstDay ? firstMon : firstDay;
+  const diff = Math.floor((d.getTime() - startOfW1.getTime()) / (7 * 86400000));
+  return diff + 1;
+}
+
+// Generate buckets for the week window: Mon-Sun, 7 buckets
+function weekBuckets(weekStart: Date): ComboChartBucket[] {
+  const days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+  return days.map((label, i) => {
+    const d = new Date(weekStart);
+    d.setDate(d.getDate() + i);
+    const ds = isoDateStr(d);
+    return { label, startDate: ds, endDate: ds, actual: 0, goal: 0, direct: 0, thirdParty: 0, hvac: 0, batteryOnly: 0 };
+  });
+}
+
+// Generate buckets for a month: one per ISO-week Monday that falls in the month
+function monthBuckets(year: number, month: number): ComboChartBucket[] {
+  // month is 0-based
+  const buckets: ComboChartBucket[] = [];
+  const firstDay = new Date(year, month, 1);
+  const lastDay = new Date(year, month + 1, 0);
+
+  let cur = mondayOf(firstDay);
+  // If monday is before first day of month, still start there -- the week straddles
+  if (cur < firstDay) {
+    // back-up: start at first of month
+    cur = new Date(firstDay);
+  }
+
+  while (cur <= lastDay) {
+    const weekEnd = new Date(cur);
+    weekEnd.setDate(weekEnd.getDate() + 6);
+    const bucketEnd = weekEnd > lastDay ? lastDay : weekEnd;
+    const wNum = buckets.length + 1;
+    buckets.push({
+      label: `W${wNum}`,
+      startDate: isoDateStr(cur),
+      endDate: isoDateStr(bucketEnd),
+      actual: 0,
+      goal: 0,
+      direct: 0,
+      thirdParty: 0,
+      hvac: 0,
+      batteryOnly: 0,
+    });
+    cur = new Date(cur);
+    cur.setDate(cur.getDate() + 7);
+  }
+  return buckets;
+}
+
+// Generate buckets for a quarter: one per week (Mon start) spanning the quarter
+function quarterBuckets(year: number, q: number): ComboChartBucket[] {
+  const qStartMonth = (q - 1) * 3;
+  const firstDay = new Date(year, qStartMonth, 1);
+  const lastDay = new Date(year, qStartMonth + 3, 0);
+
+  const buckets: ComboChartBucket[] = [];
+  let cur = mondayOf(firstDay);
+  if (cur < firstDay) cur = new Date(firstDay);
+
+  let wNum = 1;
+  while (cur <= lastDay) {
+    const weekEnd = new Date(cur);
+    weekEnd.setDate(weekEnd.getDate() + 6);
+    const bucketEnd = weekEnd > lastDay ? lastDay : weekEnd;
+    buckets.push({
+      label: `W${wNum}`,
+      startDate: isoDateStr(cur),
+      endDate: isoDateStr(bucketEnd),
+      actual: 0,
+      goal: 0,
+      direct: 0,
+      thirdParty: 0,
+      hvac: 0,
+      batteryOnly: 0,
+    });
+    cur = new Date(cur);
+    cur.setDate(cur.getDate() + 7);
+    wNum++;
+  }
+  return buckets;
+}
+
+// Compute goal from MOCK_REGION_FORECASTS: sum all regions' quarterly forecast
+// then pro-rate into each bucket by its share of total days in the window.
+function proRateGoal(
+  quarterlyGoalTotal: number,
+  buckets: ComboChartBucket[],
+  windowStart: string,
+  windowEnd: string
+): void {
+  const wsDate = new Date(windowStart + 'T00:00:00');
+  const weDate = new Date(windowEnd + 'T00:00:00');
+  const totalWindowDays = Math.round((weDate.getTime() - wsDate.getTime()) / 86400000) + 1;
+
+  for (const b of buckets) {
+    const bStart = new Date(b.startDate + 'T00:00:00');
+    const bEnd = new Date(b.endDate + 'T00:00:00');
+    const bucketDays = Math.round((bEnd.getTime() - bStart.getTime()) / 86400000) + 1;
+    b.goal = Math.round(quarterlyGoalTotal * (bucketDays / totalWindowDays));
+  }
+}
+
+export function buildComboChart(
+  view: ComboWindow,
+  today: Date = new Date('2026-11-26'),
+  blitzes: BlitzEntry[] = [],
+): ComboChartBucket[] {
+  const range = windowRange(view, today);
+  const y = today.getFullYear();
+  const m = today.getMonth();
+  const q = Math.ceil((m + 1) / 3);
+
+  // Build buckets
+  let buckets: ComboChartBucket[];
+  if (view === 'week') {
+    buckets = weekBuckets(mondayOf(today));
+  } else if (view === 'month') {
+    buckets = monthBuckets(y, m);
+  } else {
+    buckets = quarterBuckets(y, q);
+  }
+
+  // Fill actuals from MOCK_BOOKINGS
+  for (const b of MOCK_BOOKINGS) {
+    if (b.date < range.start || b.date > range.end) continue;
+    const bucket = buckets.find(bk => b.date >= bk.startDate && b.date <= bk.endDate);
+    if (!bucket) continue;
+    bucket.actual++;
+    if (b.productMix === 'Battery Only') bucket.batteryOnly++;
+    else if (b.lane === 'Direct') bucket.direct++;
+    else if (b.lane === '3rd Party') bucket.thirdParty++;
+    else bucket.hvac++;
+  }
+
+  // Compute goal: sum per-region quarterly forecast for current quarter
+  const currentQuarter = `${y}-Q${q}`;
+  const quarterlyGoalTotal = MOCK_REGION_FORECASTS
+    .filter(r => r.quarter === currentQuarter)
+    .reduce((s, r) => s + r.forecast, 0);
+
+  proRateGoal(quarterlyGoalTotal, buckets, range.start, range.end);
+
+  return buckets;
+}
+
+// ---------------------------------------------------------------------------
+// Section B: Sales vs Forecast per Region (booking counts)
 // ---------------------------------------------------------------------------
 
 export interface RegionForecastRow {
   region: string;
   quarter: string;
-  actualSales: number;
-  forecast: number;
-  varianceDollar: number;
+  actualBookings: number;
+  forecastBookings: number;
+  varianceCount: number;
   variancePct: number;
 }
 
@@ -178,43 +395,43 @@ export interface ForecastTableData {
   quarter: string;
   rows: RegionForecastRow[];
   totals: {
-    actualSales: number;
-    forecast: number;
-    varianceDollar: number;
+    actualBookings: number;
+    forecastBookings: number;
+    varianceCount: number;
     variancePct: number;
   };
 }
 
 export function buildForecastTable(quarter: string = '2026-Q4'): ForecastTableData {
-  // Compute actual sales from MOCK_BOOKINGS for this quarter
+  // Compute actual booking counts from MOCK_BOOKINGS for this quarter
   const actualByRegion = new Map<string, number>();
   for (const b of MOCK_BOOKINGS) {
     if (b.quarter === quarter) {
-      actualByRegion.set(b.region, (actualByRegion.get(b.region) ?? 0) + b.contractValueUsd);
+      actualByRegion.set(b.region, (actualByRegion.get(b.region) ?? 0) + 1);
     }
   }
 
   const rows: RegionForecastRow[] = BOOKING_REGIONS.map(region => {
     const forecastRow = MOCK_REGION_FORECASTS.find(f => f.region === region && f.quarter === quarter);
-    const forecast = forecastRow?.forecast ?? 0;
-    const actualSales = actualByRegion.get(region) ?? 0;
-    const varianceDollar = actualSales - forecast;
-    const variancePct = forecast > 0 ? Math.round(varianceDollar / forecast * 1000) / 10 : 0;
-    return { region, quarter, actualSales, forecast, varianceDollar, variancePct };
-  }).sort((a, b) => b.actualSales - a.actualSales);
+    const forecastBookings = forecastRow?.forecast ?? 0;
+    const actualBookings = actualByRegion.get(region) ?? 0;
+    const varianceCount = actualBookings - forecastBookings;
+    const variancePct = forecastBookings > 0 ? Math.round(varianceCount / forecastBookings * 1000) / 10 : 0;
+    return { region, quarter, actualBookings, forecastBookings, varianceCount, variancePct };
+  }).sort((a, b) => b.actualBookings - a.actualBookings);
 
-  const totalActual = rows.reduce((s, r) => s + r.actualSales, 0);
-  const totalForecast = rows.reduce((s, r) => s + r.forecast, 0);
-  const totalVarianceDollar = totalActual - totalForecast;
-  const totalVariancePct = totalForecast > 0 ? Math.round(totalVarianceDollar / totalForecast * 1000) / 10 : 0;
+  const totalActual = rows.reduce((s, r) => s + r.actualBookings, 0);
+  const totalForecast = rows.reduce((s, r) => s + r.forecastBookings, 0);
+  const totalVarianceCount = totalActual - totalForecast;
+  const totalVariancePct = totalForecast > 0 ? Math.round(totalVarianceCount / totalForecast * 1000) / 10 : 0;
 
   return {
     quarter,
     rows,
     totals: {
-      actualSales: totalActual,
-      forecast: totalForecast,
-      varianceDollar: totalVarianceDollar,
+      actualBookings: totalActual,
+      forecastBookings: totalForecast,
+      varianceCount: totalVarianceCount,
       variancePct: totalVariancePct,
     },
   };
@@ -226,10 +443,10 @@ export function buildAllQuartersForecast(): ForecastTableData[] {
 }
 
 // ---------------------------------------------------------------------------
-// Section C: Blitz grouping helpers
+// Section C: Blitz grouping helpers (kept for compat; BlitzPanel no longer uses grouping)
 // ---------------------------------------------------------------------------
 
-export type BlitzStatus = 'current' | 'upcoming';
+export type BlitzStatus = 'active' | 'upcoming' | 'past';
 
 export interface BlitzGroup {
   region: string;
@@ -240,10 +457,16 @@ export interface BlitzGroup {
 export function groupBlitzesByRegion(blitzes: BlitzEntry[], today: string = '2026-11-26'): BlitzGroup[] {
   return BOOKING_REGIONS.map(region => {
     const regionBlitzes = blitzes.filter(b => b.region === region);
-    const current = regionBlitzes.filter(b => b.startDate <= today && b.endDate >= today);
-    const upcoming = regionBlitzes.filter(b => b.startDate > today);
+    const current = regionBlitzes.filter(b => (b.startDate ?? '') <= today && (b.endDate ?? '') >= today);
+    const upcoming = regionBlitzes.filter(b => (b.startDate ?? '') > today);
     return { region, current, upcoming };
   }).filter(g => g.current.length > 0 || g.upcoming.length > 0);
+}
+
+export function getBlitzStatus(b: BlitzEntry, today: string = '2026-11-26'): BlitzStatus {
+  if (!b.endDate || b.endDate < today) return 'past';
+  if (!b.startDate || b.startDate > today) return 'upcoming';
+  return 'active';
 }
 
 // ---------------------------------------------------------------------------

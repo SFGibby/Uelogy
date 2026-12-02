@@ -1,0 +1,219 @@
+'use client';
+
+// BookingComboChart -- line + stacked bar combo chart (pure SVG, no library)
+// X axis: days (week view) or weeks (month/quarter view)
+// Stacked bars: Direct / 3rd Party / HVAC / Battery Only
+// Goal line: dashed, lighter  |  Actual line: solid, BIGBOARD.accent
+
+import type { ComboChartBucket } from '../../../lib/sales-ops/booking-aggregates';
+import { BIGBOARD } from '../../../lib/sales-ops/reporting-design';
+import { BBCard } from '../reporting/primitives';
+
+const LANE_COLORS = {
+  direct:      BIGBOARD.lnDirect,     // '#0B2E59'
+  thirdParty:  BIGBOARD.lnSunder,     // '#00897B'
+  hvac:        BIGBOARD.lnHvac,       // '#6D7F99'
+  batteryOnly: BIGBOARD.lnBattery,    // '#B45309'
+} as const;
+
+type LaneKey = keyof typeof LANE_COLORS;
+const LANE_LABELS: Record<LaneKey, string> = {
+  direct:      'Direct',
+  thirdParty:  '3rd Party',
+  hvac:        'HVAC',
+  batteryOnly: 'Battery Only',
+};
+const LANE_ORDER: LaneKey[] = ['direct', 'thirdParty', 'hvac', 'batteryOnly'];
+
+interface BookingComboChartProps {
+  data: ComboChartBucket[];
+  viewLabel: string; // "This Week" | "This Month" | "This Quarter"
+}
+
+export default function BookingComboChart({ data, viewLabel }: BookingComboChartProps) {
+  if (!data.length) return null;
+
+  const W = 860;
+  const H = 220;
+  const PAD = { top: 24, right: 130, bottom: 40, left: 44 };
+  const chartW = W - PAD.left - PAD.right;
+  const chartH = H - PAD.top - PAD.bottom;
+
+  const maxVal = Math.max(...data.map(d => Math.max(d.actual, d.goal)), 1);
+  const yMax = Math.ceil(maxVal / 5) * 5 + 2; // round up to nearest 5, add small headroom
+  const yTickCount = 5;
+  const yTicks = Array.from({ length: yTickCount + 1 }, (_, i) => Math.round((yMax / yTickCount) * i));
+
+  const slotW = chartW / data.length;
+  const barW = Math.max(4, slotW * 0.55);
+
+  const X = (i: number) => PAD.left + i * slotW + slotW / 2;
+  const Y = (v: number) => PAD.top + chartH - (v / yMax) * chartH;
+
+  // Build stacked bar segments
+  function stackedSegments(d: ComboChartBucket, i: number) {
+    const segs: React.ReactNode[] = [];
+    let baseY = PAD.top + chartH; // bottom of chart area
+    for (const key of LANE_ORDER) {
+      const count = d[key];
+      if (!count) continue;
+      const segH = (count / yMax) * chartH;
+      segs.push(
+        <rect
+          key={key}
+          x={X(i) - barW / 2}
+          y={baseY - segH}
+          width={barW}
+          height={segH}
+          fill={LANE_COLORS[key]}
+          opacity={0.78}
+        />
+      );
+      baseY -= segH;
+    }
+    return segs;
+  }
+
+  // Actual line path
+  const actualPts = data.map((d, i) => `${X(i)},${Y(d.actual)}`).join(' ');
+  // Goal line path
+  const goalPts = data.map((d, i) => `${X(i)},${Y(d.goal)}`).join(' ');
+
+  return (
+    <BBCard
+      title="Bookings vs Goal"
+      titleRight={
+        <span style={{ fontFamily: BIGBOARD.fontSans, fontSize: 12, color: BIGBOARD.inkBody }}>
+          {viewLabel}. Bars = by type. Lines = actual vs goal.
+        </span>
+      }
+    >
+      <div style={{ overflowX: 'auto' }}>
+        <svg
+          width={W}
+          height={H}
+          style={{ display: 'block', maxWidth: '100%' }}
+          aria-label={`Bookings vs goal chart, ${viewLabel}`}
+        >
+          {/* Y grid + labels */}
+          {yTicks.map(v => (
+            <g key={v}>
+              <line
+                x1={PAD.left} x2={W - PAD.right}
+                y1={Y(v)} y2={Y(v)}
+                stroke={BIGBOARD.line}
+                strokeWidth={1}
+              />
+              <text
+                x={PAD.left - 8}
+                y={Y(v) + 4}
+                textAnchor="end"
+                fill={BIGBOARD.inkBody}
+                fontSize={11}
+                fontFamily={BIGBOARD.fontMono}
+              >
+                {v}
+              </text>
+            </g>
+          ))}
+
+          {/* Stacked bars */}
+          {data.map((d, i) => stackedSegments(d, i))}
+
+          {/* Goal line (dashed) */}
+          <polyline
+            points={goalPts}
+            fill="none"
+            stroke={BIGBOARD.accentAlt}
+            strokeWidth={2}
+            strokeDasharray="5 3"
+            strokeLinejoin="round"
+            opacity={0.75}
+          />
+          {data.map((d, i) => (
+            <circle
+              key={i}
+              cx={X(i)}
+              cy={Y(d.goal)}
+              r={3}
+              fill={BIGBOARD.accentAlt}
+              opacity={0.75}
+            />
+          ))}
+
+          {/* Actual line (solid) */}
+          <polyline
+            points={actualPts}
+            fill="none"
+            stroke={BIGBOARD.accent}
+            strokeWidth={2.5}
+            strokeLinejoin="round"
+          />
+          {data.map((d, i) => (
+            <circle
+              key={i}
+              cx={X(i)}
+              cy={Y(d.actual)}
+              r={3.5}
+              fill={BIGBOARD.accent}
+            />
+          ))}
+
+          {/* Total value above actual dot */}
+          {data.map((d, i) => d.actual > 0 && (
+            <text
+              key={i}
+              x={X(i)}
+              y={Y(d.actual) - 6}
+              textAnchor="middle"
+              fill={BIGBOARD.ink}
+              fontSize={11}
+              fontFamily={BIGBOARD.fontMono}
+              fontWeight="700"
+            >
+              {d.actual}
+            </text>
+          ))}
+
+          {/* X axis labels */}
+          {data.map((d, i) => (
+            <text
+              key={i}
+              x={X(i)}
+              y={H - 6}
+              textAnchor="middle"
+              fill={BIGBOARD.inkBody}
+              fontSize={11}
+              fontFamily={BIGBOARD.fontMono}
+            >
+              {d.label}
+            </text>
+          ))}
+
+          {/* Legend -- right side */}
+          {/* Actual line */}
+          <g transform={`translate(${W - PAD.right + 12}, ${PAD.top})`}>
+            <line x1={0} y1={5} x2={14} y2={5} stroke={BIGBOARD.accent} strokeWidth={2.5} />
+            <circle cx={7} cy={5} r={3} fill={BIGBOARD.accent} />
+            <text x={18} y={9} fill={BIGBOARD.inkBody} fontSize={12} fontFamily={BIGBOARD.fontSans}>Actual</text>
+          </g>
+          {/* Goal line */}
+          <g transform={`translate(${W - PAD.right + 12}, ${PAD.top + 20})`}>
+            <line x1={0} y1={5} x2={14} y2={5} stroke={BIGBOARD.accentAlt} strokeWidth={2} strokeDasharray="4 2" opacity={0.75} />
+            <circle cx={7} cy={5} r={2.5} fill={BIGBOARD.accentAlt} opacity={0.75} />
+            <text x={18} y={9} fill={BIGBOARD.inkBody} fontSize={12} fontFamily={BIGBOARD.fontSans}>Goal</text>
+          </g>
+          {/* Bar legend items */}
+          {LANE_ORDER.map((key, li) => (
+            <g key={key} transform={`translate(${W - PAD.right + 12}, ${PAD.top + 48 + li * 20})`}>
+              <rect width={10} height={10} fill={LANE_COLORS[key]} opacity={0.78} rx={2} />
+              <text x={14} y={9} fill={BIGBOARD.inkBody} fontSize={12} fontFamily={BIGBOARD.fontSans}>
+                {LANE_LABELS[key]}
+              </text>
+            </g>
+          ))}
+        </svg>
+      </div>
+    </BBCard>
+  );
+}

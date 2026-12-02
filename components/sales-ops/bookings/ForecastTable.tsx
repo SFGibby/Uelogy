@@ -1,29 +1,14 @@
 'use client';
 
 // ForecastTable -- Big Board skin
-// Quarter-grain regional forecast vs actual.
+// Booking COUNT forecast vs actual (not dollars).
+// Columns: Region | Actual Bookings | Forecast Bookings | Variance (count) | Variance %
 // Variance columns use good/bad color and inline delta badge.
-// Bullet bar: actual vs forecast sparkbar per row.
+// Bullet bar: actual count vs forecast count per row.
 
 import type { ForecastTableData } from '../../../lib/sales-ops/booking-aggregates';
 import { BIGBOARD } from '../../../lib/sales-ops/reporting-design';
 import { BBCard, BBBulletBar, BBDeltaBadge } from '../reporting/primitives';
-
-function fmt$(n: number): string {
-  if (Math.abs(n) >= 1_000_000) return `$${(n / 1_000_000).toFixed(1)}M`;
-  if (Math.abs(n) >= 1_000) return `$${Math.round(Math.abs(n) / 1_000)}K`;
-  return `$${Math.abs(n)}`;
-}
-
-function fmtVariance$(n: number): string {
-  const abs = Math.abs(n);
-  const formatted = abs >= 1_000_000
-    ? `$${(abs / 1_000_000).toFixed(1)}M`
-    : abs >= 1_000
-    ? `$${Math.round(abs / 1_000)}K`
-    : `$${abs}`;
-  return n >= 0 ? `+${formatted}` : `-${formatted}`;
-}
 
 const TH: React.CSSProperties = {
   textAlign: 'right',
@@ -47,19 +32,23 @@ const TD: React.CSSProperties = {
   whiteSpace: 'nowrap',
 };
 
+function fmtVariance(n: number): string {
+  return n >= 0 ? `+${n}` : String(n);
+}
+
 interface ForecastTableProps {
   data: ForecastTableData;
 }
 
 export default function ForecastTable({ data }: ForecastTableProps) {
   return (
-    <BBCard title="Sales vs Forecast by Region" noPad>
+    <BBCard title="Bookings vs Forecast by Region" noPad>
       <table style={{ width: '100%', borderCollapse: 'collapse' }}>
         <thead>
           <tr>
             <th style={{ ...TH, textAlign: 'left' }}>Region</th>
-            <th style={TH}>Actual Sales</th>
-            <th style={{ ...TH, color: BIGBOARD.inkBody, opacity: 0.8 }}>Forecast</th>
+            <th style={TH}>Actual Bookings</th>
+            <th style={{ ...TH, color: BIGBOARD.inkBody, opacity: 0.8 }}>Forecast Bookings</th>
             <th style={TH}>Variance</th>
             <th style={TH}>Var %</th>
             <th style={{ ...TH, width: 110 }}></th>
@@ -67,7 +56,7 @@ export default function ForecastTable({ data }: ForecastTableProps) {
         </thead>
         <tbody>
           {data.rows.map((row) => {
-            const isPositive = row.varianceDollar >= 0;
+            const isPositive = row.varianceCount >= 0;
             const varColor = isPositive ? BIGBOARD.good : BIGBOARD.bad;
             return (
               <tr key={row.region}>
@@ -75,19 +64,19 @@ export default function ForecastTable({ data }: ForecastTableProps) {
                   {row.region}
                 </td>
                 <td style={{ ...TD, fontWeight: 600 }}>
-                  {fmt$(row.actualSales)}
+                  {row.actualBookings}
                 </td>
                 <td style={{ ...TD, color: BIGBOARD.inkBody }}>
-                  {fmt$(row.forecast)}
+                  {row.forecastBookings}
                 </td>
                 <td style={{ ...TD, color: varColor, fontWeight: 700 }}>
-                  {fmtVariance$(row.varianceDollar)}
+                  {fmtVariance(row.varianceCount)}
                 </td>
                 <td style={{ ...TD, fontWeight: 700 }}>
                   <BBDeltaBadge value={row.variancePct} positive={isPositive} />
                 </td>
                 <td style={{ ...TD, paddingRight: 16 }}>
-                  <BBBulletBar actual={row.actualSales} forecast={row.forecast} />
+                  <BBBulletBar actual={row.actualBookings} forecast={row.forecastBookings} />
                 </td>
               </tr>
             );
@@ -99,19 +88,19 @@ export default function ForecastTable({ data }: ForecastTableProps) {
               Total
             </td>
             <td style={{ ...TD, fontWeight: 700, borderTop: `1.5px solid ${BIGBOARD.ink}`, borderBottom: 'none' }}>
-              {fmt$(data.totals.actualSales)}
+              {data.totals.actualBookings}
             </td>
             <td style={{ ...TD, color: BIGBOARD.inkBody, fontWeight: 700, borderTop: `1.5px solid ${BIGBOARD.ink}`, borderBottom: 'none' }}>
-              {fmt$(data.totals.forecast)}
+              {data.totals.forecastBookings}
             </td>
-            <td style={{ ...TD, color: data.totals.varianceDollar >= 0 ? BIGBOARD.good : BIGBOARD.bad, fontWeight: 700, borderTop: `1.5px solid ${BIGBOARD.ink}`, borderBottom: 'none' }}>
-              {fmtVariance$(data.totals.varianceDollar)}
+            <td style={{ ...TD, color: data.totals.varianceCount >= 0 ? BIGBOARD.good : BIGBOARD.bad, fontWeight: 700, borderTop: `1.5px solid ${BIGBOARD.ink}`, borderBottom: 'none' }}>
+              {fmtVariance(data.totals.varianceCount)}
             </td>
             <td style={{ ...TD, fontWeight: 700, borderTop: `1.5px solid ${BIGBOARD.ink}`, borderBottom: 'none' }}>
               <BBDeltaBadge value={data.totals.variancePct} positive={data.totals.variancePct >= 0} />
             </td>
             <td style={{ ...TD, paddingRight: 16, borderTop: `1.5px solid ${BIGBOARD.ink}`, borderBottom: 'none' }}>
-              <BBBulletBar actual={data.totals.actualSales} forecast={data.totals.forecast} />
+              <BBBulletBar actual={data.totals.actualBookings} forecast={data.totals.forecastBookings} />
             </td>
           </tr>
         </tfoot>

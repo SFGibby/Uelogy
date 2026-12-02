@@ -12,14 +12,13 @@ const SUN = '#FAD646';
 const SANS = 'var(--font-gibson-sans), -apple-system, system-ui, sans-serif';
 const MONO = 'var(--font-gibson-mono), ui-monospace, monospace';
 
-const QUARTERS = [
-  { id: '2026-Q4', label: 'Q4 2026' },
-  { id: '2026-Q3', label: 'Q3 2026' },
-  { id: '2026-Q2', label: 'Q2 2026' },
-  { id: '2026-Q1', label: 'Q1 2026' },
-  { id: '2025-Q4', label: 'Q4 2025' },
-  { id: '2025-Q3', label: 'Q3 2025' },
+const WINDOWS = [
+  { id: 'week',    label: 'This Week' },
+  { id: 'month',   label: 'This Month' },
+  { id: 'quarter', label: 'This Quarter' },
 ];
+
+const VALID_WINDOWS = new Set(WINDOWS.map(w => w.id));
 
 interface BookingsLayoutShellProps {
   children: ReactNode;
@@ -28,17 +27,18 @@ interface BookingsLayoutShellProps {
 export default function BookingsLayoutShell({ children }: BookingsLayoutShellProps) {
   const searchParams = useSearchParams();
   const router = useRouter();
-  const currentQuarter = searchParams.get('quarter') ?? '2026-Q4';
+  const rawWindow = searchParams.get('window') ?? 'week';
+  const currentWindow = VALID_WINDOWS.has(rawWindow) ? rawWindow : 'week';
 
-  function handleQuarterChange(q: string) {
+  function handleWindowChange(w: string) {
     const params = new URLSearchParams(searchParams.toString());
-    params.set('quarter', q);
+    params.set('window', w);
     router.push(`/sales-ops/reporting/bookings?${params.toString()}`);
   }
 
   return (
     <div style={{ background: INK, color: TEXT, fontFamily: SANS }}>
-      {/* Quarter selector bar */}
+      {/* Window selector bar */}
       <div
         style={{
           borderBottom: `1px solid ${LINE}`,
@@ -59,14 +59,14 @@ export default function BookingsLayoutShell({ children }: BookingsLayoutShellPro
             marginRight: 8,
           }}
         >
-          Quarter
+          View
         </span>
-        {QUARTERS.map(q => {
-          const active = q.id === currentQuarter;
+        {WINDOWS.map(w => {
+          const active = w.id === currentWindow;
           return (
             <button
-              key={q.id}
-              onClick={() => handleQuarterChange(q.id)}
+              key={w.id}
+              onClick={() => handleWindowChange(w.id)}
               style={{
                 padding: '6px 14px',
                 borderRadius: 999,
@@ -80,7 +80,7 @@ export default function BookingsLayoutShell({ children }: BookingsLayoutShellPro
                 cursor: 'pointer',
               }}
             >
-              {q.label}
+              {w.label}
             </button>
           );
         })}

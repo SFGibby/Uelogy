@@ -1,15 +1,14 @@
 'use client';
 
 // BlitzPanel -- Big Board skin
-// Blitzes grouped by region, current then upcoming.
-// Focus chips: 4 variants from BIGBOARD.chipBg family.
-// Add Blitz = BBButton primary (blue). Edit = BBButton ghost small.
+// Flat list of blitzes sorted by startDate ascending.
+// Active chip: good variant. Upcoming chip: mute variant.
+// All fields except region are optional; missing values render as a hair space.
 
 import { useCallback, useEffect, useState } from 'react';
 import BlitzEntryDrawer from './BlitzEntryDrawer';
 import type { BlitzEntry, BlitzFocus } from '../../../lib/sales-ops/types';
 import { useRole } from '../../../lib/sales-ops/auth';
-import { BOOKING_REGIONS } from '../../../lib/sales-ops/fake-bookings-data';
 import { BIGBOARD } from '../../../lib/sales-ops/reporting-design';
 import { BBCard, BBChip, BBButton, BBStatTile } from '../reporting/primitives';
 import type { BigBoardChipVariant } from '../../../lib/sales-ops/reporting-design';
@@ -24,8 +23,11 @@ const FOCUS_CHIP: Record<BlitzFocus, BigBoardChipVariant> = {
   '3rd Party':    'good',
 };
 
-function blitzStatus(b: BlitzEntry): 'current' | 'upcoming' {
-  return b.startDate <= TODAY ? 'current' : 'upcoming';
+type BlitzStatus = 'active' | 'upcoming';
+
+function blitzStatus(b: BlitzEntry): BlitzStatus {
+  if (!b.startDate || b.startDate > TODAY) return 'upcoming';
+  return 'active';
 }
 
 function fmt$(n: number): string {
@@ -39,6 +41,9 @@ function formatDate(iso: string): string {
   return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
 }
 
+// em-space placeholder for missing optional fields (not an em dash)
+const MISSING = '\u2003';
+
 function BlitzRow({
   blitz,
   onEdit,
@@ -49,24 +54,35 @@ function BlitzRow({
   canEdit: boolean;
 }) {
   const status = blitzStatus(blitz);
+  const hasDateRange = blitz.startDate && blitz.endDate;
+  const dateRange = hasDateRange
+    ? `${formatDate(blitz.startDate!)} \u2013 ${formatDate(blitz.endDate!)}`
+    : MISSING;
+
   return (
     <tr>
       <td style={{ padding: '8px 12px', borderBottom: `1px solid ${BIGBOARD.line}`, color: BIGBOARD.ink, fontFamily: BIGBOARD.fontSans, fontSize: 14 }}>
-        {blitz.location}
+        {blitz.region}
+      </td>
+      <td style={{ padding: '8px 12px', borderBottom: `1px solid ${BIGBOARD.line}`, color: BIGBOARD.ink, fontFamily: BIGBOARD.fontSans, fontSize: 14 }}>
+        {blitz.location ?? MISSING}
       </td>
       <td style={{ padding: '8px 12px', borderBottom: `1px solid ${BIGBOARD.line}`, color: BIGBOARD.inkBody, fontFamily: BIGBOARD.fontMono, fontSize: 12, whiteSpace: 'nowrap' }}>
-        {formatDate(blitz.startDate)} &ndash; {formatDate(blitz.endDate)}
+        {dateRange}
       </td>
       <td style={{ padding: '8px 12px', borderBottom: `1px solid ${BIGBOARD.line}` }}>
-        <BBChip variant={FOCUS_CHIP[blitz.focus] ?? 'mute'}>{blitz.focus}</BBChip>
+        {blitz.focus
+          ? <BBChip variant={FOCUS_CHIP[blitz.focus] ?? 'mute'}>{blitz.focus}</BBChip>
+          : <span style={{ color: BIGBOARD.inkMuted, fontSize: 13 }}>{MISSING}</span>
+        }
       </td>
       <td style={{ padding: '8px 12px', borderBottom: `1px solid ${BIGBOARD.line}` }}>
-        <BBChip variant={status === 'current' ? 'good' : 'mute'}>
-          {status === 'current' ? 'Active' : 'Upcoming'}
+        <BBChip variant={status === 'active' ? 'good' : 'mute'}>
+          {status === 'active' ? 'ACTIVE' : 'UPCOMING'}
         </BBChip>
       </td>
       <td style={{ padding: '8px 12px', borderBottom: `1px solid ${BIGBOARD.line}`, textAlign: 'right', fontFamily: BIGBOARD.fontMono, fontSize: 13, color: BIGBOARD.ink }}>
-        {fmt$(blitz.forecastedAmount)}
+        {blitz.forecastedAmount != null ? fmt$(blitz.forecastedAmount) : MISSING}
       </td>
       <td style={{ padding: '8px 12px', borderBottom: `1px solid ${BIGBOARD.line}`, textAlign: 'right' }}>
         {canEdit && (
@@ -76,77 +92,6 @@ function BlitzRow({
         )}
       </td>
     </tr>
-  );
-}
-
-function RegionGroup({
-  region,
-  blitzes,
-  onEdit,
-  canEdit,
-}: {
-  region: string;
-  blitzes: BlitzEntry[];
-  onEdit: (b: BlitzEntry) => void;
-  canEdit: boolean;
-}) {
-  const current = blitzes.filter(b => blitzStatus(b) === 'current');
-  const upcoming = blitzes.filter(b => blitzStatus(b) === 'upcoming');
-
-  if (!blitzes.length) return null;
-
-  const totalForecast = blitzes.reduce((s, b) => s + b.forecastedAmount, 0);
-
-  return (
-    <BBCard
-      accentTop={BIGBOARD.lnDirect}
-      title={region}
-      titleRight={
-        <span style={{ display: 'flex', gap: 16, fontFamily: BIGBOARD.fontSans, fontSize: 13 }}>
-          {current.length > 0 && (
-            <span style={{ color: BIGBOARD.good, fontWeight: 600 }}>{current.length} active</span>
-          )}
-          {upcoming.length > 0 && (
-            <span style={{ color: BIGBOARD.inkBody }}>{upcoming.length} upcoming</span>
-          )}
-          <span style={{ color: BIGBOARD.inkBody }}>{fmt$(totalForecast)} forecasted</span>
-        </span>
-      }
-      noPad
-    >
-      <table style={{ width: '100%', borderCollapse: 'collapse' }}>
-        <thead>
-          <tr style={{ background: BIGBOARD.surfaceSub }}>
-            {['Location', 'Date Range', 'Focus', 'Status', 'Forecasted', ''].map((h, i) => (
-              <th
-                key={i}
-                style={{
-                  textAlign: i >= 4 ? 'right' : 'left',
-                  padding: '7px 12px',
-                  borderBottom: `1px solid ${BIGBOARD.line}`,
-                  fontFamily: BIGBOARD.fontSans,
-                  fontSize: 12,
-                  fontWeight: 600,
-                  color: BIGBOARD.inkBody,
-                  textTransform: 'uppercase',
-                  letterSpacing: '0.04em',
-                }}
-              >
-                {h}
-              </th>
-            ))}
-          </tr>
-        </thead>
-        <tbody>
-          {current.map(b => (
-            <BlitzRow key={b.id} blitz={b} onEdit={onEdit} canEdit={canEdit} />
-          ))}
-          {upcoming.map(b => (
-            <BlitzRow key={b.id} blitz={b} onEdit={onEdit} canEdit={canEdit} />
-          ))}
-        </tbody>
-      </table>
-    </BBCard>
   );
 }
 
@@ -179,24 +124,27 @@ export default function BlitzPanel() {
   function closeDrawer() { setDrawerMode(null); setEditingBlitz(undefined); }
   function onSaved() { closeDrawer(); fetchBlitzes(); }
 
-  const byRegion: Record<string, BlitzEntry[]> = {};
-  for (const b of blitzes) {
-    if (!byRegion[b.region]) byRegion[b.region] = [];
-    byRegion[b.region].push(b);
-  }
+  // Flat list sorted by startDate ascending (no startDate sorts to end)
+  const sorted = [...blitzes].sort((a, b) => {
+    const aDate = a.startDate ?? '9999-12-31';
+    const bDate = b.startDate ?? '9999-12-31';
+    return aDate.localeCompare(bDate);
+  });
 
-  const totalForecasted = blitzes.reduce((s, b) => s + b.forecastedAmount, 0);
-  const currentCount = blitzes.filter(b => blitzStatus(b) === 'current').length;
+  const activeCount = blitzes.filter(b => blitzStatus(b) === 'active').length;
   const upcomingCount = blitzes.filter(b => blitzStatus(b) === 'upcoming').length;
+  const totalForecasted = blitzes.reduce((s, b) => s + (b.forecastedAmount ?? 0), 0);
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
       {/* Summary row + Add button */}
       <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 16, flexWrap: 'wrap' }}>
         <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
-          <BBStatTile label="Active" value={String(currentCount)} style={{ minWidth: 90 }} />
+          <BBStatTile label="Active" value={String(activeCount)} style={{ minWidth: 90 }} />
           <BBStatTile label="Upcoming" value={String(upcomingCount)} style={{ minWidth: 90 }} />
-          <BBStatTile label="Total Forecasted" value={fmt$(totalForecasted)} style={{ minWidth: 140 }} />
+          {totalForecasted > 0 && (
+            <BBStatTile label="Total Forecasted" value={fmt$(totalForecasted)} style={{ minWidth: 140 }} />
+          )}
         </div>
         {canEdit && (
           <BBButton variant="primary" onClick={openAdd}>
@@ -211,7 +159,7 @@ export default function BlitzPanel() {
         </div>
       )}
 
-      {!loading && blitzes.length === 0 && (
+      {!loading && sorted.length === 0 && (
         <BBCard>
           <div style={{ textAlign: 'center', padding: '32px 0' }}>
             <div style={{ fontFamily: BIGBOARD.fontSans, fontSize: 15, fontWeight: 600, color: BIGBOARD.inkBody, marginBottom: 8 }}>
@@ -224,15 +172,39 @@ export default function BlitzPanel() {
         </BBCard>
       )}
 
-      {!loading && BOOKING_REGIONS.filter(r => byRegion[r]?.length).map(region => (
-        <RegionGroup
-          key={region}
-          region={region}
-          blitzes={byRegion[region] ?? []}
-          onEdit={openEdit}
-          canEdit={canEdit}
-        />
-      ))}
+      {!loading && sorted.length > 0 && (
+        <BBCard noPad>
+          <table style={{ width: '100%', borderCollapse: 'collapse' }}>
+            <thead>
+              <tr style={{ background: BIGBOARD.surfaceSub }}>
+                {['Region', 'Location', 'Date Range', 'Focus', 'Status', 'Forecasted', ''].map((h, i) => (
+                  <th
+                    key={i}
+                    style={{
+                      textAlign: i >= 5 ? 'right' : 'left',
+                      padding: '7px 12px',
+                      borderBottom: `1px solid ${BIGBOARD.line}`,
+                      fontFamily: BIGBOARD.fontSans,
+                      fontSize: 12,
+                      fontWeight: 600,
+                      color: BIGBOARD.inkBody,
+                      textTransform: 'uppercase',
+                      letterSpacing: '0.04em',
+                    }}
+                  >
+                    {h}
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {sorted.map(b => (
+                <BlitzRow key={b.id} blitz={b} onEdit={openEdit} canEdit={canEdit} />
+              ))}
+            </tbody>
+          </table>
+        </BBCard>
+      )}
 
       {drawerMode && (
         <BlitzEntryDrawer

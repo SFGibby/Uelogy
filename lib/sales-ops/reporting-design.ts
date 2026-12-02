@@ -9,7 +9,7 @@
 
 export const BIGBOARD = {
   // Page and surface
-  paper:        '#EEF1F5',  // --page-bg: body / page background (from both WIN mocks)
+  paper:        '#F5F6F8',  // --page-bg: body / page background (neutral warm-leaning light gray)
   surface:      '#FFFFFF',  // --slot-paper: card / panel background
   surfaceSub:   '#EEF0F3',  // --box-sub: total rows, alternate fill, light panel tint
 
@@ -58,6 +58,7 @@ export const BIGBOARD = {
   lnSunder:     '#00897B',  // --ln-sunder (3rd party / teal)
   lnSolrite:    '#C2185B',  // Solrite line in trend chart
   lnHvac:       '#6D7F99',  // HVAC line
+  lnBattery:    '#B45309',  // Battery Only lane (warm amber)
 
   // Typography
   fontSans:     'Arial, system-ui, -apple-system, Segoe UI, Roboto, sans-serif',

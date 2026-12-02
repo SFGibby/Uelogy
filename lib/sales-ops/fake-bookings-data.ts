@@ -206,12 +206,12 @@ function generateForecasts(): RegionForecast[] {
   const rand = seededRand(0xcafe1234);
   const rows: RegionForecast[] = [];
 
-  // Base forecast per region per quarter (USD millions range)
+  // Base forecast per region per quarter (booking COUNT targets)
   const baseByRegion: Record<string, number> = {
-    'Region A': 2_200_000,
-    'Region B': 1_800_000,
-    'Region C': 3_100_000,
-    'Region D': 2_500_000,
+    'Region A': 22,
+    'Region B': 18,
+    'Region C': 30,
+    'Region D': 25,
   };
 
   for (const quarter of BOOKING_QUARTERS) {
@@ -220,11 +220,9 @@ function generateForecasts(): RegionForecast[] {
       // Forecast grows ~5% per quarter with some variance
       const qIdx = BOOKING_QUARTERS.indexOf(quarter);
       const growthFactor = 1 + qIdx * 0.05;
-      const forecast = Math.round(base * growthFactor * (0.92 + rand() * 0.16) / 1000) * 1000;
+      const forecast = Math.round(base * growthFactor * (0.92 + rand() * 0.16));
 
-      // Actual sales: derived from MOCK_BOOKINGS but we also add a precomputed value here
-      // so the forecast table has stable numbers independent of booking generation.
-      // The booking-aggregates file will override actualSales with the real computed value.
+      // actualSales (booking count) filled in by aggregates; 0 here as placeholder
       rows.push({
         region,
         quarter,

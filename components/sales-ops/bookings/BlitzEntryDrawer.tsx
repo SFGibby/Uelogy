@@ -3,6 +3,7 @@
 // BlitzEntryDrawer -- Big Board skin
 // White surface, light paper scrim, blue primary button, ghost cancel.
 // Drawer chrome matches Big Board (not dark navy).
+// Only region is required. All other fields are optional.
 
 import { useEffect, useState } from 'react';
 import ConfirmModal from '../ConfirmModal';
@@ -20,7 +21,7 @@ interface BlitzEntryDrawerProps {
   onSaved: () => void;
 }
 
-function FieldLabel({ children }: { children: React.ReactNode }) {
+function FieldLabel({ children, optional }: { children: React.ReactNode; optional?: boolean }) {
   return (
     <label
       style={{
@@ -28,13 +29,20 @@ function FieldLabel({ children }: { children: React.ReactNode }) {
         fontSize: 12,
         fontWeight: 600,
         color: BIGBOARD.inkBody,
-        display: 'block',
+        display: 'flex',
+        alignItems: 'center',
+        gap: 6,
         marginBottom: 5,
         textTransform: 'uppercase',
         letterSpacing: '0.04em',
       }}
     >
       {children}
+      {optional && (
+        <span style={{ fontWeight: 400, color: BIGBOARD.inkMuted, textTransform: 'none', letterSpacing: 0, fontSize: 11 }}>
+          optional
+        </span>
+      )}
     </label>
   );
 }
@@ -75,8 +83,10 @@ export default function BlitzEntryDrawer({ mode, initial, onClose, onSaved }: Bl
   const [startDate, setStartDate] = useState(initial?.startDate ?? '');
   const [endDate, setEndDate] = useState(initial?.endDate ?? '');
   const [location, setLocation] = useState(initial?.location ?? '');
-  const [forecastedAmount, setForecastedAmount] = useState(initial ? String(initial.forecastedAmount) : '');
-  const [focus, setFocus] = useState<BlitzFocus>(initial?.focus ?? 'Direct');
+  const [forecastedAmount, setForecastedAmount] = useState(
+    initial?.forecastedAmount != null ? String(initial.forecastedAmount) : ''
+  );
+  const [focus, setFocus] = useState<BlitzFocus | ''>(initial?.focus ?? '');
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [showConfirm, setShowConfirm] = useState(false);
@@ -95,31 +105,44 @@ export default function BlitzEntryDrawer({ mode, initial, onClose, onSaved }: Bl
     return () => document.removeEventListener('keydown', onKey);
   }, [onClose, showConfirm]);
 
+  // Submit enabled as long as region is non-empty
+  const canSubmit = region.trim().length > 0 && !saving;
+
   async function handleSave() {
     setError(null);
-    if (!startDate || !endDate || !location || !forecastedAmount) {
-      setError('All fields are required.');
-      return;
-    }
-    if (startDate > endDate) {
+
+    // Cross-field validation for optional date fields when both are provided
+    if (startDate && endDate && startDate > endDate) {
       setError('Start date must be on or before end date.');
       return;
     }
-    const amount = Number(forecastedAmount);
-    if (isNaN(amount) || amount <= 0) {
-      setError('Forecasted amount must be a positive number.');
-      return;
+    if (forecastedAmount) {
+      const amount = Number(forecastedAmount);
+      if (isNaN(amount) || amount < 0) {
+        setError('Forecasted amount must be a non-negative number.');
+        return;
+      }
     }
+
     setSaving(true);
     try {
       const url = mode === 'create'
         ? '/api/sales-ops/blitzes'
         : `/api/sales-ops/blitzes/${initial!.id}`;
       const method = mode === 'create' ? 'POST' : 'PATCH';
+
+      // Build payload -- only send fields that have values
+      const payload: Record<string, unknown> = { region };
+      if (startDate) payload.startDate = startDate;
+      if (endDate) payload.endDate = endDate;
+      if (location) payload.location = location;
+      if (forecastedAmount) payload.forecastedAmount = Number(forecastedAmount);
+      if (focus) payload.focus = focus;
+
       const res = await fetch(url, {
         method,
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ region, startDate, endDate, location, forecastedAmount: amount, focus }),
+        body: JSON.stringify(payload),
       });
       if (!res.ok) {
         const data = await res.json().catch(() => ({}));
@@ -161,7 +184,7 @@ export default function BlitzEntryDrawer({ mode, initial, onClose, onSaved }: Bl
         style={{
           position: 'fixed',
           inset: 0,
-          background: 'rgba(238,241,245,0.70)',
+          background: 'rgba(245,246,248,0.70)',
           zIndex: 90,
           transition: 'opacity 0.2s',
           opacity: mounted ? 1 : 0,
@@ -236,46 +259,51 @@ export default function BlitzEntryDrawer({ mode, initial, onClose, onSaved }: Bl
           </div>
 
           <div>
-            <FieldLabel>Focus</FieldLabel>
-            <select value={focus} onChange={e => setFocus(e.target.value as BlitzFocus)} style={selectStyle()}>
+            <FieldLabel optional>Focus</FieldLabel>
+            <select
+              value={focus}
+              onChange={e => setFocus(e.target.value as BlitzFocus | '')}
+              style={selectStyle()}
+            >
+              <option value="">Select focus (optional)</option>
               {FOCUS_OPTIONS.map(f => <option key={f} value={f}>{f}</option>)}
             </select>
           </div>
 
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
             <div>
-              <FieldLabel>Start Date</FieldLabel>
+              <FieldLabel optional>Start Date</FieldLabel>
               <input
                 type="date"
                 value={startDate}
                 onChange={e => setStartDate(e.target.value)}
-                style={inputStyle(!startDate)}
+                style={inputStyle()}
               />
             </div>
             <div>
-              <FieldLabel>End Date</FieldLabel>
+              <FieldLabel optional>End Date</FieldLabel>
               <input
                 type="date"
                 value={endDate}
                 onChange={e => setEndDate(e.target.value)}
-                style={inputStyle(!endDate)}
+                style={inputStyle()}
               />
             </div>
           </div>
 
           <div>
-            <FieldLabel>Location</FieldLabel>
+            <FieldLabel optional>Location</FieldLabel>
             <input
               type="text"
               value={location}
               onChange={e => setLocation(e.target.value)}
               placeholder="e.g. Metro A-West"
-              style={inputStyle(!location)}
+              style={inputStyle()}
             />
           </div>
 
           <div>
-            <FieldLabel>Forecasted Amount (USD)</FieldLabel>
+            <FieldLabel optional>Forecasted Amount (USD)</FieldLabel>
             <input
               type="number"
               value={forecastedAmount}
@@ -315,7 +343,7 @@ export default function BlitzEntryDrawer({ mode, initial, onClose, onSaved }: Bl
             <BBButton variant="ghost" onClick={onClose}>
               Cancel
             </BBButton>
-            <BBButton variant="primary" onClick={handleSave} disabled={saving}>
+            <BBButton variant="primary" onClick={handleSave} disabled={!canSubmit}>
               {saving ? 'Saving...' : 'Save'}
             </BBButton>
           </div>

@@ -129,11 +129,12 @@ export interface BookingEntry {
 
 // Per-region, per-quarter actuals vs forecast row.
 // Minimum grain = quarter per Ruling 8.
+// forecast is BOOKING COUNT (not dollars) as of the reporting rework.
 export interface RegionForecast {
   region: string;
   quarter: string;         // e.g. "2026-Q4"
-  actualSales: number;     // USD
-  forecast: number;        // USD
+  actualSales: number;     // booking count (field name kept for compat)
+  forecast: number;        // booking count target
 }
 
 // Blitz focus enum.
@@ -144,12 +145,13 @@ export interface RegionForecast {
 export type BlitzFocus = '3rd Party' | 'HVAC' | 'Battery Only' | 'Direct';
 
 // One blitz event entry.
+// Only region is required. All other fields are optional.
 export interface BlitzEntry {
   id: string;
   region: string;
-  startDate: string;       // ISO YYYY-MM-DD
-  endDate: string;         // ISO YYYY-MM-DD
-  location: string;
-  forecastedAmount: number; // USD
-  focus: BlitzFocus;
+  startDate?: string;       // ISO YYYY-MM-DD
+  endDate?: string;         // ISO YYYY-MM-DD
+  location?: string;
+  forecastedAmount?: number; // USD
+  focus?: BlitzFocus;
 }

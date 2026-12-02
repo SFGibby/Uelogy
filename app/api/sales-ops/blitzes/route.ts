@@ -3,6 +3,7 @@
 // Role gate follows the same pattern as /api/sales-ops/spend/ledger/.
 // BYPASS_ROLE_GATE is respected from lib/sales-ops/config.ts.
 // Writes are in-memory only. No DB persistence until WIN port.
+// Validation: only region is required. All other fields are optional.
 
 import { cookies } from 'next/headers';
 import { NextRequest, NextResponse } from 'next/server';
@@ -20,8 +21,8 @@ function authed(store: Awaited<ReturnType<typeof cookies>>): boolean {
 }
 
 function blitzStatus(b: BlitzEntry, today: string): 'current' | 'upcoming' | 'past' {
-  if (b.endDate < today) return 'past';
-  if (b.startDate <= today) return 'current';
+  if (!b.endDate || b.endDate < today) return 'past';
+  if (!b.startDate || b.startDate <= today) return 'current';
   return 'upcoming';
 }
 
@@ -62,14 +63,15 @@ export async function POST(req: NextRequest) {
   if (errors.length) return NextResponse.json({ error: errors.join('; ') }, { status: 400 });
 
   const raw = body as Record<string, unknown>;
+
   const entry: BlitzEntry = {
     id: `blitz-w-${Date.now()}`,
     region: String(raw.region),
-    startDate: String(raw.startDate),
-    endDate: String(raw.endDate),
-    location: String(raw.location),
-    forecastedAmount: Number(raw.forecastedAmount),
-    focus: raw.focus as BlitzFocus,
+    ...(raw.startDate != null ? { startDate: String(raw.startDate) } : {}),
+    ...(raw.endDate != null ? { endDate: String(raw.endDate) } : {}),
+    ...(raw.location != null ? { location: String(raw.location) } : {}),
+    ...(raw.forecastedAmount != null ? { forecastedAmount: Number(raw.forecastedAmount) } : {}),
+    ...(raw.focus != null ? { focus: raw.focus as BlitzFocus } : {}),
   };
 
   pushToBlitzBuffer(entry);
@@ -80,21 +82,24 @@ function validateBlitz(body: unknown): string[] {
   const errors: string[] = [];
   if (!body || typeof body !== 'object') return ['Request body must be a JSON object'];
   const b = body as Record<string, unknown>;
+
+  // Only region is required
   if (!b.region || typeof b.region !== 'string') errors.push('region is required (string)');
-  if (!b.startDate || typeof b.startDate !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(b.startDate)) {
-    errors.push('startDate is required (YYYY-MM-DD)');
+
+  // Optional fields: validate format only if present
+  if (b.startDate != null && (typeof b.startDate !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(b.startDate))) {
+    errors.push('startDate must be YYYY-MM-DD when provided');
   }
-  if (!b.endDate || typeof b.endDate !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(b.endDate)) {
-    errors.push('endDate is required (YYYY-MM-DD)');
+  if (b.endDate != null && (typeof b.endDate !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(b.endDate))) {
+    errors.push('endDate must be YYYY-MM-DD when provided');
   }
   if (b.startDate && b.endDate && String(b.startDate) > String(b.endDate)) {
     errors.push('startDate must be on or before endDate');
   }
-  if (!b.location || typeof b.location !== 'string') errors.push('location is required (string)');
-  if (b.forecastedAmount == null || isNaN(Number(b.forecastedAmount))) {
-    errors.push('forecastedAmount is required (number)');
+  if (b.forecastedAmount != null && isNaN(Number(b.forecastedAmount))) {
+    errors.push('forecastedAmount must be a number when provided');
   }
-  if (!b.focus || !VALID_FOCUS.includes(b.focus as BlitzFocus)) {
+  if (b.focus != null && !VALID_FOCUS.includes(b.focus as BlitzFocus)) {
     errors.push(`focus must be one of: ${VALID_FOCUS.join(', ')}`);
   }
   return errors;
