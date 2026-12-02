@@ -2,15 +2,7 @@
 
 import { useRouter, useSearchParams } from 'next/navigation';
 import type { ReactNode } from 'react';
-
-const INK = '#0D1023';
-const LINE = 'rgba(255,255,255,0.08)';
-const LINE_HI = 'rgba(255,255,255,0.15)';
-const TEXT = '#FFFFFF';
-const MUTED = '#8B91B5';
-const SUN = '#FAD646';
-const SANS = 'var(--font-gibson-sans), -apple-system, system-ui, sans-serif';
-const MONO = 'var(--font-gibson-mono), ui-monospace, monospace';
+import { BIGBOARD } from '../../../../lib/sales-ops/reporting-design';
 
 const WINDOWS = [
   { id: 'week',    label: 'This Week' },
@@ -37,12 +29,13 @@ export default function BookingsLayoutShell({ children }: BookingsLayoutShellPro
   }
 
   return (
-    <div style={{ background: INK, color: TEXT, fontFamily: SANS }}>
+    <div style={{ background: BIGBOARD.paper, color: BIGBOARD.ink, fontFamily: BIGBOARD.fontSans }}>
       {/* Window selector bar */}
       <div
         style={{
-          borderBottom: `1px solid ${LINE}`,
-          padding: '14px 32px',
+          background: BIGBOARD.surface,
+          borderBottom: `1px solid ${BIGBOARD.line}`,
+          padding: '12px 32px',
           display: 'flex',
           alignItems: 'center',
           gap: 8,
@@ -51,11 +44,11 @@ export default function BookingsLayoutShell({ children }: BookingsLayoutShellPro
       >
         <span
           style={{
-            fontFamily: MONO,
+            fontFamily: BIGBOARD.fontMono,
             fontSize: 10,
             letterSpacing: '0.2em',
             textTransform: 'uppercase',
-            color: MUTED,
+            color: BIGBOARD.inkSubtle,
             marginRight: 8,
           }}
         >
@@ -66,17 +59,17 @@ export default function BookingsLayoutShell({ children }: BookingsLayoutShellPro
           return (
             <button
               key={w.id}
+              type="button"
               onClick={() => handleWindowChange(w.id)}
               style={{
-                padding: '6px 14px',
-                borderRadius: 999,
-                border: active ? 'none' : `1px solid ${LINE_HI}`,
-                background: active ? SUN : 'transparent',
-                color: active ? INK : MUTED,
-                fontFamily: MONO,
-                fontSize: 10,
-                letterSpacing: '0.16em',
-                textTransform: 'uppercase',
+                padding: '5px 12px',
+                borderRadius: BIGBOARD.radius,
+                border: `1px solid ${active ? BIGBOARD.accent : BIGBOARD.lineHi}`,
+                background: active ? BIGBOARD.accentBg : 'transparent',
+                color: active ? BIGBOARD.accent : BIGBOARD.inkBody,
+                fontFamily: BIGBOARD.fontSans,
+                fontSize: 12,
+                fontWeight: active ? 700 : 500,
                 cursor: 'pointer',
               }}
             >
@@ -87,7 +80,7 @@ export default function BookingsLayoutShell({ children }: BookingsLayoutShellPro
       </div>
 
       {/* Page content */}
-      <div style={{ padding: '32px 32px 64px' }}>
+      <div style={{ padding: '28px 32px 64px', maxWidth: BIGBOARD.contentMaxW, margin: '0 auto' }}>
         {children}
       </div>
     </div>

@@ -20,15 +20,7 @@ import {
   quarterOf,
 } from '../../../../lib/sales-ops/booking-aggregates';
 import type { ComboWindow } from '../../../../lib/sales-ops/booking-aggregates';
-
-const INK = '#0D1023';
-const LINE_HI = 'rgba(255,255,255,0.14)';
-const TEXT = '#FFFFFF';
-const SUN = '#FAD646';
-const MUTED = '#8B91B5';
-const DISPLAY = 'var(--font-gibson-display), "Archivo Black", Impact, sans-serif';
-const MONO = 'var(--font-gibson-mono), ui-monospace, monospace';
-const SANS = 'var(--font-gibson-sans), -apple-system, system-ui, sans-serif';
+import { BIGBOARD } from '../../../../lib/sales-ops/reporting-design';
 
 const VALID_WINDOWS = new Set<string>(['week', 'month', 'quarter']);
 
@@ -40,21 +32,22 @@ const WINDOW_LABELS: Record<ComboWindow, string> = {
 
 function SectionHeader({ label, sub }: { label: string; sub?: string }) {
   return (
-    <div style={{ marginBottom: 16 }}>
+    <div style={{ marginBottom: 14 }}>
       <div
         style={{
-          fontFamily: DISPLAY,
-          fontSize: 18,
-          letterSpacing: '0.06em',
+          fontFamily: BIGBOARD.fontSans,
+          fontSize: 15,
+          fontWeight: 700,
+          letterSpacing: '0.04em',
           textTransform: 'uppercase',
-          color: SUN,
+          color: BIGBOARD.ink,
           lineHeight: 1.1,
         }}
       >
         {label}
       </div>
       {sub && (
-        <div style={{ fontFamily: MONO, fontSize: 11, color: MUTED, marginTop: 5, letterSpacing: '0.03em' }}>
+        <div style={{ fontFamily: BIGBOARD.fontSans, fontSize: 12, color: BIGBOARD.inkSubtle, marginTop: 4 }}>
           {sub}
         </div>
       )}
@@ -64,7 +57,7 @@ function SectionHeader({ label, sub }: { label: string; sub?: string }) {
 
 function Divider() {
   return (
-    <div style={{ borderTop: `1px solid ${LINE_HI}`, margin: '40px 0' }} />
+    <div style={{ borderTop: `1px solid ${BIGBOARD.line}`, margin: '32px 0' }} />
   );
 }
 
