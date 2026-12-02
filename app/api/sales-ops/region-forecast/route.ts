@@ -1,8 +1,9 @@
 // GET  /api/sales-ops/region-forecast  -> { [key: string]: number } current map
-// POST /api/sales-ops/region-forecast  -> { region, quarter, forecast } set manual forecast
+// POST /api/sales-ops/region-forecast  -> { region, window, forecast } set manual forecast
 // BYPASS_ROLE_GATE is respected from lib/sales-ops/config.ts.
 // Writes are in-memory only. No DB persistence until WIN port.
-// Key scheme: region + '|' + quarter, e.g. "Movement|2026-Q4"
+// Key scheme: region + '|' + windowKey, e.g. "Movement|2026-W49" or "Movement|2026-Q4"
+// window: the period key string from windowKey() in booking-aggregates.ts
 // forecast: positive integer or null (null clears the entry, renders as "--" in UI).
 
 import { cookies } from 'next/headers';
@@ -53,8 +54,9 @@ export async function POST(req: NextRequest) {
   if (!b.region || typeof b.region !== 'string') {
     return NextResponse.json({ error: 'region is required (string)' }, { status: 400 });
   }
-  if (!b.quarter || typeof b.quarter !== 'string' || !/^\d{4}-Q[1-4]$/.test(b.quarter as string)) {
-    return NextResponse.json({ error: 'quarter is required, format YYYY-Q1..Q4 (e.g. 2026-Q4)' }, { status: 400 });
+  // window is the period key from windowKey(), e.g. "2026-W49", "2026-11", "2026-Q4"
+  if (!b.window || typeof b.window !== 'string') {
+    return NextResponse.json({ error: 'window is required (string period key, e.g. "2026-W49")' }, { status: 400 });
   }
 
   // forecast: null clears the entry; number must be a non-negative integer
@@ -66,15 +68,15 @@ export async function POST(req: NextRequest) {
   }
 
   const region = String(b.region);
-  const quarter = String(b.quarter);
+  const win = String(b.window);
   const forecast = b.forecast === null ? null : Number(b.forecast);
 
-  setManualForecast(region, quarter, forecast);
+  setManualForecast(region, win, forecast);
 
   return NextResponse.json({
-    key: manualForecastKey(region, quarter),
+    key: manualForecastKey(region, win),
     region,
-    quarter,
+    window: win,
     forecast,
   });
 }

@@ -47,7 +47,7 @@ function ForecastCell({
 }: {
   row: RegionForecastRow;
   canEdit: boolean;
-  onSaved: (region: string, quarter: string, newForecast: number | null) => void;
+  onSaved: (region: string, windowKey: string, newForecast: number | null) => void;
 }) {
   const [editing, setEditing] = useState(false);
   const [inputVal, setInputVal] = useState('');
@@ -89,7 +89,7 @@ function ForecastCell({
       const res = await fetch('/api/sales-ops/region-forecast', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ region: row.region, quarter: row.quarter, forecast: newForecast }),
+        body: JSON.stringify({ region: row.region, window: row.windowKey, forecast: newForecast }),
       });
       if (!res.ok) {
         const data = await res.json().catch(() => ({}));
@@ -98,7 +98,7 @@ function ForecastCell({
       }
       setEditing(false);
       setCellError(null);
-      onSaved(row.region, row.quarter, newForecast);
+      onSaved(row.region, row.windowKey, newForecast);
     } catch {
       setCellError('Network error');
     } finally {
@@ -206,7 +206,7 @@ function ForecastCell({
 
 interface ForecastTableProps {
   data: ForecastTableData;
-  onForecastUpdate?: (region: string, quarter: string, forecast: number | null) => void;
+  onForecastUpdate?: (region: string, windowKey: string, forecast: number | null) => void;
 }
 
 export default function ForecastTable({ data, onForecastUpdate }: ForecastTableProps) {
@@ -218,18 +218,18 @@ export default function ForecastTable({ data, onForecastUpdate }: ForecastTableP
   // Local optimistic state: overlay of manual forecast values by region
   const [localForecasts, setLocalForecasts] = useState<Map<string, number | null>>(new Map());
 
-  // Reset local overrides when base data changes (e.g. quarter switch)
+  // Reset local overrides when base data changes (e.g. window switch)
   useEffect(() => {
     setLocalForecasts(new Map());
-  }, [data.quarter]);
+  }, [data.windowKey]);
 
-  const handleForecastSaved = useCallback((region: string, quarter: string, newForecast: number | null) => {
+  const handleForecastSaved = useCallback((region: string, wKey: string, newForecast: number | null) => {
     setLocalForecasts(prev => {
       const next = new Map(prev);
       next.set(region, newForecast);
       return next;
     });
-    onForecastUpdate?.(region, quarter, newForecast);
+    onForecastUpdate?.(region, wKey, newForecast);
   }, [onForecastUpdate]);
 
   // Merge local optimistic overrides into rows
@@ -282,7 +282,8 @@ export default function ForecastTable({ data, onForecastUpdate }: ForecastTableP
             letterSpacing: '0.03em',
           }}
         >
-          Forecast grain: {data.forecastGrain}
+          <span style={{ marginRight: 8, fontWeight: 600, opacity: 1 }}>{data.windowLabel}</span>
+          Booking count. Variance = Actual minus Forecast.
           {editMode && (
             <span style={{ marginLeft: 8, fontFamily: BIGBOARD.fontSans, fontSize: 11, color: BIGBOARD.accentAlt }}>
               Editing: all regions visible. Fill in forecasts and press Save.

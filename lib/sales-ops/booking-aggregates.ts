@@ -48,11 +48,17 @@ export function getWorkdayGoal(weeklyForecast: number): number {
   return weeklyForecast / 5;
 }
 
-// Sum all-region weekly forecasts for a given ISO week key.
+// Sum all-region manually-entered forecasts for a given ISO week key.
+// Reads from MANUAL_FORECASTS (the table Samuel types into) rather than the
+// dead JSON mock. Returns 0 if nothing has been entered for this week.
 function weeklyForecastTotal(weekKey: string): number {
-  return MOCK_REGION_FORECASTS
-    .filter(r => r.week === weekKey)
-    .reduce((s, r) => s + r.forecast, 0);
+  let total = 0;
+  for (const region of FORECAST_REGIONS) {
+    if (region === 'Unassigned') continue;
+    const v = getManualForecast(region, weekKey);
+    if (v != null) total += v;
+  }
+  return total;
 }
 
 // ---------------------------------------------------------------------------
@@ -107,6 +113,35 @@ export function windowRange(
   const start = new Date(y, qStartMonth, 1);
   const end = new Date(y, qStartMonth + 3, 0);
   return { start: isoDateStr(start), end: isoDateStr(end) };
+}
+
+// Returns the period key for a given window + today, used as the second part of
+// the MANUAL_FORECASTS key. Examples:
+//   week      -> "2026-W49"
+//   last_week -> "2026-W48"
+//   month     -> "2026-11"
+//   quarter   -> "2026-Q4"
+export function windowKey(
+  window: ComboWindow,
+  today: Date = new Date('2026-11-26'),
+): string {
+  const y = today.getFullYear();
+  const m = today.getMonth(); // 0-based
+
+  if (window === 'week') {
+    return isoWeekKey(today);
+  }
+  if (window === 'last_week') {
+    const lastWeekDate = new Date(today);
+    lastWeekDate.setDate(lastWeekDate.getDate() - 7);
+    return isoWeekKey(lastWeekDate);
+  }
+  if (window === 'month') {
+    return `${y}-${String(m + 1).padStart(2, '0')}`;
+  }
+  // quarter
+  const q = Math.ceil((m + 1) / 3);
+  return `${y}-Q${q}`;
 }
 
 // ---------------------------------------------------------------------------
@@ -470,7 +505,9 @@ export function buildComboChart(
 
 export interface RegionForecastRow {
   region: string;
-  quarter: string;
+  // windowKey is the period key for this row's forecast, e.g. "2026-W49",
+  // "2026-11", "2026-Q4". Replaces the old `quarter` field.
+  windowKey: string;
   actualBookings: number;
   forecastBookings: number | null;  // null = no manual forecast entered yet
   varianceCount: number | null;     // null when forecast is null
@@ -478,9 +515,12 @@ export interface RegionForecastRow {
 }
 
 export interface ForecastTableData {
-  quarter: string;
-  // forecastGrain describes what the weekly forecasts were summed over
-  forecastGrain: string; // e.g. "weekly (summed over Q4 2026)"
+  // windowKey is what was active in the picker, e.g. "2026-W49"
+  windowKey: string;
+  // Human-readable label for the active window, e.g. "This Week"
+  windowLabel: string;
+  // forecastGrain describes what period the forecasts cover
+  forecastGrain: string;
   rows: RegionForecastRow[];
   totals: {
     actualBookings: number;
@@ -520,11 +560,37 @@ function weeksInQuarter(quarter: string): string[] {
   return keys;
 }
 
-export function buildForecastTable(quarter: string = '2026-Q4'): ForecastTableData {
-  // Compute actual booking counts from MOCK_BOOKINGS for this quarter
+const WINDOW_LABEL_MAP: Record<ComboWindow, string> = {
+  week:      'This Week',
+  last_week: 'Last Week',
+  month:     'This Month',
+  quarter:   'This Quarter',
+};
+
+// Returns a human-readable date range label like "Mon Nov 23 -- Sun Nov 29"
+// using two hyphens as separator per hard rule (no em dashes).
+export function windowRangeLabel(window: ComboWindow, today: Date): string {
+  const range = windowRange(window, today);
+  const fmt = (d: string) =>
+    new Date(d + 'T00:00:00').toLocaleDateString('en-US', {
+      weekday: 'short', month: 'short', day: 'numeric',
+    });
+  return `${fmt(range.start)} -- ${fmt(range.end)}`;
+}
+
+export function buildForecastTable(
+  view: ComboWindow = 'week',
+  today: Date = new Date('2026-11-26'),
+): ForecastTableData {
+  const wKey = windowKey(view, today);
+  const range = windowRange(view, today);
+
+  // Compute actual booking counts from MOCK_BOOKINGS within the window date range.
+  // Exclude Unassigned region (lives on financier table only).
   const actualByRegion = new Map<string, number>();
   for (const b of MOCK_BOOKINGS) {
-    if (b.quarter === quarter) {
+    if (b.region === 'Unassigned') continue;
+    if (b.date >= range.start && b.date <= range.end) {
       actualByRegion.set(b.region, (actualByRegion.get(b.region) ?? 0) + 1);
     }
   }
@@ -533,18 +599,18 @@ export function buildForecastTable(quarter: string = '2026-Q4'): ForecastTableDa
   // actuals are zero (forecast region set is wider than bookings_fact region set).
   // Exclude 'Unassigned' from the region table per Samuel (it lives on the
   // financier table only).
-  // Forecast column reads from MANUAL_FORECASTS; null means not entered yet.
+  // Forecast column reads from MANUAL_FORECASTS keyed by windowKey; null = not entered yet.
   const rows: RegionForecastRow[] = FORECAST_REGIONS
     .filter(region => region !== 'Unassigned')
     .map(region => {
-    const forecastBookings = getManualForecast(region, quarter); // null if not entered
-    const actualBookings = actualByRegion.get(region) ?? 0;
-    const varianceCount = forecastBookings !== null ? actualBookings - forecastBookings : null;
-    const variancePct = (forecastBookings !== null && forecastBookings > 0)
-      ? Math.round((actualBookings - forecastBookings) / forecastBookings * 1000) / 10
-      : null;
-    return { region, quarter, actualBookings, forecastBookings, varianceCount, variancePct };
-  }).sort((a, b) => b.actualBookings - a.actualBookings);
+      const forecastBookings = getManualForecast(region, wKey);
+      const actualBookings = actualByRegion.get(region) ?? 0;
+      const varianceCount = forecastBookings !== null ? actualBookings - forecastBookings : null;
+      const variancePct = (forecastBookings !== null && forecastBookings > 0)
+        ? Math.round((actualBookings - forecastBookings) / forecastBookings * 1000) / 10
+        : null;
+      return { region, windowKey: wKey, actualBookings, forecastBookings, varianceCount, variancePct };
+    }).sort((a, b) => b.actualBookings - a.actualBookings);
 
   const totalActual = rows.reduce((s, r) => s + r.actualBookings, 0);
   // Total forecast: sum only regions that have a manual forecast entered
@@ -557,12 +623,12 @@ export function buildForecastTable(quarter: string = '2026-Q4'): ForecastTableDa
     ? Math.round((totalActual - totalForecast) / totalForecast * 1000) / 10
     : null;
 
-  // Human-readable label for the grain sub-header
-  const displayQuarter = quarter.replace('-Q', ' Q');
-  const forecastGrain = `manual entry per region, ${displayQuarter}`;
+  const windowLabel = WINDOW_LABEL_MAP[view];
+  const forecastGrain = `manual entry per region, ${windowLabel.toLowerCase()} (${wKey})`;
 
   return {
-    quarter,
+    windowKey: wKey,
+    windowLabel,
     forecastGrain,
     rows,
     totals: {
@@ -574,9 +640,21 @@ export function buildForecastTable(quarter: string = '2026-Q4'): ForecastTableDa
   };
 }
 
-// All quarters forecast comparison (for multi-quarter chart)
-export function buildAllQuartersForecast(): ForecastTableData[] {
-  return BOOKING_QUARTERS.map(q => buildForecastTable(q));
+// All quarters forecast comparison (for multi-quarter chart).
+// Passes 'quarter' view with synthetic dates anchored to Q1-Q4 of the current year.
+// Judgment call: this function is not currently wired to any UI surface, but
+// kept for future use. Passes today as the last day of each quarter so the key
+// resolves to the right quarter string.
+export function buildAllQuartersForecast(year: number = 2026): ForecastTableData[] {
+  return BOOKING_QUARTERS
+    .filter(q => q.startsWith(String(year)))
+    .map(q => {
+      const qNum = Number(q.split('-Q')[1]);
+      // Last day of that quarter
+      const lastMonthOfQ = qNum * 3 - 1; // 0-based
+      const lastDay = new Date(year, lastMonthOfQ + 1, 0);
+      return buildForecastTable('quarter', lastDay);
+    });
 }
 
 // ---------------------------------------------------------------------------

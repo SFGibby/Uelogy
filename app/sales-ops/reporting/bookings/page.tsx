@@ -17,7 +17,7 @@ import {
   buildBookingReport,
   buildForecastTable,
   buildComboChart,
-  quarterOf,
+  windowRangeLabel,
 } from '../../../../lib/sales-ops/booking-aggregates';
 import type { ComboWindow } from '../../../../lib/sales-ops/booking-aggregates';
 import { BIGBOARD } from '../../../../lib/sales-ops/reporting-design';
@@ -71,13 +71,13 @@ export default async function BookingsPage({ searchParams }: BookingsPageProps) 
   const rawWindow = sp.window ?? 'week';
   const view: ComboWindow = VALID_WINDOWS.has(rawWindow) ? (rawWindow as ComboWindow) : 'week';
 
-  // Build combo chart data and booking report — both honor the window
+  // Build combo chart data and booking report -- both honor the window
   const TODAY = new Date();
   const comboData = buildComboChart(view, TODAY);
   const viewLabel = WINDOW_LABELS[view];
   const bookingReport = buildBookingReport(view, TODAY);
-  const currentQuarter = quarterOf(TODAY.toISOString().slice(0, 10));
-  const forecastData = buildForecastTable(currentQuarter);
+  const forecastData = buildForecastTable(view, TODAY);
+  const dateRangeLabel = windowRangeLabel(view, TODAY);
 
   return (
     <Suspense>
@@ -88,10 +88,11 @@ export default async function BookingsPage({ searchParams }: BookingsPageProps) 
           <div>
             <SectionHeader
               label="Booking Report"
-              sub={`${viewLabel}. All synthetic data. No real rep / customer / dealer names.`}
+              sub={`${viewLabel} -- ${dateRangeLabel}. All synthetic data.`}
             />
             <BookingReportCard
               data={bookingReport}
+              windowLabel={viewLabel}
               comboChart={
                 <BookingComboChart data={comboData} viewLabel={viewLabel} />
               }
@@ -101,11 +102,8 @@ export default async function BookingsPage({ searchParams }: BookingsPageProps) 
           <Divider />
 
           {/* Section B: Bookings vs Forecast per Region */}
+          {/* No outer section header -- the card title + sub-label carry the context */}
           <div>
-            <SectionHeader
-              label="Bookings vs Forecast per Region"
-              sub={`${currentQuarter.replace('-', ' ')}. Booking count. Variance = Actual minus Forecast.`}
-            />
             <ForecastTable data={forecastData} />
           </div>
 

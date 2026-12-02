@@ -142,10 +142,15 @@ export default function BlitzPanel() {
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
       {/* Summary row + Add button */}
+      {/* Stat tiles hidden when both active and upcoming are zero -- the empty-state card below says it all */}
       <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 16, flexWrap: 'wrap' }}>
         <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
-          <BBStatTile label="Active" value={String(activeCount)} style={{ minWidth: 90 }} />
-          <BBStatTile label="Upcoming" value={String(upcomingCount)} style={{ minWidth: 90 }} />
+          {(activeCount > 0 || upcomingCount > 0) && (
+            <>
+              <BBStatTile label="Active" value={String(activeCount)} style={{ minWidth: 90 }} />
+              <BBStatTile label="Upcoming" value={String(upcomingCount)} style={{ minWidth: 90 }} />
+            </>
+          )}
           {totalForecasted > 0 && (
             <BBStatTile label="Total Forecasted Bookings" value={String(totalForecasted)} style={{ minWidth: 160 }} />
           )}

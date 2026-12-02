@@ -43,6 +43,7 @@ const LANE_CHIP: Record<string, BigBoardChipVariant> = {
 interface BookingReportCardProps {
   data: BookingReportSummary;
   comboChart: ReactNode;
+  windowLabel?: string;
 }
 
 // Compact breakdown: label + clickable count. Count is the drilldown trigger.
@@ -153,10 +154,12 @@ function CompactBreakdown({
   );
 }
 
-export default function BookingReportCard({ data, comboChart }: BookingReportCardProps) {
+export default function BookingReportCard({ data, comboChart, windowLabel = 'This Window' }: BookingReportCardProps) {
   const directLane     = data.byLane.find(l => l.lane === 'Direct');
   const thirdPartyLane = data.byLane.find(l => l.lane === '3rd Party');
   const hvacLane       = data.byLane.find(l => l.lane === 'HVAC');
+
+  const isEmpty = data.totalBookings === 0;
 
   const [drill, setDrill] = useState<DrillFilter | null>(null);
 
@@ -196,54 +199,88 @@ export default function BookingReportCard({ data, comboChart }: BookingReportCar
         <BBStatTile
           label="Direct"
           value={String(directLane?.count ?? 0)}
-          delta={<BBChip variant="acc">{directLane?.pct ?? 0}% share</BBChip>}
+          delta={!isEmpty ? <BBChip variant="acc">{directLane?.pct ?? 0}% share</BBChip> : undefined}
           style={{ flex: '1 1 120px' }}
         />
         <BBStatTile
           label="3rd Party"
           value={String(thirdPartyLane?.count ?? 0)}
-          delta={<BBChip variant="good">{thirdPartyLane?.pct ?? 0}% share</BBChip>}
+          delta={!isEmpty ? <BBChip variant="good">{thirdPartyLane?.pct ?? 0}% share</BBChip> : undefined}
           style={{ flex: '1 1 120px' }}
         />
         <BBStatTile
           label="HVAC"
           value={String(hvacLane?.count ?? 0)}
-          delta={<BBChip variant="mute">{hvacLane?.pct ?? 0}% share</BBChip>}
+          delta={!isEmpty ? <BBChip variant="mute">{hvacLane?.pct ?? 0}% share</BBChip> : undefined}
           style={{ flex: '1 1 120px' }}
         />
       </div>
 
-      {/* Compact tables row: Region / Financier / 3P by EPC / State */}
-      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1.3fr 1fr 0.8fr', gap: 12, alignItems: 'start' }}>
-        <CompactBreakdown
-          title="Region"
-          rows={data.byRegion.map(r => ({ label: r.region, count: r.count, onClick: () => openDrill({ kind: 'region', value: r.region }) }))}
-          totalLabel={data.totalBookings}
-        />
+      {/* Breakdown cards -- hidden when no bookings for the window */}
+      {isEmpty ? (
+        <div style={{
+          display: 'flex',
+          justifyContent: 'center',
+          padding: '12px 0',
+        }}>
+          <div style={{
+            background: BIGBOARD.surface,
+            border: `1px solid ${BIGBOARD.line}`,
+            borderRadius: BIGBOARD.radiusCard,
+            padding: '28px 36px',
+            textAlign: 'center',
+            maxWidth: 480,
+          }}>
+            <div style={{
+              fontFamily: BIGBOARD.fontSans,
+              fontSize: 15,
+              fontWeight: 600,
+              color: BIGBOARD.inkBody,
+              marginBottom: 8,
+            }}>
+              No bookings yet {windowLabel === 'This Week' ? 'this week' : windowLabel === 'Last Week' ? 'last week' : `for ${windowLabel.toLowerCase()}`}
+            </div>
+            <div style={{
+              fontFamily: BIGBOARD.fontSans,
+              fontSize: 13,
+              color: BIGBOARD.inkSubtle,
+            }}>
+              Switch to Last Week to see comparison, or check back when activity lands.
+            </div>
+          </div>
+        </div>
+      ) : (
+        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1.3fr 1fr 0.8fr', gap: 12, alignItems: 'start' }}>
+          <CompactBreakdown
+            title="Region"
+            rows={data.byRegion.map(r => ({ label: r.region, count: r.count, onClick: () => openDrill({ kind: 'region', value: r.region }) }))}
+            totalLabel={data.totalBookings}
+          />
 
-        <CompactBreakdown
-          title="Financier"
-          rows={data.byFinancier.map(f => ({
-            label: f.financier,
-            count: f.count,
-            sub: f.byState.map(s => `${s.state} ${s.count}`).join(' · '),
-            onClick: () => openDrill({ kind: 'financier', value: f.financier }),
-          }))}
-          totalLabel={data.byFinancier.reduce((s, f) => s + f.count, 0)}
-        />
+          <CompactBreakdown
+            title="Financier"
+            rows={data.byFinancier.map(f => ({
+              label: f.financier,
+              count: f.count,
+              sub: f.byState.map(s => `${s.state} ${s.count}`).join(' · '),
+              onClick: () => openDrill({ kind: 'financier', value: f.financier }),
+            }))}
+            totalLabel={data.byFinancier.reduce((s, f) => s + f.count, 0)}
+          />
 
-        <CompactBreakdown
-          title="3rd Party by EPC"
-          rows={data.byEpc.map(e => ({ label: e.epc, count: e.count, onClick: () => openDrill({ kind: 'epc', value: e.epc }) }))}
-          totalLabel={data.byEpc.reduce((s, e) => s + e.count, 0)}
-        />
+          <CompactBreakdown
+            title="3rd Party by EPC"
+            rows={data.byEpc.map(e => ({ label: e.epc, count: e.count, onClick: () => openDrill({ kind: 'epc', value: e.epc }) }))}
+            totalLabel={data.byEpc.reduce((s, e) => s + e.count, 0)}
+          />
 
-        <CompactBreakdown
-          title="State"
-          rows={data.byState.slice(0, 10).map(s => ({ label: s.state, count: s.count, onClick: () => openDrill({ kind: 'state', value: s.state }) }))}
-          totalLabel={data.byState.reduce((s, x) => s + x.count, 0)}
-        />
-      </div>
+          <CompactBreakdown
+            title="State"
+            rows={data.byState.slice(0, 10).map(s => ({ label: s.state, count: s.count, onClick: () => openDrill({ kind: 'state', value: s.state }) }))}
+            totalLabel={data.byState.reduce((s, x) => s + x.count, 0)}
+          />
+        </div>
+      )}
 
       {/* Full-width combo chart (passed in from page) */}
       {comboChart}

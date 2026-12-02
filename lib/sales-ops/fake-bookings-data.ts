@@ -280,25 +280,27 @@ export function allBlitzes(): BlitzEntry[] {
 
 // ---------------------------------------------------------------------------
 // Manual forecasts for the ForecastTable (Section B).
-// Keyed by `region + '|' + quarter`, e.g. "Movement|2026-Q4".
+// Keyed by `region + '|' + windowKey`, e.g. "Movement|2026-W49" or
+// "Movement|2026-Q4". The windowKey matches whatever period is active in the
+// window picker so forecasts are scoped to the right time window.
 // Empty by default -- Samuel inputs his own forecast numbers.
 // Values are booking counts (not USD).
 // ---------------------------------------------------------------------------
 
 export const MANUAL_FORECASTS: Map<string, number> = new Map();
 
-export function manualForecastKey(region: string, quarter: string): string {
-  return `${region}|${quarter}`;
+export function manualForecastKey(region: string, windowKey: string): string {
+  return `${region}|${windowKey}`;
 }
 
-export function getManualForecast(region: string, quarter: string): number | null {
-  const key = manualForecastKey(region, quarter);
+export function getManualForecast(region: string, windowKey: string): number | null {
+  const key = manualForecastKey(region, windowKey);
   const val = MANUAL_FORECASTS.get(key);
   return val !== undefined ? val : null;
 }
 
-export function setManualForecast(region: string, quarter: string, forecast: number | null): void {
-  const key = manualForecastKey(region, quarter);
+export function setManualForecast(region: string, windowKey: string, forecast: number | null): void {
+  const key = manualForecastKey(region, windowKey);
   if (forecast === null) {
     MANUAL_FORECASTS.delete(key);
   } else {
