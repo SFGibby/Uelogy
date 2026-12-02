@@ -148,7 +148,8 @@ export function windowKey(
 
 export interface BookingReportSummary {
   quarter: string;
-  totalBookings: number;         // region-attributed, excludes Solrite
+  totalBookings: number;         // region-attributed, excludes Solrite (includes HVAC in raw total)
+  hvacCount: number;             // region-attributed HVAC lane count (opt-in on KPI tiles + chart)
   solriteCount: number;          // standalone Solrite (region=Unassigned + financier=Solrite) in the window
   solriteByState: Array<{ state: string; count: number }>; // standalone Solrite state breakdown (opt-in on byState table)
   totalContractValue: number;
@@ -213,6 +214,7 @@ export function buildBookingReport(
     const d = laneMap.get(lane) ?? { count: 0, value: 0 };
     return { lane, count: d.count, value: d.value, pct: totalBookings ? Math.round(d.count / totalBookings * 100) : 0 };
   });
+  const hvacCount = byLane.find(l => l.lane === 'HVAC')?.count ?? 0;
 
   // By region (Unassigned already filtered above)
   const regionMap = new Map<string, { count: number; value: number }>();
@@ -320,6 +322,7 @@ export function buildBookingReport(
   return {
     quarter,
     totalBookings,
+    hvacCount,
     solriteCount,
     solriteByState,
     totalContractValue,

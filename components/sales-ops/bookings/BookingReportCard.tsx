@@ -67,6 +67,60 @@ interface BookingReportCardProps {
   windowEnd?: string;
 }
 
+// Pill-style on/off toggle used for Include Solrite, Include HVAC, etc.
+// Matches the original inline styling so visuals are unchanged.
+function IncludeToggle({
+  label,
+  checked,
+  onChange,
+  title,
+}: {
+  label: string;
+  checked: boolean;
+  onChange: () => void;
+  title?: string;
+}) {
+  return (
+    <span
+      onClick={onChange}
+      title={title}
+      style={{
+        display: 'inline-flex',
+        alignItems: 'center',
+        gap: 6,
+        cursor: 'pointer',
+        userSelect: 'none',
+        fontFamily: BIGBOARD.fontSans,
+        fontSize: 12,
+        color: BIGBOARD.inkBody,
+      }}
+    >
+      <span style={{
+        display: 'inline-flex',
+        alignItems: 'center',
+        width: 30,
+        height: 16,
+        borderRadius: 8,
+        background: checked ? BIGBOARD.accent : BIGBOARD.line,
+        padding: '0 2px',
+        transition: 'background 0.15s',
+        flexShrink: 0,
+      }}>
+        <span style={{
+          width: 12,
+          height: 12,
+          borderRadius: '50%',
+          background: '#fff',
+          transform: checked ? 'translateX(14px)' : 'translateX(0px)',
+          transition: 'transform 0.15s',
+          boxShadow: '0 1px 2px rgba(0,0,0,0.18)',
+        }} />
+      </span>
+      {label}
+    </span>
+  );
+}
+
 // Compact breakdown: label + clickable count. Count is the drilldown trigger.
 // Collapses to COLLAPSED_LIMIT rows. Expand state is lifted to the parent so
 // all four breakdown cards expand/collapse together via a single shared toggle.
@@ -193,14 +247,21 @@ export default function BookingReportCard({ data, comboChart, windowLabel = 'Thi
   const hvacLane       = data.byLane.find(l => l.lane === 'HVAC');
 
   const [includeSolrite, setIncludeSolrite] = useState(false);
+  const [includeHvac, setIncludeHvac] = useState(false);
   const [breakdownExpanded, setBreakdownExpanded] = useState(false);
 
   const solriteCount = data.solriteCount ?? 0;
-  const effectiveTotal = includeSolrite ? data.totalBookings + solriteCount : data.totalBookings;
+  const hvacCount    = data.hvacCount ?? (hvacLane?.count ?? 0);
+  // Baseline total = Direct + 3rd Party (HVAC excluded unless toggled, Solrite excluded unless toggled).
+  const baseTotal = data.totalBookings - hvacCount;
+  const effectiveTotal =
+    baseTotal
+    + (includeHvac    ? hvacCount    : 0)
+    + (includeSolrite ? solriteCount : 0);
   const pct = (n: number) => effectiveTotal > 0 ? Math.round((n / effectiveTotal) * 100) : 0;
   const directPct     = pct(directLane?.count ?? 0);
   const thirdPartyPct = pct(thirdPartyLane?.count ?? 0);
-  const hvacPct       = pct(hvacLane?.count ?? 0);
+  const hvacPct       = pct(hvacCount);
   const solritePct    = pct(solriteCount);
 
   const isEmpty = effectiveTotal === 0;
@@ -246,46 +307,25 @@ export default function BookingReportCard({ data, comboChart, windowLabel = 'Thi
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
 
-      {/* Solrite toggle sits above the KPI row */}
-      {solriteCount > 0 && (
-        <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
-          <span
-            onClick={() => setIncludeSolrite(v => !v)}
-            style={{
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: 6,
-              cursor: 'pointer',
-              userSelect: 'none',
-              fontFamily: BIGBOARD.fontSans,
-              fontSize: 12,
-              color: BIGBOARD.inkBody,
-            }}
-            title="Adds Solrite to Total Bookings and shows a Solrite tile with share. Does not affect breakdowns."
-          >
-            <span style={{
-              display: 'inline-flex',
-              alignItems: 'center',
-              width: 30,
-              height: 16,
-              borderRadius: 8,
-              background: includeSolrite ? BIGBOARD.accent : BIGBOARD.line,
-              padding: '0 2px',
-              transition: 'background 0.15s',
-              flexShrink: 0,
-            }}>
-              <span style={{
-                width: 12,
-                height: 12,
-                borderRadius: '50%',
-                background: '#fff',
-                transform: includeSolrite ? 'translateX(14px)' : 'translateX(0px)',
-                transition: 'transform 0.15s',
-                boxShadow: '0 1px 2px rgba(0,0,0,0.18)',
-              }} />
-            </span>
-            Include Solrite
-          </span>
+      {/* Include toggles (Solrite, HVAC) stack above the KPI row */}
+      {(solriteCount > 0 || hvacCount > 0) && (
+        <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: 6 }}>
+          {solriteCount > 0 && (
+            <IncludeToggle
+              label="Include Solrite"
+              checked={includeSolrite}
+              onChange={() => setIncludeSolrite(v => !v)}
+              title="Adds Solrite to Total Bookings and shows a Solrite tile with share. Does not affect breakdowns."
+            />
+          )}
+          {hvacCount > 0 && (
+            <IncludeToggle
+              label="Include HVAC"
+              checked={includeHvac}
+              onChange={() => setIncludeHvac(v => !v)}
+              title="Adds HVAC to Total Bookings and shows the HVAC tile with share. Does not affect breakdowns."
+            />
+          )}
         </div>
       )}
 
@@ -308,12 +348,14 @@ export default function BookingReportCard({ data, comboChart, windowLabel = 'Thi
           delta={!isEmpty ? <BBChip variant="good">{thirdPartyPct}% share</BBChip> : undefined}
           style={{ flex: '1 1 120px' }}
         />
-        <BBStatTile
-          label="HVAC"
-          value={String(hvacLane?.count ?? 0)}
-          delta={!isEmpty ? <BBChip variant="mute">{hvacPct}% share</BBChip> : undefined}
-          style={{ flex: '1 1 120px' }}
-        />
+        {includeHvac && (
+          <BBStatTile
+            label="HVAC"
+            value={String(hvacCount)}
+            delta={!isEmpty ? <BBChip variant="mute">{hvacPct}% share</BBChip> : undefined}
+            style={{ flex: '1 1 120px' }}
+          />
+        )}
         {includeSolrite && (
           <BBStatTile
             label="Solrite"
@@ -467,12 +509,14 @@ export default function BookingReportCard({ data, comboChart, windowLabel = 'Thi
 
       {/* Full-width combo chart (passed in from page). Inject onSegmentClick
           so bar clicks open the drilldown scoped to that bucket + lane,
-          and pass includeSolrite so the top KPI-row toggle also drives the chart. */}
+          and pass includeSolrite + includeHvac so the top KPI-row toggles
+          also drive the chart. */}
       {React.isValidElement(comboChart)
-        ? React.cloneElement(comboChart as React.ReactElement<{ onSegmentClick?: (start: string, end: string, lane: string) => void; includeSolrite?: boolean }>, {
+        ? React.cloneElement(comboChart as React.ReactElement<{ onSegmentClick?: (start: string, end: string, lane: string) => void; includeSolrite?: boolean; includeHvac?: boolean }>, {
             onSegmentClick: (start: string, end: string, lane: string) =>
               openDrill({ kind: 'segment', start, end, lane }),
             includeSolrite,
+            includeHvac,
           })
         : comboChart}
 

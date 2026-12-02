@@ -72,10 +72,12 @@ interface BookingComboChartProps {
   regionGoals: Record<string, number>;   // per-region daily (or weekly) goal
   availableRegions: string[];            // chips to render
   onSegmentClick?: (bucketStart: string, bucketEnd: string, lane: SegKey) => void;
-  // Driven by the parent KPI-row Include Solrite toggle. When true, adds a
-  // violet Solrite segment on top of each stacked bar and includes Solrite
-  // in the actual line totals. Only active when no region filter is applied.
+  // Parent-driven KPI-row Include Solrite toggle. When true (and no region
+  // filter), adds the gold Solrite segment to each bar + line totals.
   includeSolrite?: boolean;
+  // Parent-driven KPI-row Include HVAC toggle. When false (default), HVAC is
+  // excluded from the stacked bars, legend, and actual line totals.
+  includeHvac?: boolean;
 }
 
 // Returns true when the bucket is the Sunday no-goal day.
@@ -90,7 +92,7 @@ function todayLocal(): string {
   return `${n.getFullYear()}-${String(n.getMonth() + 1).padStart(2, '0')}-${String(n.getDate()).padStart(2, '0')}`;
 }
 
-export default function BookingComboChart({ data, viewLabel, regionGoals, availableRegions, onSegmentClick, includeSolrite = false }: BookingComboChartProps) {
+export default function BookingComboChart({ data, viewLabel, regionGoals, availableRegions, onSegmentClick, includeSolrite = false, includeHvac = false }: BookingComboChartProps) {
   const [hover, setHover] = useState<HoverState | null>(null);
   // null = all regions; Set = filtered subset
   const [selectedRegions, setSelectedRegions] = useState<Set<string> | null>(null);
@@ -129,9 +131,12 @@ export default function BookingComboChart({ data, viewLabel, regionGoals, availa
   const isCurrentWeekView = isDayView && data[0].startDate <= today && today <= data[data.length - 1].endDate;
   const isFuture = (d: ComboChartBucket) => isCurrentWeekView && d.startDate > today;
 
-  // Raw actual per bucket before solrite: filtered by selected regions when active
+  // Raw actual per bucket: filtered by selected regions when active.
+  // When no region filter: b.actual includes HVAC; subtract it when includeHvac is off.
   const regionActual = (b: ComboChartBucket): number => {
-    if (selectedRegions === null) return b.actual;
+    if (selectedRegions === null) {
+      return includeHvac ? b.actual : b.actual - b.hvac;
+    }
     let sum = 0;
     for (const r of selectedRegions) {
       sum += b.byRegion[r] ?? 0;
@@ -249,8 +254,10 @@ export default function BookingComboChart({ data, viewLabel, regionGoals, availa
       return segs;
     }
 
-    // All-regions mode: original lane-split stacking
+    // All-regions mode: original lane-split stacking.
+    // HVAC lane is skipped unless includeHvac is on.
     for (const key of LANE_ORDER) {
+      if (key === 'hvac' && !includeHvac) continue;
       const count = d[key];
       if (!count) continue;
       const segH = (count / yMax) * chartH;
@@ -410,10 +417,11 @@ export default function BookingComboChart({ data, viewLabel, regionGoals, availa
   ].join(' ');
 
   // Legend rows: when region filter active, show selected regions with palette colors.
-  // When all-regions, show lane split + optional solrite row (parent-driven).
+  // When all-regions, show lane split (HVAC gated by includeHvac) + optional solrite row.
+  const activeLanes = includeHvac ? LANE_ORDER : LANE_ORDER.filter(k => k !== 'hvac');
   const legendLanes: SegKey[] = includeSolrite
-    ? [...LANE_ORDER, 'solrite']
-    : [...LANE_ORDER];
+    ? [...activeLanes, 'solrite']
+    : [...activeLanes];
 
   return (
     <BBCard
