@@ -72,6 +72,12 @@ function isWeekendBucket(d: ComboChartBucket): boolean {
   return d.goal === 0 && (d.label === 'Sat' || d.label === 'Sun');
 }
 
+// Local-date YYYY-MM-DD (not UTC)
+function todayLocal(): string {
+  const n = new Date();
+  return `${n.getFullYear()}-${String(n.getMonth() + 1).padStart(2, '0')}-${String(n.getDate()).padStart(2, '0')}`;
+}
+
 export default function BookingComboChart({ data, viewLabel, onSegmentClick }: BookingComboChartProps) {
   const [hover, setHover] = useState<HoverState | null>(null);
   const [includeSolrite, setIncludeSolrite] = useState(false);
@@ -80,6 +86,12 @@ export default function BookingComboChart({ data, viewLabel, onSegmentClick }: B
   if (!data.length) return null;
 
   const isDayView = data.length === 7 && data[0].label === 'Mon';
+
+  // In the current-week day view, hide actual rendering for buckets after today.
+  // Last-week view: all 7 days are in the past, nothing to trim.
+  const today = todayLocal();
+  const isCurrentWeekView = isDayView && data[0].startDate <= today && today <= data[data.length - 1].endDate;
+  const isFuture = (d: ComboChartBucket) => isCurrentWeekView && d.startDate > today;
 
   // Effective actual per bucket: add solrite when toggle is on
   const effectiveActual = (b: ComboChartBucket) =>
@@ -283,8 +295,11 @@ export default function BookingComboChart({ data, viewLabel, onSegmentClick }: B
       .filter(Boolean) as React.ReactNode[];
   }
 
-  // Actual line path -- uses effectiveActual to account for Solrite toggle
-  const actualPts = data.map((d, i) => `${X(i)},${Y(effectiveActual(d))}`).join(' ');
+  // Actual line path -- uses effectiveActual. Stops at today in current-week view.
+  const actualPts = data
+    .map((d, i) => (isFuture(d) ? null : `${X(i)},${Y(effectiveActual(d))}`))
+    .filter(Boolean)
+    .join(' ');
 
   // Tooltip text for the ? icon explaining the chart
   const chartTooltip = [
@@ -399,8 +414,8 @@ export default function BookingComboChart({ data, viewLabel, onSegmentClick }: B
             </g>
           ))}
 
-          {/* Weekend shading in day view */}
-          {isDayView && data.map((d, i) => isWeekendBucket(d) ? (
+          {/* Weekend + future-day shading in day view */}
+          {isDayView && data.map((d, i) => (isWeekendBucket(d) || isFuture(d)) ? (
             <rect
               key={`shade-${i}`}
               x={PAD.left + i * slotW}
@@ -408,12 +423,12 @@ export default function BookingComboChart({ data, viewLabel, onSegmentClick }: B
               width={slotW}
               height={chartH}
               fill={BIGBOARD.line}
-              opacity={0.25}
+              opacity={isFuture(d) ? 0.15 : 0.25}
             />
           ) : null)}
 
-          {/* Stacked bars -- only when there are actuals */}
-          {hasAnyActual && data.map((d, i) => (
+          {/* Stacked bars -- only when there are actuals, skip future buckets */}
+          {hasAnyActual && data.map((d, i) => isFuture(d) ? null : (
             <g key={i}>
               {stackedSegments(d, i)}
             </g>
@@ -433,7 +448,7 @@ export default function BookingComboChart({ data, viewLabel, onSegmentClick }: B
               strokeLinejoin="round"
             />
           )}
-          {hasAnyActual && data.map((d, i) => (
+          {hasAnyActual && data.map((d, i) => isFuture(d) ? null : (
             <circle
               key={i}
               cx={X(i)}
@@ -444,7 +459,7 @@ export default function BookingComboChart({ data, viewLabel, onSegmentClick }: B
           ))}
 
           {/* Total value above actual dot */}
-          {hasAnyActual && data.map((d, i) => effectiveActual(d) > 0 && (
+          {hasAnyActual && data.map((d, i) => (!isFuture(d) && effectiveActual(d) > 0) && (
             <text
               key={i}
               x={X(i)}
@@ -485,7 +500,7 @@ export default function BookingComboChart({ data, viewLabel, onSegmentClick }: B
               fill={BIGBOARD.inkBody}
               fontSize={11}
               fontFamily={BIGBOARD.fontMono}
-              opacity={isDayView && isWeekendBucket(d) ? 0.5 : 1}
+              opacity={isDayView && (isWeekendBucket(d) || isFuture(d)) ? 0.45 : 1}
             >
               {d.label}
             </text>
