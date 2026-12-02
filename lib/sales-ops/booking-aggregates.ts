@@ -428,15 +428,14 @@ function quarterBuckets(year: number, q: number): ComboChartBucket[] {
 
 // Assign goal values to buckets using weekly forecast data.
 //
-// Day view (week window): running catch-up pace.
-//   Each workday's goal = remaining weekly forecast / remaining workdays
-//   (including today). As actuals come in below pace, future days' goals
-//   tick upward. If weekly target already met, remaining goal clamps to 0.
-//   Weekends always get goal = 0.
+// Day view (week window): flat run-rate pace.
+//   Each workday gets weekTotal / 5. Weekends get 0.
+//   Cumulative goal (what you should be at by end of day N) is computed
+//   client-side in the chart's hover tooltip, not here.
 //
 // Week view (month or quarter window):
 //   Each bucket spans one week. Goal = sum of all-region forecasts for that
-//   exact ISO week from forecastMap. No pace-adjustment here.
+//   exact ISO week from forecastMap.
 //
 // forecastMap is keyed as `region|windowKey`. Empty map = all goals 0 =
 // goal line hidden by the chart.
@@ -448,32 +447,13 @@ function assignGoals(
   if (view === 'week') {
     const weekKey = isoWeekKey(new Date(buckets[0].startDate + 'T00:00:00'));
     const weekTotal = weeklyForecastTotal(weekKey, forecastMap);
-
-    // Count remaining workdays from each position forward (inclusive).
-    // For Mon-Fri: subtract actuals BEFORE today, divide remaining target
-    // by workdays left including today. Weekends = 0.
-    let cumActualBeforeToday = 0;
-    for (let i = 0; i < buckets.length; i++) {
-      const b = buckets[i];
+    const dailyGoal = getWorkdayGoal(weekTotal); // weekTotal / 5
+    for (const b of buckets) {
       const d = new Date(b.startDate + 'T00:00:00');
       const dow = d.getDay(); // 0=Sun, 6=Sat
-      if (dow === 0 || dow === 6) {
-        b.goal = 0;
-        continue;
-      }
-      // Count workdays from i through end of buckets
-      let workdaysLeft = 0;
-      for (let j = i; j < buckets.length; j++) {
-        const dj = new Date(buckets[j].startDate + 'T00:00:00').getDay();
-        if (dj !== 0 && dj !== 6) workdaysLeft++;
-      }
-      const remainingTarget = Math.max(0, weekTotal - cumActualBeforeToday);
-      b.goal = workdaysLeft > 0 ? remainingTarget / workdaysLeft : 0;
-      cumActualBeforeToday += b.actual;
+      b.goal = (dow === 0 || dow === 6) ? 0 : dailyGoal;
     }
   } else {
-    // Week buckets: each bucket's goal = sum of all-region forecasts for
-    // the ISO week that contains its startDate.
     for (const b of buckets) {
       const d = new Date(b.startDate + 'T00:00:00');
       const weekKey = isoWeekKey(d);

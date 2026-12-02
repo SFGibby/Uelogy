@@ -241,19 +241,42 @@ export default function BookingComboChart({ data, viewLabel, onSegmentClick }: B
     );
   }
 
-  // Goal dots: only on workdays (non-zero goal)
+  // Goal dots: only on workdays (non-zero goal).
+  // Hover a dot to see cumulative goal + cumulative actual up to that bucket.
   function goalDots(): React.ReactNode[] {
+    let cumGoal = 0;
+    let cumActual = 0;
     return data
       .map((d, i) => {
         if (isDayView && isWeekendBucket(d)) return null;
+        cumGoal += d.goal;
+        cumActual += effectiveActual(d);
+        const capturedCumGoal = cumGoal;
+        const capturedCumActual = cumActual;
         return (
           <circle
             key={i}
             cx={X(i)}
             cy={Y(d.goal)}
-            r={3}
+            r={5}
             fill={BIGBOARD.accentAlt}
             opacity={0.75}
+            style={{ cursor: 'help' }}
+            onMouseEnter={e => {
+              const rect = containerRef.current?.getBoundingClientRect();
+              if (!rect) return;
+              const cumGoalRounded = Math.round(capturedCumGoal * 10) / 10;
+              setHover({
+                bucketIdx: i,
+                segKey: 'solrite', // reused for label rendering, overridden by label/count below
+                label: `Cumulative by ${d.label}`,
+                count: capturedCumActual,
+                bucketLabel: `Goal to date: ${cumGoalRounded} — Actual: ${capturedCumActual}`,
+                x: e.clientX - rect.left,
+                y: e.clientY - rect.top,
+              });
+            }}
+            onMouseLeave={handleSegLeave}
           />
         );
       })
@@ -493,7 +516,7 @@ export default function BookingComboChart({ data, viewLabel, onSegmentClick }: B
           })}
         </svg>
 
-        {/* Floating per-segment tooltip */}
+        {/* Floating per-segment / goal-dot tooltip */}
         {hover && (
           <div
             style={{
@@ -513,8 +536,14 @@ export default function BookingComboChart({ data, viewLabel, onSegmentClick }: B
             }}
           >
             <div style={{ fontWeight: 700 }}>{hover.label}</div>
-            <div>{hover.count} {hover.count === 1 ? 'booking' : 'bookings'}</div>
-            <div style={{ opacity: 0.65, marginTop: 1 }}>{hover.bucketLabel}</div>
+            {hover.label.startsWith('Cumulative') ? (
+              <div style={{ opacity: 0.85, marginTop: 1 }}>{hover.bucketLabel}</div>
+            ) : (
+              <>
+                <div>{hover.count} {hover.count === 1 ? 'booking' : 'bookings'}</div>
+                <div style={{ opacity: 0.65, marginTop: 1 }}>{hover.bucketLabel}</div>
+              </>
+            )}
           </div>
         )}
       </div>
