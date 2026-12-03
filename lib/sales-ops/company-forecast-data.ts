@@ -117,6 +117,18 @@ export function companyForecastForMonth(mkey: MonthKey): number {
   return COMPANY_FORECAST_MONTH_TOTALS[mkey] ?? 0;
 }
 
+// Returns the weekly company target for a Mon-start week.
+// Uses the month of Wednesday (mid-week) as the week's "home month" so weeks
+// that straddle a boundary attach to the month holding most workdays. Weekly
+// target = monthly total / 4, so for Dec 26 (327) each week lands at ~82.
+export function companyWeeklyTotal(mondayDate: Date): number {
+  const wed = new Date(mondayDate);
+  wed.setDate(wed.getDate() + 2);
+  const mkey: MonthKey = `${wed.getFullYear()}-${String(wed.getMonth() + 1).padStart(2, '0')}`;
+  const monthly = COMPANY_FORECAST_MONTH_TOTALS[mkey] ?? 0;
+  return monthly / 4;
+}
+
 // Returns the raw quarterly company forecast total ("YYYY-QN").
 // Zero if outside coverage.
 export function companyForecastForQuarter(qkey: string): number {

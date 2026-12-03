@@ -17,7 +17,7 @@ import {
   isoWeekKey,
   mondayOfIsoWeek,
 } from './fake-bookings-data';
-import { companyForecastForRange } from './company-forecast-data';
+import { companyForecastForRange, companyWeeklyTotal } from './company-forecast-data';
 
 // ---------------------------------------------------------------------------
 // Quarter helpers
@@ -602,6 +602,18 @@ export function buildComboChart(
   // total across its workdays and sums the daily rate for each bucket's range.
   for (const b of buckets) {
     b.companyForecast = companyForecastForRange(b.startDate, b.endDate);
+  }
+
+  // Week / Last Week override: use the week's home-month total / 4 as the
+  // weekly target, then divide by 6 so Mon-Sat sit flat at the daily pace and
+  // Sunday is zero -- matches how the Goal line runs.
+  if (view === 'week' || view === 'last_week') {
+    const weeklyTotal = companyWeeklyTotal(new Date(buckets[0].startDate + 'T00:00:00'));
+    const dailyRate = weeklyTotal / 6;
+    for (const b of buckets) {
+      const dow = new Date(b.startDate + 'T00:00:00').getDay(); // 0 = Sun
+      b.companyForecast = dow === 0 ? 0 : dailyRate;
+    }
   }
 
   return buckets;

@@ -603,12 +603,15 @@ export default function BookingComboChart({ data, viewLabel, regionGoals, availa
             </text>
           ))}
 
-          {/* Company sales forecast line (memo Exhibit A). Dotted violet, drawn
-              across all buckets. Rendered independently of actuals so the
-              forecast still shows on a quiet week. */}
+          {/* Company sales forecast line (memo Exhibit A). Dotted violet.
+              On day view we connect only Mon-Sat so the line doesn't dive
+              to zero on Sunday -- same rhythm as the Goal line. */}
           {hasAnyCompany && (() => {
             const COMPANY_COLOR = '#7B3D8E';
-            const pts = data.map((d, i) => `${X(i)},${Y(d.companyForecast ?? 0)}`).join(' ');
+            const workdayIdx = data
+              .map((d, i) => ({ d, i }))
+              .filter(({ d }) => !(isDayView && isWeekendBucket(d)));
+            const pts = workdayIdx.map(({ d, i }) => `${X(i)},${Y(d.companyForecast ?? 0)}`).join(' ');
             return (
               <g>
                 <polyline
@@ -620,7 +623,7 @@ export default function BookingComboChart({ data, viewLabel, regionGoals, availa
                   strokeLinejoin="round"
                   opacity={0.75}
                 />
-                {data.map((d, i) => (
+                {workdayIdx.map(({ d, i }) => (
                   <circle
                     key={i}
                     cx={X(i)}
