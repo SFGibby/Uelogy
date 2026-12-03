@@ -403,9 +403,24 @@ export default function BookingComboChart({ data, viewLabel, regionGoals, availa
       .filter(Boolean) as React.ReactNode[];
   }
 
-  // Actual line path -- uses effectiveActual. Stops at today in current-week view.
+  // Actual line path -- uses effectiveActual. Future buckets are already
+  // skipped. Also trim the tail: don't plot a zero on today or any run of
+  // zeros at the end (prevents the line from nose-diving to today before
+  // bookings land). Earlier zeros stay rendered -- an empty workday mid-week
+  // is real data, not missing data.
+  const lastNonZeroIdx = (() => {
+    for (let i = data.length - 1; i >= 0; i--) {
+      if (isFuture(data[i])) continue;
+      if (effectiveActual(data[i]) > 0) return i;
+    }
+    return -1;
+  })();
   const actualPts = data
-    .map((d, i) => (isFuture(d) ? null : `${X(i)},${Y(effectiveActual(d))}`))
+    .map((d, i) => {
+      if (isFuture(d)) return null;
+      if (i > lastNonZeroIdx) return null;
+      return `${X(i)},${Y(effectiveActual(d))}`;
+    })
     .filter(Boolean)
     .join(' ');
 
@@ -577,15 +592,19 @@ export default function BookingComboChart({ data, viewLabel, regionGoals, availa
               strokeLinejoin="round"
             />
           )}
-          {hasAnyActual && data.map((d, i) => isFuture(d) ? null : (
-            <circle
-              key={i}
-              cx={X(i)}
-              cy={Y(effectiveActual(d))}
-              r={3.5}
-              fill={BIGBOARD.accent}
-            />
-          ))}
+          {hasAnyActual && data.map((d, i) => {
+            if (isFuture(d)) return null;
+            if (i > lastNonZeroIdx) return null;
+            return (
+              <circle
+                key={i}
+                cx={X(i)}
+                cy={Y(effectiveActual(d))}
+                r={3.5}
+                fill={BIGBOARD.accent}
+              />
+            );
+          })}
 
           {/* Total value above actual dot */}
           {hasAnyActual && data.map((d, i) => (!isFuture(d) && effectiveActual(d) > 0) && (
