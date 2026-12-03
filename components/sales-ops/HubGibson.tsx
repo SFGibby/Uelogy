@@ -18,6 +18,7 @@ import {
 // Gibson design tokens -- single source of truth in reporting-design.ts.
 // Aliased here so the component body keeps its existing names.
 import { GIBSON } from '../../lib/sales-ops/reporting-design';
+import { useIsNarrow } from './useBreakpoint';
 const SANS = GIBSON.fontSans;
 const DISPLAY = GIBSON.fontDisplay;
 const MONO = GIBSON.fontMono;
@@ -58,6 +59,8 @@ const BUCKETS: { key: BucketKey; label: string; format: (r: ScopeRow) => string 
 export default function HubGibson() {
   const params = useSearchParams();
 
+  const narrow = useIsNarrow();
+  const SIDE = narrow ? 18 : 32;
   const [scope, setScope] = useState<Scope>('company');
   const [region, setRegion] = useState<string | null>(null);
   const [team, setTeam] = useState<string | null>(null);
@@ -114,6 +117,19 @@ export default function HubGibson() {
   const headerAvg = scope === 'company'
     ? companyAgg[metric as keyof ScopeRow] as number
     : (rows.length > 0 ? Math.round(rows.reduce((s, r) => s + (r[metric as keyof ScopeRow] as number), 0) / rows.length) : 0);
+  // Sparkline only follows the overall score (trend data is derived from
+  // overall, not synthesized per-metric). Falls back to undefined so the
+  // sparkline hides on other metrics.
+  const headerTrend: number[] | undefined = (() => {
+    if (metric !== 'overall') return undefined;
+    if (scope === 'company') return companyAgg.overallTrend;
+    if (rows.length === 0) return undefined;
+    const len = rows[0].overallTrend?.length ?? 0;
+    if (len === 0) return undefined;
+    return Array.from({ length: len }, (_, i) =>
+      Math.round(rows.reduce((s, r) => s + (r.overallTrend?.[i] ?? r.overall), 0) / rows.length),
+    );
+  })();
 
   function drillRow(r: ScopeRow) {
     if (r.kind === 'region' && r.region) { setScope('region'); setRegion(r.region); setTeam(null); setExpanded(null); setQuery(''); return; }
@@ -132,7 +148,7 @@ export default function HubGibson() {
 
   return (
     <div style={{ background: INK, color: TEXT, fontFamily: SANS, minHeight: 'calc(100vh - 55px)' }}>
-      <section style={{ padding: '56px 32px 32px', borderBottom: `1px solid ${LINE}`, position: 'relative', overflow: 'hidden' }}>
+      <section style={{ padding: `${narrow ? 36 : 56}px ${SIDE}px ${narrow ? 24 : 32}px`, borderBottom: `1px solid ${LINE}`, position: 'relative', overflow: 'hidden' }}>
         <GlowOverlay />
         <div style={{ position: 'relative', display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between', gap: 32, flexWrap: 'wrap' }}>
           <div style={{ maxWidth: 760 }}>
@@ -153,7 +169,7 @@ export default function HubGibson() {
               {activeBucket.label} &middot; This {cadence}
             </div>
           </div>
-          <HeroScore avg={headerAvg} metric={activeBucket.label} />
+          <HeroScore avg={headerAvg} metric={activeBucket.label} trend={headerTrend} />
         </div>
       </section>
 
@@ -162,7 +178,7 @@ export default function HubGibson() {
           space; now a single strip that still wraps gracefully on narrow screens. */}
       <section
         style={{
-          padding: '14px 32px',
+          padding: `14px ${SIDE}px`,
           borderBottom: `1px solid ${LINE}`,
           display: 'flex',
           alignItems: 'center',
@@ -201,11 +217,11 @@ export default function HubGibson() {
         <CadenceToggle cadence={cadence} setCadence={setCadence} />
       </section>
 
-      <section style={{ padding: '22px 32px 8px' }}>
+      <section style={{ padding: `22px ${SIDE}px 8px` }}>
         <MetricChips metric={metric} setMetric={setMetric} />
       </section>
 
-      <section style={{ padding: '18px 32px 10px', display: 'flex', alignItems: 'center', gap: 12 }}>
+      <section style={{ padding: `18px ${SIDE}px 10px`, display: 'flex', alignItems: 'center', gap: 12 }}>
         <input
           type="search"
           value={query}
@@ -232,7 +248,7 @@ export default function HubGibson() {
         </div>
       </section>
 
-      <section style={{ padding: '14px 32px 64px' }}>
+      <section style={{ padding: `14px ${SIDE}px 64px` }}>
         {rows.length === 0 ? (
           <div style={{ padding: 60, textAlign: 'center', color: MUTED, fontSize: 14 }}>Nothing matches.</div>
         ) : (
@@ -287,7 +303,7 @@ function GlowOverlay() {
   );
 }
 
-function HeroScore({ avg, metric }: { avg: number; metric: string }) {
+function HeroScore({ avg, metric, trend }: { avg: number; metric: string; trend?: number[] }) {
   return (
     <div style={{ position: 'relative', textAlign: 'right', minWidth: 240 }}>
       <div style={{ fontFamily: MONO, fontSize: 10, letterSpacing: '0.3em', color: MUTED, textTransform: 'uppercase', marginBottom: 10 }}>
@@ -296,6 +312,37 @@ function HeroScore({ avg, metric }: { avg: number; metric: string }) {
       <div style={{ fontFamily: DISPLAY, fontSize: 'clamp(84px, 10vw, 160px)', lineHeight: 0.88, letterSpacing: '-0.04em', color: SUN }}>
         {Number.isFinite(avg) ? avg : 0}
       </div>
+      {trend && trend.length > 1 && <HeroSparkline trend={trend} />}
+    </div>
+  );
+}
+
+// Thin SVG sparkline underneath the hero number. Shows the last N scoring
+// periods for the current scope + metric so the number has context.
+function HeroSparkline({ trend }: { trend: number[] }) {
+  const W = 220;
+  const H = 36;
+  const PAD = 4;
+  const lo = Math.min(...trend);
+  const hi = Math.max(...trend);
+  const span = Math.max(1, hi - lo);
+  const stepX = (W - PAD * 2) / (trend.length - 1);
+  const Y = (v: number) => H - PAD - ((v - lo) / span) * (H - PAD * 2);
+  const X = (i: number) => PAD + i * stepX;
+  const pts = trend.map((v, i) => `${X(i)},${Y(v)}`).join(' ');
+  const last = trend[trend.length - 1];
+  const prev = trend[trend.length - 2];
+  const direction = last - prev;
+  const lineColor = direction >= 0 ? GOOD : BEHIND;
+  return (
+    <div style={{ marginTop: 10, display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: 8 }}>
+      <span style={{ fontFamily: MONO, fontSize: 10, letterSpacing: '0.18em', color: MUTED, textTransform: 'uppercase' }}>
+        Last {trend.length}
+      </span>
+      <svg width={W} height={H} aria-label="Score trend" style={{ display: 'block' }}>
+        <polyline points={pts} fill="none" stroke={lineColor} strokeWidth={1.75} strokeLinejoin="round" strokeLinecap="round" opacity={0.85} />
+        <circle cx={X(trend.length - 1)} cy={Y(last)} r={2.5} fill={lineColor} />
+      </svg>
     </div>
   );
 }
@@ -642,7 +689,7 @@ function RepDrilldown({ repName, cadence, onClose }: { repName: string; cadence:
           </button>
         </div>
 
-        <div style={{ padding: '18px 24px', borderBottom: `1px solid ${LINE}`, display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 14 }}>
+        <div style={{ padding: '18px 24px', borderBottom: `1px solid ${LINE}`, display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(110px, 1fr))', gap: 14 }}>
           <RepStat label="Signed" value={`${data.signedCount}`} />
           <RepStat label="Installed" value={`${data.installedCount}`} />
           <RepStat label="Pull-thru" value={`${data.pullThroughPct}%`} tone={data.pullThroughPct >= 90 ? GOOD : data.pullThroughPct >= 85 ? WATCH : BEHIND} />

@@ -393,14 +393,24 @@ export interface ScopeRow {
   recruited: number;
   activeReps: number;   // 1 per rep; summed up at team/region/company
   overall: number;
+  // Deterministic 8-point trend history for the overall score, oldest -> newest.
+  // Used by the HeroScore sparkline. Values hover around `overall` with small
+  // deterministic variation so the shape reads as a direction, not noise.
+  overallTrend: number[];
 }
 
 function aggregateRows(rows: ScopeRow[]): Omit<ScopeRow, 'key' | 'kind' | 'label' | 'context' | 'region' | 'team'> {
   if (rows.length === 0) {
-    return { knocks: 0, sits: 0, closes: 0, leadToConversion: 0, pullThrough: 0, installs: 0, recruited: 0, activeReps: 0, overall: 0 };
+    return { knocks: 0, sits: 0, closes: 0, leadToConversion: 0, pullThrough: 0, installs: 0, recruited: 0, activeReps: 0, overall: 0, overallTrend: [] };
   }
   const sum = (f: (r: ScopeRow) => number) => rows.reduce((s, r) => s + f(r), 0);
   const avg = (f: (r: ScopeRow) => number) => Math.round(sum(f) / rows.length);
+  // Average trend element-by-element across rows. Falls back to [overall] if
+  // rows carry no trend history yet.
+  const trendLen = rows[0].overallTrend?.length ?? 0;
+  const overallTrend = trendLen > 0
+    ? Array.from({ length: trendLen }, (_, i) => Math.round(sum(r => r.overallTrend[i] ?? r.overall) / rows.length))
+    : [avg(r => r.overall)];
   return {
     knocks: sum(r => r.knocks),
     sits: sum(r => r.sits),
@@ -411,6 +421,7 @@ function aggregateRows(rows: ScopeRow[]): Omit<ScopeRow, 'key' | 'kind' | 'label
     recruited: sum(r => r.recruited),
     activeReps: sum(r => r.activeReps),
     overall: avg(r => r.overall),
+    overallTrend,
   };
 }
 
@@ -646,6 +657,20 @@ function buildAllRepRows(cadence: Cadence, now: Date): ScopeRow[] {
         Math.min(100, (installsMonth / 18) * 100) +
         Math.min(100, (recruitedQtr / 4) * 100)) / 7,
     );
+    // 8-point overall-score history ending at today's score. Deterministic:
+    // each point varies +/- 7 from a slow drift toward the final value, seeded
+    // off the rep name so the same rep's trend is stable across renders.
+    const overallTrend = (() => {
+      const pts: number[] = [];
+      for (let i = 0; i < 8; i++) {
+        const progress = i / 7; // 0 at oldest, 1 at newest
+        const drift = score - 10 + progress * 20; // climb toward score
+        const wobble = (perRep() - 0.5) * 14;
+        pts.push(Math.max(30, Math.min(100, Math.round(drift + wobble))));
+      }
+      pts[pts.length - 1] = score; // newest point locks to current score
+      return pts;
+    })();
     return {
       key: rep,
       kind: 'rep' as const,
@@ -662,6 +687,7 @@ function buildAllRepRows(cadence: Cadence, now: Date): ScopeRow[] {
       recruited: cadence === 'qtr' ? recruitedQtr : scaleCount(recruitedQtr, cadence),
       activeReps,
       overall: score,
+      overallTrend,
     };
   });
 }

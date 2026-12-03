@@ -13,6 +13,7 @@ import CycleTable from './CycleTable';
 import MobileMarkets from './MobileMarkets';
 import LegendNote from './LegendNote';
 import StateSummary from './StateSummary';
+import Zip3Summary from './Zip3Summary';
 import { useIsNarrow } from '../useBreakpoint';
 
 import { GIBSON } from '../../../lib/sales-ops/reporting-design';
@@ -232,6 +233,19 @@ export default function OpsMap() {
         </div>
 
         <aside>
+          {/* When the rep drills into a ZIP3, the Zip3Summary docks on top of
+              the StateSummary so the detail stays visible while they move the
+              cursor around the map. Same info the hover tooltip shows, but
+              persistent and with an EPC leaderboard. */}
+          {filter.zip3 && (
+            <Zip3Summary
+              filter={filter}
+              agg={data.AGG}
+              esIndex={data.esIndex}
+              zip3={data.ZIP3}
+              onClear={() => onSelectZip3(null)}
+            />
+          )}
           <StateSummary
             filter={filter}
             hoverState={hoverState}
