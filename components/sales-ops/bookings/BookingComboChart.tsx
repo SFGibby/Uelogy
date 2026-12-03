@@ -403,26 +403,8 @@ export default function BookingComboChart({ data, viewLabel, regionGoals, availa
       .filter(Boolean) as React.ReactNode[];
   }
 
-  // Actual line path -- uses effectiveActual. Future buckets are already
-  // skipped. Also trim the tail: don't plot a zero on today or any run of
-  // zeros at the end (prevents the line from nose-diving to today before
-  // bookings land). Earlier zeros stay rendered -- an empty workday mid-week
-  // is real data, not missing data.
-  const lastNonZeroIdx = (() => {
-    for (let i = data.length - 1; i >= 0; i--) {
-      if (isFuture(data[i])) continue;
-      if (effectiveActual(data[i]) > 0) return i;
-    }
-    return -1;
-  })();
-  const actualPts = data
-    .map((d, i) => {
-      if (isFuture(d)) return null;
-      if (i > lastNonZeroIdx) return null;
-      return `${X(i)},${Y(effectiveActual(d))}`;
-    })
-    .filter(Boolean)
-    .join(' ');
+  // (Actual line removed per Samuel -- stacked bars already show per-bucket
+  // totals. The count label above each bar still uses effectiveActual.)
 
   // Tooltip text for the ? icon explaining the chart
   const chartTooltip = [
@@ -582,31 +564,7 @@ export default function BookingComboChart({ data, viewLabel, regionGoals, availa
           {hasAnyActual && hasAnyGoal && goalPathSegments()}
           {hasAnyActual && hasAnyGoal && goalDots()}
 
-          {/* Actual line (solid) -- uses effectiveActual */}
-          {hasAnyActual && (
-            <polyline
-              points={actualPts}
-              fill="none"
-              stroke={BIGBOARD.accent}
-              strokeWidth={2.5}
-              strokeLinejoin="round"
-            />
-          )}
-          {hasAnyActual && data.map((d, i) => {
-            if (isFuture(d)) return null;
-            if (i > lastNonZeroIdx) return null;
-            return (
-              <circle
-                key={i}
-                cx={X(i)}
-                cy={Y(effectiveActual(d))}
-                r={3.5}
-                fill={BIGBOARD.accent}
-              />
-            );
-          })}
-
-          {/* Total value above actual dot */}
+          {/* Per-bucket total label above each stacked bar */}
           {hasAnyActual && data.map((d, i) => (!isFuture(d) && effectiveActual(d) > 0) && (
             <text
               key={i}
@@ -690,17 +648,12 @@ export default function BookingComboChart({ data, viewLabel, regionGoals, availa
 
           {/* Legend -- right side */}
           <g transform={`translate(${W - PAD.right + 12}, ${PAD.top})`}>
-            <line x1={0} y1={5} x2={14} y2={5} stroke={BIGBOARD.accent} strokeWidth={2.5} opacity={hasAnyActual ? 1 : 0.35} />
-            <circle cx={7} cy={5} r={3} fill={BIGBOARD.accent} opacity={hasAnyActual ? 1 : 0.35} />
-            <text x={18} y={9} fill={BIGBOARD.inkBody} fontSize={12} fontFamily={BIGBOARD.fontSans} opacity={hasAnyActual ? 1 : 0.35}>Actual</text>
-          </g>
-          <g transform={`translate(${W - PAD.right + 12}, ${PAD.top + 20})`}>
             <line x1={0} y1={5} x2={14} y2={5} stroke={BIGBOARD.accentAlt} strokeWidth={2} strokeDasharray="4 2" opacity={hasAnyActual && hasAnyGoal ? 0.75 : 0.25} />
             <circle cx={7} cy={5} r={2.5} fill={BIGBOARD.accentAlt} opacity={hasAnyActual && hasAnyGoal ? 0.75 : 0.25} />
             <text x={18} y={9} fill={BIGBOARD.inkBody} fontSize={12} fontFamily={BIGBOARD.fontSans} opacity={hasAnyActual && hasAnyGoal ? 1 : 0.3}>Goal</text>
           </g>
           {hasAnyCompany && (
-            <g transform={`translate(${W - PAD.right + 12}, ${PAD.top + 40})`}>
+            <g transform={`translate(${W - PAD.right + 12}, ${PAD.top + 20})`}>
               <line x1={0} y1={5} x2={14} y2={5} stroke="#7B3D8E" strokeWidth={2} strokeDasharray="2 3" opacity={0.75} />
               <circle cx={7} cy={5} r={2.5} fill="#7B3D8E" opacity={0.75} />
               <text x={18} y={9} fill={BIGBOARD.inkBody} fontSize={12} fontFamily={BIGBOARD.fontSans}>Company</text>
@@ -724,7 +677,7 @@ export default function BookingComboChart({ data, viewLabel, regionGoals, availa
               const color = key === 'solrite' ? SOLRITE_COLOR : LANE_COLORS[key];
               const label = key === 'solrite' ? 'Solrite' : LANE_LABELS[key];
               return (
-                <g key={key} transform={`translate(${W - PAD.right + 12}, ${PAD.top + (hasAnyCompany ? 68 : 48) + li * 20})`}>
+                <g key={key} transform={`translate(${W - PAD.right + 12}, ${PAD.top + (hasAnyCompany ? 48 : 28) + li * 20})`}>
                   <rect width={10} height={10} fill={color} opacity={hasAnyActual ? 0.78 : 0.25} rx={2} />
                   <text x={14} y={9} fill={BIGBOARD.inkBody} fontSize={12} fontFamily={BIGBOARD.fontSans} opacity={hasAnyActual ? 1 : 0.3}>
                     {label}
