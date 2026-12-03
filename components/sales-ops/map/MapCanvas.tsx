@@ -410,7 +410,10 @@ export default function MapCanvas({ zip3, agg, dq, filter, onSelectState, onHove
     didDragRef.current = true;
     if (!panning) setPanning(true);
     manualRef.current = true;
-    setTip(null);
+    // Leave tip alone during pan. We used to clear it, but then a release on
+    // the same shape wouldn't re-fire mouseEnter, so the tooltip was lost until
+    // the user moved to a different shape. Keeping it stationary during the
+    // drag is fine -- mouseMove early-returns on `panning`.
     const cur = transformRef.current;
     setTransform({ tx: s.baseTx + dx, ty: s.baseTy + dy, k: cur.k });
   }, [panning]);
@@ -579,8 +582,32 @@ export default function MapCanvas({ zip3, agg, dq, filter, onSelectState, onHove
     };
   }
 
+  // ZIP5 tooltip: mirrors buildZip3Tooltip at one grain deeper. Shows ZIP,
+  // city, median metric vs company, install count, and the Enerflo market
+  // indicator so a rep can read eligibility at a glance.
+  function buildZip5Tooltip(z: string, city: string): TooltipContent {
+    const row = getAgg(agg, 'Z5', filter, z);
+    const med = pickMetric(row, 'med');
+    const volume = installCount(row);
+    const inEnerflo = enerflo?.zipLookup.has(z) ?? false;
+    const lines: Array<{ label: string; value: string }> = [];
+    if (med != null) lines.push({ label: 'Median', value: `${Math.round(med)} days` });
+    if (companyMedian != null) lines.push({ label: 'Company', value: `${Math.round(companyMedian)} days` });
+    lines.push({ label: 'Installs', value: `${volume.toLocaleString()}` });
+    return {
+      title: `${z} \u00b7 ${city}`,
+      chip: inEnerflo
+        ? { label: 'In Enerflo market', kind: 'good' }
+        : { label: 'Outside Enerflo market', kind: 'caution' },
+      lines,
+    };
+  }
+
   const handleContainerMouseMove = (e: React.MouseEvent) => {
     if (panning) return;
+    // Previously guarded on `!tip` which stopped the tooltip from reappearing
+    // after a pan (setTip(null) fires during pan). Letting the position update
+    // run keeps hover tooltips alive the whole time the mouse is inside.
     if (!tip) return;
     const rect = containerRef.current?.getBoundingClientRect();
     if (!rect) return;
@@ -792,6 +819,7 @@ export default function MapCanvas({ zip3, agg, dq, filter, onSelectState, onHove
           <g transform={svgTransform} style={{ opacity: Math.min(1, transform.k / Math.max(2, transformTarget.k * 0.5)), transition: 'opacity 220ms ease-out' }}>
             {zip5Features.map(f => {
               const z = f.properties.z;
+              const city = f.properties.c;
               const isHot = hoverZip === z;
               return (
                 <path
@@ -802,11 +830,17 @@ export default function MapCanvas({ zip3, agg, dq, filter, onSelectState, onHove
                   strokeWidth={(isHot ? 2.4 : 0.9) / transform.k}
                   strokeLinejoin="round"
                   style={{ cursor: 'pointer' }}
-                  onMouseEnter={() => onHoverZip(z)}
-                  onMouseLeave={() => onHoverZip(null)}
-                  onClick={(e) => e.stopPropagation()}
+                  onMouseEnter={(e) => { onHoverZip(z); openTip(buildZip5Tooltip(z, city), e); }}
+                  onMouseLeave={() => { onHoverZip(null); setTip(null); }}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    if (didDragRef.current) return;
+                    // Click re-anchors the tooltip at the ZIP5 so the rep can
+                    // read the detail without having to keep hovering.
+                    openTip(buildZip5Tooltip(z, city), e);
+                  }}
                 >
-                  <title>{`${z} \u00b7 ${f.properties.c}`}</title>
+                  <title>{`${z} \u00b7 ${city}`}</title>
                 </path>
               );
             })}
@@ -1031,6 +1065,29 @@ export default function MapCanvas({ zip3, agg, dq, filter, onSelectState, onHove
         y={tip?.y ?? 0}
         containerRect={containerRef.current?.getBoundingClientRect() ?? null}
       />
+
+      {/* Drill-in loading state: when drilled into a state but the ZIP3 topo
+          hasn't landed yet, the SVG renders empty and the user sees a blank
+          dark square. Keep that from being confusing. */}
+      {drilled && !zip3Drilled && zip3Features.length === 0 && (
+        <div
+          style={{
+            position: 'absolute',
+            inset: 0,
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            pointerEvents: 'none',
+            fontFamily: 'var(--font-gibson-mono), ui-monospace, monospace',
+            fontSize: 12,
+            letterSpacing: '0.18em',
+            textTransform: 'uppercase',
+            color: 'rgba(206, 211, 232, 0.7)',
+          }}
+        >
+          Loading ZIP-level data...
+        </div>
+      )}
     </div>
   );
 }

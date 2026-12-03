@@ -106,13 +106,24 @@ export default function LeadSpendOverviewCard({ data }: LeadSpendOverviewCardPro
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
-      {/* Header */}
-      <div>
-        <div style={{ fontFamily: BIGBOARD.fontSans, fontSize: 20, fontWeight: 700, color: BIGBOARD.ink, marginBottom: 2 }}>
+      {/* Header -- styled like the other Big Board section labels so it
+          reads as a proper page section instead of an orphan div. */}
+      <div style={{ borderBottom: `1px solid ${BIGBOARD.line}`, paddingBottom: 12 }}>
+        <div
+          style={{
+            fontFamily: BIGBOARD.fontSans,
+            fontSize: 15,
+            fontWeight: 700,
+            letterSpacing: '0.04em',
+            textTransform: 'uppercase',
+            color: BIGBOARD.ink,
+            lineHeight: 1.1,
+          }}
+        >
           Lead Spend Overview
         </div>
-        <div style={{ fontFamily: BIGBOARD.fontSans, fontSize: 13, color: BIGBOARD.inkBody }}>
-          All sources
+        <div style={{ fontFamily: BIGBOARD.fontSans, fontSize: 12, color: BIGBOARD.inkSubtle, marginTop: 4 }}>
+          All sources, current quarter view.
         </div>
       </div>
 

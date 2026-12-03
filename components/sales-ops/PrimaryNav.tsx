@@ -18,10 +18,11 @@ const DISPLAY = 'var(--font-gibson-display), "Archivo Black", Impact, sans-serif
 const MONO = 'var(--font-gibson-mono), ui-monospace, monospace';
 
 const NAV = [
-  { key: 'map',        label: 'Map',        href: '/sales-ops/map',       salesOpsOnly: false },
-  { key: 'scorecard',  label: 'Scorecard',  href: '/sales-ops/scorecard', salesOpsOnly: false },
-  { key: 'resources',  label: 'Resources',  href: '/sales-ops/resources', salesOpsOnly: false },
-  { key: 'reporting',  label: 'Reporting',  href: '/sales-ops/reporting', salesOpsOnly: false },
+  { key: 'map',        label: 'Map',        href: '/sales-ops/map',                salesOpsOnly: false },
+  { key: 'scorecard',  label: 'Scorecard',  href: '/sales-ops/scorecard',          salesOpsOnly: false },
+  { key: 'resources',  label: 'Resources',  href: '/sales-ops/resources',          salesOpsOnly: false },
+  { key: 'reporting',  label: 'Reporting',  href: '/sales-ops/reporting/bookings', salesOpsOnly: false },
+  { key: 'leads',      label: 'Leads',      href: '/sales-ops/leads',              salesOpsOnly: true  },
 ];
 
 export default function PrimaryNav() {
@@ -64,9 +65,10 @@ export default function PrimaryNav() {
 
       <nav style={{ display: 'flex', alignItems: 'center', gap: 4, marginLeft: 10 }}>
         {visibleNav.map(item => {
-          // Reporting tab is active on both /sales-ops/reporting* and /sales-ops/leads*
+          // Reporting tab stays active on any /sales-ops/reporting/* sub-route.
+          // Leads has its own tab now so it no longer piggybacks on Reporting.
           const active = item.key === 'reporting'
-            ? ((path?.startsWith('/sales-ops/reporting') || path?.startsWith('/sales-ops/leads')) ?? false)
+            ? (path?.startsWith('/sales-ops/reporting') ?? false)
             : (path?.startsWith(item.href) ?? false);
           const style: React.CSSProperties = {
             padding: '10px 16px',

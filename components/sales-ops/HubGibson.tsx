@@ -756,7 +756,7 @@ const pillSelect: React.CSSProperties = {
   background: SURFACE,
   color: TEXT,
   border: `1px solid ${LINE_HI}`,
-  padding: '9px 18px',
+  padding: '9px 32px 9px 18px',
   fontFamily: MONO,
   fontSize: 11,
   letterSpacing: '0.14em',
@@ -767,6 +767,14 @@ const pillSelect: React.CSSProperties = {
   MozAppearance: 'none',
   outline: 'none',
   cursor: 'pointer',
+  // Custom caret: appearance:none strips the native arrow on every browser
+  // except macOS Safari, leaving the select looking like a non-interactive
+  // pill. Inject an SVG chevron so the dropdown reads as a dropdown.
+  backgroundImage:
+    "url(\"data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 16 16'><path d='M4 6l4 4 4-4' fill='none' stroke='%23CED3E8' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/></svg>\")",
+  backgroundRepeat: 'no-repeat',
+  backgroundPosition: 'right 12px center',
+  backgroundSize: '12px 12px',
 };
 
 const affordance: React.CSSProperties = {

@@ -192,16 +192,40 @@ export default function OpsMap() {
                 letterSpacing: '0.2em',
                 textTransform: 'uppercase',
                 cursor: 'pointer',
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: 8,
               }}
             >
               {tableOpen ? 'Hide table' : 'Show table'}
+              <svg
+                width={12}
+                height={12}
+                viewBox="0 0 16 16"
+                aria-hidden="true"
+                style={{
+                  transform: tableOpen ? 'rotate(180deg)' : 'rotate(0deg)',
+                  transition: 'transform 160ms ease',
+                  flexShrink: 0,
+                }}
+              >
+                <path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
             </button>
             <span style={{ fontFamily: MONO, fontSize: 11, color: MUTED, letterSpacing: '0.14em', textTransform: 'uppercase' }}>
               Snapshot {data.META.as_of}
             </span>
           </div>
           {tableOpen && (
-            <div style={{ marginTop: 14 }}>
+            <div
+              style={{
+                marginTop: 14,
+                maxHeight: '60vh',
+                overflowY: 'auto',
+                border: `1px solid ${LINE_HI}`,
+                borderRadius: 12,
+              }}
+            >
               <CycleTable agg={data.AGG} zip3={data.ZIP3} filter={filter} onSelectState={abbr => onSelectState(abbr)} />
             </div>
           )}
