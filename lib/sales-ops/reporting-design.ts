@@ -81,3 +81,38 @@ export const BIGBOARD = {
 
 export type BigBoardChipVariant = 'good' | 'warn' | 'bad' | 'mute' | 'acc';
 export type BigBoardButtonVariant = 'primary' | 'ghost' | 'destructive';
+
+// Dark-surface design tokens for the Gibson-style Sales Ops shell.
+// Used by PrimaryNav, Map, Scorecard (HubGibson), and Resources -- the
+// "action" surfaces -- while BIGBOARD covers the data-paper Reporting tab.
+// Keep hex drift out: every one of these colors used to be redeclared in
+// five different files. Import GIBSON from here instead.
+export const GIBSON = {
+  // Base surfaces
+  ink:       '#0D1023',                  // page background / darkest ink
+  surface:   '#171B38',                  // card / panel
+  surfaceHi: '#242A58',                  // elevated panel / hover
+  // Lines
+  line:      'rgba(255,255,255,0.08)',   // hairline dividers
+  lineHi:    'rgba(255,255,255,0.15)',   // emphasis borders, pill borders
+  // Ink
+  text:      '#FFFFFF',                  // primary text
+  subtle:    '#CED3E8',                  // secondary text, chip interior
+  muted:     '#8B91B5',                  // tertiary text, kickers
+  // Accent
+  sun:       '#FAD646',                  // SunPower yellow, active/selected
+  // Status (dark-surface variants, brighter than BIGBOARD for readability on ink)
+  good:      '#5EE493',
+  watch:     '#FFD54F',
+  behind:    '#FF5E7A',
+  // Typography (CSS variables set by the fonts layout in Sales Ops layout.tsx)
+  fontSans:    'var(--font-gibson-sans), -apple-system, system-ui, sans-serif',
+  fontDisplay: 'var(--font-gibson-display), "Archivo Black", Impact, sans-serif',
+  fontMono:    'var(--font-gibson-mono), ui-monospace, monospace',
+  // Shape scale for dark surfaces (per designer): small inline card = 8,
+  // panel or accordion = 10, modal / drawer = 12, pill = 999.
+  radiusChip:   999, // pills, tabs, chip buttons
+  radiusInline: 8,   // inline tiles, small cards inside a grid
+  radiusPanel:  10,  // panels, accordions, big articles
+  radiusModal:  12,  // modals, drawers, overlays
+} as const;

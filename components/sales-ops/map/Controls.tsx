@@ -5,17 +5,17 @@ import type { Channel, FilterState, MetricKey, StateShadingKey, WindowKey, Zip3M
 import { METRICS, WINDOWS } from './types';
 import { useIsTight } from '../useBreakpoint';
 
-const SANS = 'var(--font-gibson-sans), -apple-system, system-ui, sans-serif';
-const DISPLAY = 'var(--font-gibson-display), "Archivo Black", Impact, sans-serif';
-const MONO = 'var(--font-gibson-mono), ui-monospace, monospace';
-
-const INK = '#0D1023';
-const SURFACE = '#171B38';
-const LINE_HI = 'rgba(255,255,255,0.15)';
-const TEXT = '#FFFFFF';
-const SUBTLE = '#CED3E8';
-const MUTED = '#8B91B5';
-const SUN = '#FAD646';
+import { GIBSON } from '../../../lib/sales-ops/reporting-design';
+const SANS = GIBSON.fontSans;
+const DISPLAY = GIBSON.fontDisplay;
+const MONO = GIBSON.fontMono;
+const INK = GIBSON.ink;
+const SURFACE = GIBSON.surface;
+const LINE_HI = GIBSON.lineHi;
+const TEXT = GIBSON.text;
+const SUBTLE = GIBSON.subtle;
+const MUTED = GIBSON.muted;
+const SUN = GIBSON.sun;
 
 interface Props {
   filter: FilterState;

@@ -15,23 +15,24 @@ import {
   type RepDeal,
 } from '../../lib/sales-ops/fake-ops-data';
 
-// Gibson design tokens.
-const SANS = 'var(--font-gibson-sans), -apple-system, system-ui, sans-serif';
-const DISPLAY = 'var(--font-gibson-display), "Archivo Black", Impact, sans-serif';
-const MONO = 'var(--font-gibson-mono), ui-monospace, monospace';
-
-const INK = '#0D1023';
-const SURFACE = '#171B38';
-const SURFACE_HI = '#242A58';
-const LINE = 'rgba(255,255,255,0.08)';
-const LINE_HI = 'rgba(255,255,255,0.15)';
-const TEXT = '#FFFFFF';
-const SUBTLE = '#CED3E8';
-const MUTED = '#8B91B5';
-const SUN = '#FAD646';
-const GOOD = '#5EE493';
-const WATCH = '#FFD54F';
-const BEHIND = '#FF5E7A';
+// Gibson design tokens -- single source of truth in reporting-design.ts.
+// Aliased here so the component body keeps its existing names.
+import { GIBSON } from '../../lib/sales-ops/reporting-design';
+const SANS = GIBSON.fontSans;
+const DISPLAY = GIBSON.fontDisplay;
+const MONO = GIBSON.fontMono;
+const INK = GIBSON.ink;
+const SURFACE = GIBSON.surface;
+const SURFACE_HI = GIBSON.surfaceHi;
+const LINE = GIBSON.line;
+const LINE_HI = GIBSON.lineHi;
+const TEXT = GIBSON.text;
+const SUBTLE = GIBSON.subtle;
+const MUTED = GIBSON.muted;
+const SUN = GIBSON.sun;
+const GOOD = GIBSON.good;
+const WATCH = GIBSON.watch;
+const BEHIND = GIBSON.behind;
 
 const CADENCES: { key: Cadence; label: string }[] = [
   { key: 'day', label: 'Day' },
@@ -156,7 +157,19 @@ export default function HubGibson() {
         </div>
       </section>
 
-      <section style={{ padding: '14px 32px 10px', borderBottom: `1px solid ${LINE}`, display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
+      {/* One unified toolbar row: breadcrumb (left) + scope picker + cadence
+          (right-aligned). Was three stacked sections eating ~140px of vertical
+          space; now a single strip that still wraps gracefully on narrow screens. */}
+      <section
+        style={{
+          padding: '14px 32px',
+          borderBottom: `1px solid ${LINE}`,
+          display: 'flex',
+          alignItems: 'center',
+          gap: '12px 22px',
+          flexWrap: 'wrap',
+        }}
+      >
         <ScopeBreadcrumb
           scope={scope}
           region={region}
@@ -164,9 +177,7 @@ export default function HubGibson() {
           onCompany={() => { setScope('company'); setRegion(null); setTeam(null); setExpanded(null); setQuery(''); }}
           onRegion={() => { setScope('region'); setTeam(null); setExpanded(null); setQuery(''); }}
         />
-      </section>
-
-      <section style={{ padding: '14px 32px', borderBottom: `1px solid ${LINE}`, display: 'flex', alignItems: 'center', gap: '12px 22px', flexWrap: 'wrap' }}>
+        <div style={{ flex: 1, minWidth: 0 }} />
         <ScopePicker
           scope={scope}
           region={region}
@@ -181,8 +192,6 @@ export default function HubGibson() {
               const r = region ?? REGIONS[0];
               if (!team) setTeam(TEAMS_BY_REGION[r]?.[0] ?? null);
             }
-            // 'rep' keeps whatever region/team filters are already set.
-            // Null = every rep company-wide.
           }}
           onRegion={(r) => { setRegion(r); setTeam(null); if (scope === 'team') setTeam(TEAMS_BY_REGION[r]?.[0] ?? null); setExpanded(null); }}
           onTeam={(t) => { setTeam(t); setExpanded(null); }}

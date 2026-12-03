@@ -7,15 +7,16 @@ import UniversalSearch from './UniversalSearch';
 import { useIsTight } from './useBreakpoint';
 import { useRole } from '../../lib/sales-ops/auth';
 
-const INK = '#0D1023';
-const SUBTLE = '#CED3E8';
-const MUTED = '#8B91B5';
-const LINE = 'rgba(255,255,255,0.08)';
-const LINE_HI = 'rgba(255,255,255,0.14)';
-const SUN = '#FAD646';
-const SANS = 'var(--font-gibson-sans), -apple-system, system-ui, sans-serif';
-const DISPLAY = 'var(--font-gibson-display), "Archivo Black", Impact, sans-serif';
-const MONO = 'var(--font-gibson-mono), ui-monospace, monospace';
+import { GIBSON } from '../../lib/sales-ops/reporting-design';
+const INK = GIBSON.ink;
+const SUBTLE = GIBSON.subtle;
+const MUTED = GIBSON.muted;
+const LINE = GIBSON.line;
+const LINE_HI = GIBSON.lineHi;
+const SUN = GIBSON.sun;
+const SANS = GIBSON.fontSans;
+const DISPLAY = GIBSON.fontDisplay;
+const MONO = GIBSON.fontMono;
 
 const NAV = [
   { key: 'map',        label: 'Map',        href: '/sales-ops/map',                salesOpsOnly: false },

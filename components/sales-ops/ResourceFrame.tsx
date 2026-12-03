@@ -4,19 +4,19 @@ import { useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import resourcesContent from '../../lib/sales-ops/resources-content.json';
 
-const SANS = 'var(--font-gibson-sans), -apple-system, system-ui, sans-serif';
-const DISPLAY = 'var(--font-gibson-display), "Archivo Black", Impact, sans-serif';
-const MONO = 'var(--font-gibson-mono), ui-monospace, monospace';
-
-const INK = '#0D1023';
-const SURFACE = '#171B38';
-const SURFACE_HI = '#242A58';
-const LINE = 'rgba(255,255,255,0.08)';
-const LINE_HI = 'rgba(255,255,255,0.15)';
-const TEXT = '#FFFFFF';
-const SUBTLE = '#CED3E8';
-const MUTED = '#8B91B5';
-const SUN = '#FAD646';
+import { GIBSON } from '../../lib/sales-ops/reporting-design';
+const SANS = GIBSON.fontSans;
+const DISPLAY = GIBSON.fontDisplay;
+const MONO = GIBSON.fontMono;
+const INK = GIBSON.ink;
+const SURFACE = GIBSON.surface;
+const SURFACE_HI = GIBSON.surfaceHi;
+const LINE = GIBSON.line;
+const LINE_HI = GIBSON.lineHi;
+const TEXT = GIBSON.text;
+const SUBTLE = GIBSON.subtle;
+const MUTED = GIBSON.muted;
+const SUN = GIBSON.sun;
 
 interface Card { title: string; body: string; highlight: boolean; }
 interface SectionCards { kind: 'cards'; id?: string; title: string; cards: Card[]; }
@@ -147,7 +147,7 @@ function CalculatorEmbed() {
       <div style={{
         background: SURFACE,
         border: `1px solid ${LINE_HI}`,
-        borderRadius: 12,
+        borderRadius: GIBSON.radiusPanel,
         overflow: 'hidden',
       }}>
         <iframe
@@ -250,7 +250,7 @@ function FinancierBlock({ section, query, focusFinancier }: { section: SectionFi
     <article id={section.id ? `financier-${section.id}` : undefined} style={{
       background: SURFACE,
       border: `1px solid ${isFocused ? SUN : LINE_HI}`,
-      borderRadius: 12,
+      borderRadius: GIBSON.radiusPanel,
       scrollMarginTop: 120,
       transition: 'border-color 240ms ease',
     }}>
@@ -305,7 +305,7 @@ function TableBlock({ section, query }: { section: SectionTable; query: string }
 
   return (
     <SectionShell title={section.title} description={section.description}>
-      <div style={{ overflowX: 'auto', background: SURFACE, border: `1px solid ${LINE_HI}`, borderRadius: 12 }}>
+      <div style={{ overflowX: 'auto', background: SURFACE, border: `1px solid ${LINE_HI}`, borderRadius: GIBSON.radiusPanel }}>
         <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 13 }}>
           <thead>
             <tr>
@@ -380,7 +380,7 @@ function FaqItem({ item, forceOpen }: { item: { id: string; question: string; an
   const [open, setOpen] = useState(false);
   const show = open || forceOpen;
   return (
-    <article style={{ background: SURFACE, border: `1px solid ${LINE_HI}`, borderRadius: 10 }}>
+    <article style={{ background: SURFACE, border: `1px solid ${LINE_HI}`, borderRadius: GIBSON.radiusPanel }}>
       <button
         onClick={() => setOpen(v => !v)}
         aria-expanded={show}
@@ -439,7 +439,7 @@ function CardTile({ card }: { card: Card }) {
       style={{
         background: card.highlight ? SURFACE_HI : SURFACE,
         border: `1px solid ${card.highlight ? SUN : LINE_HI}`,
-        borderRadius: 10,
+        borderRadius: GIBSON.radiusInline,
         padding: '16px 18px',
         display: 'flex',
         flexDirection: 'column',
