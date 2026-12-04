@@ -163,31 +163,75 @@ function BlitzRow({
           )}
         </td>
       </tr>
-      {expanded && summary && (
-        <tr style={{ background: BIGBOARD.surfaceSub }}>
-          <td colSpan={8} style={{ padding: '12px 16px 16px', borderBottom: `1px solid ${BIGBOARD.line}` }}>
-            <div style={{ fontFamily: BIGBOARD.fontMono, fontSize: 10, letterSpacing: '0.14em', textTransform: 'uppercase', color: BIGBOARD.inkSubtle, marginBottom: 8 }}>
-              Bookings during this blitz &middot; {blitz.region}
-              {blitz.state ? ` \u00b7 ${blitz.state}` : ''}
-              {hasDateRange ? ` \u00b7 ${dateRange}` : ' \u00b7 all time (no dates set)'}
-            </div>
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(110px, 1fr))', gap: 10 }}>
-              <BBStatTile label="Total" value={String(summary.total)} />
-              <BBStatTile label="Direct" value={String(summary.direct)} />
-              <BBStatTile label="3rd Party" value={String(summary.thirdParty)} />
-              <BBStatTile label="HVAC" value={String(summary.hvac)} />
-              {summary.batteryOnly > 0 && (
-                <BBStatTile label="Battery Only" value={String(summary.batteryOnly)} />
-              )}
-            </div>
-            {summary.total === 0 && (
-              <div style={{ marginTop: 10, fontFamily: BIGBOARD.fontSans, fontSize: 12, color: BIGBOARD.inkSubtle }}>
-                No bookings matched this blitz's region{blitz.state ? ' + state' : ''}{hasDateRange ? ' + dates' : ''} in the mock data yet.
+      {expanded && summary && (() => {
+        // Apportion the blitz's forecasted bookings across lanes
+        // proportional to actual mix, mirroring the ForecastTable logic.
+        // When no actuals yet, split evenly across visible lanes. When the
+        // blitz has no forecast at all, every forecast/variance cell reads '--'.
+        const s = summary; // non-null alias for TS narrowing inside closures
+        const fcst = blitz.forecastedBookings ?? null;
+        const laneRowsData = [
+          { label: 'Direct',       actual: s.direct,      show: true },
+          { label: '3rd Party',    actual: s.thirdParty,  show: true },
+          { label: 'HVAC',         actual: s.hvac,        show: true },
+          { label: 'Battery Only', actual: s.batteryOnly, show: s.batteryOnly > 0 },
+        ].filter(r => r.show);
+        function laneForecast(actual: number): number | null {
+          if (fcst == null) return null;
+          if (s.total === 0) return fcst / laneRowsData.length;
+          return (actual / s.total) * fcst;
+        }
+        const totalVar = fcst !== null ? s.total - fcst : null;
+        return (
+          <tr style={{ background: BIGBOARD.surfaceSub }}>
+            <td colSpan={8} style={{ padding: '12px 16px 16px', borderBottom: `1px solid ${BIGBOARD.line}` }}>
+              <div style={{ fontFamily: BIGBOARD.fontMono, fontSize: 10, letterSpacing: '0.14em', textTransform: 'uppercase', color: BIGBOARD.inkSubtle, marginBottom: 8 }}>
+                Bookings during this blitz &middot; {blitz.region}
+                {blitz.state ? ` \u00b7 ${blitz.state}` : ''}
+                {hasDateRange ? ` \u00b7 ${dateRange}` : ' \u00b7 all time (no dates set)'}
               </div>
-            )}
-          </td>
-        </tr>
-      )}
+              <table style={{ width: '100%', borderCollapse: 'collapse', fontFamily: BIGBOARD.fontMono, fontSize: 12 }}>
+                <thead>
+                  <tr style={{ color: BIGBOARD.inkSubtle, fontFamily: BIGBOARD.fontSans, fontSize: 10, textTransform: 'uppercase', letterSpacing: '0.1em' }}>
+                    <th style={{ textAlign: 'left',  padding: '4px 10px', borderBottom: `1px solid ${BIGBOARD.lineLight}` }}>Type</th>
+                    <th style={{ textAlign: 'right', padding: '4px 10px', borderBottom: `1px solid ${BIGBOARD.lineLight}` }}>Actual</th>
+                    <th style={{ textAlign: 'right', padding: '4px 10px', borderBottom: `1px solid ${BIGBOARD.lineLight}` }}>Forecast</th>
+                    <th style={{ textAlign: 'right', padding: '4px 10px', borderBottom: `1px solid ${BIGBOARD.lineLight}` }}>Variance</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {laneRowsData.map(lr => {
+                    const lf = laneForecast(lr.actual);
+                    const v = lf !== null ? lr.actual - lf : null;
+                    const vColor = v !== null ? (v >= 0 ? BIGBOARD.good : BIGBOARD.bad) : BIGBOARD.inkMuted;
+                    return (
+                      <tr key={lr.label}>
+                        <td style={{ textAlign: 'left',  padding: '4px 10px', color: BIGBOARD.inkBody, fontFamily: BIGBOARD.fontSans, fontSize: 13 }}>{lr.label}</td>
+                        <td style={{ textAlign: 'right', padding: '4px 10px', color: BIGBOARD.ink }}>{lr.actual}</td>
+                        <td style={{ textAlign: 'right', padding: '4px 10px', color: BIGBOARD.inkBody }}>{lf !== null ? Math.round(lf * 10) / 10 : '--'}</td>
+                        <td style={{ textAlign: 'right', padding: '4px 10px', color: vColor, fontWeight: v !== null ? 600 : 400 }}>{v !== null ? (v >= 0 ? `+${Math.round(v * 10) / 10}` : String(Math.round(v * 10) / 10)) : '--'}</td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+                <tfoot>
+                  <tr style={{ borderTop: `1.5px solid ${BIGBOARD.ink}` }}>
+                    <td style={{ textAlign: 'left',  padding: '6px 10px', color: BIGBOARD.ink, fontFamily: BIGBOARD.fontSans, fontSize: 13, fontWeight: 700 }}>Total</td>
+                    <td style={{ textAlign: 'right', padding: '6px 10px', color: BIGBOARD.ink, fontWeight: 700 }}>{s.total}</td>
+                    <td style={{ textAlign: 'right', padding: '6px 10px', color: BIGBOARD.inkBody, fontWeight: 700 }}>{fcst !== null ? fcst : '--'}</td>
+                    <td style={{ textAlign: 'right', padding: '6px 10px', color: totalVar !== null ? (totalVar >= 0 ? BIGBOARD.good : BIGBOARD.bad) : BIGBOARD.inkMuted, fontWeight: totalVar !== null ? 700 : 400 }}>{totalVar !== null ? (totalVar >= 0 ? `+${totalVar}` : String(totalVar)) : '--'}</td>
+                  </tr>
+                </tfoot>
+              </table>
+              {s.total === 0 && fcst == null && (
+                <div style={{ marginTop: 10, fontFamily: BIGBOARD.fontSans, fontSize: 12, color: BIGBOARD.inkSubtle }}>
+                  No actuals yet and no forecast set for this blitz.
+                </div>
+              )}
+            </td>
+          </tr>
+        );
+      })()}
     </>
   );
 }
