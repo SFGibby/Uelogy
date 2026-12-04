@@ -7,7 +7,7 @@
 // Forecast is null by default -- renders as "--". Enter a number to set it.
 // Variance columns show "--" when forecast is null.
 
-import { useRef, useState, useEffect, useCallback } from 'react';
+import React, { useRef, useState, useEffect, useCallback } from 'react';
 import type { ForecastTableData, RegionForecastRow } from '../../../lib/sales-ops/booking-aggregates';
 import { useRole } from '../../../lib/sales-ops/auth';
 import { BIGBOARD } from '../../../lib/sales-ops/reporting-design';
@@ -218,6 +218,7 @@ export default function ForecastTable({ data, onForecastUpdate, readOnly = false
   const canEdit = role === 'salesops' && !readOnly;
 
   const [editMode, setEditMode] = useState(false);
+  const [expandedRegion, setExpandedRegion] = useState<string | null>(null);
 
   // Local optimistic state: overlay of manual forecast values by region
   const [localForecasts, setLocalForecasts] = useState<Map<string, number | null>>(new Map());
@@ -306,6 +307,7 @@ export default function ForecastTable({ data, onForecastUpdate, readOnly = false
       <table style={{ width: '100%', borderCollapse: 'collapse' }}>
         <thead>
           <tr>
+            <th style={{ ...TH, width: 28 }} aria-hidden />
             <th style={{ ...TH, textAlign: 'left' }}>Region</th>
             <th style={TH}>Bookings</th>
             <th style={{ ...TH, color: BIGBOARD.inkBody, opacity: 0.8 }}>Forecast</th>
@@ -316,26 +318,87 @@ export default function ForecastTable({ data, onForecastUpdate, readOnly = false
           {rows.map((row) => {
             const isPositive = (row.varianceCount ?? 0) >= 0;
             const varColor = isPositive ? BIGBOARD.good : BIGBOARD.bad;
+            const expanded = expandedRegion === row.region;
+            const lanes = row.laneCounts ?? { direct: 0, thirdParty: 0, hvac: 0, batteryOnly: 0 };
+            // Allocate the forecast across lanes proportionally to the actual
+            // mix, so each lane row has a Forecast number to compare against.
+            // When actualBookings is 0, split evenly; when forecast is null,
+            // the lane forecast + variance also read '--'.
+            function laneForecast(laneActual: number): number | null {
+              if (row.forecastBookings === null) return null;
+              if (row.actualBookings === 0) return row.forecastBookings / 4;
+              return (laneActual / row.actualBookings) * row.forecastBookings;
+            }
+            const laneRowsData = [
+              { label: 'Direct',       actual: lanes.direct,      show: true },
+              { label: '3rd Party',    actual: lanes.thirdParty,  show: true },
+              { label: 'HVAC',         actual: lanes.hvac,        show: true },
+              { label: 'Battery Only', actual: lanes.batteryOnly, show: lanes.batteryOnly > 0 },
+            ].filter(r => r.show);
             return (
-              <tr key={row.region}>
-                <td style={{ ...TD, textAlign: 'left', fontFamily: BIGBOARD.fontSans, color: BIGBOARD.ink, fontWeight: 500 }}>
-                  {row.region}
-                </td>
-                <td style={{ ...TD, fontWeight: 600 }}>
-                  {row.actualBookings}
-                </td>
-                <td style={{ ...TD, color: BIGBOARD.inkBody }}>
-                  <ForecastCell row={row} canEdit={canEdit} onSaved={handleForecastSaved} />
-                </td>
-                <td style={{ ...TD, color: row.varianceCount !== null ? varColor : BIGBOARD.inkMuted, fontWeight: row.varianceCount !== null ? 700 : 400 }}>
-                  {row.varianceCount !== null ? fmtVariance(row.varianceCount) : '--'}
-                </td>
-              </tr>
+              <React.Fragment key={row.region}>
+                <tr
+                  onClick={() => setExpandedRegion(expanded ? null : row.region)}
+                  style={{ cursor: 'pointer', background: expanded ? BIGBOARD.surfaceSub : 'transparent' }}
+                >
+                  <td style={{ ...TD, width: 28, textAlign: 'center' }}>
+                    <svg
+                      width={12}
+                      height={12}
+                      viewBox="0 0 16 16"
+                      aria-hidden
+                      style={{
+                        transform: expanded ? 'rotate(90deg)' : 'rotate(0deg)',
+                        transition: 'transform 160ms ease',
+                        color: BIGBOARD.inkBody,
+                        verticalAlign: 'middle',
+                      }}
+                    >
+                      <path d="M6 4l4 4-4 4" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+                    </svg>
+                  </td>
+                  <td style={{ ...TD, textAlign: 'left', fontFamily: BIGBOARD.fontSans, color: BIGBOARD.ink, fontWeight: 500 }}>
+                    {row.region}
+                  </td>
+                  <td style={{ ...TD, fontWeight: 600 }}>
+                    {row.actualBookings}
+                  </td>
+                  <td style={{ ...TD, color: BIGBOARD.inkBody }} onClick={e => e.stopPropagation()}>
+                    <ForecastCell row={row} canEdit={canEdit} onSaved={handleForecastSaved} />
+                  </td>
+                  <td style={{ ...TD, color: row.varianceCount !== null ? varColor : BIGBOARD.inkMuted, fontWeight: row.varianceCount !== null ? 700 : 400 }}>
+                    {row.varianceCount !== null ? fmtVariance(row.varianceCount) : '--'}
+                  </td>
+                </tr>
+                {expanded && laneRowsData.map((lr) => {
+                  const fcst = laneForecast(lr.actual);
+                  const varCount = fcst !== null ? lr.actual - fcst : null;
+                  const varColorLane = varCount !== null ? (varCount >= 0 ? BIGBOARD.good : BIGBOARD.bad) : BIGBOARD.inkMuted;
+                  return (
+                    <tr key={`${row.region}-${lr.label}`} style={{ background: BIGBOARD.surfaceSub }}>
+                      <td style={{ ...TD, width: 28 }} />
+                      <td style={{ ...TD, textAlign: 'left', paddingLeft: 32, fontFamily: BIGBOARD.fontSans, fontSize: 13, color: BIGBOARD.inkBody }}>
+                        {lr.label}
+                      </td>
+                      <td style={{ ...TD, fontFamily: BIGBOARD.fontMono, fontSize: 13, color: BIGBOARD.ink }}>
+                        {lr.actual}
+                      </td>
+                      <td style={{ ...TD, fontFamily: BIGBOARD.fontMono, fontSize: 13, color: BIGBOARD.inkBody }}>
+                        {fcst !== null ? Math.round(fcst * 10) / 10 : '--'}
+                      </td>
+                      <td style={{ ...TD, fontFamily: BIGBOARD.fontMono, fontSize: 13, color: varColorLane, fontWeight: varCount !== null ? 600 : 400 }}>
+                        {varCount !== null ? fmtVariance(Math.round(varCount * 10) / 10) : '--'}
+                      </td>
+                    </tr>
+                  );
+                })}
+              </React.Fragment>
             );
           })}
         </tbody>
         <tfoot>
           <tr style={{ background: BIGBOARD.surfaceSub }}>
+            <td style={{ ...TD, width: 28, borderTop: `1.5px solid ${BIGBOARD.ink}`, borderBottom: 'none' }} />
             <td style={{ ...TD, textAlign: 'left', fontFamily: BIGBOARD.fontSans, fontWeight: 700, borderTop: `1.5px solid ${BIGBOARD.ink}`, borderBottom: 'none', color: BIGBOARD.ink }}>
               Total
             </td>

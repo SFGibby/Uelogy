@@ -807,6 +807,16 @@ export interface RegionForecastRow {
   forecastBookings: number | null;  // null = no manual forecast entered yet
   varianceCount: number | null;     // null when forecast is null
   variancePct: number | null;       // null when forecast is null
+  // Per-lane split of actualBookings inside this window. Used by the
+  // expand-row UI in ForecastTable so Samuel can see which type drove the
+  // region's result. Mirrors the Big Board lane math (battery_only first,
+  // then dealer_channel).
+  laneCounts: {
+    direct:      number;
+    thirdParty:  number;
+    hvac:        number;
+    batteryOnly: number;
+  };
 }
 
 export interface ForecastTableData {
@@ -889,10 +899,19 @@ export function buildForecastTable(
   // Compute actual booking counts from MOCK_BOOKINGS within the window date range.
   // Exclude Unassigned region (lives on financier table only).
   const actualByRegion = new Map<string, number>();
+  type LaneSplit = { direct: number; thirdParty: number; hvac: number; batteryOnly: number };
+  const laneByRegion = new Map<string, LaneSplit>();
+  const emptySplit = (): LaneSplit => ({ direct: 0, thirdParty: 0, hvac: 0, batteryOnly: 0 });
   for (const b of MOCK_BOOKINGS) {
     if (b.region === 'Unassigned') continue;
     if (b.date >= range.start && b.date <= range.end) {
       actualByRegion.set(b.region, (actualByRegion.get(b.region) ?? 0) + 1);
+      const split = laneByRegion.get(b.region) ?? emptySplit();
+      if (b.is_battery_only) split.batteryOnly++;
+      else if (b.lane === 'Direct')     split.direct++;
+      else if (b.lane === '3rd Party')  split.thirdParty++;
+      else if (b.lane === 'HVAC')       split.hvac++;
+      laneByRegion.set(b.region, split);
     }
   }
 
@@ -935,7 +954,8 @@ export function buildForecastTable(
       const variancePct = (forecastBookings !== null && forecastBookings > 0)
         ? Math.round((actualBookings - forecastBookings) / forecastBookings * 1000) / 10
         : null;
-      return { region, windowKey: wKey, actualBookings, forecastBookings, varianceCount, variancePct };
+      const laneCounts = laneByRegion.get(region) ?? emptySplit();
+      return { region, windowKey: wKey, actualBookings, forecastBookings, varianceCount, variancePct, laneCounts };
     }).sort((a, b) => b.actualBookings - a.actualBookings);
 
   const totalActual = rows.reduce((s, r) => s + r.actualBookings, 0);
