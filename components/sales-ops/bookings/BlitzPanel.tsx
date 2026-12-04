@@ -5,13 +5,14 @@
 // Active chip: good variant. Upcoming chip: mute variant.
 // All fields except region are optional; missing values render as a hair space.
 
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import BlitzEntryDrawer from './BlitzEntryDrawer';
 import type { BlitzEntry, BlitzFocus } from '../../../lib/sales-ops/types';
 import { useRole } from '../../../lib/sales-ops/auth';
 import { BIGBOARD } from '../../../lib/sales-ops/reporting-design';
 import { BBCard, BBChip, BBButton, BBStatTile } from '../reporting/primitives';
 import type { BigBoardChipVariant } from '../../../lib/sales-ops/reporting-design';
+import { MOCK_BOOKINGS } from '../../../lib/sales-ops/fake-bookings-data';
 
 // Local-date (not UTC) YYYY-MM-DD. UTC flips ahead of local evening.
 const _now = new Date();
@@ -41,14 +42,47 @@ function formatDate(iso: string): string {
 // Placeholder for missing optional blitz fields.
 const MISSING = 'TBD';
 
+interface BlitzBookingsSummary {
+  total: number;
+  direct: number;
+  thirdParty: number;
+  hvac: number;
+  batteryOnly: number;
+}
+
+// Count bookings in a blitz's window + geography.
+// Match rules: region = blitz.region. If blitz has a state, also require
+// state match. If blitz has both start + end, scope by date range. Missing
+// blitz dates fall back to the all-time count so the panel is still useful
+// on TBD-dated blitzes.
+function summarizeBlitzBookings(blitz: BlitzEntry): BlitzBookingsSummary {
+  const out: BlitzBookingsSummary = { total: 0, direct: 0, thirdParty: 0, hvac: 0, batteryOnly: 0 };
+  for (const b of MOCK_BOOKINGS) {
+    if (b.region !== blitz.region) continue;
+    if (blitz.state && b.state !== blitz.state) continue;
+    if (blitz.startDate && b.date < blitz.startDate) continue;
+    if (blitz.endDate   && b.date > blitz.endDate)   continue;
+    out.total++;
+    if (b.is_battery_only) out.batteryOnly++;
+    else if (b.lane === 'Direct')     out.direct++;
+    else if (b.lane === '3rd Party')  out.thirdParty++;
+    else if (b.lane === 'HVAC')       out.hvac++;
+  }
+  return out;
+}
+
 function BlitzRow({
   blitz,
   onEdit,
   canEdit,
+  expanded,
+  onToggleExpand,
 }: {
   blitz: BlitzEntry;
   onEdit: (b: BlitzEntry) => void;
   canEdit: boolean;
+  expanded: boolean;
+  onToggleExpand: () => void;
 }) {
   const status = blitzStatus(blitz);
   const hasDateRange = blitz.startDate && blitz.endDate;
@@ -60,45 +94,101 @@ function BlitzRow({
     ? blitz.focus
     : null;
 
+  // Compute booking summary only when the row expands -- cheap filter but
+  // no need to run it for every collapsed row.
+  const summary = useMemo(
+    () => (expanded ? summarizeBlitzBookings(blitz) : null),
+    [expanded, blitz],
+  );
+
+  const rowBorder = expanded ? 'none' : `1px solid ${BIGBOARD.line}`;
+  const cellBase: React.CSSProperties = { padding: '8px 12px', borderBottom: rowBorder };
+
   return (
-    <tr>
-      <td style={{ padding: '8px 12px', borderBottom: `1px solid ${BIGBOARD.line}`, color: BIGBOARD.ink, fontFamily: BIGBOARD.fontSans, fontSize: 14 }}>
-        {blitz.region}
-      </td>
-      <td style={{ padding: '8px 12px', borderBottom: `1px solid ${BIGBOARD.line}`, color: BIGBOARD.ink, fontFamily: BIGBOARD.fontMono, fontSize: 13 }}>
-        {blitz.state ?? MISSING}
-      </td>
-      <td style={{ padding: '8px 12px', borderBottom: `1px solid ${BIGBOARD.line}`, color: BIGBOARD.inkBody, fontFamily: BIGBOARD.fontMono, fontSize: 12, whiteSpace: 'nowrap' }}>
-        {dateRange}
-      </td>
-      <td style={{ padding: '8px 12px', borderBottom: `1px solid ${BIGBOARD.line}` }}>
-        {focusChips
-          ? (
-            <div style={{ display: 'flex', gap: 4, flexWrap: 'wrap' }}>
-              {focusChips.map(f => (
-                <BBChip key={f} variant={FOCUS_CHIP[f] ?? 'mute'}>{f}</BBChip>
-              ))}
+    <>
+      <tr
+        onClick={onToggleExpand}
+        style={{ cursor: 'pointer', background: expanded ? BIGBOARD.surfaceSub : 'transparent' }}
+      >
+        <td style={{ ...cellBase, width: 28, textAlign: 'center' }}>
+          <svg
+            width={12}
+            height={12}
+            viewBox="0 0 16 16"
+            aria-hidden
+            style={{
+              transform: expanded ? 'rotate(90deg)' : 'rotate(0deg)',
+              transition: 'transform 160ms ease',
+              color: BIGBOARD.inkBody,
+              verticalAlign: 'middle',
+            }}
+          >
+            <path d="M6 4l4 4-4 4" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+          </svg>
+        </td>
+        <td style={{ ...cellBase, color: BIGBOARD.ink, fontFamily: BIGBOARD.fontSans, fontSize: 14 }}>
+          {blitz.region}
+        </td>
+        <td style={{ ...cellBase, color: BIGBOARD.ink, fontFamily: BIGBOARD.fontMono, fontSize: 13 }}>
+          {blitz.state ?? MISSING}
+        </td>
+        <td style={{ ...cellBase, color: BIGBOARD.inkBody, fontFamily: BIGBOARD.fontMono, fontSize: 12, whiteSpace: 'nowrap' }}>
+          {dateRange}
+        </td>
+        <td style={cellBase}>
+          {focusChips
+            ? (
+              <div style={{ display: 'flex', gap: 4, flexWrap: 'wrap' }}>
+                {focusChips.map(f => (
+                  <BBChip key={f} variant={FOCUS_CHIP[f] ?? 'mute'}>{f}</BBChip>
+                ))}
+              </div>
+            )
+            : <span style={{ color: BIGBOARD.inkMuted, fontSize: 13 }}>{MISSING}</span>
+          }
+        </td>
+        <td style={cellBase}>
+          <BBChip variant={status === 'active' ? 'good' : status === 'past' ? 'mute' : 'acc'}>
+            {status.toUpperCase()}
+          </BBChip>
+        </td>
+        <td style={{ ...cellBase, textAlign: 'right', fontFamily: BIGBOARD.fontMono, fontSize: 13, color: BIGBOARD.ink }}>
+          {blitz.forecastedBookings != null ? String(blitz.forecastedBookings) : MISSING}
+        </td>
+        <td style={{ ...cellBase, textAlign: 'right' }} onClick={e => e.stopPropagation()}>
+          {canEdit && (
+            <BBButton variant="ghost" small onClick={() => onEdit(blitz)}>
+              Edit
+            </BBButton>
+          )}
+        </td>
+      </tr>
+      {expanded && summary && (
+        <tr style={{ background: BIGBOARD.surfaceSub }}>
+          <td colSpan={8} style={{ padding: '12px 16px 16px', borderBottom: `1px solid ${BIGBOARD.line}` }}>
+            <div style={{ fontFamily: BIGBOARD.fontMono, fontSize: 10, letterSpacing: '0.14em', textTransform: 'uppercase', color: BIGBOARD.inkSubtle, marginBottom: 8 }}>
+              Bookings during this blitz &middot; {blitz.region}
+              {blitz.state ? ` \u00b7 ${blitz.state}` : ''}
+              {hasDateRange ? ` \u00b7 ${dateRange}` : ' \u00b7 all time (no dates set)'}
             </div>
-          )
-          : <span style={{ color: BIGBOARD.inkMuted, fontSize: 13 }}>{MISSING}</span>
-        }
-      </td>
-      <td style={{ padding: '8px 12px', borderBottom: `1px solid ${BIGBOARD.line}` }}>
-        <BBChip variant={status === 'active' ? 'good' : status === 'past' ? 'mute' : 'acc'}>
-          {status.toUpperCase()}
-        </BBChip>
-      </td>
-      <td style={{ padding: '8px 12px', borderBottom: `1px solid ${BIGBOARD.line}`, textAlign: 'right', fontFamily: BIGBOARD.fontMono, fontSize: 13, color: BIGBOARD.ink }}>
-        {blitz.forecastedBookings != null ? String(blitz.forecastedBookings) : MISSING}
-      </td>
-      <td style={{ padding: '8px 12px', borderBottom: `1px solid ${BIGBOARD.line}`, textAlign: 'right' }}>
-        {canEdit && (
-          <BBButton variant="ghost" small onClick={() => onEdit(blitz)}>
-            Edit
-          </BBButton>
-        )}
-      </td>
-    </tr>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(110px, 1fr))', gap: 10 }}>
+              <BBStatTile label="Total" value={String(summary.total)} />
+              <BBStatTile label="Direct" value={String(summary.direct)} />
+              <BBStatTile label="3rd Party" value={String(summary.thirdParty)} />
+              <BBStatTile label="HVAC" value={String(summary.hvac)} />
+              {summary.batteryOnly > 0 && (
+                <BBStatTile label="Battery Only" value={String(summary.batteryOnly)} />
+              )}
+            </div>
+            {summary.total === 0 && (
+              <div style={{ marginTop: 10, fontFamily: BIGBOARD.fontSans, fontSize: 12, color: BIGBOARD.inkSubtle }}>
+                No bookings matched this blitz's region{blitz.state ? ' + state' : ''}{hasDateRange ? ' + dates' : ''} in the mock data yet.
+              </div>
+            )}
+          </td>
+        </tr>
+      )}
+    </>
   );
 }
 
@@ -108,6 +198,7 @@ export default function BlitzPanel() {
 
   const [blitzes, setBlitzes] = useState<BlitzEntry[]>([]);
   const [loading, setLoading] = useState(true);
+  const [expandedId, setExpandedId] = useState<string | null>(null);
   const [drawerMode, setDrawerMode] = useState<'create' | 'edit' | null>(null);
   const [editingBlitz, setEditingBlitz] = useState<BlitzEntry | undefined>(undefined);
   const [showPast, setShowPast] = useState(false);
@@ -216,11 +307,11 @@ export default function BlitzPanel() {
           <table style={{ width: '100%', borderCollapse: 'collapse' }}>
             <thead>
               <tr style={{ background: BIGBOARD.surfaceSub }}>
-                {['Region', 'State', 'Date Range', 'Focus', 'Status', 'Forecast', ''].map((h, i) => (
+                {['', 'Region', 'State', 'Date Range', 'Focus', 'Status', 'Forecast', ''].map((h, i) => (
                   <th
                     key={i}
                     style={{
-                      textAlign: i >= 5 ? 'right' : 'left',
+                      textAlign: i >= 6 ? 'right' : 'left',
                       padding: '7px 12px',
                       borderBottom: `1px solid ${BIGBOARD.line}`,
                       fontFamily: BIGBOARD.fontSans,
@@ -229,6 +320,7 @@ export default function BlitzPanel() {
                       color: BIGBOARD.inkBody,
                       textTransform: 'uppercase',
                       letterSpacing: '0.04em',
+                      width: i === 0 ? 28 : undefined,
                     }}
                   >
                     {h}
@@ -238,7 +330,14 @@ export default function BlitzPanel() {
             </thead>
             <tbody>
               {sorted.map(b => (
-                <BlitzRow key={b.id} blitz={b} onEdit={openEdit} canEdit={canEdit} />
+                <BlitzRow
+                  key={b.id}
+                  blitz={b}
+                  onEdit={openEdit}
+                  canEdit={canEdit}
+                  expanded={expandedId === b.id}
+                  onToggleExpand={() => setExpandedId(expandedId === b.id ? null : b.id)}
+                />
               ))}
             </tbody>
           </table>
