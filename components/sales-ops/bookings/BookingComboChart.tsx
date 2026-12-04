@@ -152,19 +152,13 @@ export default function BookingComboChart({ data, viewLabel, regionGoals, availa
 
   // Goal per bucket when region filter is active: sum per-region daily goals.
   // When all regions: use the existing bucket.goal (computed server-side from forecast total).
-  const effectiveGoal = (b: ComboChartBucket): number => {
-    if (selectedRegions === null) return b.goal;
-    // For week view (day buckets): regionGoals holds daily goal; skip weekends (goal=0 days)
-    if (b.goal === 0 && isDayView) return 0; // preserve weekend zero
-    let sum = 0;
-    for (const r of selectedRegions) {
-      sum += regionGoals[r] ?? 0;
-    }
-    // Week view: b.goal already represents a weekly bucket; we scale the region
-    // goals proportionally. regionGoals already holds the right grain (daily or weekly)
-    // from fetchRegionGoals, so just sum.
-    return sum;
-  };
+  // Per Samuel 2026-12-04: the Goal line should stay on the full company
+  // target even when a region filter is active. The filter only scopes
+  // which bookings fill the bars; comparing region output against the
+  // overall goal keeps the chart's meaning stable. (regionGoals still
+  // exists for future per-region overlay work if we ever want it back.)
+  const effectiveGoal = (b: ComboChartBucket): number => b.goal;
+  void regionGoals; // prevent unused-prop linting when the overlay is off
 
   // Determine whether there are any actuals or goals to render
   const hasAnyActual = data.some(b => effectiveActual(b) > 0);
@@ -214,52 +208,39 @@ export default function BookingComboChart({ data, viewLabel, regionGoals, availa
     setHover(null);
   }, []);
 
-  // Build stacked bar segments with hover support.
-  // When region filter is active: one segment per selected region, colored by palette.
-  // When all regions: original lane-split stacking.
+  // Per-lane counts for the current bucket, respecting the region filter.
+  // When no region filter: just the full lane totals on the bucket.
+  // When filtered: sum the per-region lane split across the selected regions.
+  function laneCountsFor(d: ComboChartBucket): Record<LaneKey, number> {
+    if (selectedRegions === null) {
+      return { direct: d.direct, thirdParty: d.thirdParty, hvac: d.hvac, batteryOnly: d.batteryOnly };
+    }
+    const out: Record<LaneKey, number> = { direct: 0, thirdParty: 0, hvac: 0, batteryOnly: 0 };
+    for (const r of selectedRegions) {
+      const slot = d.byRegionLane?.[r];
+      if (!slot) continue;
+      out.direct      += slot.direct;
+      out.thirdParty  += slot.thirdParty;
+      out.hvac        += slot.hvac;
+      out.batteryOnly += slot.batteryOnly;
+    }
+    return out;
+  }
+
+  // Build stacked bar segments with hover support. Bars always stack by lane
+  // (Direct / 3rd Party / HVAC / Battery Only); the region filter just scopes
+  // which bookings contribute. Legend + goal/company lines stay identical
+  // whether or not a region is selected.
   function stackedSegments(d: ComboChartBucket, i: number) {
     const segs: React.ReactNode[] = [];
     let baseY = PAD.top + chartH;
-
-    if (selectedRegions !== null) {
-      // Region-filter mode: one segment per selected region
-      const regionList = [...selectedRegions].sort();
-      for (let ri = 0; ri < regionList.length; ri++) {
-        const region = regionList[ri];
-        const count = d.byRegion[region] ?? 0;
-        if (!count) continue;
-        const segH = (count / yMax) * chartH;
-        const color = REGION_PALETTE[ri % REGION_PALETTE.length];
-        const segKey = `region:${region}` as SegKey;
-        const isHovered = hover?.bucketIdx === i && hover?.segKey === segKey;
-        const anyHovered = hover !== null;
-        const opacity = anyHovered ? (isHovered ? 1 : 0.65) : 0.82;
-        segs.push(
-          <rect
-            key={region}
-            x={X(i) - barW / 2}
-            y={baseY - segH}
-            width={barW}
-            height={segH}
-            fill={color}
-            opacity={opacity}
-            stroke={isHovered ? '#ffffff' : 'none'}
-            strokeWidth={isHovered ? 1 : 0}
-            style={{ cursor: 'default' }}
-            onMouseEnter={e => handleSegEnter(e, i, segKey, region, count, d.label)}
-            onMouseLeave={handleSegLeave}
-          />
-        );
-        baseY -= segH;
-      }
-      return segs;
-    }
+    const laneCounts = laneCountsFor(d);
 
     // All-regions mode: original lane-split stacking.
     // HVAC lane is skipped unless includeHvac is on.
     for (const key of LANE_ORDER) {
       if (key === 'hvac' && !includeHvac) continue;
-      const count = d[key];
+      const count = laneCounts[key];
       if (!count) continue;
       const segH = (count / yMax) * chartH;
       const isHovered = hover?.bucketIdx === i && hover?.segKey === key;
@@ -686,33 +667,21 @@ export default function BookingComboChart({ data, viewLabel, regionGoals, availa
               <text x={18} y={9} fill={BIGBOARD.inkBody} fontSize={12} fontFamily={BIGBOARD.fontSans}>Company</text>
             </g>
           )}
-          {selectedRegions !== null ? (
-            // Region-filter legend: selected regions with palette colors
-            [...selectedRegions].sort().map((region, ri) => {
-              const color = REGION_PALETTE[ri % REGION_PALETTE.length];
-              return (
-                <g key={region} transform={`translate(${W - PAD.right + 12}, ${PAD.top + 48 + ri * 20})`}>
-                  <rect width={10} height={10} fill={color} opacity={hasAnyActual ? 0.82 : 0.25} rx={2} />
-                  <text x={14} y={9} fill={BIGBOARD.inkBody} fontSize={11} fontFamily={BIGBOARD.fontSans} opacity={hasAnyActual ? 1 : 0.3}>
-                    {region.length > 10 ? region.slice(0, 10) + '\u2026' : region}
-                  </text>
-                </g>
-              );
-            })
-          ) : (
-            legendLanes.map((key, li) => {
-              const color = key === 'solrite' ? SOLRITE_COLOR : LANE_COLORS[key];
-              const label = key === 'solrite' ? 'Solrite' : LANE_LABELS[key];
-              return (
-                <g key={key} transform={`translate(${W - PAD.right + 12}, ${PAD.top + (hasAnyCompany ? 48 : 28) + li * 20})`}>
-                  <rect width={10} height={10} fill={color} opacity={hasAnyActual ? 0.78 : 0.25} rx={2} />
-                  <text x={14} y={9} fill={BIGBOARD.inkBody} fontSize={12} fontFamily={BIGBOARD.fontSans} opacity={hasAnyActual ? 1 : 0.3}>
-                    {label}
-                  </text>
-                </g>
-              );
-            })
-          )}
+          {/* Lane legend -- same whether or not a region filter is active.
+              The region filter only scopes which bookings count toward each
+              lane; the colors / categories stay consistent. */}
+          {legendLanes.map((key, li) => {
+            const color = key === 'solrite' ? SOLRITE_COLOR : LANE_COLORS[key];
+            const label = key === 'solrite' ? 'Solrite' : LANE_LABELS[key];
+            return (
+              <g key={key} transform={`translate(${W - PAD.right + 12}, ${PAD.top + (hasAnyCompany ? 48 : 28) + li * 20})`}>
+                <rect width={10} height={10} fill={color} opacity={hasAnyActual ? 0.78 : 0.25} rx={2} />
+                <text x={14} y={9} fill={BIGBOARD.inkBody} fontSize={12} fontFamily={BIGBOARD.fontSans} opacity={hasAnyActual ? 1 : 0.3}>
+                  {label}
+                </text>
+              </g>
+            );
+          })}
         </svg>
 
         {/* Floating per-segment / goal-dot tooltip */}

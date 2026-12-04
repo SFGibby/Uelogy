@@ -388,6 +388,10 @@ export interface ComboChartBucket {
   batteryOnly: number;
   solrite: number;         // Solrite-only count (financier === 'Solrite', Unassigned region)
   byRegion: Record<string, number>; // actual count per named region (Unassigned excluded)
+  // Per-region lane split. Used by the chart when a region filter is active
+  // so the bars still show Direct / 3rd Party / HVAC / Battery breakdown for
+  // the selected region subset instead of a flat per-region total.
+  byRegionLane: Record<string, { direct: number; thirdParty: number; hvac: number; batteryOnly: number }>;
 }
 
 // Get Monday-based week number within a month (1-indexed)
@@ -407,7 +411,7 @@ function weekBuckets(weekStart: Date): ComboChartBucket[] {
     const d = new Date(weekStart);
     d.setDate(d.getDate() + i);
     const ds = isoDateStr(d);
-    return { label, startDate: ds, endDate: ds, actual: 0, goal: 0, companyForecast: 0, direct: 0, thirdParty: 0, hvac: 0, batteryOnly: 0, solrite: 0, byRegion: {} };
+    return { label, startDate: ds, endDate: ds, actual: 0, goal: 0, companyForecast: 0, direct: 0, thirdParty: 0, hvac: 0, batteryOnly: 0, solrite: 0, byRegion: {}, byRegionLane: {} };
   });
 }
 
@@ -443,6 +447,7 @@ function monthBuckets(year: number, month: number): ComboChartBucket[] {
       batteryOnly: 0,
       solrite: 0,
       byRegion: {},
+      byRegionLane: {},
     });
     cur = new Date(cur);
     cur.setDate(cur.getDate() + 7);
@@ -480,6 +485,7 @@ function customBuckets(start: string, end: string): ComboChartBucket[] {
         actual: 0, goal: 0, companyForecast: 0,
         direct: 0, thirdParty: 0, hvac: 0, batteryOnly: 0, solrite: 0,
         byRegion: {},
+      byRegionLane: {},
       });
       cur.setDate(cur.getDate() + 1);
     }
@@ -500,6 +506,7 @@ function customBuckets(start: string, end: string): ComboChartBucket[] {
         actual: 0, goal: 0, companyForecast: 0,
         direct: 0, thirdParty: 0, hvac: 0, batteryOnly: 0, solrite: 0,
         byRegion: {},
+      byRegionLane: {},
       });
       const next = new Date(cur); next.setDate(next.getDate() + 7);
       cur = next;
@@ -520,6 +527,7 @@ function customBuckets(start: string, end: string): ComboChartBucket[] {
       actual: 0, goal: 0, companyForecast: 0,
       direct: 0, thirdParty: 0, hvac: 0, batteryOnly: 0, solrite: 0,
       byRegion: {},
+      byRegionLane: {},
     });
     cur = new Date(cur.getFullYear(), cur.getMonth() + 1, 1);
   }
@@ -545,6 +553,7 @@ function yearBuckets(year: number): ComboChartBucket[] {
       batteryOnly: 0,
       solrite: 0,
       byRegion: {},
+      byRegionLane: {},
     };
   });
 }
@@ -577,6 +586,7 @@ function quarterBuckets(year: number, q: number): ComboChartBucket[] {
       batteryOnly: 0,
       solrite: 0,
       byRegion: {},
+      byRegionLane: {},
     });
     cur = new Date(cur);
     cur.setDate(cur.getDate() + 7);
@@ -725,6 +735,13 @@ export function buildComboChart(
     else bucket.hvac++;
     // Per-region tally (Unassigned already excluded above)
     bucket.byRegion[b.region] = (bucket.byRegion[b.region] ?? 0) + 1;
+    // Per-region lane split
+    const slot = bucket.byRegionLane[b.region] ?? { direct: 0, thirdParty: 0, hvac: 0, batteryOnly: 0 };
+    if (b.is_battery_only) slot.batteryOnly++;
+    else if (b.lane === 'Direct') slot.direct++;
+    else if (b.lane === '3rd Party') slot.thirdParty++;
+    else slot.hvac++;
+    bucket.byRegionLane[b.region] = slot;
   }
 
   // Assign weekly-based goal values to each bucket
