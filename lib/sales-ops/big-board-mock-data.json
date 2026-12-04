@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-03 17:50 MT (data through 2026-12-03 ~17:45 MT as visible in Salesforce, Merdeka and Greenlight; dates in Mountain time)",
+ "generated": "2026-12-04 07:50 MT (data through 2026-12-04 ~07:40 MT as visible in Salesforce, Merdeka and Greenlight; Solrite rep and partner fields from Solrite deals-portfolio export 2026-12-04; dates in Mountain time)",
  "region_rules": [
   {
    "source": "Movement, Blue Raven, NEEI, Apex",
@@ -52,9 +52,106 @@
   {
    "source": "Convoy reps outside a Convoy office (Ian Aguilar, Aaron Partridge, Osmar Ramos)",
    "big_board_region": "Dealer"
+  },
+  {
+   "source": "Solrite rep_match: exact = rep and value match Salesforce and the Solrite export; probable = Texas Greenlight row matched to the export on signed date and battery; ambiguous = two export deals fit; none = no export match",
+   "big_board_region": "(note)"
   }
  ],
  "bookings_fact": [
+  {
+   "booking_id": "006iL00000NFhCHQA1",
+   "deal_id": "6981ad67-ce1b-4831-a13c-70ec01735f27",
+   "booked_at": "2026-12-03T00:00:00-07:00",
+   "booked_date": "2026-12-03",
+   "booked_iso_week": "2026-W49",
+   "booked_iso_year": 2026,
+   "fiscal_quarter": "2026-Q4",
+   "region": "Solar's Dead",
+   "source_region": "Solar's Dead",
+   "team": "AEROTYNE",
+   "rep_id": null,
+   "rep_name": "Mohammed Abdellatif",
+   "dealer_channel": "Direct",
+   "product_mix": "Solar + Storage",
+   "is_battery_only": false,
+   "financier": "LightReach Finance",
+   "epc": null,
+   "state": "CO",
+   "template_id": null,
+   "signed_at": "2026-12-03",
+   "installed_at": null,
+   "cancelled_at": null,
+   "status_current": "booked",
+   "current_contract_value_usd": 35477.6,
+   "date_basis": "booked_date",
+   "sales_partner": null,
+   "partner_deal_id": null,
+   "rep_match": null,
+   "rep_candidates": null
+  },
+  {
+   "booking_id": "006iL00000NEqmHQAT",
+   "deal_id": "0f695172-0833-4f32-9f5e-363c474e1ec5",
+   "booked_at": "2026-12-03T00:00:00-07:00",
+   "booked_date": "2026-12-03",
+   "booked_iso_week": "2026-W49",
+   "booked_iso_year": 2026,
+   "fiscal_quarter": "2026-Q4",
+   "region": "Solar's Dead",
+   "source_region": "Solar's Dead",
+   "team": "AEROTYNE",
+   "rep_id": null,
+   "rep_name": "Omar Ahmed",
+   "dealer_channel": "Direct",
+   "product_mix": "Solar + Storage",
+   "is_battery_only": false,
+   "financier": "LightReach Finance",
+   "epc": null,
+   "state": "CO",
+   "template_id": null,
+   "signed_at": "2026-12-03",
+   "installed_at": null,
+   "cancelled_at": null,
+   "status_current": "booked",
+   "current_contract_value_usd": 36041.6,
+   "date_basis": "booked_date",
+   "sales_partner": null,
+   "partner_deal_id": null,
+   "rep_match": null,
+   "rep_candidates": null
+  },
+  {
+   "booking_id": "006iL00000NEjjBQAT",
+   "deal_id": "a2f3e89f-c7eb-4fae-a30e-23b3c67cde7c",
+   "booked_at": "2026-12-03T00:00:00-07:00",
+   "booked_date": "2026-12-03",
+   "booked_iso_week": "2026-W49",
+   "booked_iso_year": 2026,
+   "fiscal_quarter": "2026-Q4",
+   "region": "Guzman Division",
+   "source_region": "Movement",
+   "team": "X Pros",
+   "rep_id": null,
+   "rep_name": "Nicolas Knight",
+   "dealer_channel": "Direct",
+   "product_mix": "Solar + Storage",
+   "is_battery_only": false,
+   "financier": "LightReach Finance",
+   "epc": null,
+   "state": "VA",
+   "template_id": null,
+   "signed_at": "2026-12-03",
+   "installed_at": null,
+   "cancelled_at": null,
+   "status_current": "booked",
+   "current_contract_value_usd": 38777.0,
+   "date_basis": "booked_date",
+   "sales_partner": null,
+   "partner_deal_id": null,
+   "rep_match": null,
+   "rep_candidates": null
+  },
   {
    "booking_id": "006iL00000NEEKPQA5",
    "deal_id": "ff96e677-dffb-41c6-90a9-c2f6cb558eba",
@@ -80,7 +177,11 @@
    "cancelled_at": null,
    "status_current": "booked",
    "current_contract_value_usd": 16403.0,
-   "date_basis": "booked_date"
+   "date_basis": "booked_date",
+   "sales_partner": null,
+   "partner_deal_id": null,
+   "rep_match": null,
+   "rep_candidates": null
   },
   {
    "booking_id": "006iL00000NDWcjQAH",
@@ -107,7 +208,11 @@
    "cancelled_at": null,
    "status_current": "booked",
    "current_contract_value_usd": 33118.2,
-   "date_basis": "booked_date"
+   "date_basis": "booked_date",
+   "sales_partner": null,
+   "partner_deal_id": null,
+   "rep_match": null,
+   "rep_candidates": null
   },
   {
    "booking_id": "006iL00000NBKW4QAP",
@@ -134,7 +239,11 @@
    "cancelled_at": null,
    "status_current": "booked",
    "current_contract_value_usd": 36913.8,
-   "date_basis": "booked_date"
+   "date_basis": "booked_date",
+   "sales_partner": null,
+   "partner_deal_id": null,
+   "rep_match": null,
+   "rep_candidates": null
   },
   {
    "booking_id": "006iL00000NAueqQAD",
@@ -161,7 +270,11 @@
    "cancelled_at": null,
    "status_current": "booked",
    "current_contract_value_usd": 22790.3,
-   "date_basis": "booked_date"
+   "date_basis": "booked_date",
+   "sales_partner": null,
+   "partner_deal_id": null,
+   "rep_match": null,
+   "rep_candidates": null
   },
   {
    "booking_id": "006iL00000N757QQAR",
@@ -188,7 +301,104 @@
    "cancelled_at": null,
    "status_current": "booked",
    "current_contract_value_usd": 46132.5,
-   "date_basis": "booked_date"
+   "date_basis": "booked_date",
+   "sales_partner": null,
+   "partner_deal_id": null,
+   "rep_match": null,
+   "rep_candidates": null
+  },
+  {
+   "booking_id": "006Pk00000wZfA9IAK",
+   "deal_id": null,
+   "booked_at": "2026-12-03T00:00:00-07:00",
+   "booked_date": "2026-12-03",
+   "booked_iso_week": "2026-W49",
+   "booked_iso_year": 2026,
+   "fiscal_quarter": "2026-Q4",
+   "region": "Unassigned",
+   "source_region": "Solrite",
+   "team": null,
+   "rep_id": null,
+   "rep_name": null,
+   "dealer_channel": "Direct",
+   "product_mix": "Solar + Storage",
+   "is_battery_only": false,
+   "financier": "Solrite",
+   "epc": null,
+   "state": "TX",
+   "template_id": null,
+   "signed_at": "2026-11-23",
+   "installed_at": null,
+   "cancelled_at": null,
+   "status_current": "booked",
+   "current_contract_value_usd": null,
+   "date_basis": "entry_date",
+   "sales_partner": "SOLRITE ELECTRIC LLC",
+   "partner_deal_id": null,
+   "rep_match": "ambiguous",
+   "rep_candidates": "Manuel Serrano (FD_46979) or John Rankins (FD_46749)"
+  },
+  {
+   "booking_id": "e5089d94-f749-49d3-bbb5-c9aa8f4ed9c1",
+   "deal_id": "e5089d94-f749-49d3-bbb5-c9aa8f4ed9c1",
+   "booked_at": "2026-12-03T00:00:00-07:00",
+   "booked_date": "2026-12-03",
+   "booked_iso_week": "2026-W49",
+   "booked_iso_year": 2026,
+   "fiscal_quarter": "2026-Q4",
+   "region": "Precision",
+   "source_region": "Precision",
+   "team": "Kaizen Legacy",
+   "rep_id": null,
+   "rep_name": "Jacob Brock",
+   "dealer_channel": "3rd Party",
+   "product_mix": "Solar",
+   "is_battery_only": false,
+   "financier": "LightReach",
+   "epc": "EMPWR",
+   "state": "WV",
+   "template_id": null,
+   "signed_at": null,
+   "installed_at": null,
+   "cancelled_at": null,
+   "status_current": "booked",
+   "current_contract_value_usd": 27234.0,
+   "date_basis": "booked_date",
+   "sales_partner": null,
+   "partner_deal_id": null,
+   "rep_match": null,
+   "rep_candidates": null
+  },
+  {
+   "booking_id": "9716d2a8-b285-41c7-87a8-fb5b2bdd5c2c",
+   "deal_id": "9716d2a8-b285-41c7-87a8-fb5b2bdd5c2c",
+   "booked_at": "2026-12-03T00:00:00-07:00",
+   "booked_date": "2026-12-03",
+   "booked_iso_week": "2026-W49",
+   "booked_iso_year": 2026,
+   "fiscal_quarter": "2026-Q4",
+   "region": "Precision",
+   "source_region": "Precision",
+   "team": "Kaizen Legacy",
+   "rep_id": null,
+   "rep_name": "Jesse Dixon",
+   "dealer_channel": "3rd Party",
+   "product_mix": "Solar",
+   "is_battery_only": false,
+   "financier": "LightReach",
+   "epc": "EMPWR",
+   "state": "WV",
+   "template_id": null,
+   "signed_at": null,
+   "installed_at": null,
+   "cancelled_at": null,
+   "status_current": "booked",
+   "current_contract_value_usd": 25987.5,
+   "date_basis": "booked_date",
+   "sales_partner": null,
+   "partner_deal_id": null,
+   "rep_match": null,
+   "rep_candidates": null
   },
   {
    "booking_id": "8d3b7aef-6bc4-484f-ba21-bdb0f5dc5678",
@@ -215,7 +425,11 @@
    "cancelled_at": null,
    "status_current": "booked",
    "current_contract_value_usd": 21667.5,
-   "date_basis": "booked_date"
+   "date_basis": "booked_date",
+   "sales_partner": null,
+   "partner_deal_id": null,
+   "rep_match": null,
+   "rep_candidates": null
   },
   {
    "booking_id": "6d901962-4ddb-49a8-8a34-890d9945fa92",
@@ -242,7 +456,104 @@
    "cancelled_at": null,
    "status_current": "booked",
    "current_contract_value_usd": 17650.0,
-   "date_basis": "booked_date"
+   "date_basis": "booked_date",
+   "sales_partner": null,
+   "partner_deal_id": null,
+   "rep_match": null,
+   "rep_candidates": null
+  },
+  {
+   "booking_id": "6c57690e-563a-460e-9947-d5e5bda25d95",
+   "deal_id": "6c57690e-563a-460e-9947-d5e5bda25d95",
+   "booked_at": "2026-12-03T00:00:00-07:00",
+   "booked_date": "2026-12-03",
+   "booked_iso_week": "2026-W49",
+   "booked_iso_year": 2026,
+   "fiscal_quarter": "2026-Q4",
+   "region": "Precision",
+   "source_region": "Precision",
+   "team": "Kaizen Legacy",
+   "rep_id": null,
+   "rep_name": "Tavin Chase Brown",
+   "dealer_channel": "3rd Party",
+   "product_mix": "Solar",
+   "is_battery_only": false,
+   "financier": "LightReach",
+   "epc": "EMPWR",
+   "state": "WV",
+   "template_id": null,
+   "signed_at": null,
+   "installed_at": null,
+   "cancelled_at": null,
+   "status_current": "booked",
+   "current_contract_value_usd": 58482.0,
+   "date_basis": "booked_date",
+   "sales_partner": null,
+   "partner_deal_id": null,
+   "rep_match": null,
+   "rep_candidates": null
+  },
+  {
+   "booking_id": "587d2b5e-7b43-4e9f-baa7-f811fbec7ac7",
+   "deal_id": "587d2b5e-7b43-4e9f-baa7-f811fbec7ac7",
+   "booked_at": "2026-12-03T00:00:00-07:00",
+   "booked_date": "2026-12-03",
+   "booked_iso_week": "2026-W49",
+   "booked_iso_year": 2026,
+   "fiscal_quarter": "2026-Q4",
+   "region": "Precision",
+   "source_region": "Precision",
+   "team": "Kaizen Legacy",
+   "rep_id": null,
+   "rep_name": "Kylee Tavares",
+   "dealer_channel": "3rd Party",
+   "product_mix": "Solar",
+   "is_battery_only": false,
+   "financier": "LightReach",
+   "epc": "EMPWR",
+   "state": "WV",
+   "template_id": null,
+   "signed_at": null,
+   "installed_at": null,
+   "cancelled_at": null,
+   "status_current": "booked",
+   "current_contract_value_usd": 24192.0,
+   "date_basis": "booked_date",
+   "sales_partner": null,
+   "partner_deal_id": null,
+   "rep_match": null,
+   "rep_candidates": null
+  },
+  {
+   "booking_id": "4bd62509-ff21-4a00-89ba-2ded5975c0c0",
+   "deal_id": "4bd62509-ff21-4a00-89ba-2ded5975c0c0",
+   "booked_at": "2026-12-03T00:00:00-07:00",
+   "booked_date": "2026-12-03",
+   "booked_iso_week": "2026-W49",
+   "booked_iso_year": 2026,
+   "fiscal_quarter": "2026-Q4",
+   "region": "Precision",
+   "source_region": "Precision",
+   "team": "Kaizen Legacy",
+   "rep_id": null,
+   "rep_name": "Tavin Chase Brown",
+   "dealer_channel": "3rd Party",
+   "product_mix": "Solar",
+   "is_battery_only": false,
+   "financier": "LightReach",
+   "epc": "EMPWR",
+   "state": "WV",
+   "template_id": null,
+   "signed_at": null,
+   "installed_at": null,
+   "cancelled_at": null,
+   "status_current": "booked",
+   "current_contract_value_usd": 22428.0,
+   "date_basis": "booked_date",
+   "sales_partner": null,
+   "partner_deal_id": null,
+   "rep_match": null,
+   "rep_candidates": null
   },
   {
    "booking_id": "3dd8de5b-00ef-4a5d-b234-d1b40596b95e",
@@ -269,7 +580,42 @@
    "cancelled_at": null,
    "status_current": "booked",
    "current_contract_value_usd": 29601.0,
-   "date_basis": "booked_date"
+   "date_basis": "booked_date",
+   "sales_partner": null,
+   "partner_deal_id": null,
+   "rep_match": null,
+   "rep_candidates": null
+  },
+  {
+   "booking_id": "2adfb5d4-6154-49d1-8f45-4a5c8140996b",
+   "deal_id": "2adfb5d4-6154-49d1-8f45-4a5c8140996b",
+   "booked_at": "2026-12-03T00:00:00-07:00",
+   "booked_date": "2026-12-03",
+   "booked_iso_week": "2026-W49",
+   "booked_iso_year": 2026,
+   "fiscal_quarter": "2026-Q4",
+   "region": "Precision",
+   "source_region": "Precision",
+   "team": "Kaizen Legacy",
+   "rep_id": null,
+   "rep_name": "Aaron Plogger",
+   "dealer_channel": "3rd Party",
+   "product_mix": "Solar",
+   "is_battery_only": false,
+   "financier": "LightReach",
+   "epc": "EMPWR",
+   "state": "WV",
+   "template_id": null,
+   "signed_at": null,
+   "installed_at": null,
+   "cancelled_at": null,
+   "status_current": "booked",
+   "current_contract_value_usd": 27090.0,
+   "date_basis": "booked_date",
+   "sales_partner": null,
+   "partner_deal_id": null,
+   "rep_match": null,
+   "rep_candidates": null
   },
   {
    "booking_id": "012d17e8-9eb3-4940-8eb5-74d5cdad0a48",
@@ -296,7 +642,11 @@
    "cancelled_at": null,
    "status_current": "booked",
    "current_contract_value_usd": 33637.5,
-   "date_basis": "booked_date"
+   "date_basis": "booked_date",
+   "sales_partner": null,
+   "partner_deal_id": null,
+   "rep_match": null,
+   "rep_candidates": null
   },
   {
    "booking_id": "006iL00000N0UKDQA3",
@@ -323,7 +673,11 @@
    "cancelled_at": null,
    "status_current": "booked",
    "current_contract_value_usd": 19871.6,
-   "date_basis": "booked_date"
+   "date_basis": "booked_date",
+   "sales_partner": null,
+   "partner_deal_id": null,
+   "rep_match": null,
+   "rep_candidates": null
   },
   {
    "booking_id": "006iL00000MzMerQAF",
@@ -350,7 +704,11 @@
    "cancelled_at": null,
    "status_current": "booked",
    "current_contract_value_usd": 38825.6,
-   "date_basis": "booked_date"
+   "date_basis": "booked_date",
+   "sales_partner": null,
+   "partner_deal_id": null,
+   "rep_match": null,
+   "rep_candidates": null
   },
   {
    "booking_id": "006iL00000MzMYPQA3",
@@ -377,7 +735,11 @@
    "cancelled_at": null,
    "status_current": "booked",
    "current_contract_value_usd": 38424.5,
-   "date_basis": "booked_date"
+   "date_basis": "booked_date",
+   "sales_partner": null,
+   "partner_deal_id": null,
+   "rep_match": null,
+   "rep_candidates": null
   },
   {
    "booking_id": "006iL00000Mywu7QAB",
@@ -404,7 +766,11 @@
    "cancelled_at": null,
    "status_current": "booked",
    "current_contract_value_usd": 28124.8,
-   "date_basis": "booked_date"
+   "date_basis": "booked_date",
+   "sales_partner": null,
+   "partner_deal_id": null,
+   "rep_match": null,
+   "rep_candidates": null
   },
   {
    "booking_id": "006iL00000MyeacQAB",
@@ -431,7 +797,11 @@
    "cancelled_at": null,
    "status_current": "booked",
    "current_contract_value_usd": 34446.3,
-   "date_basis": "booked_date"
+   "date_basis": "booked_date",
+   "sales_partner": null,
+   "partner_deal_id": null,
+   "rep_match": null,
+   "rep_candidates": null
   },
   {
    "booking_id": "006iL00000My0wZQAR",
@@ -458,7 +828,11 @@
    "cancelled_at": null,
    "status_current": "booked",
    "current_contract_value_usd": 31007.9,
-   "date_basis": "booked_date"
+   "date_basis": "booked_date",
+   "sales_partner": null,
+   "partner_deal_id": null,
+   "rep_match": null,
+   "rep_candidates": null
   },
   {
    "booking_id": "006iL00000MsLFhQAN",
@@ -485,7 +859,11 @@
    "cancelled_at": null,
    "status_current": "booked",
    "current_contract_value_usd": 38525.38,
-   "date_basis": "booked_date"
+   "date_basis": "booked_date",
+   "sales_partner": null,
+   "partner_deal_id": null,
+   "rep_match": null,
+   "rep_candidates": null
   },
   {
    "booking_id": "006iL00000Mk6ovQAB",
@@ -512,7 +890,11 @@
    "cancelled_at": null,
    "status_current": "booked",
    "current_contract_value_usd": 42902.4,
-   "date_basis": "entry_date"
+   "date_basis": "entry_date",
+   "sales_partner": "SOLRITE ELECTRIC LLC",
+   "partner_deal_id": "FD_47351",
+   "rep_match": "exact",
+   "rep_candidates": null
   },
   {
    "booking_id": "006Pk00000wT6n0IAC",
@@ -526,7 +908,7 @@
    "source_region": "Solrite",
    "team": null,
    "rep_id": null,
-   "rep_name": null,
+   "rep_name": "Josiah Padilla",
    "dealer_channel": "Direct",
    "product_mix": "Solar + Storage",
    "is_battery_only": false,
@@ -536,10 +918,14 @@
    "template_id": null,
    "signed_at": "2026-11-30",
    "installed_at": null,
-   "cancelled_at": null,
-   "status_current": "booked",
-   "current_contract_value_usd": null,
-   "date_basis": "entry_date"
+   "cancelled_at": "2026-12-03",
+   "status_current": "cancelled",
+   "current_contract_value_usd": 66958.5,
+   "date_basis": "entry_date",
+   "sales_partner": "SOLRITE ELECTRIC LLC",
+   "partner_deal_id": "FD_47268",
+   "rep_match": "probable",
+   "rep_candidates": null
   },
   {
    "booking_id": "f8ea8f38-5ba9-4318-b1d5-5baf1fe7c841",
@@ -566,7 +952,11 @@
    "cancelled_at": null,
    "status_current": "booked",
    "current_contract_value_usd": 17650.0,
-   "date_basis": "booked_date"
+   "date_basis": "booked_date",
+   "sales_partner": null,
+   "partner_deal_id": null,
+   "rep_match": null,
+   "rep_candidates": null
   },
   {
    "booking_id": "cb7bb3a7-3cd8-4560-8e30-09da3ff6d246",
@@ -593,7 +983,11 @@
    "cancelled_at": null,
    "status_current": "booked",
    "current_contract_value_usd": 64575.0,
-   "date_basis": "booked_date"
+   "date_basis": "booked_date",
+   "sales_partner": null,
+   "partner_deal_id": null,
+   "rep_match": null,
+   "rep_candidates": null
   },
   {
    "booking_id": "c2cbfc6a-110b-418e-bc1d-077e1493b02d",
@@ -620,7 +1014,11 @@
    "cancelled_at": null,
    "status_current": "booked",
    "current_contract_value_usd": 29880.0,
-   "date_basis": "booked_date"
+   "date_basis": "booked_date",
+   "sales_partner": null,
+   "partner_deal_id": null,
+   "rep_match": null,
+   "rep_candidates": null
   },
   {
    "booking_id": "a7a7c371-3ca8-4546-87f0-3a6e83623c8f",
@@ -647,7 +1045,11 @@
    "cancelled_at": null,
    "status_current": "booked",
    "current_contract_value_usd": 31320.0,
-   "date_basis": "booked_date"
+   "date_basis": "booked_date",
+   "sales_partner": null,
+   "partner_deal_id": null,
+   "rep_match": null,
+   "rep_candidates": null
   },
   {
    "booking_id": "872e6ebb-a08c-4ad4-bf8f-b83fa38edc8b",
@@ -674,7 +1076,11 @@
    "cancelled_at": null,
    "status_current": "booked",
    "current_contract_value_usd": 13050.0,
-   "date_basis": "booked_date"
+   "date_basis": "booked_date",
+   "sales_partner": null,
+   "partner_deal_id": null,
+   "rep_match": null,
+   "rep_candidates": null
   },
   {
    "booking_id": "798f2c50-210a-432c-b3fc-8c13c582eda5",
@@ -701,7 +1107,11 @@
    "cancelled_at": null,
    "status_current": "booked",
    "current_contract_value_usd": 45153.0,
-   "date_basis": "booked_date"
+   "date_basis": "booked_date",
+   "sales_partner": null,
+   "partner_deal_id": null,
+   "rep_match": null,
+   "rep_candidates": null
   },
   {
    "booking_id": "2e0bf19d-db7e-4816-a3fd-f76f5205ced4",
@@ -728,7 +1138,11 @@
    "cancelled_at": null,
    "status_current": "booked",
    "current_contract_value_usd": 18400.0,
-   "date_basis": "booked_date"
+   "date_basis": "booked_date",
+   "sales_partner": null,
+   "partner_deal_id": null,
+   "rep_match": null,
+   "rep_candidates": null
   },
   {
    "booking_id": "1116f387-352c-456f-b04b-5df6db6ab2ac",
@@ -755,7 +1169,11 @@
    "cancelled_at": null,
    "status_current": "booked",
    "current_contract_value_usd": 36540.0,
-   "date_basis": "booked_date"
+   "date_basis": "booked_date",
+   "sales_partner": null,
+   "partner_deal_id": null,
+   "rep_match": null,
+   "rep_candidates": null
   },
   {
    "booking_id": "006iL00000Mh7KyQAJ",
@@ -782,7 +1200,11 @@
    "cancelled_at": null,
    "status_current": "booked",
    "current_contract_value_usd": 29044.8,
-   "date_basis": "booked_date"
+   "date_basis": "booked_date",
+   "sales_partner": null,
+   "partner_deal_id": null,
+   "rep_match": null,
+   "rep_candidates": null
   },
   {
    "booking_id": "006iL00000MgIQXQA3",
@@ -809,7 +1231,11 @@
    "cancelled_at": null,
    "status_current": "booked",
    "current_contract_value_usd": 35646.8,
-   "date_basis": "booked_date"
+   "date_basis": "booked_date",
+   "sales_partner": null,
+   "partner_deal_id": null,
+   "rep_match": null,
+   "rep_candidates": null
   },
   {
    "booking_id": "006iL00000MfytCQAR",
@@ -836,7 +1262,11 @@
    "cancelled_at": null,
    "status_current": "booked",
    "current_contract_value_usd": 33793.14,
-   "date_basis": "booked_date"
+   "date_basis": "booked_date",
+   "sales_partner": null,
+   "partner_deal_id": null,
+   "rep_match": null,
+   "rep_candidates": null
   },
   {
    "booking_id": "006iL00000MfrzlQAB",
@@ -863,7 +1293,11 @@
    "cancelled_at": null,
    "status_current": "booked",
    "current_contract_value_usd": 16261.0,
-   "date_basis": "booked_date"
+   "date_basis": "booked_date",
+   "sales_partner": null,
+   "partner_deal_id": null,
+   "rep_match": null,
+   "rep_candidates": null
   },
   {
    "booking_id": "006iL00000MfnRWQAZ",
@@ -890,7 +1324,11 @@
    "cancelled_at": null,
    "status_current": "booked",
    "current_contract_value_usd": 17249.0,
-   "date_basis": "booked_date"
+   "date_basis": "booked_date",
+   "sales_partner": null,
+   "partner_deal_id": null,
+   "rep_match": null,
+   "rep_candidates": null
   },
   {
    "booking_id": "006iL00000Me8OnQAJ",
@@ -917,7 +1355,11 @@
    "cancelled_at": null,
    "status_current": "booked",
    "current_contract_value_usd": 36041.6,
-   "date_basis": "booked_date"
+   "date_basis": "booked_date",
+   "sales_partner": null,
+   "partner_deal_id": null,
+   "rep_match": null,
+   "rep_candidates": null
   },
   {
    "booking_id": "006iL00000MaAlmQAF",
@@ -944,7 +1386,11 @@
    "cancelled_at": null,
    "status_current": "booked",
    "current_contract_value_usd": 64353.6,
-   "date_basis": "entry_date"
+   "date_basis": "entry_date",
+   "sales_partner": "SOLRITE ELECTRIC LLC",
+   "partner_deal_id": "FD_47358",
+   "rep_match": "exact",
+   "rep_candidates": null
   },
   {
    "booking_id": "006iL00000MYTnhQAH",
@@ -971,7 +1417,11 @@
    "cancelled_at": null,
    "status_current": "booked",
    "current_contract_value_usd": 29440.8,
-   "date_basis": "booked_date"
+   "date_basis": "booked_date",
+   "sales_partner": null,
+   "partner_deal_id": null,
+   "rep_match": null,
+   "rep_candidates": null
   },
   {
    "booking_id": "006Pk00000wP6DhIAK",
@@ -985,7 +1435,7 @@
    "source_region": "Solrite",
    "team": null,
    "rep_id": null,
-   "rep_name": null,
+   "rep_name": "Shayan Salman",
    "dealer_channel": "Direct",
    "product_mix": "Solar + Storage",
    "is_battery_only": false,
@@ -997,8 +1447,12 @@
    "installed_at": null,
    "cancelled_at": null,
    "status_current": "booked",
-   "current_contract_value_usd": null,
-   "date_basis": "entry_date"
+   "current_contract_value_usd": 84855.0,
+   "date_basis": "entry_date",
+   "sales_partner": "SOLRITE ELECTRIC LLC",
+   "partner_deal_id": "FD_47198",
+   "rep_match": "probable",
+   "rep_candidates": null
   },
   {
    "booking_id": "006Pk00000wOP0gIAG",
@@ -1025,7 +1479,11 @@
    "cancelled_at": null,
    "status_current": "booked",
    "current_contract_value_usd": null,
-   "date_basis": "entry_date"
+   "date_basis": "entry_date",
+   "sales_partner": "SOLRITE ELECTRIC LLC",
+   "partner_deal_id": null,
+   "rep_match": "none",
+   "rep_candidates": "No deal signed 2026-11-25 in Solrite portfolio export"
   },
   {
    "booking_id": "df271e23-208b-4a28-a8e0-d92d7cca59b0",
@@ -1052,7 +1510,11 @@
    "cancelled_at": null,
    "status_current": "booked",
    "current_contract_value_usd": 38000.0,
-   "date_basis": "booked_date"
+   "date_basis": "booked_date",
+   "sales_partner": null,
+   "partner_deal_id": null,
+   "rep_match": null,
+   "rep_candidates": null
   },
   {
    "booking_id": "cb9754fd-8a99-4594-a6a1-2a72c0d70693",
@@ -1079,7 +1541,11 @@
    "cancelled_at": null,
    "status_current": "booked",
    "current_contract_value_usd": 20880.0,
-   "date_basis": "booked_date"
+   "date_basis": "booked_date",
+   "sales_partner": null,
+   "partner_deal_id": null,
+   "rep_match": null,
+   "rep_candidates": null
   },
   {
    "booking_id": "c7ac757d-ad76-4b85-bd6a-bed94ee71ed3",
@@ -1106,7 +1572,11 @@
    "cancelled_at": null,
    "status_current": "booked",
    "current_contract_value_usd": 49392.0,
-   "date_basis": "booked_date"
+   "date_basis": "booked_date",
+   "sales_partner": null,
+   "partner_deal_id": null,
+   "rep_match": null,
+   "rep_candidates": null
   },
   {
    "booking_id": "c3e87a2e-6589-4241-8737-3cd3e31f7ed5",
@@ -1133,7 +1603,11 @@
    "cancelled_at": null,
    "status_current": "booked",
    "current_contract_value_usd": 37557.0,
-   "date_basis": "booked_date"
+   "date_basis": "booked_date",
+   "sales_partner": null,
+   "partner_deal_id": null,
+   "rep_match": null,
+   "rep_candidates": null
   },
   {
    "booking_id": "83dd7f9c-a0c1-4451-9e0a-d20a671c76a4",
@@ -1160,7 +1634,11 @@
    "cancelled_at": null,
    "status_current": "booked",
    "current_contract_value_usd": 40669.3,
-   "date_basis": "booked_date"
+   "date_basis": "booked_date",
+   "sales_partner": null,
+   "partner_deal_id": null,
+   "rep_match": null,
+   "rep_candidates": null
   },
   {
    "booking_id": "4df77ab4-7ea3-44e4-8e95-217f03372e3a",
@@ -1187,7 +1665,11 @@
    "cancelled_at": null,
    "status_current": "booked",
    "current_contract_value_usd": 23490.0,
-   "date_basis": "booked_date"
+   "date_basis": "booked_date",
+   "sales_partner": null,
+   "partner_deal_id": null,
+   "rep_match": null,
+   "rep_candidates": null
   },
   {
    "booking_id": "1bd8769f-1be3-4bab-b839-3c5899f1935d",
@@ -1214,7 +1696,11 @@
    "cancelled_at": null,
    "status_current": "booked",
    "current_contract_value_usd": 38475.0,
-   "date_basis": "booked_date"
+   "date_basis": "booked_date",
+   "sales_partner": null,
+   "partner_deal_id": null,
+   "rep_match": null,
+   "rep_candidates": null
   },
   {
    "booking_id": "0ce5cd56-a6db-428a-8fd2-ed6ad7120542",
@@ -1241,7 +1727,11 @@
    "cancelled_at": null,
    "status_current": "booked",
    "current_contract_value_usd": 21546.0,
-   "date_basis": "booked_date"
+   "date_basis": "booked_date",
+   "sales_partner": null,
+   "partner_deal_id": null,
+   "rep_match": null,
+   "rep_candidates": null
   },
   {
    "booking_id": "8093f268-b61d-4eba-adba-53f6c4c9363d",
@@ -1268,7 +1758,11 @@
    "cancelled_at": null,
    "status_current": "booked",
    "current_contract_value_usd": 19559.78,
-   "date_basis": "booked_date"
+   "date_basis": "booked_date",
+   "sales_partner": null,
+   "partner_deal_id": null,
+   "rep_match": null,
+   "rep_candidates": null
   },
   {
    "booking_id": "006iL00000MQdVhQAL",
@@ -1295,7 +1789,11 @@
    "cancelled_at": null,
    "status_current": "booked",
    "current_contract_value_usd": 40429.4,
-   "date_basis": "booked_date"
+   "date_basis": "booked_date",
+   "sales_partner": null,
+   "partner_deal_id": null,
+   "rep_match": null,
+   "rep_candidates": null
   },
   {
    "booking_id": "006iL00000MQLaQQAX",
@@ -1322,7 +1820,11 @@
    "cancelled_at": null,
    "status_current": "booked",
    "current_contract_value_usd": 30294.0,
-   "date_basis": "booked_date"
+   "date_basis": "booked_date",
+   "sales_partner": null,
+   "partner_deal_id": null,
+   "rep_match": null,
+   "rep_candidates": null
   },
   {
    "booking_id": "006iL00000MPd7yQAD",
@@ -1349,7 +1851,11 @@
    "cancelled_at": null,
    "status_current": "booked",
    "current_contract_value_usd": 37545.6,
-   "date_basis": "booked_date"
+   "date_basis": "booked_date",
+   "sales_partner": null,
+   "partner_deal_id": null,
+   "rep_match": null,
+   "rep_candidates": null
   },
   {
    "booking_id": "006iL00000MPbsXQAT",
@@ -1376,7 +1882,11 @@
    "cancelled_at": null,
    "status_current": "booked",
    "current_contract_value_usd": 42640.4,
-   "date_basis": "booked_date"
+   "date_basis": "booked_date",
+   "sales_partner": null,
+   "partner_deal_id": null,
+   "rep_match": null,
+   "rep_candidates": null
   },
   {
    "booking_id": "006iL00000MPK6xQAH",
@@ -1403,7 +1913,11 @@
    "cancelled_at": null,
    "status_current": "booked",
    "current_contract_value_usd": 57203.2,
-   "date_basis": "entry_date"
+   "date_basis": "entry_date",
+   "sales_partner": "SOLRITE ELECTRIC LLC",
+   "partner_deal_id": "FD_47173",
+   "rep_match": "exact",
+   "rep_candidates": null
   },
   {
    "booking_id": "006iL00000MOSiHQAX",
@@ -1430,7 +1944,11 @@
    "cancelled_at": null,
    "status_current": "booked",
    "current_contract_value_usd": 35752.0,
-   "date_basis": "entry_date"
+   "date_basis": "entry_date",
+   "sales_partner": "SOLRITE ELECTRIC LLC",
+   "partner_deal_id": "FD_47298 / FD_47300",
+   "rep_match": "exact",
+   "rep_candidates": null
   },
   {
    "booking_id": "006iL00000MORiMQAX",
@@ -1457,7 +1975,11 @@
    "cancelled_at": null,
    "status_current": "booked",
    "current_contract_value_usd": 35752.0,
-   "date_basis": "entry_date"
+   "date_basis": "entry_date",
+   "sales_partner": "SOLRITE ELECTRIC LLC",
+   "partner_deal_id": "FD_47298 / FD_47300",
+   "rep_match": "exact",
+   "rep_candidates": null
   },
   {
    "booking_id": "006iL00000MNjZKQA1",
@@ -1484,7 +2006,11 @@
    "cancelled_at": null,
    "status_current": "booked",
    "current_contract_value_usd": 38126.4,
-   "date_basis": "booked_date"
+   "date_basis": "booked_date",
+   "sales_partner": null,
+   "partner_deal_id": null,
+   "rep_match": null,
+   "rep_candidates": null
   },
   {
    "booking_id": "006iL00000MJYpLQAX",
@@ -1511,7 +2037,11 @@
    "cancelled_at": null,
    "status_current": "booked",
    "current_contract_value_usd": 33334.4,
-   "date_basis": "booked_date"
+   "date_basis": "booked_date",
+   "sales_partner": null,
+   "partner_deal_id": null,
+   "rep_match": null,
+   "rep_candidates": null
   },
   {
    "booking_id": "006iL00000MIFQYQA5",
@@ -1538,7 +2068,11 @@
    "cancelled_at": null,
    "status_current": "booked",
    "current_contract_value_usd": 45120.0,
-   "date_basis": "booked_date"
+   "date_basis": "booked_date",
+   "sales_partner": null,
+   "partner_deal_id": null,
+   "rep_match": null,
+   "rep_candidates": null
   },
   {
    "booking_id": "006iL00000MHpPdQAL",
@@ -1565,7 +2099,11 @@
    "cancelled_at": null,
    "status_current": "booked",
    "current_contract_value_usd": 40810.78,
-   "date_basis": "booked_date"
+   "date_basis": "booked_date",
+   "sales_partner": null,
+   "partner_deal_id": null,
+   "rep_match": null,
+   "rep_candidates": null
   },
   {
    "booking_id": "006Pk00000wKiRhIAK",
@@ -1579,7 +2117,7 @@
    "source_region": "Solrite",
    "team": null,
    "rep_id": null,
-   "rep_name": null,
+   "rep_name": "James Brindley",
    "dealer_channel": "Direct",
    "product_mix": "Solar + Storage",
    "is_battery_only": false,
@@ -1591,8 +2129,12 @@
    "installed_at": null,
    "cancelled_at": null,
    "status_current": "booked",
-   "current_contract_value_usd": null,
-   "date_basis": "entry_date"
+   "current_contract_value_usd": 36750.6,
+   "date_basis": "entry_date",
+   "sales_partner": "SOLRITE ELECTRIC LLC",
+   "partner_deal_id": "FD_47052",
+   "rep_match": "probable",
+   "rep_candidates": null
   },
   {
    "booking_id": "006Pk00000wJCiPIAW",
@@ -1619,7 +2161,11 @@
    "cancelled_at": null,
    "status_current": "booked",
    "current_contract_value_usd": null,
-   "date_basis": "entry_date"
+   "date_basis": "entry_date",
+   "sales_partner": "SOLRITE ELECTRIC LLC",
+   "partner_deal_id": null,
+   "rep_match": "ambiguous",
+   "rep_candidates": "Manuel Serrano (FD_46979) or John Rankins (FD_46749)"
   },
   {
    "booking_id": "d10cc533-976c-4c62-83f4-9a33a0eeaa1e",
@@ -1646,7 +2192,11 @@
    "cancelled_at": null,
    "status_current": "booked",
    "current_contract_value_usd": 17650.0,
-   "date_basis": "booked_date"
+   "date_basis": "booked_date",
+   "sales_partner": null,
+   "partner_deal_id": null,
+   "rep_match": null,
+   "rep_candidates": null
   },
   {
    "booking_id": "ca762e62-15da-42b9-bd1f-4c22d547d07b",
@@ -1673,7 +2223,11 @@
    "cancelled_at": null,
    "status_current": "booked",
    "current_contract_value_usd": 20925.0,
-   "date_basis": "booked_date"
+   "date_basis": "booked_date",
+   "sales_partner": null,
+   "partner_deal_id": null,
+   "rep_match": null,
+   "rep_candidates": null
   },
   {
    "booking_id": "b6960882-4736-47c9-b6e2-49e4b225ac09",
@@ -1700,7 +2254,11 @@
    "cancelled_at": null,
    "status_current": "booked",
    "current_contract_value_usd": 46944.0,
-   "date_basis": "booked_date"
+   "date_basis": "booked_date",
+   "sales_partner": null,
+   "partner_deal_id": null,
+   "rep_match": null,
+   "rep_candidates": null
   },
   {
    "booking_id": "a8aee22c-724e-40d8-b418-bb3bd3723675",
@@ -1727,7 +2285,11 @@
    "cancelled_at": null,
    "status_current": "booked",
    "current_contract_value_usd": 15444.0,
-   "date_basis": "booked_date"
+   "date_basis": "booked_date",
+   "sales_partner": null,
+   "partner_deal_id": null,
+   "rep_match": null,
+   "rep_candidates": null
   },
   {
    "booking_id": "9787ea84-2a80-4fb4-91d2-34add87022ae",
@@ -1754,7 +2316,11 @@
    "cancelled_at": null,
    "status_current": "booked",
    "current_contract_value_usd": 23409.0,
-   "date_basis": "booked_date"
+   "date_basis": "booked_date",
+   "sales_partner": null,
+   "partner_deal_id": null,
+   "rep_match": null,
+   "rep_candidates": null
   },
   {
    "booking_id": "46055091-8289-4056-88d5-9f0e0f6e40ea",
@@ -1781,7 +2347,11 @@
    "cancelled_at": null,
    "status_current": "booked",
    "current_contract_value_usd": 41445.0,
-   "date_basis": "booked_date"
+   "date_basis": "booked_date",
+   "sales_partner": null,
+   "partner_deal_id": null,
+   "rep_match": null,
+   "rep_candidates": null
   },
   {
    "booking_id": "2bf34cec-d69d-4bcb-8a54-72872a80121c",
@@ -1808,7 +2378,11 @@
    "cancelled_at": null,
    "status_current": "booked",
    "current_contract_value_usd": 53065.0,
-   "date_basis": "booked_date"
+   "date_basis": "booked_date",
+   "sales_partner": null,
+   "partner_deal_id": null,
+   "rep_match": null,
+   "rep_candidates": null
   },
   {
    "booking_id": "0c8d1345-b35c-492f-899d-d8e39ab8784f",
@@ -1835,7 +2409,11 @@
    "cancelled_at": null,
    "status_current": "booked",
    "current_contract_value_usd": 62415.0,
-   "date_basis": "booked_date"
+   "date_basis": "booked_date",
+   "sales_partner": null,
+   "partner_deal_id": null,
+   "rep_match": null,
+   "rep_candidates": null
   },
   {
    "booking_id": "006iL00000M4k2nQAB",
@@ -1862,7 +2440,11 @@
    "cancelled_at": null,
    "status_current": "booked",
    "current_contract_value_usd": 50705.6,
-   "date_basis": "booked_date"
+   "date_basis": "booked_date",
+   "sales_partner": null,
+   "partner_deal_id": null,
+   "rep_match": null,
+   "rep_candidates": null
   },
   {
    "booking_id": "7d132918-4305-4336-a984-50d4d0e1cef5",
@@ -1889,7 +2471,11 @@
    "cancelled_at": null,
    "status_current": "booked",
    "current_contract_value_usd": 14305.5,
-   "date_basis": "booked_date"
+   "date_basis": "booked_date",
+   "sales_partner": null,
+   "partner_deal_id": null,
+   "rep_match": null,
+   "rep_candidates": null
   },
   {
    "booking_id": "36002bf9-91cf-401e-bff8-8081f91c8752",
@@ -1916,7 +2502,11 @@
    "cancelled_at": null,
    "status_current": "booked",
    "current_contract_value_usd": 20979.0,
-   "date_basis": "booked_date"
+   "date_basis": "booked_date",
+   "sales_partner": null,
+   "partner_deal_id": null,
+   "rep_match": null,
+   "rep_candidates": null
   },
   {
    "booking_id": "0ed85525-5364-4c3e-853b-d87df4ded02d",
@@ -1943,7 +2533,11 @@
    "cancelled_at": null,
    "status_current": "booked",
    "current_contract_value_usd": 38844.0,
-   "date_basis": "booked_date"
+   "date_basis": "booked_date",
+   "sales_partner": null,
+   "partner_deal_id": null,
+   "rep_match": null,
+   "rep_candidates": null
   },
   {
    "booking_id": "006iL00000LyujDQAR",
@@ -1970,7 +2564,11 @@
    "cancelled_at": null,
    "status_current": "booked",
    "current_contract_value_usd": 33240.4,
-   "date_basis": "booked_date"
+   "date_basis": "booked_date",
+   "sales_partner": null,
+   "partner_deal_id": null,
+   "rep_match": null,
+   "rep_candidates": null
   },
   {
    "booking_id": "006iL00000LxxeHQAR",
@@ -1997,7 +2595,11 @@
    "cancelled_at": null,
    "status_current": "booked",
    "current_contract_value_usd": 50931.2,
-   "date_basis": "booked_date"
+   "date_basis": "booked_date",
+   "sales_partner": null,
+   "partner_deal_id": null,
+   "rep_match": null,
+   "rep_candidates": null
   },
   {
    "booking_id": "006iL00000LxM23QAF",
@@ -2024,7 +2626,11 @@
    "cancelled_at": null,
    "status_current": "booked",
    "current_contract_value_usd": 76866.8,
-   "date_basis": "entry_date"
+   "date_basis": "entry_date",
+   "sales_partner": null,
+   "partner_deal_id": null,
+   "rep_match": null,
+   "rep_candidates": null
   },
   {
    "booking_id": "006iL00000LrGFYQA3",
@@ -2051,7 +2657,11 @@
    "cancelled_at": null,
    "status_current": "booked",
    "current_contract_value_usd": 35752.0,
-   "date_basis": "entry_date"
+   "date_basis": "entry_date",
+   "sales_partner": null,
+   "partner_deal_id": null,
+   "rep_match": null,
+   "rep_candidates": null
   },
   {
    "booking_id": "d3801784-6275-4db0-9c99-b5fe04906d48",
@@ -2078,7 +2688,11 @@
    "cancelled_at": null,
    "status_current": "booked",
    "current_contract_value_usd": 39828.8,
-   "date_basis": "booked_date"
+   "date_basis": "booked_date",
+   "sales_partner": null,
+   "partner_deal_id": null,
+   "rep_match": null,
+   "rep_candidates": null
   },
   {
    "booking_id": "006iL00000MOoGjQAL",
@@ -2105,7 +2719,11 @@
    "cancelled_at": null,
    "status_current": "booked",
    "current_contract_value_usd": 30042.4,
-   "date_basis": "booked_date"
+   "date_basis": "booked_date",
+   "sales_partner": null,
+   "partner_deal_id": null,
+   "rep_match": null,
+   "rep_candidates": null
   },
   {
    "booking_id": "006iL00000LrtVJQAZ",
@@ -2132,7 +2750,11 @@
    "cancelled_at": null,
    "status_current": "booked",
    "current_contract_value_usd": 29663.7,
-   "date_basis": "booked_date"
+   "date_basis": "booked_date",
+   "sales_partner": null,
+   "partner_deal_id": null,
+   "rep_match": null,
+   "rep_candidates": null
   },
   {
    "booking_id": "006iL00000LgBe5QAF",
@@ -2159,7 +2781,11 @@
    "cancelled_at": null,
    "status_current": "booked",
    "current_contract_value_usd": 21427.5,
-   "date_basis": "booked_date"
+   "date_basis": "booked_date",
+   "sales_partner": null,
+   "partner_deal_id": null,
+   "rep_match": null,
+   "rep_candidates": null
   },
   {
    "booking_id": "006iL00000LejWzQAJ",
@@ -2186,7 +2812,11 @@
    "cancelled_at": null,
    "status_current": "booked",
    "current_contract_value_usd": 16830.0,
-   "date_basis": "booked_date"
+   "date_basis": "booked_date",
+   "sales_partner": null,
+   "partner_deal_id": null,
+   "rep_match": null,
+   "rep_candidates": null
   },
   {
    "booking_id": "006iL00000LdlhKQAR",
@@ -2213,7 +2843,11 @@
    "cancelled_at": null,
    "status_current": "booked",
    "current_contract_value_usd": 34742.4,
-   "date_basis": "booked_date"
+   "date_basis": "booked_date",
+   "sales_partner": null,
+   "partner_deal_id": null,
+   "rep_match": null,
+   "rep_candidates": null
   },
   {
    "booking_id": "500eee73-3b0f-4a22-b166-fd41e1278360",
@@ -2240,7 +2874,11 @@
    "cancelled_at": "2026-09-22",
    "status_current": "cancelled",
    "current_contract_value_usd": 31131.33,
-   "date_basis": "booked_date"
+   "date_basis": "booked_date",
+   "sales_partner": null,
+   "partner_deal_id": null,
+   "rep_match": null,
+   "rep_candidates": null
   },
   {
    "booking_id": "006iL00000LZsEMQA1",
@@ -2267,7 +2905,11 @@
    "cancelled_at": null,
    "status_current": "booked",
    "current_contract_value_usd": 19604.76,
-   "date_basis": "booked_date"
+   "date_basis": "booked_date",
+   "sales_partner": null,
+   "partner_deal_id": null,
+   "rep_match": null,
+   "rep_candidates": null
   },
   {
    "booking_id": "006iL00000LZmFNQA1",
@@ -2294,7 +2936,11 @@
    "cancelled_at": null,
    "status_current": "booked",
    "current_contract_value_usd": 32996.0,
-   "date_basis": "booked_date"
+   "date_basis": "booked_date",
+   "sales_partner": null,
+   "partner_deal_id": null,
+   "rep_match": null,
+   "rep_candidates": null
   },
   {
    "booking_id": "006iL00000LYkltQAD",
@@ -2321,7 +2967,11 @@
    "cancelled_at": null,
    "status_current": "booked",
    "current_contract_value_usd": 43882.23,
-   "date_basis": "booked_date"
+   "date_basis": "booked_date",
+   "sales_partner": null,
+   "partner_deal_id": null,
+   "rep_match": null,
+   "rep_candidates": null
   },
   {
    "booking_id": "006iL00000LRrKJQA1",
@@ -2348,7 +2998,11 @@
    "cancelled_at": null,
    "status_current": "booked",
    "current_contract_value_usd": 34951.2,
-   "date_basis": "booked_date"
+   "date_basis": "booked_date",
+   "sales_partner": null,
+   "partner_deal_id": null,
+   "rep_match": null,
+   "rep_candidates": null
   },
   {
    "booking_id": "006Pk00000w5i3qIAA",
@@ -2375,7 +3029,11 @@
    "cancelled_at": null,
    "status_current": "booked",
    "current_contract_value_usd": null,
-   "date_basis": "entry_date"
+   "date_basis": "entry_date",
+   "sales_partner": null,
+   "partner_deal_id": null,
+   "rep_match": null,
+   "rep_candidates": null
   },
   {
    "booking_id": "006Pk00000w41nJIAQ",
@@ -2402,7 +3060,11 @@
    "cancelled_at": null,
    "status_current": "booked",
    "current_contract_value_usd": null,
-   "date_basis": "entry_date"
+   "date_basis": "entry_date",
+   "sales_partner": null,
+   "partner_deal_id": null,
+   "rep_match": null,
+   "rep_candidates": null
   },
   {
    "booking_id": "006Pk00000w41c2IAA",
@@ -2429,7 +3091,11 @@
    "cancelled_at": null,
    "status_current": "booked",
    "current_contract_value_usd": null,
-   "date_basis": "entry_date"
+   "date_basis": "entry_date",
+   "sales_partner": null,
+   "partner_deal_id": null,
+   "rep_match": null,
+   "rep_candidates": null
   },
   {
    "booking_id": "cca50fcc-316b-49a9-a137-c5247fcf4170",
@@ -2456,7 +3122,11 @@
    "cancelled_at": null,
    "status_current": "booked",
    "current_contract_value_usd": 29610.0,
-   "date_basis": "booked_date"
+   "date_basis": "booked_date",
+   "sales_partner": null,
+   "partner_deal_id": null,
+   "rep_match": null,
+   "rep_candidates": null
   },
   {
    "booking_id": "be31aa42-91d0-438f-9f11-ba3897d7caa9",
@@ -2483,7 +3153,11 @@
    "cancelled_at": null,
    "status_current": "installed",
    "current_contract_value_usd": 51136.8,
-   "date_basis": "booked_date"
+   "date_basis": "booked_date",
+   "sales_partner": null,
+   "partner_deal_id": null,
+   "rep_match": null,
+   "rep_candidates": null
   },
   {
    "booking_id": "87e16b29-b642-4f74-b682-eef9f93f0388",
@@ -2510,7 +3184,11 @@
    "cancelled_at": null,
    "status_current": "booked",
    "current_contract_value_usd": 16731.0,
-   "date_basis": "booked_date"
+   "date_basis": "booked_date",
+   "sales_partner": null,
+   "partner_deal_id": null,
+   "rep_match": null,
+   "rep_candidates": null
   },
   {
    "booking_id": "b209a98c-c538-4e4c-ae86-ec94823a5e8c",
@@ -2537,7 +3215,11 @@
    "cancelled_at": null,
    "status_current": "booked",
    "current_contract_value_usd": 24739.04,
-   "date_basis": "booked_date"
+   "date_basis": "booked_date",
+   "sales_partner": null,
+   "partner_deal_id": null,
+   "rep_match": null,
+   "rep_candidates": null
   },
   {
    "booking_id": "006iL00000LLCjfQAH",
@@ -2564,7 +3246,11 @@
    "cancelled_at": null,
    "status_current": "booked",
    "current_contract_value_usd": 80540.87,
-   "date_basis": "booked_date"
+   "date_basis": "booked_date",
+   "sales_partner": null,
+   "partner_deal_id": null,
+   "rep_match": null,
+   "rep_candidates": null
   },
   {
    "booking_id": "006iL00000LIKsDQAX",
@@ -2591,7 +3277,11 @@
    "cancelled_at": null,
    "status_current": "booked",
    "current_contract_value_usd": 63788.4,
-   "date_basis": "booked_date"
+   "date_basis": "booked_date",
+   "sales_partner": null,
+   "partner_deal_id": null,
+   "rep_match": null,
+   "rep_candidates": null
   },
   {
    "booking_id": "006iL00000LHkGtQAL",
@@ -2618,7 +3308,11 @@
    "cancelled_at": null,
    "status_current": "booked",
    "current_contract_value_usd": 26814.0,
-   "date_basis": "entry_date"
+   "date_basis": "entry_date",
+   "sales_partner": null,
+   "partner_deal_id": null,
+   "rep_match": null,
+   "rep_candidates": null
   },
   {
    "booking_id": "006iL00000LHf4MQAT",
@@ -2645,7 +3339,11 @@
    "cancelled_at": null,
    "status_current": "booked",
    "current_contract_value_usd": 35344.0,
-   "date_basis": "booked_date"
+   "date_basis": "booked_date",
+   "sales_partner": null,
+   "partner_deal_id": null,
+   "rep_match": null,
+   "rep_candidates": null
   },
   {
    "booking_id": "006iL00000LHDUcQAP",
@@ -2672,7 +3370,11 @@
    "cancelled_at": null,
    "status_current": "booked",
    "current_contract_value_usd": 32488.4,
-   "date_basis": "booked_date"
+   "date_basis": "booked_date",
+   "sales_partner": null,
+   "partner_deal_id": null,
+   "rep_match": null,
+   "rep_candidates": null
   },
   {
    "booking_id": "006iL00000LGloTQAT",
@@ -2699,7 +3401,11 @@
    "cancelled_at": null,
    "status_current": "booked",
    "current_contract_value_usd": 23231.31,
-   "date_basis": "booked_date"
+   "date_basis": "booked_date",
+   "sales_partner": null,
+   "partner_deal_id": null,
+   "rep_match": null,
+   "rep_candidates": null
   },
   {
    "booking_id": "006iL00000LFZ1OQAX",
@@ -2726,7 +3432,11 @@
    "cancelled_at": null,
    "status_current": "booked",
    "current_contract_value_usd": 30174.0,
-   "date_basis": "booked_date"
+   "date_basis": "booked_date",
+   "sales_partner": null,
+   "partner_deal_id": null,
+   "rep_match": null,
+   "rep_candidates": null
   },
   {
    "booking_id": "006iL00000LErMvQAL",
@@ -2753,7 +3463,11 @@
    "cancelled_at": null,
    "status_current": "booked",
    "current_contract_value_usd": 11334.4,
-   "date_basis": "booked_date"
+   "date_basis": "booked_date",
+   "sales_partner": null,
+   "partner_deal_id": null,
+   "rep_match": null,
+   "rep_candidates": null
   },
   {
    "booking_id": "006iL00000LDdSTQA1",
@@ -2780,7 +3494,11 @@
    "cancelled_at": null,
    "status_current": "booked",
    "current_contract_value_usd": 25192.0,
-   "date_basis": "booked_date"
+   "date_basis": "booked_date",
+   "sales_partner": null,
+   "partner_deal_id": null,
+   "rep_match": null,
+   "rep_candidates": null
   },
   {
    "booking_id": "006iL00000L7sE5QAJ",
@@ -2807,7 +3525,11 @@
    "cancelled_at": null,
    "status_current": "booked",
    "current_contract_value_usd": 26814.0,
-   "date_basis": "entry_date"
+   "date_basis": "entry_date",
+   "sales_partner": null,
+   "partner_deal_id": null,
+   "rep_match": null,
+   "rep_candidates": null
   },
   {
    "booking_id": "006iL00000L6ejRQAR",
@@ -2834,7 +3556,11 @@
    "cancelled_at": null,
    "status_current": "booked",
    "current_contract_value_usd": 103680.8,
-   "date_basis": "entry_date"
+   "date_basis": "entry_date",
+   "sales_partner": null,
+   "partner_deal_id": null,
+   "rep_match": null,
+   "rep_candidates": null
   },
   {
    "booking_id": "006Pk00000w0e5jIAA",
@@ -2861,7 +3587,11 @@
    "cancelled_at": "2026-11-25",
    "status_current": "cancelled",
    "current_contract_value_usd": null,
-   "date_basis": "entry_date"
+   "date_basis": "entry_date",
+   "sales_partner": null,
+   "partner_deal_id": null,
+   "rep_match": null,
+   "rep_candidates": null
   },
   {
    "booking_id": "006Pk00000w0XVdIAM",
@@ -2888,7 +3618,11 @@
    "cancelled_at": null,
    "status_current": "booked",
    "current_contract_value_usd": null,
-   "date_basis": "entry_date"
+   "date_basis": "entry_date",
+   "sales_partner": null,
+   "partner_deal_id": null,
+   "rep_match": null,
+   "rep_candidates": null
   },
   {
    "booking_id": "006Pk00000w06C5IAI",
@@ -2915,7 +3649,11 @@
    "cancelled_at": "2026-11-30",
    "status_current": "cancelled",
    "current_contract_value_usd": null,
-   "date_basis": "entry_date"
+   "date_basis": "entry_date",
+   "sales_partner": null,
+   "partner_deal_id": null,
+   "rep_match": null,
+   "rep_candidates": null
   },
   {
    "booking_id": "fc5c3090-73ee-4a39-abaa-6a97da37bef8",
@@ -2942,7 +3680,11 @@
    "cancelled_at": null,
    "status_current": "booked",
    "current_contract_value_usd": 20880.0,
-   "date_basis": "booked_date"
+   "date_basis": "booked_date",
+   "sales_partner": null,
+   "partner_deal_id": null,
+   "rep_match": null,
+   "rep_candidates": null
   },
   {
    "booking_id": "96f98255-2064-42f6-9fce-305a254e1ba8",
@@ -2969,7 +3711,11 @@
    "cancelled_at": null,
    "status_current": "booked",
    "current_contract_value_usd": 11745.0,
-   "date_basis": "booked_date"
+   "date_basis": "booked_date",
+   "sales_partner": null,
+   "partner_deal_id": null,
+   "rep_match": null,
+   "rep_candidates": null
   },
   {
    "booking_id": "6b36f329-1059-47df-a6fa-adbbd7ba2e56",
@@ -2996,7 +3742,11 @@
    "cancelled_at": null,
    "status_current": "booked",
    "current_contract_value_usd": 44453.6,
-   "date_basis": "booked_date"
+   "date_basis": "booked_date",
+   "sales_partner": null,
+   "partner_deal_id": null,
+   "rep_match": null,
+   "rep_candidates": null
   },
   {
    "booking_id": "30f63184-f8d1-4470-8984-718fd955993f",
@@ -3023,7 +3773,11 @@
    "cancelled_at": null,
    "status_current": "booked",
    "current_contract_value_usd": 34983.0,
-   "date_basis": "booked_date"
+   "date_basis": "booked_date",
+   "sales_partner": null,
+   "partner_deal_id": null,
+   "rep_match": null,
+   "rep_candidates": null
   },
   {
    "booking_id": "006iL00000L62SrQAJ",
@@ -3050,7 +3804,11 @@
    "cancelled_at": null,
    "status_current": "booked",
    "current_contract_value_usd": 16285.5,
-   "date_basis": "booked_date"
+   "date_basis": "booked_date",
+   "sales_partner": null,
+   "partner_deal_id": null,
+   "rep_match": null,
+   "rep_candidates": null
   },
   {
    "booking_id": "006iL00000L4NgKQAV",
@@ -3077,7 +3835,11 @@
    "cancelled_at": null,
    "status_current": "booked",
    "current_contract_value_usd": 44427.6,
-   "date_basis": "booked_date"
+   "date_basis": "booked_date",
+   "sales_partner": null,
+   "partner_deal_id": null,
+   "rep_match": null,
+   "rep_candidates": null
   },
   {
    "booking_id": "006iL00000L2xuLQAR",
@@ -3104,7 +3866,11 @@
    "cancelled_at": null,
    "status_current": "booked",
    "current_contract_value_usd": 49180.8,
-   "date_basis": "booked_date"
+   "date_basis": "booked_date",
+   "sales_partner": null,
+   "partner_deal_id": null,
+   "rep_match": null,
+   "rep_candidates": null
   },
   {
    "booking_id": "006Pk00000vxDTRIA2",
@@ -3131,7 +3897,11 @@
    "cancelled_at": null,
    "status_current": "booked",
    "current_contract_value_usd": null,
-   "date_basis": "entry_date"
+   "date_basis": "entry_date",
+   "sales_partner": null,
+   "partner_deal_id": null,
+   "rep_match": null,
+   "rep_candidates": null
   },
   {
    "booking_id": "006Pk00000vwenSIAQ",
@@ -3158,7 +3928,11 @@
    "cancelled_at": null,
    "status_current": "booked",
    "current_contract_value_usd": null,
-   "date_basis": "entry_date"
+   "date_basis": "entry_date",
+   "sales_partner": null,
+   "partner_deal_id": null,
+   "rep_match": null,
+   "rep_candidates": null
   },
   {
    "booking_id": "006Pk00000vwGzeIAE",
@@ -3185,7 +3959,11 @@
    "cancelled_at": null,
    "status_current": "booked",
    "current_contract_value_usd": null,
-   "date_basis": "entry_date"
+   "date_basis": "entry_date",
+   "sales_partner": null,
+   "partner_deal_id": null,
+   "rep_match": null,
+   "rep_candidates": null
   },
   {
    "booking_id": "9aea7745-57e4-4325-8724-0f5ce62694ef",
@@ -3212,7 +3990,11 @@
    "cancelled_at": null,
    "status_current": "booked",
    "current_contract_value_usd": 40197.8,
-   "date_basis": "booked_date"
+   "date_basis": "booked_date",
+   "sales_partner": null,
+   "partner_deal_id": null,
+   "rep_match": null,
+   "rep_candidates": null
   },
   {
    "booking_id": "4a13a11a-b28d-4388-9a47-fe2568fd1d5e",
@@ -3239,7 +4021,11 @@
    "cancelled_at": null,
    "status_current": "booked",
    "current_contract_value_usd": 13810.5,
-   "date_basis": "booked_date"
+   "date_basis": "booked_date",
+   "sales_partner": null,
+   "partner_deal_id": null,
+   "rep_match": null,
+   "rep_candidates": null
   },
   {
    "booking_id": "46477f75-2a79-475c-895c-6fceabaa5304",
@@ -3266,7 +4052,11 @@
    "cancelled_at": null,
    "status_current": "booked",
    "current_contract_value_usd": 44370.0,
-   "date_basis": "booked_date"
+   "date_basis": "booked_date",
+   "sales_partner": null,
+   "partner_deal_id": null,
+   "rep_match": null,
+   "rep_candidates": null
   },
   {
    "booking_id": "006iL00000KqPMzQAN",
@@ -3293,7 +4083,11 @@
    "cancelled_at": null,
    "status_current": "booked",
    "current_contract_value_usd": 29330.0,
-   "date_basis": "booked_date"
+   "date_basis": "booked_date",
+   "sales_partner": null,
+   "partner_deal_id": null,
+   "rep_match": null,
+   "rep_candidates": null
   },
   {
    "booking_id": "47378c2a-0c1f-4275-a51e-1c12ab2dd6f5",
@@ -3320,7 +4114,11 @@
    "cancelled_at": null,
    "status_current": "booked",
    "current_contract_value_usd": 23557.5,
-   "date_basis": "booked_date"
+   "date_basis": "booked_date",
+   "sales_partner": null,
+   "partner_deal_id": null,
+   "rep_match": null,
+   "rep_candidates": null
   },
   {
    "booking_id": "006iL00000KzdfFQAR",
@@ -3347,7 +4145,11 @@
    "cancelled_at": null,
    "status_current": "booked",
    "current_contract_value_usd": 59055.5,
-   "date_basis": "booked_date"
+   "date_basis": "booked_date",
+   "sales_partner": null,
+   "partner_deal_id": null,
+   "rep_match": null,
+   "rep_candidates": null
   },
   {
    "booking_id": "006iL00000KlrIQQAZ",
@@ -3374,7 +4176,11 @@
    "cancelled_at": null,
    "status_current": "booked",
    "current_contract_value_usd": 35816.0,
-   "date_basis": "booked_date"
+   "date_basis": "booked_date",
+   "sales_partner": null,
+   "partner_deal_id": null,
+   "rep_match": null,
+   "rep_candidates": null
   },
   {
    "booking_id": "006iL00000KlK2zQAF",
@@ -3401,7 +4207,11 @@
    "cancelled_at": null,
    "status_current": "booked",
    "current_contract_value_usd": 34095.8,
-   "date_basis": "booked_date"
+   "date_basis": "booked_date",
+   "sales_partner": null,
+   "partner_deal_id": null,
+   "rep_match": null,
+   "rep_candidates": null
   },
   {
    "booking_id": "006iL00000Kl790QAB",
@@ -3428,7 +4238,11 @@
    "cancelled_at": null,
    "status_current": "booked",
    "current_contract_value_usd": 57558.2,
-   "date_basis": "booked_date"
+   "date_basis": "booked_date",
+   "sales_partner": null,
+   "partner_deal_id": null,
+   "rep_match": null,
+   "rep_candidates": null
   },
   {
    "booking_id": "006iL00000Kl4kcQAB",
@@ -3455,7 +4269,11 @@
    "cancelled_at": null,
    "status_current": "booked",
    "current_contract_value_usd": 16741.82,
-   "date_basis": "booked_date"
+   "date_basis": "booked_date",
+   "sales_partner": null,
+   "partner_deal_id": null,
+   "rep_match": null,
+   "rep_candidates": null
   },
   {
    "booking_id": "006iL00000Kl3LVQAZ",
@@ -3482,7 +4300,11 @@
    "cancelled_at": null,
    "status_current": "booked",
    "current_contract_value_usd": 36660.0,
-   "date_basis": "booked_date"
+   "date_basis": "booked_date",
+   "sales_partner": null,
+   "partner_deal_id": null,
+   "rep_match": null,
+   "rep_candidates": null
   },
   {
    "booking_id": "006iL00000KkVF1QAN",
@@ -3509,7 +4331,11 @@
    "cancelled_at": null,
    "status_current": "booked",
    "current_contract_value_usd": 46477.6,
-   "date_basis": "entry_date"
+   "date_basis": "entry_date",
+   "sales_partner": null,
+   "partner_deal_id": null,
+   "rep_match": null,
+   "rep_candidates": null
   },
   {
    "booking_id": "006iL00000KkEvhQAF",
@@ -3536,7 +4362,11 @@
    "cancelled_at": null,
    "status_current": "booked",
    "current_contract_value_usd": 33701.0,
-   "date_basis": "booked_date"
+   "date_basis": "booked_date",
+   "sales_partner": null,
+   "partner_deal_id": null,
+   "rep_match": null,
+   "rep_candidates": null
   },
   {
    "booking_id": "006iL00000KjTjuQAF",
@@ -3563,7 +4393,11 @@
    "cancelled_at": null,
    "status_current": "booked",
    "current_contract_value_usd": 62566.0,
-   "date_basis": "entry_date"
+   "date_basis": "entry_date",
+   "sales_partner": null,
+   "partner_deal_id": null,
+   "rep_match": null,
+   "rep_candidates": null
   },
   {
    "booking_id": "006iL00000KjNUnQAN",
@@ -3590,7 +4424,11 @@
    "cancelled_at": null,
    "status_current": "booked",
    "current_contract_value_usd": 34263.0,
-   "date_basis": "booked_date"
+   "date_basis": "booked_date",
+   "sales_partner": null,
+   "partner_deal_id": null,
+   "rep_match": null,
+   "rep_candidates": null
   },
   {
    "booking_id": "006iL00000KeQ3VQAV",
@@ -3617,7 +4455,11 @@
    "cancelled_at": null,
    "status_current": "booked",
    "current_contract_value_usd": 37416.6,
-   "date_basis": "entry_date"
+   "date_basis": "entry_date",
+   "sales_partner": null,
+   "partner_deal_id": null,
+   "rep_match": null,
+   "rep_candidates": null
   },
   {
    "booking_id": "e645626d-0973-4598-99ea-725811c4bd57",
@@ -3644,7 +4486,11 @@
    "cancelled_at": null,
    "status_current": "booked",
    "current_contract_value_usd": 35235.0,
-   "date_basis": "booked_date"
+   "date_basis": "booked_date",
+   "sales_partner": null,
+   "partner_deal_id": null,
+   "rep_match": null,
+   "rep_candidates": null
   },
   {
    "booking_id": "c39eb559-0345-4224-8cea-93ddff8d1bb3",
@@ -3671,7 +4517,11 @@
    "cancelled_at": null,
    "status_current": "booked",
    "current_contract_value_usd": 15660.0,
-   "date_basis": "booked_date"
+   "date_basis": "booked_date",
+   "sales_partner": null,
+   "partner_deal_id": null,
+   "rep_match": null,
+   "rep_candidates": null
   },
   {
    "booking_id": "86889c3e-c966-43ab-ae0f-58bbedf38bde",
@@ -3698,7 +4548,11 @@
    "cancelled_at": null,
    "status_current": "booked",
    "current_contract_value_usd": 29610.0,
-   "date_basis": "booked_date"
+   "date_basis": "booked_date",
+   "sales_partner": null,
+   "partner_deal_id": null,
+   "rep_match": null,
+   "rep_candidates": null
   },
   {
    "booking_id": "4aea75c5-fb02-4734-b37c-88d57dc4d156",
@@ -3725,7 +4579,11 @@
    "cancelled_at": null,
    "status_current": "booked",
    "current_contract_value_usd": 14355.0,
-   "date_basis": "booked_date"
+   "date_basis": "booked_date",
+   "sales_partner": null,
+   "partner_deal_id": null,
+   "rep_match": null,
+   "rep_candidates": null
   },
   {
    "booking_id": "05318ade-8e80-41b4-b935-eeacead22e01",
@@ -3752,7 +4610,11 @@
    "cancelled_at": null,
    "status_current": "booked",
    "current_contract_value_usd": 33930.0,
-   "date_basis": "booked_date"
+   "date_basis": "booked_date",
+   "sales_partner": null,
+   "partner_deal_id": null,
+   "rep_match": null,
+   "rep_candidates": null
   },
   {
    "booking_id": "006iL00000MQFoMQAX",
@@ -3779,7 +4641,11 @@
    "cancelled_at": null,
    "status_current": "booked",
    "current_contract_value_usd": 97124.2,
-   "date_basis": "booked_date"
+   "date_basis": "booked_date",
+   "sales_partner": null,
+   "partner_deal_id": null,
+   "rep_match": null,
+   "rep_candidates": null
   },
   {
    "booking_id": "006iL00000KfeM9QAJ",
@@ -3806,7 +4672,11 @@
    "cancelled_at": null,
    "status_current": "booked",
    "current_contract_value_usd": 43457.6,
-   "date_basis": "booked_date"
+   "date_basis": "booked_date",
+   "sales_partner": null,
+   "partner_deal_id": null,
+   "rep_match": null,
+   "rep_candidates": null
   },
   {
    "booking_id": "006iL00000KfTlhQAF",
@@ -3833,7 +4703,11 @@
    "cancelled_at": null,
    "status_current": "booked",
    "current_contract_value_usd": 40937.0,
-   "date_basis": "booked_date"
+   "date_basis": "booked_date",
+   "sales_partner": null,
+   "partner_deal_id": null,
+   "rep_match": null,
+   "rep_candidates": null
   },
   {
    "booking_id": "006iL00000Kf0a2QAB",
@@ -3860,7 +4734,11 @@
    "cancelled_at": null,
    "status_current": "booked",
    "current_contract_value_usd": 32650.8,
-   "date_basis": "booked_date"
+   "date_basis": "booked_date",
+   "sales_partner": null,
+   "partner_deal_id": null,
+   "rep_match": null,
+   "rep_candidates": null
   },
   {
    "booking_id": "006iL00000Kee4tQAB",
@@ -3887,7 +4765,11 @@
    "cancelled_at": null,
    "status_current": "booked",
    "current_contract_value_usd": 25116.8,
-   "date_basis": "booked_date"
+   "date_basis": "booked_date",
+   "sales_partner": null,
+   "partner_deal_id": null,
+   "rep_match": null,
+   "rep_candidates": null
   },
   {
    "booking_id": "006iL00000KdnYPQAZ",
@@ -3914,7 +4796,11 @@
    "cancelled_at": "2026-11-30",
    "status_current": "cancelled",
    "current_contract_value_usd": 30540.6,
-   "date_basis": "booked_date"
+   "date_basis": "booked_date",
+   "sales_partner": null,
+   "partner_deal_id": null,
+   "rep_match": null,
+   "rep_candidates": null
   },
   {
    "booking_id": "006iL00000KdLdpQAF",
@@ -3941,7 +4827,11 @@
    "cancelled_at": null,
    "status_current": "booked",
    "current_contract_value_usd": 46344.0,
-   "date_basis": "booked_date"
+   "date_basis": "booked_date",
+   "sales_partner": null,
+   "partner_deal_id": null,
+   "rep_match": null,
+   "rep_candidates": null
   },
   {
    "booking_id": "006iL00000Kcuk1QAB",
@@ -3968,7 +4858,11 @@
    "cancelled_at": null,
    "status_current": "booked",
    "current_contract_value_usd": 41454.0,
-   "date_basis": "booked_date"
+   "date_basis": "booked_date",
+   "sales_partner": null,
+   "partner_deal_id": null,
+   "rep_match": null,
+   "rep_candidates": null
   },
   {
    "booking_id": "006Pk00000vnPcNIAU",
@@ -3995,7 +4889,11 @@
    "cancelled_at": null,
    "status_current": "booked",
    "current_contract_value_usd": null,
-   "date_basis": "entry_date"
+   "date_basis": "entry_date",
+   "sales_partner": null,
+   "partner_deal_id": null,
+   "rep_match": null,
+   "rep_candidates": null
   },
   {
    "booking_id": "effbf046-2535-4304-8101-0790571aa4ef",
@@ -4022,7 +4920,11 @@
    "cancelled_at": null,
    "status_current": "booked",
    "current_contract_value_usd": 23409.0,
-   "date_basis": "booked_date"
+   "date_basis": "booked_date",
+   "sales_partner": null,
+   "partner_deal_id": null,
+   "rep_match": null,
+   "rep_candidates": null
   },
   {
    "booking_id": "eb40cfb3-b170-4363-94e0-1d821a779994",
@@ -4049,7 +4951,11 @@
    "cancelled_at": null,
    "status_current": "booked",
    "current_contract_value_usd": 32630.4,
-   "date_basis": "booked_date"
+   "date_basis": "booked_date",
+   "sales_partner": null,
+   "partner_deal_id": null,
+   "rep_match": null,
+   "rep_candidates": null
   },
   {
    "booking_id": "dc039975-4768-4941-b48e-b81c3b64e885",
@@ -4076,7 +4982,11 @@
    "cancelled_at": null,
    "status_current": "booked",
    "current_contract_value_usd": 27090.0,
-   "date_basis": "booked_date"
+   "date_basis": "booked_date",
+   "sales_partner": null,
+   "partner_deal_id": null,
+   "rep_match": null,
+   "rep_candidates": null
   },
   {
    "booking_id": "d773df97-bdb3-410d-a439-c32635b35257",
@@ -4103,7 +5013,11 @@
    "cancelled_at": null,
    "status_current": "booked",
    "current_contract_value_usd": 30946.5,
-   "date_basis": "booked_date"
+   "date_basis": "booked_date",
+   "sales_partner": null,
+   "partner_deal_id": null,
+   "rep_match": null,
+   "rep_candidates": null
   },
   {
    "booking_id": "c9c2c70c-2c18-46b3-8796-d2d008f2a3eb",
@@ -4130,7 +5044,11 @@
    "cancelled_at": null,
    "status_current": "booked",
    "current_contract_value_usd": 25056.0,
-   "date_basis": "booked_date"
+   "date_basis": "booked_date",
+   "sales_partner": null,
+   "partner_deal_id": null,
+   "rep_match": null,
+   "rep_candidates": null
   },
   {
    "booking_id": "c98052b5-2b5e-4e04-9c23-73456d1b7484",
@@ -4157,7 +5075,11 @@
    "cancelled_at": null,
    "status_current": "booked",
    "current_contract_value_usd": 22923.0,
-   "date_basis": "booked_date"
+   "date_basis": "booked_date",
+   "sales_partner": null,
+   "partner_deal_id": null,
+   "rep_match": null,
+   "rep_candidates": null
   },
   {
    "booking_id": "7f2d0435-c415-43f0-a884-eac9cd6f3246",
@@ -4184,7 +5106,11 @@
    "cancelled_at": null,
    "status_current": "booked",
    "current_contract_value_usd": 30334.5,
-   "date_basis": "booked_date"
+   "date_basis": "booked_date",
+   "sales_partner": null,
+   "partner_deal_id": null,
+   "rep_match": null,
+   "rep_candidates": null
   },
   {
    "booking_id": "5e1136d1-df1a-4610-91a9-59f120f4741a",
@@ -4211,7 +5137,11 @@
    "cancelled_at": null,
    "status_current": "booked",
    "current_contract_value_usd": 44584.8,
-   "date_basis": "booked_date"
+   "date_basis": "booked_date",
+   "sales_partner": null,
+   "partner_deal_id": null,
+   "rep_match": null,
+   "rep_candidates": null
   },
   {
    "booking_id": "56b4cd63-88d6-44c4-981c-e1a30b3f8c25",
@@ -4238,7 +5168,11 @@
    "cancelled_at": null,
    "status_current": "booked",
    "current_contract_value_usd": 20317.5,
-   "date_basis": "booked_date"
+   "date_basis": "booked_date",
+   "sales_partner": null,
+   "partner_deal_id": null,
+   "rep_match": null,
+   "rep_candidates": null
   },
   {
    "booking_id": "305a82b2-4f7a-4bfc-9078-98b9d495929e",
@@ -4265,7 +5199,11 @@
    "cancelled_at": null,
    "status_current": "booked",
    "current_contract_value_usd": 12555.0,
-   "date_basis": "booked_date"
+   "date_basis": "booked_date",
+   "sales_partner": null,
+   "partner_deal_id": null,
+   "rep_match": null,
+   "rep_candidates": null
   },
   {
    "booking_id": "ebd70a1b-786c-4e0d-a2c9-d681ed88b8a7",
@@ -4292,7 +5230,11 @@
    "cancelled_at": null,
    "status_current": "booked",
    "current_contract_value_usd": 22168.62,
-   "date_basis": "booked_date"
+   "date_basis": "booked_date",
+   "sales_partner": null,
+   "partner_deal_id": null,
+   "rep_match": null,
+   "rep_candidates": null
   },
   {
    "booking_id": "bbcf6d13-e7d6-4dbd-9b64-d03fdbc62794",
@@ -4319,7 +5261,11 @@
    "cancelled_at": null,
    "status_current": "installed",
    "current_contract_value_usd": 31897.28,
-   "date_basis": "booked_date"
+   "date_basis": "booked_date",
+   "sales_partner": null,
+   "partner_deal_id": null,
+   "rep_match": null,
+   "rep_candidates": null
   },
   {
    "booking_id": "a5b37467-8b9d-4ba6-90e4-d5c5082aabcf",
@@ -4346,7 +5292,11 @@
    "cancelled_at": null,
    "status_current": "booked",
    "current_contract_value_usd": 31251.97,
-   "date_basis": "booked_date"
+   "date_basis": "booked_date",
+   "sales_partner": null,
+   "partner_deal_id": null,
+   "rep_match": null,
+   "rep_candidates": null
   },
   {
    "booking_id": "8f0d5530-6003-4f54-aa67-36513ea33432",
@@ -4373,7 +5323,11 @@
    "cancelled_at": null,
    "status_current": "installed",
    "current_contract_value_usd": 18000.0,
-   "date_basis": "booked_date"
+   "date_basis": "booked_date",
+   "sales_partner": null,
+   "partner_deal_id": null,
+   "rep_match": null,
+   "rep_candidates": null
   },
   {
    "booking_id": "006iL00000KMhfVQAT",
@@ -4400,7 +5354,11 @@
    "cancelled_at": null,
    "status_current": "booked",
    "current_contract_value_usd": 25462.4,
-   "date_basis": "booked_date"
+   "date_basis": "booked_date",
+   "sales_partner": null,
+   "partner_deal_id": null,
+   "rep_match": null,
+   "rep_candidates": null
   },
   {
    "booking_id": "006iL00000KLmMQQA1",
@@ -4427,7 +5385,11 @@
    "cancelled_at": null,
    "status_current": "booked",
    "current_contract_value_usd": 27985.8,
-   "date_basis": "booked_date"
+   "date_basis": "booked_date",
+   "sales_partner": null,
+   "partner_deal_id": null,
+   "rep_match": null,
+   "rep_candidates": null
   },
   {
    "booking_id": "006iL00000KLinLQAT",
@@ -4454,7 +5416,11 @@
    "cancelled_at": null,
    "status_current": "booked",
    "current_contract_value_usd": 67140.2,
-   "date_basis": "booked_date"
+   "date_basis": "booked_date",
+   "sales_partner": null,
+   "partner_deal_id": null,
+   "rep_match": null,
+   "rep_candidates": null
   },
   {
    "booking_id": "006iL00000KJXJNQA5",
@@ -4481,7 +5447,11 @@
    "cancelled_at": null,
    "status_current": "booked",
    "current_contract_value_usd": 34535.6,
-   "date_basis": "booked_date"
+   "date_basis": "booked_date",
+   "sales_partner": null,
+   "partner_deal_id": null,
+   "rep_match": null,
+   "rep_candidates": null
   },
   {
    "booking_id": "006iL00000KJM7lQAH",
@@ -4508,7 +5478,11 @@
    "cancelled_at": null,
    "status_current": "booked",
    "current_contract_value_usd": 32148.0,
-   "date_basis": "booked_date"
+   "date_basis": "booked_date",
+   "sales_partner": null,
+   "partner_deal_id": null,
+   "rep_match": null,
+   "rep_candidates": null
   },
   {
    "booking_id": "006iL00000KGi1ZQAT",
@@ -4535,7 +5509,11 @@
    "cancelled_at": null,
    "status_current": "booked",
    "current_contract_value_usd": 27699.1,
-   "date_basis": "booked_date"
+   "date_basis": "booked_date",
+   "sales_partner": null,
+   "partner_deal_id": null,
+   "rep_match": null,
+   "rep_candidates": null
   },
   {
    "booking_id": "006iL00000KCWILQA5",
@@ -4562,7 +5540,11 @@
    "cancelled_at": null,
    "status_current": "booked",
    "current_contract_value_usd": 41041.0,
-   "date_basis": "entry_date"
+   "date_basis": "entry_date",
+   "sales_partner": null,
+   "partner_deal_id": null,
+   "rep_match": null,
+   "rep_candidates": null
   },
   {
    "booking_id": "006iL00000KBVJYQA5",
@@ -4589,7 +5571,11 @@
    "cancelled_at": null,
    "status_current": "booked",
    "current_contract_value_usd": 29330.0,
-   "date_basis": "booked_date"
+   "date_basis": "booked_date",
+   "sales_partner": null,
+   "partner_deal_id": null,
+   "rep_match": null,
+   "rep_candidates": null
   },
   {
    "booking_id": "006iL00000KBPR1QAP",
@@ -4616,7 +5602,11 @@
    "cancelled_at": null,
    "status_current": "booked",
    "current_contract_value_usd": 36305.5,
-   "date_basis": "entry_date"
+   "date_basis": "entry_date",
+   "sales_partner": null,
+   "partner_deal_id": null,
+   "rep_match": null,
+   "rep_candidates": null
   },
   {
    "booking_id": "006iL00000KAat9QAD",
@@ -4643,7 +5633,11 @@
    "cancelled_at": null,
    "status_current": "booked",
    "current_contract_value_usd": 61561.5,
-   "date_basis": "entry_date"
+   "date_basis": "entry_date",
+   "sales_partner": null,
+   "partner_deal_id": null,
+   "rep_match": null,
+   "rep_candidates": null
   },
   {
    "booking_id": "006iL00000K3nofQAB",
@@ -4670,7 +5664,11 @@
    "cancelled_at": null,
    "status_current": "booked",
    "current_contract_value_usd": 37539.6,
-   "date_basis": "entry_date"
+   "date_basis": "entry_date",
+   "sales_partner": null,
+   "partner_deal_id": null,
+   "rep_match": null,
+   "rep_candidates": null
   },
   {
    "booking_id": "006Pk00000vjMGTIA2",
@@ -4697,7 +5695,11 @@
    "cancelled_at": null,
    "status_current": "booked",
    "current_contract_value_usd": null,
-   "date_basis": "entry_date"
+   "date_basis": "entry_date",
+   "sales_partner": null,
+   "partner_deal_id": null,
+   "rep_match": null,
+   "rep_candidates": null
   },
   {
    "booking_id": "006Pk00000vj4Y6IAI",
@@ -4724,7 +5726,11 @@
    "cancelled_at": null,
    "status_current": "booked",
    "current_contract_value_usd": null,
-   "date_basis": "entry_date"
+   "date_basis": "entry_date",
+   "sales_partner": null,
+   "partner_deal_id": null,
+   "rep_match": null,
+   "rep_candidates": null
   },
   {
    "booking_id": "006Pk00000viqjdIAA",
@@ -4751,7 +5757,11 @@
    "cancelled_at": "2026-11-20",
    "status_current": "cancelled",
    "current_contract_value_usd": null,
-   "date_basis": "entry_date"
+   "date_basis": "entry_date",
+   "sales_partner": null,
+   "partner_deal_id": null,
+   "rep_match": null,
+   "rep_candidates": null
   },
   {
    "booking_id": "f8d83535-7bfe-4771-b9b0-5ad900dfcf5b",
@@ -4778,7 +5788,11 @@
    "cancelled_at": null,
    "status_current": "booked",
    "current_contract_value_usd": 38348.0,
-   "date_basis": "booked_date"
+   "date_basis": "booked_date",
+   "sales_partner": null,
+   "partner_deal_id": null,
+   "rep_match": null,
+   "rep_candidates": null
   },
   {
    "booking_id": "f5cd6929-b004-437a-ab4f-663408e62d56",
@@ -4805,7 +5819,11 @@
    "cancelled_at": null,
    "status_current": "booked",
    "current_contract_value_usd": 21222.0,
-   "date_basis": "booked_date"
+   "date_basis": "booked_date",
+   "sales_partner": null,
+   "partner_deal_id": null,
+   "rep_match": null,
+   "rep_candidates": null
   },
   {
    "booking_id": "96ae18e8-13c0-49ad-8139-59c62b556b37",
@@ -4832,7 +5850,11 @@
    "cancelled_at": null,
    "status_current": "booked",
    "current_contract_value_usd": 20722.5,
-   "date_basis": "booked_date"
+   "date_basis": "booked_date",
+   "sales_partner": null,
+   "partner_deal_id": null,
+   "rep_match": null,
+   "rep_candidates": null
   },
   {
    "booking_id": "360d90a1-feac-4125-bb82-1dcfdc833630",
@@ -4859,7 +5881,11 @@
    "cancelled_at": null,
    "status_current": "booked",
    "current_contract_value_usd": 20880.0,
-   "date_basis": "booked_date"
+   "date_basis": "booked_date",
+   "sales_partner": null,
+   "partner_deal_id": null,
+   "rep_match": null,
+   "rep_candidates": null
   },
   {
    "booking_id": "2c20e73f-9f57-419f-a34d-16aa760e8729",
@@ -4886,7 +5912,11 @@
    "cancelled_at": null,
    "status_current": "booked",
    "current_contract_value_usd": 10440.0,
-   "date_basis": "booked_date"
+   "date_basis": "booked_date",
+   "sales_partner": null,
+   "partner_deal_id": null,
+   "rep_match": null,
+   "rep_candidates": null
   },
   {
    "booking_id": "fdd89a5a-f858-4077-955a-7d0598ed6255",
@@ -4913,7 +5943,11 @@
    "cancelled_at": null,
    "status_current": "installed",
    "current_contract_value_usd": 17835.01,
-   "date_basis": "booked_date"
+   "date_basis": "booked_date",
+   "sales_partner": null,
+   "partner_deal_id": null,
+   "rep_match": null,
+   "rep_candidates": null
   },
   {
    "booking_id": "f6557557-48d6-4306-b404-55b4f1d65c38",
@@ -4940,7 +5974,11 @@
    "cancelled_at": null,
    "status_current": "installed",
    "current_contract_value_usd": 65871.2,
-   "date_basis": "booked_date"
+   "date_basis": "booked_date",
+   "sales_partner": null,
+   "partner_deal_id": null,
+   "rep_match": null,
+   "rep_candidates": null
   },
   {
    "booking_id": "dafb1397-69c2-48f7-990d-156f72577463",
@@ -4967,7 +6005,11 @@
    "cancelled_at": null,
    "status_current": "installed",
    "current_contract_value_usd": 30881.59,
-   "date_basis": "booked_date"
+   "date_basis": "booked_date",
+   "sales_partner": null,
+   "partner_deal_id": null,
+   "rep_match": null,
+   "rep_candidates": null
   },
   {
    "booking_id": "a207fab4-cdd4-4b52-9da9-b6041722ca7f",
@@ -4994,7 +6036,11 @@
    "cancelled_at": null,
    "status_current": "booked",
    "current_contract_value_usd": 23625.02,
-   "date_basis": "booked_date"
+   "date_basis": "booked_date",
+   "sales_partner": null,
+   "partner_deal_id": null,
+   "rep_match": null,
+   "rep_candidates": null
   },
   {
    "booking_id": "8b620b6b-4968-4fb2-b244-d68ceef86cfa",
@@ -5021,7 +6067,11 @@
    "cancelled_at": null,
    "status_current": "installed",
    "current_contract_value_usd": 16436.76,
-   "date_basis": "booked_date"
+   "date_basis": "booked_date",
+   "sales_partner": null,
+   "partner_deal_id": null,
+   "rep_match": null,
+   "rep_candidates": null
   },
   {
    "booking_id": "62c564ed-ca2f-41c1-bf47-9158a829badc",
@@ -5048,7 +6098,11 @@
    "cancelled_at": null,
    "status_current": "booked",
    "current_contract_value_usd": 22234.85,
-   "date_basis": "booked_date"
+   "date_basis": "booked_date",
+   "sales_partner": null,
+   "partner_deal_id": null,
+   "rep_match": null,
+   "rep_candidates": null
   },
   {
    "booking_id": "50f71f61-3886-4d10-8a7d-cfc87c2b1be7",
@@ -5075,7 +6129,11 @@
    "cancelled_at": null,
    "status_current": "installed",
    "current_contract_value_usd": 22234.85,
-   "date_basis": "booked_date"
+   "date_basis": "booked_date",
+   "sales_partner": null,
+   "partner_deal_id": null,
+   "rep_match": null,
+   "rep_candidates": null
   },
   {
    "booking_id": "14c65bc3-b1e3-4203-b6ed-c590f021d802",
@@ -5102,7 +6160,11 @@
    "cancelled_at": null,
    "status_current": "booked",
    "current_contract_value_usd": 18005.67,
-   "date_basis": "booked_date"
+   "date_basis": "booked_date",
+   "sales_partner": null,
+   "partner_deal_id": null,
+   "rep_match": null,
+   "rep_candidates": null
   },
   {
    "booking_id": "006iL00000K4R9NQAV",
@@ -5129,7 +6191,11 @@
    "cancelled_at": null,
    "status_current": "booked",
    "current_contract_value_usd": 27006.2,
-   "date_basis": "booked_date"
+   "date_basis": "booked_date",
+   "sales_partner": null,
+   "partner_deal_id": null,
+   "rep_match": null,
+   "rep_candidates": null
   },
   {
    "booking_id": "006iL00000K2nfRQAR",
@@ -5156,7 +6222,11 @@
    "cancelled_at": null,
    "status_current": "booked",
    "current_contract_value_usd": 34310.0,
-   "date_basis": "booked_date"
+   "date_basis": "booked_date",
+   "sales_partner": null,
+   "partner_deal_id": null,
+   "rep_match": null,
+   "rep_candidates": null
   },
   {
    "booking_id": "006iL00000K1zp7QAB",
@@ -5183,7 +6253,11 @@
    "cancelled_at": null,
    "status_current": "booked",
    "current_contract_value_usd": 52792.35,
-   "date_basis": "booked_date"
+   "date_basis": "booked_date",
+   "sales_partner": null,
+   "partner_deal_id": null,
+   "rep_match": null,
+   "rep_candidates": null
   },
   {
    "booking_id": "006iL00000K1zZ0QAJ",
@@ -5210,7 +6284,11 @@
    "cancelled_at": null,
    "status_current": "booked",
    "current_contract_value_usd": 24049.0,
-   "date_basis": "booked_date"
+   "date_basis": "booked_date",
+   "sales_partner": null,
+   "partner_deal_id": null,
+   "rep_match": null,
+   "rep_candidates": null
   },
   {
    "booking_id": "006iL00000K0jWLQAZ",
@@ -5237,7 +6315,11 @@
    "cancelled_at": "2026-12-01",
    "status_current": "booked",
    "current_contract_value_usd": 24832.1,
-   "date_basis": "booked_date"
+   "date_basis": "booked_date",
+   "sales_partner": null,
+   "partner_deal_id": null,
+   "rep_match": null,
+   "rep_candidates": null
   },
   {
    "booking_id": "006iL00000K0jUgQAJ",
@@ -5264,7 +6346,11 @@
    "cancelled_at": null,
    "status_current": "booked",
    "current_contract_value_usd": 26122.6,
-   "date_basis": "booked_date"
+   "date_basis": "booked_date",
+   "sales_partner": null,
+   "partner_deal_id": null,
+   "rep_match": null,
+   "rep_candidates": null
   },
   {
    "booking_id": "006iL00000JyTH7QAN",
@@ -5291,7 +6377,11 @@
    "cancelled_at": null,
    "status_current": "booked",
    "current_contract_value_usd": 26508.0,
-   "date_basis": "booked_date"
+   "date_basis": "booked_date",
+   "sales_partner": null,
+   "partner_deal_id": null,
+   "rep_match": null,
+   "rep_candidates": null
   },
   {
    "booking_id": "006iL00000Jxbi9QAB",
@@ -5318,7 +6408,11 @@
    "cancelled_at": "2026-12-01",
    "status_current": "booked",
    "current_contract_value_usd": 14852.0,
-   "date_basis": "booked_date"
+   "date_basis": "booked_date",
+   "sales_partner": null,
+   "partner_deal_id": null,
+   "rep_match": null,
+   "rep_candidates": null
   },
   {
    "booking_id": "006iL00000JxTkbQAF",
@@ -5345,7 +6439,11 @@
    "cancelled_at": "2026-11-23",
    "status_current": "cancelled",
    "current_contract_value_usd": 48438.0,
-   "date_basis": "booked_date"
+   "date_basis": "booked_date",
+   "sales_partner": null,
+   "partner_deal_id": null,
+   "rep_match": null,
+   "rep_candidates": null
   },
   {
    "booking_id": "006iL00000JmcsrQAB",
@@ -5372,7 +6470,11 @@
    "cancelled_at": "2026-11-25",
    "status_current": "cancelled",
    "current_contract_value_usd": 42902.4,
-   "date_basis": "entry_date"
+   "date_basis": "entry_date",
+   "sales_partner": null,
+   "partner_deal_id": null,
+   "rep_match": null,
+   "rep_candidates": null
   },
   {
    "booking_id": "006Pk00000vfp49IAA",
@@ -5399,7 +6501,11 @@
    "cancelled_at": null,
    "status_current": "booked",
    "current_contract_value_usd": null,
-   "date_basis": "entry_date"
+   "date_basis": "entry_date",
+   "sales_partner": null,
+   "partner_deal_id": null,
+   "rep_match": null,
+   "rep_candidates": null
   },
   {
    "booking_id": "006Pk00000vfeyLIAQ",
@@ -5426,7 +6532,11 @@
    "cancelled_at": null,
    "status_current": "booked",
    "current_contract_value_usd": null,
-   "date_basis": "entry_date"
+   "date_basis": "entry_date",
+   "sales_partner": null,
+   "partner_deal_id": null,
+   "rep_match": null,
+   "rep_candidates": null
   },
   {
    "booking_id": "006Pk00000vf4tHIAQ",
@@ -5453,7 +6563,11 @@
    "cancelled_at": null,
    "status_current": "booked",
    "current_contract_value_usd": null,
-   "date_basis": "entry_date"
+   "date_basis": "entry_date",
+   "sales_partner": null,
+   "partner_deal_id": null,
+   "rep_match": null,
+   "rep_candidates": null
   },
   {
    "booking_id": "006Pk00000vcyDhIAI",
@@ -5480,7 +6594,11 @@
    "cancelled_at": null,
    "status_current": "booked",
    "current_contract_value_usd": null,
-   "date_basis": "entry_date"
+   "date_basis": "entry_date",
+   "sales_partner": null,
+   "partner_deal_id": null,
+   "rep_match": null,
+   "rep_candidates": null
   },
   {
    "booking_id": "f3a34654-29bf-4e29-b04c-aea437618aa2",
@@ -5507,7 +6625,11 @@
    "cancelled_at": null,
    "status_current": "booked",
    "current_contract_value_usd": 29200.5,
-   "date_basis": "booked_date"
+   "date_basis": "booked_date",
+   "sales_partner": null,
+   "partner_deal_id": null,
+   "rep_match": null,
+   "rep_candidates": null
   },
   {
    "booking_id": "ad9c5085-dd2a-472d-98f1-9214935ad43e",
@@ -5534,7 +6656,11 @@
    "cancelled_at": null,
    "status_current": "booked",
    "current_contract_value_usd": 22108.5,
-   "date_basis": "booked_date"
+   "date_basis": "booked_date",
+   "sales_partner": null,
+   "partner_deal_id": null,
+   "rep_match": null,
+   "rep_candidates": null
   },
   {
    "booking_id": "a9ee1c7c-42c5-4df5-baed-c9d6a85252d9",
@@ -5561,7 +6687,11 @@
    "cancelled_at": null,
    "status_current": "booked",
    "current_contract_value_usd": 12109.5,
-   "date_basis": "booked_date"
+   "date_basis": "booked_date",
+   "sales_partner": null,
+   "partner_deal_id": null,
+   "rep_match": null,
+   "rep_candidates": null
   },
   {
    "booking_id": "a8f5944e-c3b8-43e7-938f-3cb9007c942f",
@@ -5588,7 +6718,11 @@
    "cancelled_at": null,
    "status_current": "booked",
    "current_contract_value_usd": 46512.8,
-   "date_basis": "booked_date"
+   "date_basis": "booked_date",
+   "sales_partner": null,
+   "partner_deal_id": null,
+   "rep_match": null,
+   "rep_candidates": null
   },
   {
    "booking_id": "419e49f1-7480-41c5-9ece-0a05bad635b7",
@@ -5615,7 +6749,11 @@
    "cancelled_at": "2026-11-22",
    "status_current": "cancelled",
    "current_contract_value_usd": 25168.5,
-   "date_basis": "booked_date"
+   "date_basis": "booked_date",
+   "sales_partner": null,
+   "partner_deal_id": null,
+   "rep_match": null,
+   "rep_candidates": null
   },
   {
    "booking_id": "f8fa1cdf-a6f6-47b5-ac78-6be24d7b7eaa",
@@ -5642,7 +6780,11 @@
    "cancelled_at": null,
    "status_current": "installed",
    "current_contract_value_usd": 18052.34,
-   "date_basis": "booked_date"
+   "date_basis": "booked_date",
+   "sales_partner": null,
+   "partner_deal_id": null,
+   "rep_match": null,
+   "rep_candidates": null
   },
   {
    "booking_id": "d9a25dea-619a-4ea5-b0f6-b26ecda53287",
@@ -5669,7 +6811,11 @@
    "cancelled_at": "2026-11-17",
    "status_current": "cancelled",
    "current_contract_value_usd": 11398.69,
-   "date_basis": "booked_date"
+   "date_basis": "booked_date",
+   "sales_partner": null,
+   "partner_deal_id": null,
+   "rep_match": null,
+   "rep_candidates": null
   },
   {
    "booking_id": "62837f09-6e53-482d-b9ab-70b5633fe70a",
@@ -5696,7 +6842,11 @@
    "cancelled_at": null,
    "status_current": "installed",
    "current_contract_value_usd": 22278.43,
-   "date_basis": "booked_date"
+   "date_basis": "booked_date",
+   "sales_partner": null,
+   "partner_deal_id": null,
+   "rep_match": null,
+   "rep_candidates": null
   },
   {
    "booking_id": "0c99d2b5-3660-46cb-9499-4e9b91a5875c",
@@ -5723,7 +6873,11 @@
    "cancelled_at": null,
    "status_current": "booked",
    "current_contract_value_usd": 28296.69,
-   "date_basis": "booked_date"
+   "date_basis": "booked_date",
+   "sales_partner": null,
+   "partner_deal_id": null,
+   "rep_match": null,
+   "rep_candidates": null
   },
   {
    "booking_id": "006iL00000KMCYUQA5",
@@ -5750,7 +6904,11 @@
    "cancelled_at": null,
    "status_current": "booked",
    "current_contract_value_usd": 51410.8,
-   "date_basis": "booked_date"
+   "date_basis": "booked_date",
+   "sales_partner": null,
+   "partner_deal_id": null,
+   "rep_match": null,
+   "rep_candidates": null
   },
   {
    "booking_id": "006iL00000JnbrVQAR",
@@ -5777,7 +6935,11 @@
    "cancelled_at": null,
    "status_current": "booked",
    "current_contract_value_usd": 17364.36,
-   "date_basis": "booked_date"
+   "date_basis": "booked_date",
+   "sales_partner": null,
+   "partner_deal_id": null,
+   "rep_match": null,
+   "rep_candidates": null
   },
   {
    "booking_id": "006iL00000Jn3jOQAR",
@@ -5804,7 +6966,11 @@
    "cancelled_at": null,
    "status_current": "booked",
    "current_contract_value_usd": 28341.0,
-   "date_basis": "booked_date"
+   "date_basis": "booked_date",
+   "sales_partner": null,
+   "partner_deal_id": null,
+   "rep_match": null,
+   "rep_candidates": null
   },
   {
    "booking_id": "006iL00000JmneeQAB",
@@ -5831,7 +6997,11 @@
    "cancelled_at": null,
    "status_current": "booked",
    "current_contract_value_usd": 43827.5,
-   "date_basis": "booked_date"
+   "date_basis": "booked_date",
+   "sales_partner": null,
+   "partner_deal_id": null,
+   "rep_match": null,
+   "rep_candidates": null
   },
   {
    "booking_id": "006iL00000JmjpWQAR",
@@ -5858,7 +7028,11 @@
    "cancelled_at": null,
    "status_current": "booked",
    "current_contract_value_usd": 25551.2,
-   "date_basis": "booked_date"
+   "date_basis": "booked_date",
+   "sales_partner": null,
+   "partner_deal_id": null,
+   "rep_match": null,
+   "rep_candidates": null
   },
   {
    "booking_id": "006iL00000JmfcDQAR",
@@ -5885,7 +7059,11 @@
    "cancelled_at": null,
    "status_current": "booked",
    "current_contract_value_usd": 23758.5,
-   "date_basis": "booked_date"
+   "date_basis": "booked_date",
+   "sales_partner": null,
+   "partner_deal_id": null,
+   "rep_match": null,
+   "rep_candidates": null
   },
   {
    "booking_id": "006iL00000JmTg4QAF",
@@ -5912,7 +7090,11 @@
    "cancelled_at": null,
    "status_current": "booked",
    "current_contract_value_usd": 106746.4,
-   "date_basis": "booked_date"
+   "date_basis": "booked_date",
+   "sales_partner": null,
+   "partner_deal_id": null,
+   "rep_match": null,
+   "rep_candidates": null
   },
   {
    "booking_id": "006iL00000JljZyQAJ",
@@ -5939,7 +7121,11 @@
    "cancelled_at": null,
    "status_current": "booked",
    "current_contract_value_usd": 25718.4,
-   "date_basis": "booked_date"
+   "date_basis": "booked_date",
+   "sales_partner": null,
+   "partner_deal_id": null,
+   "rep_match": null,
+   "rep_candidates": null
   },
   {
    "booking_id": "006iL00000JlG1aQAF",
@@ -5966,7 +7152,11 @@
    "cancelled_at": "2026-12-01",
    "status_current": "booked",
    "current_contract_value_usd": 36537.8,
-   "date_basis": "booked_date"
+   "date_basis": "booked_date",
+   "sales_partner": null,
+   "partner_deal_id": null,
+   "rep_match": null,
+   "rep_candidates": null
   },
   {
    "booking_id": "006iL00000JkiW9QAJ",
@@ -5993,7 +7183,11 @@
    "cancelled_at": null,
    "status_current": "booked",
    "current_contract_value_usd": 33558.0,
-   "date_basis": "booked_date"
+   "date_basis": "booked_date",
+   "sales_partner": null,
+   "partner_deal_id": null,
+   "rep_match": null,
+   "rep_candidates": null
   },
   {
    "booking_id": "006iL00000JjjFlQAJ",
@@ -6020,7 +7214,11 @@
    "cancelled_at": "2026-11-19",
    "status_current": "cancelled",
    "current_contract_value_usd": 21291.01,
-   "date_basis": "booked_date"
+   "date_basis": "booked_date",
+   "sales_partner": null,
+   "partner_deal_id": null,
+   "rep_match": null,
+   "rep_candidates": null
   },
   {
    "booking_id": "006iL00000JjMpRQAV",
@@ -6047,7 +7245,11 @@
    "cancelled_at": null,
    "status_current": "booked",
    "current_contract_value_usd": 23490.6,
-   "date_basis": "booked_date"
+   "date_basis": "booked_date",
+   "sales_partner": null,
+   "partner_deal_id": null,
+   "rep_match": null,
+   "rep_candidates": null
   },
   {
    "booking_id": "006iL00000JjDcYQAV",
@@ -6074,7 +7276,11 @@
    "cancelled_at": null,
    "status_current": "booked",
    "current_contract_value_usd": 23490.6,
-   "date_basis": "booked_date"
+   "date_basis": "booked_date",
+   "sales_partner": null,
+   "partner_deal_id": null,
+   "rep_match": null,
+   "rep_candidates": null
   },
   {
    "booking_id": "006iL00000JijjFQAR",
@@ -6101,7 +7307,11 @@
    "cancelled_at": null,
    "status_current": "booked",
    "current_contract_value_usd": 50950.0,
-   "date_basis": "booked_date"
+   "date_basis": "booked_date",
+   "sales_partner": null,
+   "partner_deal_id": null,
+   "rep_match": null,
+   "rep_candidates": null
   },
   {
    "booking_id": "006iL00000JhDtWQAV",
@@ -6128,7 +7338,11 @@
    "cancelled_at": null,
    "status_current": "booked",
    "current_contract_value_usd": 54773.6,
-   "date_basis": "booked_date"
+   "date_basis": "booked_date",
+   "sales_partner": null,
+   "partner_deal_id": null,
+   "rep_match": null,
+   "rep_candidates": null
   },
   {
    "booking_id": "006iL00000JexHlQAJ",
@@ -6155,7 +7369,11 @@
    "cancelled_at": null,
    "status_current": "booked",
    "current_contract_value_usd": 33054.48,
-   "date_basis": "booked_date"
+   "date_basis": "booked_date",
+   "sales_partner": null,
+   "partner_deal_id": null,
+   "rep_match": null,
+   "rep_candidates": null
   },
   {
    "booking_id": "006Pk00000vYdCdIAK",
@@ -6182,7 +7400,11 @@
    "cancelled_at": null,
    "status_current": "booked",
    "current_contract_value_usd": null,
-   "date_basis": "entry_date"
+   "date_basis": "entry_date",
+   "sales_partner": null,
+   "partner_deal_id": null,
+   "rep_match": null,
+   "rep_candidates": null
   },
   {
    "booking_id": "eff1c125-3860-4270-999d-efd94ad12973",
@@ -6209,7 +7431,11 @@
    "cancelled_at": null,
    "status_current": "booked",
    "current_contract_value_usd": 62640.0,
-   "date_basis": "booked_date"
+   "date_basis": "booked_date",
+   "sales_partner": null,
+   "partner_deal_id": null,
+   "rep_match": null,
+   "rep_candidates": null
   },
   {
    "booking_id": "d6967402-ca11-49f8-896e-a6ce568161c2",
@@ -6236,7 +7462,11 @@
    "cancelled_at": null,
    "status_current": "booked",
    "current_contract_value_usd": 16965.0,
-   "date_basis": "booked_date"
+   "date_basis": "booked_date",
+   "sales_partner": null,
+   "partner_deal_id": null,
+   "rep_match": null,
+   "rep_candidates": null
   },
   {
    "booking_id": "c5576348-4710-4792-9bf0-58b625fd6230",
@@ -6263,7 +7493,11 @@
    "cancelled_at": null,
    "status_current": "booked",
    "current_contract_value_usd": 19467.0,
-   "date_basis": "booked_date"
+   "date_basis": "booked_date",
+   "sales_partner": null,
+   "partner_deal_id": null,
+   "rep_match": null,
+   "rep_candidates": null
   },
   {
    "booking_id": "80bd6976-2242-4362-95d1-a5ee7fa27e77",
@@ -6290,7 +7524,11 @@
    "cancelled_at": null,
    "status_current": "booked",
    "current_contract_value_usd": 34578.0,
-   "date_basis": "booked_date"
+   "date_basis": "booked_date",
+   "sales_partner": null,
+   "partner_deal_id": null,
+   "rep_match": null,
+   "rep_candidates": null
   },
   {
    "booking_id": "47a6948a-fdeb-4c27-8724-151071c3198a",
@@ -6317,7 +7555,11 @@
    "cancelled_at": null,
    "status_current": "booked",
    "current_contract_value_usd": 32643.0,
-   "date_basis": "booked_date"
+   "date_basis": "booked_date",
+   "sales_partner": null,
+   "partner_deal_id": null,
+   "rep_match": null,
+   "rep_candidates": null
   },
   {
    "booking_id": "0d1cd6a0-2496-448a-bd7d-6939a78072ed",
@@ -6344,7 +7586,11 @@
    "cancelled_at": null,
    "status_current": "booked",
    "current_contract_value_usd": 19530.0,
-   "date_basis": "booked_date"
+   "date_basis": "booked_date",
+   "sales_partner": null,
+   "partner_deal_id": null,
+   "rep_match": null,
+   "rep_candidates": null
   },
   {
    "booking_id": "02a7172d-1b3b-4572-a1cf-a139f49a45d4",
@@ -6371,7 +7617,11 @@
    "cancelled_at": null,
    "status_current": "booked",
    "current_contract_value_usd": 23040.0,
-   "date_basis": "booked_date"
+   "date_basis": "booked_date",
+   "sales_partner": null,
+   "partner_deal_id": null,
+   "rep_match": null,
+   "rep_candidates": null
   },
   {
    "booking_id": "b50768df-5ed7-4c19-9331-b12b45041e53",
@@ -6398,7 +7648,11 @@
    "cancelled_at": null,
    "status_current": "booked",
    "current_contract_value_usd": 33417.38,
-   "date_basis": "booked_date"
+   "date_basis": "booked_date",
+   "sales_partner": null,
+   "partner_deal_id": null,
+   "rep_match": null,
+   "rep_candidates": null
   },
   {
    "booking_id": "ae4176f8-968a-437e-ad79-87ef4cc322b3",
@@ -6425,7 +7679,11 @@
    "cancelled_at": null,
    "status_current": "booked",
    "current_contract_value_usd": 17760.8,
-   "date_basis": "booked_date"
+   "date_basis": "booked_date",
+   "sales_partner": null,
+   "partner_deal_id": null,
+   "rep_match": null,
+   "rep_candidates": null
   },
   {
    "booking_id": "466626ab-cf5c-4b37-b828-daf8b072e843",
@@ -6452,7 +7710,11 @@
    "cancelled_at": null,
    "status_current": "installed",
    "current_contract_value_usd": 22411.15,
-   "date_basis": "booked_date"
+   "date_basis": "booked_date",
+   "sales_partner": null,
+   "partner_deal_id": null,
+   "rep_match": null,
+   "rep_candidates": null
   },
   {
    "booking_id": "006iL00000JeFqDQAV",
@@ -6479,7 +7741,11 @@
    "cancelled_at": null,
    "status_current": "booked",
    "current_contract_value_usd": 20247.6,
-   "date_basis": "booked_date"
+   "date_basis": "booked_date",
+   "sales_partner": null,
+   "partner_deal_id": null,
+   "rep_match": null,
+   "rep_candidates": null
   },
   {
    "booking_id": "006iL00000JX1C5QAL",
@@ -6506,7 +7772,11 @@
    "cancelled_at": null,
    "status_current": "booked",
    "current_contract_value_usd": 27525.2,
-   "date_basis": "booked_date"
+   "date_basis": "booked_date",
+   "sales_partner": null,
+   "partner_deal_id": null,
+   "rep_match": null,
+   "rep_candidates": null
   },
   {
    "booking_id": "006iL00000JW3PeQAL",
@@ -6533,7 +7803,11 @@
    "cancelled_at": null,
    "status_current": "booked",
    "current_contract_value_usd": 47352.5,
-   "date_basis": "booked_date"
+   "date_basis": "booked_date",
+   "sales_partner": null,
+   "partner_deal_id": null,
+   "rep_match": null,
+   "rep_candidates": null
   },
   {
    "booking_id": "006iL00000JVYSMQA5",
@@ -6560,7 +7834,11 @@
    "cancelled_at": "2026-11-23",
    "status_current": "cancelled",
    "current_contract_value_usd": 29879.9,
-   "date_basis": "booked_date"
+   "date_basis": "booked_date",
+   "sales_partner": null,
+   "partner_deal_id": null,
+   "rep_match": null,
+   "rep_candidates": null
   },
   {
    "booking_id": "006iL00000JTfMbQAL",
@@ -6587,7 +7865,11 @@
    "cancelled_at": null,
    "status_current": "booked",
    "current_contract_value_usd": 27511.86,
-   "date_basis": "booked_date"
+   "date_basis": "booked_date",
+   "sales_partner": null,
+   "partner_deal_id": null,
+   "rep_match": null,
+   "rep_candidates": null
   },
   {
    "booking_id": "006iL00000JTCXXQA5",
@@ -6614,7 +7896,11 @@
    "cancelled_at": null,
    "status_current": "booked",
    "current_contract_value_usd": 27523.2,
-   "date_basis": "booked_date"
+   "date_basis": "booked_date",
+   "sales_partner": null,
+   "partner_deal_id": null,
+   "rep_match": null,
+   "rep_candidates": null
   },
   {
    "booking_id": "006iL00000JSVSXQA5",
@@ -6641,7 +7927,11 @@
    "cancelled_at": null,
    "status_current": "booked",
    "current_contract_value_usd": 25456.0,
-   "date_basis": "booked_date"
+   "date_basis": "booked_date",
+   "sales_partner": null,
+   "partner_deal_id": null,
+   "rep_match": null,
+   "rep_candidates": null
   },
   {
    "booking_id": "006iL00000JHq2VQAT",
@@ -6668,7 +7958,11 @@
    "cancelled_at": null,
    "status_current": "booked",
    "current_contract_value_usd": 48265.2,
-   "date_basis": "entry_date"
+   "date_basis": "entry_date",
+   "sales_partner": null,
+   "partner_deal_id": null,
+   "rep_match": null,
+   "rep_candidates": null
   },
   {
    "booking_id": "006iL00000JHbt4QAD",
@@ -6695,7 +7989,11 @@
    "cancelled_at": null,
    "status_current": "booked",
    "current_contract_value_usd": 91167.6,
-   "date_basis": "entry_date"
+   "date_basis": "entry_date",
+   "sales_partner": null,
+   "partner_deal_id": null,
+   "rep_match": null,
+   "rep_candidates": null
   },
   {
    "booking_id": "006iL00000JGnEkQAL",
@@ -6722,7 +8020,11 @@
    "cancelled_at": null,
    "status_current": "booked",
    "current_contract_value_usd": 28601.6,
-   "date_basis": "entry_date"
+   "date_basis": "entry_date",
+   "sales_partner": null,
+   "partner_deal_id": null,
+   "rep_match": null,
+   "rep_candidates": null
   },
   {
    "booking_id": "006Pk00000vWbhyIAC",
@@ -6749,7 +8051,11 @@
    "cancelled_at": null,
    "status_current": "booked",
    "current_contract_value_usd": null,
-   "date_basis": "entry_date"
+   "date_basis": "entry_date",
+   "sales_partner": null,
+   "partner_deal_id": null,
+   "rep_match": null,
+   "rep_candidates": null
   },
   {
    "booking_id": "fc1b469f-bcc9-46df-bb30-f6664ba06220",
@@ -6776,7 +8082,11 @@
    "cancelled_at": null,
    "status_current": "booked",
    "current_contract_value_usd": 10152.0,
-   "date_basis": "booked_date"
+   "date_basis": "booked_date",
+   "sales_partner": null,
+   "partner_deal_id": null,
+   "rep_match": null,
+   "rep_candidates": null
   },
   {
    "booking_id": "e657ef3b-9a5b-4e13-ac85-f5d06aad758c",
@@ -6803,7 +8113,11 @@
    "cancelled_at": null,
    "status_current": "booked",
    "current_contract_value_usd": 27324.0,
-   "date_basis": "booked_date"
+   "date_basis": "booked_date",
+   "sales_partner": null,
+   "partner_deal_id": null,
+   "rep_match": null,
+   "rep_candidates": null
   },
   {
    "booking_id": "da553d7c-11d7-4de2-974d-9f4269a0b2c6",
@@ -6830,7 +8144,11 @@
    "cancelled_at": null,
    "status_current": "booked",
    "current_contract_value_usd": 12676.5,
-   "date_basis": "booked_date"
+   "date_basis": "booked_date",
+   "sales_partner": null,
+   "partner_deal_id": null,
+   "rep_match": null,
+   "rep_candidates": null
   },
   {
    "booking_id": "b5262e42-f3b4-46c8-9563-91d40436eabc",
@@ -6857,7 +8175,11 @@
    "cancelled_at": null,
    "status_current": "booked",
    "current_contract_value_usd": 35480.0,
-   "date_basis": "booked_date"
+   "date_basis": "booked_date",
+   "sales_partner": null,
+   "partner_deal_id": null,
+   "rep_match": null,
+   "rep_candidates": null
   },
   {
    "booking_id": "ab4cc2ac-e01c-4ece-a85b-bea57a87d935",
@@ -6884,7 +8206,11 @@
    "cancelled_at": null,
    "status_current": "booked",
    "current_contract_value_usd": 13000.5,
-   "date_basis": "booked_date"
+   "date_basis": "booked_date",
+   "sales_partner": null,
+   "partner_deal_id": null,
+   "rep_match": null,
+   "rep_candidates": null
   },
   {
    "booking_id": "8e994db3-8bf7-4a88-8ca2-5e59b54e0002",
@@ -6911,7 +8237,11 @@
    "cancelled_at": null,
    "status_current": "booked",
    "current_contract_value_usd": 70678.6,
-   "date_basis": "booked_date"
+   "date_basis": "booked_date",
+   "sales_partner": null,
+   "partner_deal_id": null,
+   "rep_match": null,
+   "rep_candidates": null
   },
   {
    "booking_id": "225b686d-a850-4a8a-baa7-06c40404f37b",
@@ -6938,7 +8268,11 @@
    "cancelled_at": null,
    "status_current": "booked",
    "current_contract_value_usd": 22491.0,
-   "date_basis": "booked_date"
+   "date_basis": "booked_date",
+   "sales_partner": null,
+   "partner_deal_id": null,
+   "rep_match": null,
+   "rep_candidates": null
   },
   {
    "booking_id": "2252e899-0c85-4c2e-9c4d-b471ac5dd92e",
@@ -6965,7 +8299,11 @@
    "cancelled_at": null,
    "status_current": "booked",
    "current_contract_value_usd": 30776.0,
-   "date_basis": "booked_date"
+   "date_basis": "booked_date",
+   "sales_partner": null,
+   "partner_deal_id": null,
+   "rep_match": null,
+   "rep_candidates": null
   }
  ],
  "weekly_bookings": [
@@ -12813,10 +14151,10 @@
    "dealer_channel": "3rd Party",
    "product_mix": "Solar",
    "region": "Precision",
-   "bookings": 14,
+   "bookings": 20,
    "cancelled_since": 0,
    "installed_since": 0,
-   "contract_value_usd": 520970,
+   "contract_value_usd": 706384,
    "rows_missing_value": 0,
    "is_solrite": false,
    "date_basis": "booked_date"
@@ -12897,10 +14235,10 @@
    "dealer_channel": "Direct",
    "product_mix": "Solar + Storage",
    "region": "Guzman Division",
-   "bookings": 2,
+   "bookings": 3,
    "cancelled_since": 0,
    "installed_since": 0,
-   "contract_value_usd": 72619,
+   "contract_value_usd": 111396,
    "rows_missing_value": 0,
    "is_solrite": false,
    "date_basis": "booked_date"
@@ -12911,10 +14249,10 @@
    "dealer_channel": "Direct",
    "product_mix": "Solar + Storage",
    "region": "Solar's Dead",
-   "bookings": 9,
+   "bookings": 11,
    "cancelled_since": 0,
    "installed_since": 0,
-   "contract_value_usd": 333892,
+   "contract_value_usd": 405411,
    "rows_missing_value": 0,
    "is_solrite": false,
    "date_basis": "booked_date"
@@ -12939,11 +14277,11 @@
    "dealer_channel": "Direct",
    "product_mix": "Solar + Storage",
    "region": "Unassigned",
-   "bookings": 5,
-   "cancelled_since": 0,
+   "bookings": 6,
+   "cancelled_since": 1,
    "installed_since": 0,
-   "contract_value_usd": 0,
-   "rows_missing_value": 5,
+   "contract_value_usd": 188564,
+   "rows_missing_value": 3,
    "is_solrite": true,
    "date_basis": "entry_date (TX)"
   },
