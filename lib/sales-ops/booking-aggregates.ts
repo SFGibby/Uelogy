@@ -295,9 +295,13 @@ export function buildBookingReport(
     }))
     .sort((a, b) => b.count - a.count);
 
-  // By state
+  // By state: DIRECT bookings only (per Samuel 2026-12-04), mirrors the
+  // Financier breakdown logic. 3rd Party + HVAC are excluded so the state
+  // column tells the Direct geography story. Standalone Solrite is still
+  // merged in client-side when the Include Solrite toggle is on.
   const stateMap = new Map<string, number>();
   for (const e of entries) {
+    if (e.lane !== 'Direct') continue;
     if (e.state) stateMap.set(e.state, (stateMap.get(e.state) ?? 0) + 1);
   }
   const byState = [...stateMap.entries()]
