@@ -77,11 +77,16 @@ export function isoDateStr(d: Date): string {
   return d.toISOString().slice(0, 10);
 }
 
-// Returns [start, end] YYYY-MM-DD inclusive for a given window
+// Returns [start, end] YYYY-MM-DD inclusive for a given window.
+// For 'custom', pass the range explicitly; omit for other windows.
 export function windowRange(
   window: ComboWindow,
-  today: Date = new Date('2026-11-26')
+  today: Date = new Date('2026-11-26'),
+  custom?: CustomRange,
 ): { start: string; end: string } {
+  if (window === 'custom' && custom?.start && custom?.end) {
+    return { start: custom.start, end: custom.end };
+  }
   const y = today.getFullYear();
   const m = today.getMonth(); // 0-based
 
@@ -129,7 +134,11 @@ export function windowRange(
 export function windowKey(
   window: ComboWindow,
   today: Date = new Date('2026-11-26'),
+  custom?: CustomRange,
 ): string {
+  if (window === 'custom' && custom?.start && custom?.end) {
+    return `${custom.start}_${custom.end}`;
+  }
   const y = today.getFullYear();
   const m = today.getMonth(); // 0-based
 
@@ -187,8 +196,9 @@ function isoWeek(date: string): string {
 export function buildBookingReport(
   window: ComboWindow = 'week',
   today: Date = new Date('2026-11-26'),
+  custom?: CustomRange,
 ): BookingReportSummary {
-  const range = windowRange(window, today);
+  const range = windowRange(window, today, custom);
   const allEntries = MOCK_BOOKINGS.filter(b => b.date >= range.start && b.date <= range.end);
   const quarter = (() => {
     const [y, mo] = range.start.split('-').map(Number);
@@ -351,7 +361,15 @@ export function buildBookingReport(
 // Combo chart data: actual vs goal by time block
 // ---------------------------------------------------------------------------
 
-export type ComboWindow = 'week' | 'last_week' | 'month' | 'quarter' | 'year';
+export type ComboWindow = 'week' | 'last_week' | 'month' | 'quarter' | 'year' | 'custom';
+
+// For 'custom' window: optional explicit range + mapped grain. Pages pass this
+// through to windowRange / buildComboChart / buildBookingReport / buildForecastTable.
+// If not passed, custom falls back to the current week.
+export interface CustomRange {
+  start: string; // YYYY-MM-DD
+  end: string;   // YYYY-MM-DD
+}
 
 export interface ComboChartBucket {
   label: string;           // "Mon", "Tue" / "W1" / "W1" (week number) / "Jan" ... "Dec"
@@ -424,6 +442,82 @@ function monthBuckets(year: number, month: number): ComboChartBucket[] {
     });
     cur = new Date(cur);
     cur.setDate(cur.getDate() + 7);
+  }
+  return buckets;
+}
+
+// Pick bucket grain for a custom date range by span:
+//   <= 14 days -> daily (like a two-week daily strip)
+//   <= 90 days -> weekly (Mon-start buckets)
+//   >  90 days -> monthly (calendar months)
+export function customBucketGrain(start: string, end: string): 'day' | 'week' | 'month' {
+  const s = new Date(start + 'T00:00:00');
+  const e = new Date(end + 'T00:00:00');
+  const spanDays = Math.round((e.getTime() - s.getTime()) / 86400000) + 1;
+  if (spanDays <= 14) return 'day';
+  if (spanDays <= 90) return 'week';
+  return 'month';
+}
+
+// Generate buckets for a custom date range. Grain auto-picked by span.
+function customBuckets(start: string, end: string): ComboChartBucket[] {
+  const grain = customBucketGrain(start, end);
+  const sDate = new Date(start + 'T00:00:00');
+  const eDate = new Date(end + 'T00:00:00');
+  const buckets: ComboChartBucket[] = [];
+
+  if (grain === 'day') {
+    const cur = new Date(sDate);
+    while (cur <= eDate) {
+      const ds = isoDateStr(cur);
+      buckets.push({
+        label: cur.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }),
+        startDate: ds, endDate: ds,
+        actual: 0, goal: 0, companyForecast: 0,
+        direct: 0, thirdParty: 0, hvac: 0, batteryOnly: 0, solrite: 0,
+        byRegion: {},
+      });
+      cur.setDate(cur.getDate() + 1);
+    }
+    return buckets;
+  }
+
+  if (grain === 'week') {
+    let cur = mondayOf(sDate);
+    if (cur < sDate) cur = new Date(sDate); // clip the first bucket's start to the range
+    let w = 1;
+    while (cur <= eDate) {
+      const weekEnd = new Date(cur);
+      weekEnd.setDate(weekEnd.getDate() + 6);
+      const bucketEnd = weekEnd > eDate ? eDate : weekEnd;
+      buckets.push({
+        label: `W${w}`,
+        startDate: isoDateStr(cur), endDate: isoDateStr(bucketEnd),
+        actual: 0, goal: 0, companyForecast: 0,
+        direct: 0, thirdParty: 0, hvac: 0, batteryOnly: 0, solrite: 0,
+        byRegion: {},
+      });
+      const next = new Date(cur); next.setDate(next.getDate() + 7);
+      cur = next;
+      w++;
+    }
+    return buckets;
+  }
+
+  // month
+  let cur = new Date(sDate.getFullYear(), sDate.getMonth(), 1);
+  while (cur <= eDate) {
+    const monthEnd = new Date(cur.getFullYear(), cur.getMonth() + 1, 0);
+    const bStart = cur < sDate ? new Date(sDate) : new Date(cur);
+    const bEnd = monthEnd > eDate ? new Date(eDate) : new Date(monthEnd);
+    buckets.push({
+      label: cur.toLocaleDateString('en-US', { month: 'short', year: '2-digit' }),
+      startDate: isoDateStr(bStart), endDate: isoDateStr(bEnd),
+      actual: 0, goal: 0, companyForecast: 0,
+      direct: 0, thirdParty: 0, hvac: 0, batteryOnly: 0, solrite: 0,
+      byRegion: {},
+    });
+    cur = new Date(cur.getFullYear(), cur.getMonth() + 1, 1);
   }
   return buckets;
 }
@@ -505,6 +599,37 @@ function assignGoals(
   view: ComboWindow,
   forecastMap: Map<string, number>,
 ): void {
+  // Custom window: match the pattern of whichever grain customBuckets picked.
+  // Daily buckets => workday pace; weekly or monthly buckets => sum weekly
+  // forecasts for all Mondays inside the bucket.
+  if (view === 'custom' && buckets.length > 0) {
+    // Detect daily by same start/end date on each bucket.
+    const isDaily = buckets.every(b => b.startDate === b.endDate);
+    if (isDaily) {
+      // No single weekKey anchor -- derive per-day from that day's own week.
+      for (const b of buckets) {
+        const d = new Date(b.startDate + 'T00:00:00');
+        const dow = d.getDay();
+        if (dow === 0) { b.goal = 0; continue; }
+        const weekTotal = weeklyForecastTotal(isoWeekKey(d), forecastMap);
+        b.goal = getWorkdayGoal(weekTotal);
+      }
+      return;
+    }
+    for (const b of buckets) {
+      const first = new Date(b.startDate + 'T00:00:00');
+      const last  = new Date(b.endDate   + 'T00:00:00');
+      let sum = 0;
+      const cur = mondayOf(first);
+      if (cur < first) cur.setDate(cur.getDate() + 7);
+      while (cur <= last) {
+        sum += weeklyForecastTotal(isoWeekKey(cur), forecastMap);
+        cur.setDate(cur.getDate() + 7);
+      }
+      b.goal = sum;
+    }
+    return;
+  }
   if (view === 'week' || view === 'last_week') {
     const weekKey = isoWeekKey(new Date(buckets[0].startDate + 'T00:00:00'));
     const weekTotal = weeklyForecastTotal(weekKey, forecastMap);
@@ -546,15 +671,18 @@ export function buildComboChart(
   today: Date = new Date('2026-11-26'),
   blitzes: BlitzEntry[] = [],
   forecastMap: Map<string, number> = new Map(),
+  custom?: CustomRange,
 ): ComboChartBucket[] {
-  const range = windowRange(view, today);
+  const range = windowRange(view, today, custom);
   const y = today.getFullYear();
   const m = today.getMonth();
   const q = Math.ceil((m + 1) / 3);
 
   // Build buckets
   let buckets: ComboChartBucket[];
-  if (view === 'week' || view === 'last_week') {
+  if (view === 'custom' && custom?.start && custom?.end) {
+    buckets = customBuckets(custom.start, custom.end);
+  } else if (view === 'week' || view === 'last_week') {
     // last_week range is already set; walk back one week for the Monday start
     const anchor = view === 'last_week'
       ? (() => { const d = new Date(today); d.setDate(d.getDate() - 7); return d; })()
@@ -729,12 +857,13 @@ const WINDOW_LABEL_MAP: Record<ComboWindow, string> = {
   month:     'This Month',
   quarter:   'This Quarter',
   year:      'This Year',
+  custom:    'Custom Range',
 };
 
 // Returns a human-readable date range label like "Mon Nov 23 -- Sun Nov 29"
 // using two hyphens as separator per hard rule (no em dashes).
-export function windowRangeLabel(window: ComboWindow, today: Date): string {
-  const range = windowRange(window, today);
+export function windowRangeLabel(window: ComboWindow, today: Date, custom?: CustomRange): string {
+  const range = windowRange(window, today, custom);
   const fmt = (d: string) =>
     new Date(d + 'T00:00:00').toLocaleDateString('en-US', {
       weekday: 'short', month: 'short', day: 'numeric',
@@ -748,9 +877,10 @@ export function buildForecastTable(
   view: ComboWindow = 'week',
   today: Date = new Date('2026-11-26'),
   forecastMap: Map<string, number> = new Map(),
+  custom?: CustomRange,
 ): ForecastTableData {
-  const wKey = windowKey(view, today);
-  const range = windowRange(view, today);
+  const wKey = windowKey(view, today, custom);
+  const range = windowRange(view, today, custom);
 
   // Compute actual booking counts from MOCK_BOOKINGS within the window date range.
   // Exclude Unassigned region (lives on financier table only).
@@ -766,7 +896,7 @@ export function buildForecastTable(
   // For quarter / year views: aggregate = sum of weekly forecasts whose Monday
   // falls inside the window range. Keeps a rollup number so the table stays
   // useful even though edits still live at the weekly grain.
-  const isRollupView = view === 'quarter' || view === 'year';
+  const isRollupView = view === 'quarter' || view === 'year' || view === 'custom';
   const weekKeysInRange: string[] = [];
   if (isRollupView) {
     const cur = mondayOf(new Date(range.start + 'T00:00:00'));

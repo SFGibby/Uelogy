@@ -21,11 +21,12 @@ import {
   availableRegionsForWindow,
   windowRangeLabel,
 } from '../../../../lib/sales-ops/booking-aggregates';
-import type { ComboWindow } from '../../../../lib/sales-ops/booking-aggregates';
+import type { ComboWindow, CustomRange } from '../../../../lib/sales-ops/booking-aggregates';
 import { fetchAllForecasts } from '../../../../lib/sales-ops/region-forecast-store';
 import { BIGBOARD } from '../../../../lib/sales-ops/reporting-design';
 
-const VALID_WINDOWS = new Set<string>(['week', 'last_week', 'month', 'quarter', 'year']);
+const VALID_WINDOWS = new Set<string>(['week', 'last_week', 'month', 'quarter', 'year', 'custom']);
+const ISO_DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 
 const WINDOW_LABELS: Record<ComboWindow, string> = {
   week:      'This Week',
@@ -33,6 +34,7 @@ const WINDOW_LABELS: Record<ComboWindow, string> = {
   month:     'This Month',
   quarter:   'This Quarter',
   year:      'This Year',
+  custom:    'Custom Range',
 };
 
 function SectionHeader({ label, sub }: { label: string; sub?: string }) {
@@ -67,26 +69,40 @@ function Divider() {
 }
 
 interface BookingsPageProps {
-  searchParams: Promise<{ window?: string }>;
+  searchParams: Promise<{ window?: string; start?: string; end?: string }>;
 }
 
 export default async function BookingsPage({ searchParams }: BookingsPageProps) {
   const sp = await searchParams;
   const rawWindow = sp.window ?? 'week';
-  const view: ComboWindow = VALID_WINDOWS.has(rawWindow) ? (rawWindow as ComboWindow) : 'week';
+  let view: ComboWindow = VALID_WINDOWS.has(rawWindow) ? (rawWindow as ComboWindow) : 'week';
+
+  // Custom-range plumbing. If 'custom' view has a valid start+end (and start <= end),
+  // we pass CustomRange through to every aggregate builder. Bad input silently
+  // falls back to 'week' so the dashboard never crashes on URL typos.
+  let custom: CustomRange | undefined;
+  if (view === 'custom') {
+    const s = sp.start ?? '';
+    const e = sp.end ?? '';
+    if (ISO_DATE_RE.test(s) && ISO_DATE_RE.test(e) && s <= e) {
+      custom = { start: s, end: e };
+    } else {
+      view = 'week';
+    }
+  }
 
   // Fetch persisted forecasts from Supabase once; pass to both buildForecastTable
   // and buildComboChart so the goal line and table row values share the same source.
   // Falls back to an empty map if Supabase is unreachable (build still succeeds).
   const TODAY = new Date();
   const forecastMap = await fetchAllForecasts();
-  const comboData = buildComboChart(view, TODAY, [], forecastMap);
+  const comboData = buildComboChart(view, TODAY, [], forecastMap, custom);
   const regionGoals = fetchRegionGoals(view, TODAY, forecastMap);
   const availableRegions = availableRegionsForWindow(comboData, regionGoals);
   const viewLabel = WINDOW_LABELS[view];
-  const bookingReport = buildBookingReport(view, TODAY);
-  const forecastData = buildForecastTable(view, TODAY, forecastMap);
-  const dateRangeLabel = windowRangeLabel(view, TODAY);
+  const bookingReport = buildBookingReport(view, TODAY, custom);
+  const forecastData = buildForecastTable(view, TODAY, forecastMap, custom);
+  const dateRangeLabel = windowRangeLabel(view, TODAY, custom);
 
   return (
     <Suspense>
@@ -123,7 +139,7 @@ export default async function BookingsPage({ searchParams }: BookingsPageProps) 
           <div>
             <ForecastTable
               data={forecastData}
-              readOnly={view === 'quarter' || view === 'year'}
+              readOnly={view === 'quarter' || view === 'year' || view === 'custom'}
             />
           </div>
 
