@@ -361,18 +361,29 @@ export default function BookingComboChart({ data, viewLabel, regionGoals, availa
     );
   }
 
+  // Cumulative goal + company + actual up through bucket i. Shared by the
+  // goal-line hover AND the company-line hover so both tooltips tell the
+  // same story.
+  function cumAt(i: number): { goal: number; company: number; actual: number } {
+    let goal = 0, company = 0, actual = 0;
+    for (let j = 0; j <= i; j++) {
+      goal    += effectiveGoal(data[j]);
+      company += data[j].companyForecast ?? 0;
+      actual  += effectiveActual(data[j]);
+    }
+    return { goal, company, actual };
+  }
+  function fmtCumLabel(c: { goal: number; company: number; actual: number }): string {
+    const r = (n: number) => Math.round(n * 10) / 10;
+    return `Goal: ${r(c.goal)} \u00b7 Company: ${r(c.company)} \u00b7 Actual: ${c.actual}`;
+  }
+
   // Goal dots: only on workdays (non-zero goal).
-  // Hover a dot to see cumulative goal + cumulative actual up to that bucket.
+  // Hover a dot to see cumulative goal + company + actual up to that bucket.
   function goalDots(): React.ReactNode[] {
-    let cumGoal = 0;
-    let cumActual = 0;
     return data
       .map((d, i) => {
         if (isDayView && isWeekendBucket(d)) return null;
-        cumGoal += effectiveGoal(d);
-        cumActual += effectiveActual(d);
-        const capturedCumGoal = cumGoal;
-        const capturedCumActual = cumActual;
         return (
           <circle
             key={i}
@@ -385,13 +396,13 @@ export default function BookingComboChart({ data, viewLabel, regionGoals, availa
             onMouseEnter={e => {
               const rect = containerRef.current?.getBoundingClientRect();
               if (!rect) return;
-              const cumGoalRounded = Math.round(capturedCumGoal * 10) / 10;
+              const c = cumAt(i);
               setHover({
                 bucketIdx: i,
                 segKey: 'direct', // placeholder; tooltip uses label/bucketLabel directly
                 label: `Cumulative by ${d.label}`,
-                count: capturedCumActual,
-                bucketLabel: `Goal to date: ${cumGoalRounded} -- Actual: ${capturedCumActual}`,
+                count: c.actual,
+                bucketLabel: fmtCumLabel(c),
                 x: e.clientX - rect.left,
                 y: e.clientY - rect.top,
               });
@@ -605,9 +616,25 @@ export default function BookingComboChart({ data, viewLabel, regionGoals, availa
                     key={i}
                     cx={X(i)}
                     cy={Y(d.companyForecast ?? 0)}
-                    r={2.5}
+                    r={4.5}
                     fill={COMPANY_COLOR}
                     opacity={0.75}
+                    style={{ cursor: 'help' }}
+                    onMouseEnter={e => {
+                      const rect = containerRef.current?.getBoundingClientRect();
+                      if (!rect) return;
+                      const c = cumAt(i);
+                      setHover({
+                        bucketIdx: i,
+                        segKey: 'direct', // placeholder; tooltip uses label/bucketLabel directly
+                        label: `Cumulative by ${d.label}`,
+                        count: c.actual,
+                        bucketLabel: fmtCumLabel(c),
+                        x: e.clientX - rect.left,
+                        y: e.clientY - rect.top,
+                      });
+                    }}
+                    onMouseLeave={handleSegLeave}
                   />
                 ))}
               </g>
