@@ -10,9 +10,7 @@ import { BIGBOARD } from '../../../lib/sales-ops/reporting-design';
 const TABS: Array<{ id: string; label: string; href: string }> = [
   { id: 'weekly',   label: 'Weekly',           href: '/sales-ops/reporting/epc-installs' },
   { id: 'wip',      label: 'WIP Assessment',   href: '/sales-ops/reporting/epc-installs/wip' },
-  { id: 'pipeline', label: 'Pipeline',         href: '/sales-ops/reporting/epc-installs/pipeline' },
-  { id: 'plan',     label: 'Q4 Plan',          href: '/sales-ops/reporting/epc-installs/plan' },
-  { id: 'bookings', label: 'Bookings History', href: '/sales-ops/reporting/epc-installs/bookings' },
+  { id: 'plan',     label: 'Run Rate',          href: '/sales-ops/reporting/epc-installs/plan' },
   { id: 'holds',    label: 'Holds',            href: '/sales-ops/reporting/epc-installs/holds' },
 ];
 
@@ -20,9 +18,7 @@ export default function EpcSubNav() {
   const pathname = usePathname() ?? '';
   const activeId = (() => {
     if (pathname.endsWith('/wip')) return 'wip';
-    if (pathname.endsWith('/pipeline')) return 'pipeline';
     if (pathname.endsWith('/plan')) return 'plan';
-    if (pathname.endsWith('/bookings')) return 'bookings';
     if (pathname.endsWith('/holds')) return 'holds';
     return 'weekly';
   })();

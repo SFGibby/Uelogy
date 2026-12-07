@@ -363,6 +363,7 @@ export interface BBButtonProps {
   type?: 'button' | 'submit' | 'reset';
   style?: CSSProperties;
   small?: boolean;
+  'aria-label'?: string;
 }
 
 export function BBButton({
@@ -373,6 +374,7 @@ export function BBButton({
   type = 'button',
   style,
   small,
+  'aria-label': ariaLabel,
 }: BBButtonProps) {
   const pad = small ? '5px 12px' : '8px 18px';
   const fontSize = small ? 12 : 14;
@@ -410,6 +412,7 @@ export function BBButton({
   return (
     <button
       type={type}
+      aria-label={ariaLabel}
       onClick={onClick}
       disabled={disabled}
       style={{ ...base, ...variants[variant], ...style }}

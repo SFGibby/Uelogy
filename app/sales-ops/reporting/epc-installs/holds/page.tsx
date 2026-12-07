@@ -91,7 +91,7 @@ export default function HoldsPage() {
             </tr>
           </thead>
           <tbody>
-            {HOLDS_SAMPLE.map((h, i) => (
+            {[...HOLDS_SAMPLE].sort((a, b) => b.days_on_hold - a.days_on_hold).map((h, i) => (
               <tr key={i}>
                 <td style={{ ...TD, textAlign: 'left' }}>
                   <BBChip variant={STATE_CHIP[h.state_bucket] ?? 'mute'}>{h.state_bucket}</BBChip>
@@ -109,7 +109,7 @@ export default function HoldsPage() {
           </tbody>
         </table>
         <div style={{ padding: '10px 14px', fontFamily: BIGBOARD.fontSans, fontSize: 11, color: BIGBOARD.inkSubtle }}>
-          Showing {HOLDS_SAMPLE.length} most recent. Full list (304 rows) attaches when Merdeka pull wires up.
+          Showing {HOLDS_SAMPLE.length}, longest on hold first. Full list (304 rows) attaches when Merdeka pull wires up.
         </div>
       </BBCard>
     </div>

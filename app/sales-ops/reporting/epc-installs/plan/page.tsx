@@ -1,9 +1,17 @@
-// Q4 Install Plan: weekly booking forecast vs actual, scheduled installs,
+// Run Rate (formerly Q4 Install Plan): weekly booking forecast vs actual, scheduled installs,
 // revenue per week (EPC + HVAC), plus the WIP progression forecast.
 
 import { BIGBOARD } from '../../../../../lib/sales-ops/reporting-design';
 import { BBCard } from '../../../../../components/sales-ops/reporting/primitives';
 import { Q4_PLAN, WIP_PROGRESSION } from '../../../../../lib/sales-ops/fake-epc-ops-data';
+import { RUN_RATE_WEEKLY } from '../../../../../lib/sales-ops/epc-money';
+import { MOCK_EPC_INSTALL_WEEKS, totalsFor } from '../../../../../lib/sales-ops/fake-epc-installs-data';
+
+// Installed revenue per WW label, where we have install data.
+const INSTALLED: Record<string, number> = Object.fromEntries(
+  MOCK_EPC_INSTALL_WEEKS.filter(w => w.rows.some(r => r.actual_installed > 0))
+    .map(w => [w.week_label, totalsFor(w).actual_revenue]),
+);
 
 export const dynamic = 'force-dynamic';
 
@@ -30,14 +38,14 @@ export default function PlanPage() {
     <div style={{ display: 'flex', flexDirection: 'column', gap: 20, padding: '24px 32px' }}>
       <div>
         <div style={{ fontFamily: BIGBOARD.fontSans, fontSize: 15, fontWeight: 700, letterSpacing: '0.04em', textTransform: 'uppercase', color: BIGBOARD.ink }}>
-          Q4 Install Plan
+          Run Rate
         </div>
         <div style={{ fontFamily: BIGBOARD.fontSans, fontSize: 12, color: BIGBOARD.inkSubtle, marginTop: 4 }}>
-          Weekly forecast and planned installs. Run rate: ${'~'}615k/wk. EPC rev / install $13,784. HVAC $7,000.
+          The overarching weekly target every install number is measured against. Run rate: $615k/wk. Q4 Plan column is the original weekly plan, kept for reference. EPC rev / install $13,784. HVAC $7,000.
         </div>
       </div>
 
-      <BBCard title="Weekly Plan" noPad>
+      <BBCard title="Weekly Run Rate" noPad>
         <table style={{ width: '100%', borderCollapse: 'collapse' }}>
           <thead>
             <tr>
@@ -48,7 +56,9 @@ export default function PlanPage() {
               <th style={TH}>EPC Rev</th>
               <th style={TH}>HVAC Installs</th>
               <th style={TH}>HVAC Rev</th>
-              <th style={{ ...TH, background: BIGBOARD.surfaceSub }}>Total Rev</th>
+              <th style={{ ...TH, background: BIGBOARD.surfaceSub }}>Q4 Plan $</th>
+              <th style={TH}>Installed $</th>
+              <th style={TH}>vs Run Rate</th>
               <th style={{ ...TH, textAlign: 'left' }}>Notes</th>
             </tr>
           </thead>
@@ -65,6 +75,10 @@ export default function PlanPage() {
                 <td style={TD}>{r.hvac_installs}</td>
                 <td style={{ ...TD, color: BIGBOARD.inkBody }}>{usd(r.hvac_revenue)}</td>
                 <td style={{ ...TD, background: BIGBOARD.surfaceSub, fontWeight: 600, color: BIGBOARD.accent }}>{usd(r.total_revenue)}</td>
+                <td style={{ ...TD, fontWeight: 600 }}>{INSTALLED[r.work_week] !== undefined ? usd(INSTALLED[r.work_week]) : <span style={{ color: BIGBOARD.inkMuted }}>—</span>}</td>
+                <td style={{ ...TD, fontWeight: 600, color: INSTALLED[r.work_week] === undefined ? BIGBOARD.inkMuted : INSTALLED[r.work_week] >= RUN_RATE_WEEKLY ? BIGBOARD.good : BIGBOARD.bad }}>
+                  {INSTALLED[r.work_week] !== undefined ? usd(INSTALLED[r.work_week] - RUN_RATE_WEEKLY).replace('$-', '-$') : '—'}
+                </td>
                 <td style={{ ...TD, textAlign: 'left', fontFamily: BIGBOARD.fontSans, fontSize: 11, color: BIGBOARD.inkSubtle }}>
                   {r.bookings_delta ?? r.note ?? ''}
                 </td>
@@ -81,6 +95,8 @@ export default function PlanPage() {
               <td style={{ ...TD, fontWeight: 700, borderTop: `1.5px solid ${BIGBOARD.ink}`, borderBottom: 'none' }}>{Q4_PLAN.reduce((s, r) => s + r.hvac_installs, 0)}</td>
               <td style={{ ...TD, fontWeight: 700, borderTop: `1.5px solid ${BIGBOARD.ink}`, borderBottom: 'none' }}>{usd(Q4_PLAN.reduce((s, r) => s + r.hvac_revenue, 0))}</td>
               <td style={{ ...TD, fontWeight: 700, borderTop: `1.5px solid ${BIGBOARD.ink}`, borderBottom: 'none', color: BIGBOARD.accent }}>{usd(totalRev)}</td>
+              <td style={{ ...TD, fontWeight: 700, borderTop: `1.5px solid ${BIGBOARD.ink}`, borderBottom: 'none' }}>{usd(Object.values(INSTALLED).reduce((a, b) => a + b, 0))}</td>
+              <td style={{ ...TD, borderTop: `1.5px solid ${BIGBOARD.ink}`, borderBottom: 'none' }} />
               <td style={{ ...TD, textAlign: 'left', fontFamily: BIGBOARD.fontSans, fontSize: 11, color: BIGBOARD.inkSubtle, borderTop: `1.5px solid ${BIGBOARD.ink}`, borderBottom: 'none' }}>
                 {totalInstalls} total installs
               </td>

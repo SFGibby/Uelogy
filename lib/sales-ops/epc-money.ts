@@ -1,15 +1,20 @@
 // Money snapshot for the EPC Installs section. One place that answers
 // "how much money is coming through right now": this week landed vs
-// projected, last week vs plan, month to date, next week on the calendar,
-// pipeline value, and dollars sitting in workable holds.
+// push goal vs company goal vs run rate, last week and month to date vs
+// run rate, next week on the calendar, and dollars sitting in workable holds.
 //
 // Reads the mock week data + Ashley's ops tabs. When Merdeka wires up,
 // only the inputs change; the math stays here.
 
 import { MOCK_EPC_INSTALL_WEEKS, totalsFor, type EpcWeek } from './fake-epc-installs-data';
-import {
-  Q4_PLAN, EPC_REMAINING_Q, HVAC_PIPELINE, PIPELINE_REV_PER_INSTALL, HOLD_TRACKER_SUMMARY,
-} from './fake-epc-ops-data';
+import { PIPELINE_REV_PER_INSTALL, HOLD_TRACKER_SUMMARY } from './fake-epc-ops-data';
+
+// Run Rate: the overarching weekly install revenue target ($615k/wk on
+// Ashley's sheet). We won't hit it, but every number is measured against it.
+export const RUN_RATE_WEEKLY = 615_000;
+
+// Company install goal per week. Not set yet; changes only by request.
+export const COMPANY_INSTALL_GOAL_WEEKLY: number | null = null;
 
 export function isoWeekKey(d: Date): string {
   const t = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()));
@@ -31,16 +36,15 @@ export function currentEpcWeek(today = new Date()): EpcWeek {
 }
 
 export interface EpcMoneySnapshot {
-  thisWeek: { label: string; range: string; landed: number; projected: number; pushAdds: number; installs: number; projectedInstalls: number };
-  lastWeek: { label: string; landed: number; plan: number | null } | null;
-  monthToDate: { landed: number; plan: number; weeks: string[] };
+  thisWeek: {
+    label: string; range: string; landed: number; scheduled: number; pushAdds: number;
+    pushGoal: number; installs: number; pushGoalInstalls: number;
+    runRate: number; companyGoal: number | null;
+  };
+  lastWeek: { label: string; landed: number; runRate: number } | null;
+  monthToDate: { landed: number; runRate: number; weeks: string[] };
   nextWeek: { label: string; scheduled: number; installs: number } | null;
-  pipeline: { epc: number; hvac: number; total: number; jobs: number };
   holds: { workableJobs: number; workableValue: number };
-}
-
-function planFor(label: string): number | null {
-  return Q4_PLAN.find(p => p.work_week === label)?.total_revenue ?? null;
 }
 
 export function epcMoneySnapshot(today = new Date()): EpcMoneySnapshot {
@@ -60,12 +64,6 @@ export function epcMoneySnapshot(today = new Date()): EpcMoneySnapshot {
     return m === month;
   });
   const mtdLanded = mtdWeeks.reduce((s, w) => s + totalsFor(w).actual_revenue, 0);
-  const mtdPlan = mtdWeeks.reduce((s, w) => s + (planFor(w.week_label) ?? 0), 0);
-
-  const icOnwardJobs = EPC_REMAINING_Q.reduce(
-    (s, r) => s + r.ic_approved + r.permit_submitted + r.permit_received + r.pending_upgrade + r.rts + r.scheduled, 0);
-  const pipeEpc = icOnwardJobs * PIPELINE_REV_PER_INSTALL.EPC;
-  const pipeHvac = HVAC_PIPELINE.total * PIPELINE_REV_PER_INSTALL.HVAC;
 
   const workable = HOLD_TRACKER_SUMMARY.reduce((s, r) => s + r.workable, 0);
 
@@ -73,15 +71,17 @@ export function epcMoneySnapshot(today = new Date()): EpcMoneySnapshot {
     thisWeek: {
       label: cur.week_label, range: cur.date_range,
       landed: curT.actual_revenue,
-      projected: curT.potential_revenue,
+      scheduled: curT.projected_revenue,
       pushAdds: curT.push_add_revenue,
+      pushGoal: curT.potential_revenue,
       installs: curT.actual,
-      projectedInstalls: curT.potential,
+      pushGoalInstalls: curT.potential,
+      runRate: RUN_RATE_WEEKLY,
+      companyGoal: COMPANY_INSTALL_GOAL_WEEKLY,
     },
-    lastWeek: prev ? { label: prev.week_label, landed: totalsFor(prev).actual_revenue, plan: planFor(prev.week_label) } : null,
-    monthToDate: { landed: mtdLanded, plan: mtdPlan, weeks: mtdWeeks.map(w => w.week_label) },
+    lastWeek: prev ? { label: prev.week_label, landed: totalsFor(prev).actual_revenue, runRate: RUN_RATE_WEEKLY } : null,
+    monthToDate: { landed: mtdLanded, runRate: RUN_RATE_WEEKLY * mtdWeeks.length, weeks: mtdWeeks.map(w => w.week_label) },
     nextWeek: next ? { label: next.week_label, scheduled: totalsFor(next).potential_revenue, installs: totalsFor(next).potential } : null,
-    pipeline: { epc: pipeEpc, hvac: pipeHvac, total: pipeEpc + pipeHvac, jobs: icOnwardJobs + HVAC_PIPELINE.total },
     holds: { workableJobs: workable, workableValue: workable * PIPELINE_REV_PER_INSTALL.EPC },
   };
 }

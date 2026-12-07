@@ -10,7 +10,8 @@
 // Week picker in the header lets Ashley switch between current / next /
 // previous weeks. Projection defaults to scheduled when no override set.
 
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
+import { useRouter, usePathname } from 'next/navigation';
 import { BIGBOARD } from '../../../lib/sales-ops/reporting-design';
 import { BBCard, BBButton, BBChip } from '../reporting/primitives';
 import {
@@ -21,6 +22,23 @@ import {
   type EpcWeek,
   type EpcProductType,
 } from '../../../lib/sales-ops/fake-epc-installs-data';
+import { RUN_RATE_WEEKLY, isoWeekKey } from '../../../lib/sales-ops/epc-money';
+
+// Edits persist on this device until the save endpoint exists.
+const STORE_KEY = (iso: string) => `epc-week-edits:${iso}`;
+function loadSaved(w: EpcWeek): EpcWeek {
+  if (typeof window === 'undefined') return w;
+  try {
+    const raw = window.localStorage.getItem(STORE_KEY(w.iso_week));
+    if (!raw) return w;
+    const saved = JSON.parse(raw) as { rows?: EpcWeek['rows']; asp?: EpcWeek['asp'] };
+    const rows = w.rows.map(r => {
+      const o = saved.rows?.find(x => x.epc === r.epc);
+      return o ? { ...r, projected_override: o.projected_override, push_add: o.push_add } : r;
+    });
+    return { ...w, rows, asp: saved.asp ?? w.asp };
+  } catch { return w; }
+}
 
 function fmtUSD(n: number): string {
   if (n === 0) return '$0';
@@ -65,19 +83,39 @@ export default function EpcInstallsPanel({ initialWeek }: Props) {
   const [week, setWeek] = useState<EpcWeek>(initialWeek);
   const [editMode, setEditMode] = useState(false);
   const [combinePushIntoProjected, setCombinePushIntoProjected] = useState(false);
+  const [hideEmpty, setHideEmpty] = useState(true);
+  const [copied, setCopied] = useState(false);
+  const [savedLocal, setSavedLocal] = useState(false);
+  const router = useRouter();
+  const pathname = usePathname();
+  const thisIso = isoWeekKey(new Date());
 
   // Local draft so edits can be previewed before commit.
   const [draftRows, setDraftRows] = useState(week.rows);
   const [draftAsp, setDraftAsp] = useState(week.asp);
 
-  function onWeekChange(iso: string) {
-    const w = getEpcWeek(iso);
-    if (!w) return;
+  function applyWeek(base: EpcWeek) {
+    const w = loadSaved(base);
     setWeek(w);
     setDraftRows(w.rows);
     setDraftAsp(w.asp);
+    setSavedLocal(w !== base);
     setEditMode(false);
   }
+
+  // Pick up any edits saved on this device after first paint.
+  useEffect(() => { applyWeek(initialWeek); }, [initialWeek]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  function onWeekChange(iso: string) {
+    const w = getEpcWeek(iso);
+    if (!w) return;
+    applyWeek(w);
+    router.replace(`${pathname}?week=${iso}`, { scroll: false });
+  }
+
+  const weekIdx = EPC_WEEK_OPTIONS.findIndex(o => o.value === week.iso_week);
+  const prevIso = weekIdx > 0 ? EPC_WEEK_OPTIONS[weekIdx - 1].value : null;
+  const nextIso = weekIdx >= 0 && weekIdx < EPC_WEEK_OPTIONS.length - 1 ? EPC_WEEK_OPTIONS[weekIdx + 1].value : null;
 
   function updateRow(epc: string, patch: Partial<typeof draftRows[number]>) {
     setDraftRows(prev => prev.map(r => r.epc === epc ? { ...r, ...patch } : r));
@@ -86,7 +124,20 @@ export default function EpcInstallsPanel({ initialWeek }: Props) {
   function commitEdits() {
     setWeek({ ...week, rows: draftRows, asp: draftAsp });
     setEditMode(false);
+    try {
+      window.localStorage.setItem(STORE_KEY(week.iso_week), JSON.stringify({
+        rows: draftRows.map(r => ({ epc: r.epc, projected_override: r.projected_override, push_add: r.push_add })),
+        asp: draftAsp,
+      }));
+      setSavedLocal(true);
+    } catch { /* storage full or blocked */ }
     // TODO: POST to /api/sales-ops/epc-week when backend wires up.
+  }
+
+  function resetToSchedule() {
+    window.localStorage.removeItem(STORE_KEY(week.iso_week));
+    const base = getEpcWeek(week.iso_week);
+    if (base) applyWeek(base);
   }
 
   function cancelEdits() {
@@ -102,11 +153,54 @@ export default function EpcInstallsPanel({ initialWeek }: Props) {
   const rows = useMemo(() => deriveRows(activeWeek), [activeWeek]);
   const totals = useMemo(() => totalsFor(activeWeek), [activeWeek]);
 
-  // Simple run-rate: projected revenue * (4.33 weeks / month) — illustrative.
-  const monthlyRunRate = (totals.projected_revenue + totals.push_add_revenue) * 4.33;
+  // Ashley's sheet: Actual loss = run rate - installed; loss with push =
+  // run rate - (projected + push adds).
+  const actualLoss = totals.actual_revenue - RUN_RATE_WEEKLY;
+  const lossWithPush = totals.potential_revenue - RUN_RATE_WEEKLY;
+
+  const visibleRows = rows.filter(r => !hideEmpty || editMode || r.scheduled !== 0 || r.actual_installed !== 0 || r.push_add !== 0 || (r.projected_override ?? 0) !== 0);
+  const hiddenCount = rows.length - visibleRows.length;
+  const weekIsEmpty = rows.every(r => r.scheduled === 0 && r.actual_installed === 0 && r.push_add === 0);
+
+  async function copySummary() {
+    const k = (n: number) => fmtUSD(n);
+    const lines = [
+      `${activeWeek.week_label} (${activeWeek.date_range}) EPC installs`,
+      `Installed: ${totals.actual} / ${k(totals.actual_revenue)}`,
+      `Scheduled: ${totals.scheduled} / ${k(totals.scheduled_revenue)}`,
+      `Push adds: ${fmtDelta(totals.push_add)} / ${k(totals.push_add_revenue)}`,
+      `Push goal: ${totals.potential} / ${k(totals.potential_revenue)}`,
+      `Run rate: ${k(RUN_RATE_WEEKLY)} (installed ${k(actualLoss)}, with push ${k(lossWithPush)})`,
+      '',
+      ...rows.filter(r => r.scheduled || r.actual_installed || r.push_add).map(r =>
+        `${r.epc}: ${r.actual_installed} of ${r.potential} (${k(r.actual_revenue)} of ${k(r.potential_revenue)})`),
+    ];
+    try {
+      await navigator.clipboard.writeText(lines.join('\n'));
+      setCopied(true);
+      setTimeout(() => setCopied(false), 1800);
+    } catch { /* clipboard blocked */ }
+  }
+
+  function onKeys(e: React.KeyboardEvent) {
+    if (!editMode) return;
+    if (e.key === 'Enter') { e.preventDefault(); commitEdits(); }
+    if (e.key === 'Escape') { e.preventDefault(); cancelEdits(); }
+  }
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 20, padding: '24px 32px' }}>
+    <div onKeyDown={onKeys} style={{ display: 'flex', flexDirection: 'column', gap: 20, padding: '24px 32px', fontVariantNumeric: 'tabular-nums' }}>
+      {editMode && (
+        <div role="status" style={{ padding: '8px 14px', background: BIGBOARD.chipBg.acc, color: BIGBOARD.chipText.acc, borderRadius: BIGBOARD.radius, fontFamily: BIGBOARD.fontSans, fontSize: 12.5 }}>
+          Editing {activeWeek.week_label}. Leave Projected blank to use the schedule. Enter saves, Esc cancels.
+        </div>
+      )}
+      {!editMode && savedLocal && (
+        <div role="status" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '8px 14px', background: BIGBOARD.surfaceSub, color: BIGBOARD.inkBody, borderRadius: BIGBOARD.radius, fontFamily: BIGBOARD.fontSans, fontSize: 12.5 }}>
+          <span>Showing your edits for {activeWeek.week_label}. They're saved on this device only until the shared save goes live.</span>
+          <button onClick={resetToSchedule} style={{ background: 'none', border: 'none', color: BIGBOARD.accent, cursor: 'pointer', fontSize: 12.5, fontFamily: BIGBOARD.fontSans }}>Reset to schedule</button>
+        </div>
+      )}
       {/* Header row */}
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 16, flexWrap: 'wrap' }}>
         <div>
@@ -117,10 +211,11 @@ export default function EpcInstallsPanel({ initialWeek }: Props) {
             3rd party EPC schedule vs installed, plus push adds and projection for the week.
           </div>
         </div>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-          <label style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontFamily: BIGBOARD.fontSans, fontSize: 12, color: BIGBOARD.inkBody }}>
-            <span style={{ fontFamily: BIGBOARD.fontMono, fontSize: 11, color: BIGBOARD.inkSubtle, letterSpacing: '0.08em', textTransform: 'uppercase' }}>Week</span>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
+          <div style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
+            <BBButton variant="ghost" onClick={() => prevIso && onWeekChange(prevIso)} disabled={!prevIso} aria-label="Previous week">‹</BBButton>
             <select
+              aria-label="Week"
               value={activeWeek.iso_week}
               onChange={e => onWeekChange(e.target.value)}
               style={{
@@ -134,25 +229,34 @@ export default function EpcInstallsPanel({ initialWeek }: Props) {
               }}
             >
               {EPC_WEEK_OPTIONS.map(opt => (
-                <option key={opt.value} value={opt.value}>{opt.label}</option>
+                <option key={opt.value} value={opt.value}>{opt.label}{opt.value === thisIso ? ' · this week' : ''}</option>
               ))}
             </select>
-          </label>
+            <BBButton variant="ghost" onClick={() => nextIso && onWeekChange(nextIso)} disabled={!nextIso} aria-label="Next week">›</BBButton>
+            {week.iso_week !== thisIso && getEpcWeek(thisIso) && (
+              <BBButton variant="ghost" onClick={() => onWeekChange(thisIso)}>This week</BBButton>
+            )}
+          </div>
           <label style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontFamily: BIGBOARD.fontSans, fontSize: 12, color: BIGBOARD.inkBody, cursor: 'pointer', userSelect: 'none' }}>
             <input
               type="checkbox"
               checked={combinePushIntoProjected}
               onChange={e => setCombinePushIntoProjected(e.target.checked)}
             />
-            Combine push into projected
+            Include push adds in projected
           </label>
+          <label style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontFamily: BIGBOARD.fontSans, fontSize: 12, color: BIGBOARD.inkBody, cursor: 'pointer', userSelect: 'none' }}>
+            <input type="checkbox" checked={hideEmpty} onChange={e => setHideEmpty(e.target.checked)} />
+            Hide empty EPCs
+          </label>
+          <BBButton variant="ghost" onClick={copySummary}>{copied ? 'Copied' : 'Copy summary'}</BBButton>
           {editMode ? (
             <>
               <BBButton variant="ghost" onClick={cancelEdits}>Cancel</BBButton>
               <BBButton variant="primary" onClick={commitEdits}>Save</BBButton>
             </>
           ) : (
-            <BBButton variant="ghost" onClick={() => setEditMode(true)}>Edit</BBButton>
+            <BBButton variant="primary" onClick={() => setEditMode(true)}>Edit week</BBButton>
           )}
         </div>
       </div>
@@ -172,10 +276,18 @@ export default function EpcInstallsPanel({ initialWeek }: Props) {
                   <th style={TH}>Scheduled $</th>
                   <th style={TH}>Actual $</th>
                   <th style={TH}>Projected $</th>
+                  <th style={{ ...TH, background: BIGBOARD.surfaceSub }}>To go $</th>
                 </tr>
               </thead>
               <tbody>
-                {rows.map(r => {
+                {weekIsEmpty && !editMode && (
+                  <tr>
+                    <td colSpan={8} style={{ ...TD, textAlign: 'center', fontFamily: BIGBOARD.fontSans, color: BIGBOARD.inkSubtle, padding: '22px 10px', whiteSpace: 'normal' }}>
+                      Nothing on the calendar for {activeWeek.week_label} yet. Installs show up here as EPCs schedule them.
+                    </td>
+                  </tr>
+                )}
+                {!weekIsEmpty && visibleRows.map(r => {
                   const draftRow = draftRows.find(d => d.epc === r.epc) ?? r;
                   const projectedDisplay = combinePushIntoProjected ? (r.projected + r.push_add) : r.projected;
                   const projectedRevDisplay = combinePushIntoProjected ? (r.projected_revenue + r.push_add_revenue) : r.projected_revenue;
@@ -206,6 +318,9 @@ export default function EpcInstallsPanel({ initialWeek }: Props) {
                       <td style={{ ...TD, color: BIGBOARD.inkBody }}>{fmtUSD(r.scheduled_revenue)}</td>
                       <td style={{ ...TD, color: r.actual_revenue > 0 ? BIGBOARD.good : BIGBOARD.inkMuted }}>{fmtUSD(r.actual_revenue)}</td>
                       <td style={{ ...TD, color: BIGBOARD.inkBody, fontWeight: 600 }}>{fmtUSD(projectedRevDisplay)}</td>
+                      <td style={{ ...TD, background: BIGBOARD.surfaceSub, color: projectedRevDisplay - r.actual_revenue > 0 ? BIGBOARD.ink : BIGBOARD.inkMuted }}>
+                        {fmtUSD(Math.max(projectedRevDisplay - r.actual_revenue, 0))}
+                      </td>
                     </tr>
                   );
                 })}
@@ -221,7 +336,18 @@ export default function EpcInstallsPanel({ initialWeek }: Props) {
                   <td style={{ ...TD, fontWeight: 700, borderTop: `1.5px solid ${BIGBOARD.ink}`, borderBottom: 'none' }}>
                     {fmtUSD(combinePushIntoProjected ? totals.potential_revenue : totals.projected_revenue)}
                   </td>
+                  <td style={{ ...TD, fontWeight: 700, borderTop: `1.5px solid ${BIGBOARD.ink}`, borderBottom: 'none' }}>
+                    {fmtUSD(Math.max((combinePushIntoProjected ? totals.potential_revenue : totals.projected_revenue) - totals.actual_revenue, 0))}
+                  </td>
                 </tr>
+                {hiddenCount > 0 && !weekIsEmpty && (
+                  <tr>
+                    <td colSpan={8} style={{ padding: '6px 10px', fontFamily: BIGBOARD.fontSans, fontSize: 11.5, color: BIGBOARD.inkSubtle }}>
+                      {hiddenCount} EPC{hiddenCount === 1 ? '' : 's'} with nothing this week hidden.{' '}
+                      <button onClick={() => setHideEmpty(false)} style={{ background: 'none', border: 'none', padding: 0, color: BIGBOARD.accent, cursor: 'pointer', fontSize: 11.5, fontFamily: BIGBOARD.fontSans }}>Show all</button>
+                    </td>
+                  </tr>
+                )}
               </tfoot>
             </table>
           </BBCard>
@@ -234,8 +360,8 @@ export default function EpcInstallsPanel({ initialWeek }: Props) {
                     <th style={{ ...TH, textAlign: 'left' }}>EPC</th>
                     <th style={TH}>Push Δ</th>
                     <th style={TH}>Push $</th>
-                    <th style={TH}>Potential</th>
-                    <th style={TH}>Potential $</th>
+                    <th style={TH}>Push goal</th>
+                    <th style={TH}>Push goal $</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -285,25 +411,26 @@ export default function EpcInstallsPanel({ initialWeek }: Props) {
 
         {/* ---- RIGHT: summary + ASP editor ---- */}
         <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-          <BBCard title="This Week" noPad>
+          <BBCard title={`${activeWeek.week_label} vs Run Rate`} noPad>
+            <table style={{ width: '100%', borderCollapse: 'collapse' }}>
+              <tbody>
+                <SummaryRow label="Run rate" count={null} value={RUN_RATE_WEEKLY} strong />
+                <SummaryRow label="Installed vs run rate" count={null} value={actualLoss} accent={actualLoss >= 0 ? BIGBOARD.good : BIGBOARD.bad} />
+                <SummaryRow label="With push vs run rate" count={null} value={lossWithPush} accent={lossWithPush >= 0 ? BIGBOARD.good : BIGBOARD.bad} strong />
+              </tbody>
+            </table>
+          </BBCard>
+
+          <BBCard title="Week Totals" noPad>
             <table style={{ width: '100%', borderCollapse: 'collapse' }}>
               <tbody>
                 <SummaryRow label="Scheduled"       count={totals.scheduled} value={totals.scheduled_revenue} />
                 <SummaryRow label="Installed"       count={totals.actual}    value={totals.actual_revenue} accent={BIGBOARD.good} />
                 <SummaryRow label="Push Adds"       count={totals.push_add}  value={totals.push_add_revenue} accent={totals.push_add > 0 ? BIGBOARD.good : totals.push_add < 0 ? BIGBOARD.bad : undefined} delta />
                 <SummaryRow label="Projected"       count={totals.projected} value={totals.projected_revenue} strong />
-                <SummaryRow label="Potential"       count={totals.potential} value={totals.potential_revenue} strong accent={BIGBOARD.accent} />
+                <SummaryRow label="Push goal"       count={totals.potential} value={totals.potential_revenue} strong accent={BIGBOARD.accent} />
               </tbody>
             </table>
-          </BBCard>
-
-          <BBCard title="Monthly Run Rate" noPad>
-            <div style={{ padding: '12px 16px', fontFamily: BIGBOARD.fontMono, fontSize: 24, fontWeight: 700, color: BIGBOARD.accent }}>
-              {fmtUSD(monthlyRunRate).replace(/,000$/, 'k').replace(/(\d{3})$/, 'k')}
-            </div>
-            <div style={{ padding: '0 16px 12px', fontFamily: BIGBOARD.fontSans, fontSize: 11, color: BIGBOARD.inkSubtle }}>
-              (Projected + push) × 4.33 wk/mo
-            </div>
           </BBCard>
 
           <BBCard title="ASP per Product Type" noPad>
@@ -346,7 +473,7 @@ export default function EpcInstallsPanel({ initialWeek }: Props) {
 
 function SummaryRow({
   label, count, value, accent, strong, delta,
-}: { label: string; count: number; value: number; accent?: string; strong?: boolean; delta?: boolean }) {
+}: { label: string; count: number | null; value: number; accent?: string; strong?: boolean; delta?: boolean }) {
   const color = accent ?? (strong ? BIGBOARD.ink : BIGBOARD.inkBody);
   return (
     <tr>
@@ -354,7 +481,7 @@ function SummaryRow({
         {label}
       </td>
       <td style={{ padding: '7px 10px', borderBottom: `1px solid ${BIGBOARD.line}`, textAlign: 'right', fontFamily: BIGBOARD.fontMono, fontSize: 13, color, fontWeight: strong ? 700 : 500 }}>
-        {delta ? (count === 0 ? '0' : count > 0 ? `+${count}` : String(count)) : count}
+        {count === null ? '' : delta ? (count === 0 ? '0' : count > 0 ? `+${count}` : String(count)) : count}
       </td>
       <td style={{ padding: '7px 14px 7px 10px', borderBottom: `1px solid ${BIGBOARD.line}`, textAlign: 'right', fontFamily: BIGBOARD.fontMono, fontSize: 13, color, fontWeight: strong ? 700 : 500 }}>
         {fmtUSD(value)}
