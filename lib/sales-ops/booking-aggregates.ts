@@ -974,8 +974,10 @@ export function buildForecastTable(
   type LaneSplit = { direct: number; thirdParty: number; hvac: number; batteryOnly: number };
   const laneByRegion = new Map<string, LaneSplit>();
   const emptySplit = (): LaneSplit => ({ direct: 0, thirdParty: 0, hvac: 0, batteryOnly: 0 });
-  // v15: per-vertical actuals (tag-based so Direct Solrite counts under Direct AND Solrite)
-  const VERTICALS = ['Direct', '3rd Party', 'HVAC', 'Battery Only', 'Solrite', 'Direct Solrite'] as const;
+  // v15: per-vertical actuals (tag-based so Direct Solrite counts under Direct AND Solrite).
+  // 'Hollows' is included so a forecast can be entered per region, but no booking is ever
+  // tagged 'Hollows' — the UI hides Hollows rows outside edit mode.
+  const VERTICALS = ['Direct', '3rd Party', 'HVAC', 'Battery Only', 'Solrite', 'Direct Solrite', 'Hollows'] as const;
   const verticalActualsByRegion = new Map<string, Map<string, number>>();
   for (const b of MOCK_BOOKINGS) {
     if (b.region === 'Unassigned') continue;

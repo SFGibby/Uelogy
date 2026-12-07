@@ -114,7 +114,8 @@ export type BookingVertical =
   | 'HVAC'
   | 'Battery Only'
   | 'Solrite'
-  | 'Direct Solrite';
+  | 'Direct Solrite'
+  | 'Hollows';  // v15: recruitment forecast. Edit-only; hidden from display, filters, and chart.
 
 // Product mix focus for a booking.
 // Incoming data uses 'Solar', 'Solar + Storage', 'Storage Only', 'HVAC Only'.

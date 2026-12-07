@@ -344,10 +344,12 @@ export default function ForecastTable({ data, onForecastUpdate, readOnly = false
             // v15: row-level canEdit is gated on isReadonly (Company baseline is request-only).
             const rowCanEdit = canEdit && !row.isReadonly;
             // Verticals to render in the expand row. Hide zero-both rows unless editing.
+            // v15: 'Hollows' is hidden outside edit mode entirely (no filter chip, no display
+            // row, no chart series — only a cell to enter the recruitment forecast against).
             const vRowsAll = row.verticalRows ?? [];
             const vRows = editMode
               ? vRowsAll
-              : vRowsAll.filter(v => v.actualBookings > 0 || v.forecastBookings !== null);
+              : vRowsAll.filter(v => v.vertical !== 'Hollows' && (v.actualBookings > 0 || v.forecastBookings !== null));
             return (
               <React.Fragment key={row.region}>
                 <tr
