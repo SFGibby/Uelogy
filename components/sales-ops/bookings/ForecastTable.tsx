@@ -271,11 +271,10 @@ export default function ForecastTable({ data, onForecastUpdate, readOnly = false
     return { ...row, verticalRows: vRows, forecastBookings, varianceCount, variancePct };
   });
 
-  // Display mode: show only regions with a forecast OR actual bookings.
-  // Edit mode: show all regions so Samuel can fill them in.
-  const rows = editMode
-    ? mergedRows
-    : mergedRows.filter(r => r.forecastBookings !== null || r.actualBookings > 0);
+  // v15: Show all regions always — even ones with zero goal and zero actuals.
+  // Samuel wants the full roster visible so he can see which regions haven't
+  // moved yet. Previously we filtered out zero/zero rows in display mode.
+  const rows = mergedRows;
 
   // Recompute totals from merged rows
   const totalActual = rows.reduce((s, r) => s + r.actualBookings, 0);

@@ -1042,13 +1042,34 @@ export function buildForecastTable(
   }
 
   // Use FORECAST_REGIONS so all regions with a forecast line show up even if
-  // actuals are zero. Exclude 'Unassigned'.
-  const rows: RegionForecastRow[] = FORECAST_REGIONS
-    .filter(region => region !== 'Unassigned')
+  // actuals are zero. Exclude 'Unassigned' and 'Company' (Company is a
+  // top-level roll-up, not a region — its weekly goal is split evenly across
+  // the remaining regions as a baseline when no explicit forecast is set).
+  const regionList = FORECAST_REGIONS.filter(r => r !== 'Unassigned' && r !== 'Company');
+
+  // v15: Company share baseline. 81.75/wk Company goal splits evenly across
+  // the non-Unassigned regions. For rollup views it scales by weeks in range.
+  function companyShareFor(): number | null {
+    if (regionList.length === 0) return null;
+    if (!isRollupView) {
+      const c = forecastMap.get(`Company|${wKey}`);
+      return c !== undefined ? c / regionList.length : null;
+    }
+    let sum = 0;
+    let found = false;
+    for (const wk of weekKeysInRange) {
+      const c = forecastMap.get(`Company|${wk}`);
+      if (c !== undefined) { sum += c; found = true; }
+    }
+    return found ? sum / regionList.length : null;
+  }
+  const companyShare = companyShareFor();
+
+  const rows: RegionForecastRow[] = regionList
     .map(region => {
       // v15: build per-vertical rows first; region-level forecast is sum of
-      // vertical forecasts when any are set, falling back to the stored
-      // region-level forecast (no vertical scope).
+      // vertical forecasts when any are set, otherwise the stored region-level
+      // forecast, otherwise the Company even-share baseline.
       const vActuals = verticalActualsByRegion.get(region) ?? new Map<string, number>();
       const verticalRows = VERTICALS.map(v => ({
         vertical: v,
@@ -1059,7 +1080,7 @@ export function buildForecastTable(
       const regionLevelForecast = forecastForRegion(region);
       const forecastBookings = anyVerticalForecastSet
         ? verticalRows.reduce((s, r) => s + (r.forecastBookings ?? 0), 0)
-        : regionLevelForecast;
+        : (regionLevelForecast !== null ? regionLevelForecast : companyShare);
       const actualBookings = actualByRegion.get(region) ?? 0;
       const varianceCount = forecastBookings !== null ? actualBookings - forecastBookings : null;
       const variancePct = (forecastBookings !== null && forecastBookings > 0)
@@ -1068,7 +1089,7 @@ export function buildForecastTable(
       const laneCounts = laneByRegion.get(region) ?? emptySplit();
       return {
         region, windowKey: wKey, actualBookings, forecastBookings, varianceCount, variancePct,
-        laneCounts, verticalRows, isReadonly: region === 'Company',
+        laneCounts, verticalRows,
       };
     }).sort((a, b) => b.actualBookings - a.actualBookings);
 
