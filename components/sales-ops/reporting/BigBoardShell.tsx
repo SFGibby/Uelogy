@@ -33,14 +33,14 @@ export default function BigBoardShell({ children, showWindowSelector }: BigBoard
   const router = useRouter();
 
   const isLeads = pathname.startsWith('/sales-ops/leads');
-  const isSignatures = pathname.startsWith('/sales-ops/reporting/signatures');
-  const activeTab = isSignatures ? 'signatures' : isLeads ? 'leads' : 'bookings';
+  const isEpc = pathname.startsWith('/sales-ops/reporting/epc-installs');
+  const activeTab = isEpc ? 'epc' : isLeads ? 'leads' : 'bookings';
   const currentWindow = (searchParams.get('window') as WindowOption) || 'all';
 
   const tabs = [
-    { id: 'bookings',   label: 'Bookings',     href: '/sales-ops/reporting/bookings' },
-    { id: 'leads',      label: 'Lead Tracker', href: `/sales-ops/leads?window=${currentWindow}` },
-    { id: 'signatures', label: 'Signatures',   href: '/sales-ops/reporting/signatures' },
+    { id: 'bookings', label: 'Bookings',     href: '/sales-ops/reporting/bookings' },
+    { id: 'leads',    label: 'Lead Tracker', href: `/sales-ops/leads?window=${currentWindow}` },
+    { id: 'epc',      label: 'EPC Installs', href: '/sales-ops/reporting/epc-installs' },
   ];
 
   function handleWindowChange(w: WindowOption) {
