@@ -69,17 +69,21 @@ export async function POST(req: NextRequest) {
 
   const region = String(b.region);
   const win = String(b.window);
+  // v15: optional vertical scope. Composite window_key = `${win}:${vertical}`.
+  const vertical = (typeof b.vertical === 'string' && b.vertical) ? b.vertical : null;
+  const compositeWin = vertical ? `${win}:${vertical}` : win;
   const forecast = b.forecast === null ? null : Number(b.forecast);
 
-  const result = await saveForecast(region, win, forecast);
+  const result = await saveForecast(region, compositeWin, forecast);
   if (!result.ok) {
     return NextResponse.json({ error: result.error ?? 'Supabase write failed' }, { status: 500 });
   }
 
   return NextResponse.json({
-    key: manualForecastKey(region, win),
+    key: manualForecastKey(region, win, vertical),
     region,
     window: win,
+    vertical,
     forecast,
   });
 }

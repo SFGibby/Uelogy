@@ -105,6 +105,17 @@ export interface LeadSourceSpend {
 // Sales lane type (mirrors the source HTML: D = Direct, T = 3rd Party, H = HVAC)
 export type BookingLane = 'Direct' | '3rd Party' | 'HVAC';
 
+// Product vertical. Mutually exclusive per deal for forecast math, but filter chips
+// OR across them (Direct Solrite appears under both Direct and Solrite filters via tags).
+// Priority when deriving primary: HVAC > Direct Solrite > Solrite > Battery Only > 3rd Party > Direct.
+export type BookingVertical =
+  | 'Direct'
+  | '3rd Party'
+  | 'HVAC'
+  | 'Battery Only'
+  | 'Solrite'
+  | 'Direct Solrite';
+
 // Product mix focus for a booking.
 // Incoming data uses 'Solar', 'Solar + Storage', 'Storage Only', 'HVAC Only'.
 // Legacy synthetic data used 'Solar Only', 'Solar + Battery', 'Battery Only', 'HVAC Only'.
@@ -154,6 +165,13 @@ export interface BookingEntry {
   current_contract_value_usd: number;
   date_basis?: string | null;    // v3: 'signed' | 'created' | etc.
 
+  // v15: product vertical
+  primary_vertical: BookingVertical;
+  vertical_tags: BookingVertical[];
+
+  // v15: customer name (HVAC drilldown only; Tetra-sourced rows have this set)
+  customer_name?: string | null;
+
   // ---- legacy camelCase aliases (populated by mapping layer in fake-bookings-data.ts) ----
   id: string;                     // alias: booking_id
   date: string;                   // alias: booked_date
@@ -168,11 +186,15 @@ export interface BookingEntry {
 // Per-region, per-week actuals vs forecast row.
 // Minimum grain = week. Format: YYYY-Www (ISO week), e.g. "2026-W49".
 // forecast is BOOKING COUNT (not dollars) as of the reporting rework.
+// v15: forecast rows may also be keyed by primary_vertical. When vertical is
+// null the row represents the all-verticals total for that region+week.
 export interface RegionForecast {
   region: string;
   week: string;            // e.g. "2026-W49" (ISO week)
   actualSales: number;     // booking count (field name kept for compat)
   forecast: number;        // booking count target for that region that week
+  primary_vertical?: BookingVertical | null;
+  is_readonly?: boolean;   // v15: Company baseline row is non-editable
 }
 
 // Blitz focus enum.

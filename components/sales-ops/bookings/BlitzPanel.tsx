@@ -18,6 +18,11 @@ import { MOCK_BOOKINGS } from '../../../lib/sales-ops/fake-bookings-data';
 const _now = new Date();
 const TODAY = `${_now.getFullYear()}-${String(_now.getMonth() + 1).padStart(2, '0')}-${String(_now.getDate()).padStart(2, '0')}`;
 
+// v15: blitzes auto-hide 7 days after end_date; "Show past" toggle brings them back.
+const _hideCut = new Date(_now);
+_hideCut.setDate(_hideCut.getDate() - 7);
+const HIDE_CUTOFF = `${_hideCut.getFullYear()}-${String(_hideCut.getMonth() + 1).padStart(2, '0')}-${String(_hideCut.getDate()).padStart(2, '0')}`;
+
 // Map blitz focus to chip variant
 const FOCUS_CHIP: Record<BlitzFocus, BigBoardChipVariant> = {
   'Direct':       'acc',
@@ -267,10 +272,11 @@ export default function BlitzPanel() {
   function closeDrawer() { setDrawerMode(null); setEditingBlitz(undefined); }
   function onSaved() { closeDrawer(); fetchBlitzes(); }
 
-  // Filter past out unless toggled on; then sort by startDate ascending (no date → end)
+  // v15: hide blitzes whose end_date is older than 7 days (per Samuel: "blitz should hide
+  // itself probably a week after it was completed"). "Show past" toggle reveals them.
   const visible = showPast
     ? blitzes
-    : blitzes.filter(b => blitzStatus(b) !== 'past');
+    : blitzes.filter(b => !(b.endDate && b.endDate < HIDE_CUTOFF));
   const sorted = [...visible].sort((a, b) => {
     const aDate = a.startDate ?? '9999-12-31';
     const bDate = b.startDate ?? '9999-12-31';
@@ -279,7 +285,8 @@ export default function BlitzPanel() {
 
   const activeCount = blitzes.filter(b => blitzStatus(b) === 'active').length;
   const upcomingCount = blitzes.filter(b => blitzStatus(b) === 'upcoming').length;
-  const pastCount = blitzes.filter(b => blitzStatus(b) === 'past').length;
+  // Past count = any blitz with end_date older than 7 days (hidden by default).
+  const pastCount = blitzes.filter(b => b.endDate && b.endDate < HIDE_CUTOFF).length;
   const totalForecasted = sorted.reduce((s, b) => s + (b.forecastedBookings ?? 0), 0);
 
   return (

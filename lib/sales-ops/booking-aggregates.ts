@@ -834,6 +834,17 @@ export interface RegionForecastRow {
     hvac:        number;
     batteryOnly: number;
   };
+  // v15: per-vertical actuals and stored forecasts. Each vertical cell
+  // in the expanded row is independently editable; the region-level
+  // `forecastBookings` becomes the sum of these when any are set.
+  verticalRows?: Array<{
+    vertical: string;        // 'Direct' | '3rd Party' | 'HVAC' | 'Battery Only' | 'Solrite' | 'Direct Solrite'
+    actualBookings: number;
+    forecastBookings: number | null;
+  }>;
+  // Company baseline forecast rows (e.g. the 81.75/wk Company target) are not
+  // editable in the UI, even for salesops role.
+  isReadonly?: boolean;
 }
 
 export interface ForecastTableData {
@@ -893,13 +904,57 @@ const WINDOW_LABEL_MAP: Record<ComboWindow, string> = {
 
 // Returns a human-readable date range label like "Mon Nov 23 -- Sun Nov 29"
 // using two hyphens as separator per hard rule (no em dashes).
+// v15: weekly windows get the "WW49" tag appended, e.g. "Mon Nov 30 -- Sun Dec 6 -- WW49".
 export function windowRangeLabel(window: ComboWindow, today: Date, custom?: CustomRange): string {
   const range = windowRange(window, today, custom);
   const fmt = (d: string) =>
     new Date(d + 'T00:00:00').toLocaleDateString('en-US', {
       weekday: 'short', month: 'short', day: 'numeric',
     });
-  return `${fmt(range.start)} -- ${fmt(range.end)}`;
+  const base = `${fmt(range.start)} -- ${fmt(range.end)}`;
+  if (window === 'week' || window === 'last_week') {
+    const wk = isoWeekKey(new Date(range.start + 'T00:00:00'));
+    return `${base} -- ${wwLabel(wk)}`;
+  }
+  return base;
+}
+
+// "2026-W49" -> "WW49"
+export function wwLabel(isoWeek: string): string {
+  const m = isoWeek.match(/W(\d+)$/);
+  return m ? `WW${m[1]}` : isoWeek;
+}
+
+// Prorated forecast across any date range (inclusive YYYY-MM-DD).
+// For each ISO week touched, add weekly_forecast * (overlap_days / 7).
+// Returns { total, isPartial } where isPartial = true when any week has < 7 overlap days.
+// weeklyLookup: (regionOrNull, isoWeek) => number | null  — null means "no forecast entered"
+export function prorateForecast(
+  start: string,
+  end: string,
+  weeklyLookup: (isoWeek: string) => number | null,
+): { total: number; isPartial: boolean; weeksTouched: number } {
+  const startD = new Date(start + 'T00:00:00Z');
+  const endD = new Date(end + 'T00:00:00Z');
+  let total = 0;
+  let isPartial = false;
+  const seen = new Set<string>();
+  // iterate days, group by ISO week
+  const weekOverlap = new Map<string, number>();
+  const cur = new Date(startD);
+  while (cur <= endD) {
+    const wk = isoWeekKey(cur);
+    weekOverlap.set(wk, (weekOverlap.get(wk) ?? 0) + 1);
+    seen.add(wk);
+    cur.setUTCDate(cur.getUTCDate() + 1);
+  }
+  for (const [wk, days] of weekOverlap) {
+    if (days < 7) isPartial = true;
+    const weekly = weeklyLookup(wk);
+    if (weekly == null) continue;
+    total += weekly * (days / 7);
+  }
+  return { total, isPartial, weeksTouched: seen.size };
 }
 
 // forecastMap: pre-fetched from Supabase region_forecasts (keyed as `region|windowKey`).
@@ -919,6 +974,9 @@ export function buildForecastTable(
   type LaneSplit = { direct: number; thirdParty: number; hvac: number; batteryOnly: number };
   const laneByRegion = new Map<string, LaneSplit>();
   const emptySplit = (): LaneSplit => ({ direct: 0, thirdParty: 0, hvac: 0, batteryOnly: 0 });
+  // v15: per-vertical actuals (tag-based so Direct Solrite counts under Direct AND Solrite)
+  const VERTICALS = ['Direct', '3rd Party', 'HVAC', 'Battery Only', 'Solrite', 'Direct Solrite'] as const;
+  const verticalActualsByRegion = new Map<string, Map<string, number>>();
   for (const b of MOCK_BOOKINGS) {
     if (b.region === 'Unassigned') continue;
     if (b.date >= range.start && b.date <= range.end) {
@@ -929,6 +987,13 @@ export function buildForecastTable(
       else if (b.lane === '3rd Party')  split.thirdParty++;
       else if (b.lane === 'HVAC')       split.hvac++;
       laneByRegion.set(b.region, split);
+      // vertical tally — count under each tag the booking carries
+      const vMap = verticalActualsByRegion.get(b.region) ?? new Map<string, number>();
+      const tags = (b.vertical_tags ?? []) as string[];
+      for (const tag of tags) {
+        vMap.set(tag, (vMap.get(tag) ?? 0) + 1);
+      }
+      verticalActualsByRegion.set(b.region, vMap);
     }
   }
 
@@ -960,19 +1025,50 @@ export function buildForecastTable(
     return found ? sum : null;
   }
 
+  // v15: per-region per-vertical forecast lookup (composite window key `${wKey}:${vertical}`)
+  function verticalForecastForRegion(region: string, vertical: string): number | null {
+    if (!isRollupView) {
+      const raw = forecastMap.get(`${region}|${wKey}:${vertical}`);
+      return raw !== undefined ? raw : null;
+    }
+    let sum = 0;
+    let found = false;
+    for (const wk of weekKeysInRange) {
+      const v = forecastMap.get(`${region}|${wk}:${vertical}`);
+      if (v !== undefined) { sum += v; found = true; }
+    }
+    return found ? sum : null;
+  }
+
   // Use FORECAST_REGIONS so all regions with a forecast line show up even if
   // actuals are zero. Exclude 'Unassigned'.
   const rows: RegionForecastRow[] = FORECAST_REGIONS
     .filter(region => region !== 'Unassigned')
     .map(region => {
-      const forecastBookings = forecastForRegion(region);
+      // v15: build per-vertical rows first; region-level forecast is sum of
+      // vertical forecasts when any are set, falling back to the stored
+      // region-level forecast (no vertical scope).
+      const vActuals = verticalActualsByRegion.get(region) ?? new Map<string, number>();
+      const verticalRows = VERTICALS.map(v => ({
+        vertical: v,
+        actualBookings: vActuals.get(v) ?? 0,
+        forecastBookings: verticalForecastForRegion(region, v),
+      }));
+      const anyVerticalForecastSet = verticalRows.some(r => r.forecastBookings !== null);
+      const regionLevelForecast = forecastForRegion(region);
+      const forecastBookings = anyVerticalForecastSet
+        ? verticalRows.reduce((s, r) => s + (r.forecastBookings ?? 0), 0)
+        : regionLevelForecast;
       const actualBookings = actualByRegion.get(region) ?? 0;
       const varianceCount = forecastBookings !== null ? actualBookings - forecastBookings : null;
       const variancePct = (forecastBookings !== null && forecastBookings > 0)
         ? Math.round((actualBookings - forecastBookings) / forecastBookings * 1000) / 10
         : null;
       const laneCounts = laneByRegion.get(region) ?? emptySplit();
-      return { region, windowKey: wKey, actualBookings, forecastBookings, varianceCount, variancePct, laneCounts };
+      return {
+        region, windowKey: wKey, actualBookings, forecastBookings, varianceCount, variancePct,
+        laneCounts, verticalRows, isReadonly: region === 'Company',
+      };
     }).sort((a, b) => b.actualBookings - a.actualBookings);
 
   const totalActual = rows.reduce((s, r) => s + r.actualBookings, 0);

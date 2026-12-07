@@ -40,14 +40,24 @@ function fmtVariance(n: number): string {
 }
 
 // Inline-editable forecast cell. Saves to /api/sales-ops/region-forecast on Enter.
+// v15: accepts optional `vertical` scope. When set, the forecast persists under
+// composite key `${region}|${windowKey}:${vertical}`.
 function ForecastCell({
-  row,
+  region,
+  windowKey,
+  vertical,
+  currentValue,
   canEdit,
   onSaved,
+  compact,
 }: {
-  row: RegionForecastRow;
+  region: string;
+  windowKey: string;
+  vertical?: string | null;
+  currentValue: number | null;
   canEdit: boolean;
-  onSaved: (region: string, windowKey: string, newForecast: number | null) => void;
+  onSaved: (region: string, windowKey: string, vertical: string | null, newForecast: number | null) => void;
+  compact?: boolean;
 }) {
   const [editing, setEditing] = useState(false);
   const [inputVal, setInputVal] = useState('');
@@ -65,7 +75,7 @@ function ForecastCell({
   function startEdit(e: React.MouseEvent) {
     if (!canEdit) return;
     e.stopPropagation();
-    setInputVal(row.forecastBookings != null ? String(row.forecastBookings) : '');
+    setInputVal(currentValue != null ? String(currentValue) : '');
     setCellError(null);
     setEditing(true);
   }
@@ -89,7 +99,7 @@ function ForecastCell({
       const res = await fetch('/api/sales-ops/region-forecast', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ region: row.region, window: row.windowKey, forecast: newForecast }),
+        body: JSON.stringify({ region, window: windowKey, vertical: vertical ?? undefined, forecast: newForecast }),
       });
       if (!res.ok) {
         const data = await res.json().catch(() => ({}));
@@ -98,7 +108,7 @@ function ForecastCell({
       }
       setEditing(false);
       setCellError(null);
-      onSaved(row.region, row.windowKey, newForecast);
+      onSaved(region, windowKey, vertical ?? null, newForecast);
     } catch {
       setCellError('Network error');
     } finally {
@@ -130,14 +140,14 @@ function ForecastCell({
             min={0}
             step={1}
             style={{
-              width: 72,
+              width: compact ? 56 : 72,
               padding: '4px 8px',
               background: BIGBOARD.surface,
               border: `1.5px solid ${cellError ? BIGBOARD.bad : BIGBOARD.accent}`,
               borderRadius: BIGBOARD.radius,
               color: BIGBOARD.ink,
               fontFamily: BIGBOARD.fontMono,
-              fontSize: 13,
+              fontSize: compact ? 12 : 13,
               outline: 'none',
               textAlign: 'right',
             }}
@@ -177,16 +187,16 @@ function ForecastCell({
     );
   }
 
-  const displayVal = row.forecastBookings != null ? String(row.forecastBookings) : '--';
+  const displayVal = currentValue != null ? String(currentValue) : '--';
 
   return (
     <span
       onClick={canEdit ? startEdit : undefined}
-      title={canEdit ? 'Click to set forecast' : undefined}
+      title={canEdit ? `Click to set forecast${vertical ? ' for ' + vertical : ''}` : undefined}
       style={{
         fontFamily: BIGBOARD.fontMono,
-        fontSize: 14,
-        color: row.forecastBookings != null ? BIGBOARD.inkBody : BIGBOARD.inkMuted,
+        fontSize: compact ? 13 : 14,
+        color: currentValue != null ? BIGBOARD.inkBody : BIGBOARD.inkMuted,
         cursor: canEdit ? 'text' : 'default',
         padding: '2px 4px',
         borderRadius: BIGBOARD.radius,
@@ -195,7 +205,7 @@ function ForecastCell({
       }}
     >
       {displayVal}
-      {canEdit && row.forecastBookings == null && (
+      {canEdit && currentValue == null && (
         <span style={{ fontFamily: BIGBOARD.fontSans, fontSize: 10, color: BIGBOARD.accentAlt, marginLeft: 4, opacity: 0.75 }}>
           set
         </span>
@@ -206,12 +216,15 @@ function ForecastCell({
 
 interface ForecastTableProps {
   data: ForecastTableData;
-  onForecastUpdate?: (region: string, windowKey: string, forecast: number | null) => void;
+  onForecastUpdate?: (region: string, windowKey: string, vertical: string | null, forecast: number | null) => void;
   // When true, the table is read-only even for salesops users. Used for
   // quarter / annual views where the stored forecast grain is still weekly
   // and a rollup cell can't round-trip safely.
   readOnly?: boolean;
 }
+
+// Local-override key: `${region}|${vertical ?? ''}`
+const overrideKey = (region: string, vertical: string | null) => `${region}|${vertical ?? ''}`;
 
 export default function ForecastTable({ data, onForecastUpdate, readOnly = false }: ForecastTableProps) {
   const role = useRole();
@@ -220,7 +233,7 @@ export default function ForecastTable({ data, onForecastUpdate, readOnly = false
   const [editMode, setEditMode] = useState(false);
   const [expandedRegion, setExpandedRegion] = useState<string | null>(null);
 
-  // Local optimistic state: overlay of manual forecast values by region
+  // v15: Local optimistic state keyed by (region, vertical). vertical='' means region-level.
   const [localForecasts, setLocalForecasts] = useState<Map<string, number | null>>(new Map());
 
   // Reset local overrides when base data changes (e.g. window switch)
@@ -228,24 +241,34 @@ export default function ForecastTable({ data, onForecastUpdate, readOnly = false
     setLocalForecasts(new Map());
   }, [data.windowKey]);
 
-  const handleForecastSaved = useCallback((region: string, wKey: string, newForecast: number | null) => {
+  const handleForecastSaved = useCallback((region: string, wKey: string, vertical: string | null, newForecast: number | null) => {
     setLocalForecasts(prev => {
       const next = new Map(prev);
-      next.set(region, newForecast);
+      next.set(overrideKey(region, vertical), newForecast);
       return next;
     });
-    onForecastUpdate?.(region, wKey, newForecast);
+    onForecastUpdate?.(region, wKey, vertical, newForecast);
   }, [onForecastUpdate]);
 
-  // Merge local optimistic overrides into rows
+  // Merge local optimistic overrides into rows. Overrides apply at either the
+  // region level (vertical='') or per-vertical. Region-level forecast is the
+  // SUM of per-vertical overrides when any are set.
   const mergedRows = data.rows.map(row => {
-    if (!localForecasts.has(row.region)) return row;
-    const forecastBookings = localForecasts.get(row.region) ?? null;
+    const vRows = (row.verticalRows ?? []).map(vr => {
+      const key = overrideKey(row.region, vr.vertical);
+      if (!localForecasts.has(key)) return vr;
+      return { ...vr, forecastBookings: localForecasts.get(key) ?? null };
+    });
+    const regionLevelOverride = localForecasts.get(overrideKey(row.region, null));
+    const anyVerticalForecast = vRows.some(v => v.forecastBookings !== null);
+    const forecastBookings = anyVerticalForecast
+      ? vRows.reduce((s, v) => s + (v.forecastBookings ?? 0), 0)
+      : (regionLevelOverride !== undefined ? regionLevelOverride : row.forecastBookings);
     const varianceCount = forecastBookings !== null ? row.actualBookings - forecastBookings : null;
     const variancePct = (forecastBookings !== null && forecastBookings > 0)
       ? Math.round((row.actualBookings - forecastBookings) / forecastBookings * 1000) / 10
       : null;
-    return { ...row, forecastBookings, varianceCount, variancePct };
+    return { ...row, verticalRows: vRows, forecastBookings, varianceCount, variancePct };
   });
 
   // Display mode: show only regions with a forecast OR actual bookings.
@@ -319,22 +342,13 @@ export default function ForecastTable({ data, onForecastUpdate, readOnly = false
             const isPositive = (row.varianceCount ?? 0) >= 0;
             const varColor = isPositive ? BIGBOARD.good : BIGBOARD.bad;
             const expanded = expandedRegion === row.region;
-            const lanes = row.laneCounts ?? { direct: 0, thirdParty: 0, hvac: 0, batteryOnly: 0 };
-            // Allocate the forecast across lanes proportionally to the actual
-            // mix, so each lane row has a Forecast number to compare against.
-            // When actualBookings is 0, split evenly; when forecast is null,
-            // the lane forecast + variance also read '--'.
-            function laneForecast(laneActual: number): number | null {
-              if (row.forecastBookings === null) return null;
-              if (row.actualBookings === 0) return row.forecastBookings / 4;
-              return (laneActual / row.actualBookings) * row.forecastBookings;
-            }
-            const laneRowsData = [
-              { label: 'Direct',       actual: lanes.direct,      show: true },
-              { label: '3rd Party',    actual: lanes.thirdParty,  show: true },
-              { label: 'HVAC',         actual: lanes.hvac,        show: true },
-              { label: 'Battery Only', actual: lanes.batteryOnly, show: lanes.batteryOnly > 0 },
-            ].filter(r => r.show);
+            // v15: row-level canEdit is gated on isReadonly (Company baseline is request-only).
+            const rowCanEdit = canEdit && !row.isReadonly;
+            // Verticals to render in the expand row. Hide zero-both rows unless editing.
+            const vRowsAll = row.verticalRows ?? [];
+            const vRows = editMode
+              ? vRowsAll
+              : vRowsAll.filter(v => v.actualBookings > 0 || v.forecastBookings !== null);
             return (
               <React.Fragment key={row.region}>
                 <tr
@@ -359,35 +373,54 @@ export default function ForecastTable({ data, onForecastUpdate, readOnly = false
                   </td>
                   <td style={{ ...TD, textAlign: 'left', fontFamily: BIGBOARD.fontSans, color: BIGBOARD.ink, fontWeight: 500 }}>
                     {row.region}
+                    {row.isReadonly && (
+                      <span style={{ marginLeft: 6, fontSize: 10, color: BIGBOARD.inkSubtle, fontFamily: BIGBOARD.fontMono, letterSpacing: '0.08em' }}>
+                        LOCKED
+                      </span>
+                    )}
                   </td>
                   <td style={{ ...TD, fontWeight: 600 }}>
                     {row.actualBookings}
                   </td>
                   <td style={{ ...TD, color: BIGBOARD.inkBody }} onClick={e => e.stopPropagation()}>
-                    <ForecastCell row={row} canEdit={canEdit} onSaved={handleForecastSaved} />
+                    <ForecastCell
+                      region={row.region}
+                      windowKey={row.windowKey}
+                      currentValue={row.forecastBookings}
+                      canEdit={rowCanEdit}
+                      onSaved={handleForecastSaved}
+                    />
                   </td>
                   <td style={{ ...TD, color: row.varianceCount !== null ? varColor : BIGBOARD.inkMuted, fontWeight: row.varianceCount !== null ? 700 : 400 }}>
                     {row.varianceCount !== null ? fmtVariance(row.varianceCount) : '--'}
                   </td>
                 </tr>
-                {expanded && laneRowsData.map((lr) => {
-                  const fcst = laneForecast(lr.actual);
-                  const varCount = fcst !== null ? lr.actual - fcst : null;
+                {expanded && vRows.map(vr => {
+                  const fcst = vr.forecastBookings;
+                  const varCount = fcst !== null ? vr.actualBookings - fcst : null;
                   const varColorLane = varCount !== null ? (varCount >= 0 ? BIGBOARD.good : BIGBOARD.bad) : BIGBOARD.inkMuted;
                   return (
-                    <tr key={`${row.region}-${lr.label}`} style={{ background: BIGBOARD.surfaceSub }}>
+                    <tr key={`${row.region}-${vr.vertical}`} style={{ background: BIGBOARD.surfaceSub }}>
                       <td style={{ ...TD, width: 28 }} />
                       <td style={{ ...TD, textAlign: 'left', paddingLeft: 32, fontFamily: BIGBOARD.fontSans, fontSize: 13, color: BIGBOARD.inkBody }}>
-                        {lr.label}
+                        {vr.vertical}
                       </td>
                       <td style={{ ...TD, fontFamily: BIGBOARD.fontMono, fontSize: 13, color: BIGBOARD.ink }}>
-                        {lr.actual}
+                        {vr.actualBookings}
                       </td>
-                      <td style={{ ...TD, fontFamily: BIGBOARD.fontMono, fontSize: 13, color: BIGBOARD.inkBody }}>
-                        {fcst !== null ? Math.round(fcst * 10) / 10 : '--'}
+                      <td style={{ ...TD, fontFamily: BIGBOARD.fontMono, fontSize: 13, color: BIGBOARD.inkBody }} onClick={e => e.stopPropagation()}>
+                        <ForecastCell
+                          region={row.region}
+                          windowKey={row.windowKey}
+                          vertical={vr.vertical}
+                          currentValue={fcst}
+                          canEdit={rowCanEdit}
+                          onSaved={handleForecastSaved}
+                          compact
+                        />
                       </td>
                       <td style={{ ...TD, fontFamily: BIGBOARD.fontMono, fontSize: 13, color: varColorLane, fontWeight: varCount !== null ? 600 : 400 }}>
-                        {varCount !== null ? fmtVariance(Math.round(varCount * 10) / 10) : '--'}
+                        {varCount !== null ? fmtVariance(varCount) : '--'}
                       </td>
                     </tr>
                   );

@@ -9,6 +9,7 @@ import type {
   BookingEntry,
   BookingLane,
   BookingProductMix,
+  BookingVertical,
   RegionForecast,
   BlitzEntry,
 } from './types';
@@ -51,6 +52,9 @@ interface RawBooking {
   status_current: string;
   current_contract_value_usd: number;
   date_basis?: string | null;  // v3: 'signed' | 'created' | etc. — which date is booked_date derived from
+  primary_vertical?: string | null;    // v15
+  vertical_tags?: string[] | null;     // v15
+  customer_name?: string | null;       // v15 (HVAC drilldown only)
 }
 
 interface RawForecast {
@@ -60,6 +64,8 @@ interface RawForecast {
   source: string;
   basis: string;
   created_at: string;
+  primary_vertical?: string | null;   // v15
+  is_readonly?: boolean;              // v15
 }
 
 // ---------------------------------------------------------------------------
@@ -122,6 +128,32 @@ export function fiscalQuarterOf(row: { fiscal_quarter?: string; booked_date?: st
 // Map raw booking to BookingEntry (snake_case + camelCase aliases)
 // ---------------------------------------------------------------------------
 
+// v15 fallback: derive vertical if the raw row didn't carry it
+function deriveVertical(raw: RawBooking): { primary: BookingVertical; tags: BookingVertical[] } {
+  const tags: BookingVertical[] = [];
+  const channel = raw.dealer_channel ?? '';
+  const isBatt = !!raw.is_battery_only;
+  const fin = (raw.financier ?? '').toLowerCase();
+  const mix = raw.product_mix ?? '';
+  if (channel === 'HVAC') tags.push('HVAC');
+  if (channel === '3rd Party') tags.push('3rd Party');
+  if (channel === 'Direct') {
+    tags.push('Direct');
+    if (fin === 'solrite') { tags.push('Solrite'); tags.push('Direct Solrite'); }
+  } else if (fin === 'solrite') {
+    tags.push('Solrite');
+  }
+  if (isBatt || mix === 'Storage Only') tags.push('Battery Only');
+  let primary: BookingVertical = 'Direct';
+  if (tags.includes('HVAC')) primary = 'HVAC';
+  else if (tags.includes('Direct Solrite')) primary = 'Direct Solrite';
+  else if (tags.includes('Solrite')) primary = 'Solrite';
+  else if (tags.includes('Battery Only') && !tags.includes('3rd Party')) primary = 'Battery Only';
+  else if (tags.includes('3rd Party')) primary = '3rd Party';
+  else if (tags.includes('Direct')) primary = 'Direct';
+  return { primary, tags };
+}
+
 function mapBooking(raw: RawBooking): BookingEntry {
   const lane = (raw.dealer_channel ?? 'Direct') as BookingLane;
   const mix = (raw.product_mix ?? 'Solar') as BookingProductMix;
@@ -129,6 +161,9 @@ function mapBooking(raw: RawBooking): BookingEntry {
     const [year, month] = (raw.booked_date ?? '').split('-').map(Number);
     return `${year}-Q${Math.ceil(month / 3)}`;
   })();
+  const vertical = raw.primary_vertical && raw.vertical_tags
+    ? { primary: raw.primary_vertical as BookingVertical, tags: raw.vertical_tags as BookingVertical[] }
+    : deriveVertical(raw);
 
   return {
     // snake_case (primary)
@@ -157,6 +192,9 @@ function mapBooking(raw: RawBooking): BookingEntry {
     cancelled_at: raw.cancelled_at,
     status_current: (raw.status_current ?? 'booked') as BookingEntry['status_current'],
     current_contract_value_usd: raw.current_contract_value_usd ?? 0,
+    primary_vertical: vertical.primary,
+    vertical_tags: vertical.tags,
+    customer_name: raw.customer_name ?? null,
 
     // camelCase aliases (downstream compat)
     id: raw.booking_id,
@@ -216,6 +254,8 @@ function mapForecast(raw: RawForecast): RegionForecast {
     week: raw.iso_week,     // "YYYY-Www" format matches RegionForecast.week
     actualSales: 0,          // filled in by aggregates at render time
     forecast: raw.forecast_bookings,
+    primary_vertical: (raw.primary_vertical ?? null) as RegionForecast['primary_vertical'],
+    is_readonly: !!raw.is_readonly,
   };
 }
 
@@ -297,8 +337,22 @@ export function allBlitzes(): BlitzEntry[] {
 
 export const MANUAL_FORECASTS: Map<string, number> = new Map();
 
-export function manualForecastKey(region: string, windowKey: string): string {
-  return `${region}|${windowKey}`;
+// v15: optional vertical scope. When vertical is passed, the key becomes
+// `${region}|${windowKey}:${vertical}` so vertical-scoped forecasts are distinct
+// from the region-level all-verticals forecast. No DB schema change needed —
+// Supabase stores the composite key in the window_key column.
+export function manualForecastKey(region: string, windowKey: string, vertical?: string | null): string {
+  const base = `${region}|${windowKey}`;
+  return vertical ? `${base}:${vertical}` : base;
+}
+
+// v15: round-trip helper. Pulls region, windowKey, vertical back out of a composite key.
+export function parseManualForecastKey(key: string): { region: string; windowKey: string; vertical: string | null } {
+  const [region, rest] = key.split('|');
+  if (!rest) return { region, windowKey: '', vertical: null };
+  const colonIdx = rest.indexOf(':');
+  if (colonIdx === -1) return { region, windowKey: rest, vertical: null };
+  return { region, windowKey: rest.slice(0, colonIdx), vertical: rest.slice(colonIdx + 1) };
 }
 
 /** @deprecated Use fetchForecast from region-forecast-store.ts */
