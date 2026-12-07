@@ -987,12 +987,13 @@ export function buildForecastTable(
       else if (b.lane === '3rd Party')  split.thirdParty++;
       else if (b.lane === 'HVAC')       split.hvac++;
       laneByRegion.set(b.region, split);
-      // vertical tally — count under each tag the booking carries
+      // v15: per-vertical tally inside the region breakdown table uses
+      // primary_vertical (mutually exclusive) so a Direct Solrite deal shows
+      // up in exactly one row, not three. The inclusive tag-based matching
+      // is reserved for the top-of-page filter chips.
       const vMap = verticalActualsByRegion.get(b.region) ?? new Map<string, number>();
-      const tags = (b.vertical_tags ?? []) as string[];
-      for (const tag of tags) {
-        vMap.set(tag, (vMap.get(tag) ?? 0) + 1);
-      }
+      const primary = b.primary_vertical as string | undefined;
+      if (primary) vMap.set(primary, (vMap.get(primary) ?? 0) + 1);
       verticalActualsByRegion.set(b.region, vMap);
     }
   }
