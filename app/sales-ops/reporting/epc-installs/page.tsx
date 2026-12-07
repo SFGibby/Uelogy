@@ -6,7 +6,8 @@
 // HVAC rolls into a single 'HVAC' row; Empower and EMPWR are separate.
 
 import EpcInstallsPanel from '../../../../components/sales-ops/epc-installs/EpcInstallsPanel';
-import { MOCK_EPC_INSTALL_WEEKS, getEpcWeek } from '../../../../lib/sales-ops/fake-epc-installs-data';
+import { getEpcWeek } from '../../../../lib/sales-ops/fake-epc-installs-data';
+import { currentEpcWeek } from '../../../../lib/sales-ops/epc-money';
 
 export const dynamic = 'force-dynamic';
 
@@ -16,9 +17,8 @@ interface Props {
 
 export default async function EpcInstallsPage({ searchParams }: Props) {
   const sp = await searchParams;
-  // Default week = the one Ashley's CSV screenshot is centered on (WW49).
-  const requested = sp.week ?? '2026-W49';
-  const initialWeek = getEpcWeek(requested) ?? MOCK_EPC_INSTALL_WEEKS[0];
+  // Default to the current calendar week so the page always opens on "now".
+  const initialWeek = (sp.week && getEpcWeek(sp.week)) || currentEpcWeek();
 
   return <EpcInstallsPanel initialWeek={initialWeek} />;
 }
