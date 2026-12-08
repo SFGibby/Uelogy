@@ -463,7 +463,8 @@ export default function BookingReportCard({ data, comboChart, windowLabel = 'Thi
         const epcRows = data.byEpc.map(e => ({ label: e.epc, count: e.count, onClick: () => openDrill({ kind: 'epc', value: e.epc }) }));
         // Solrite share per state, counted the same way as the row: Direct
         // lane, rep-sold Solrite always, standalone Solrite only when the
-        // toggle is on. Shown as a light tag next to the state.
+        // toggle is on. Shown as a light tag next to the state: "Solrite" when
+        // the whole row is Solrite, "N Solrite" when only part of it is.
         const solriteByStateInView = new Map<string, number>();
         for (const b of MOCK_BOOKINGS) {
           if (b.financier !== 'Solrite' || b.dealer_channel !== 'Direct') continue;
@@ -475,7 +476,7 @@ export default function BookingReportCard({ data, comboChart, windowLabel = 'Thi
         }
         const stRows = stateRows.map(s => {
           const sol = solriteByStateInView.get(s.state) ?? 0;
-          const tag = sol === 0 ? undefined : sol >= s.count ? 'all Solrite' : `${sol} Solrite`;
+          const tag = sol === 0 ? undefined : sol >= s.count ? 'Solrite' : `${sol} Solrite`;
           return { label: s.state, count: s.count, tag, onClick: () => openDrill({ kind: 'state', value: s.state }) };
         });
 
