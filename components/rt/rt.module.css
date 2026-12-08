@@ -1,0 +1,17 @@
+.input {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 10px 12px;
+  font-size: 15px;
+  border: 1px solid #DADEE2;
+  border-radius: 4px;
+  background: #FFFFFF;
+  color: #1B2430;
+}
+.input[aria-invalid='true'] {
+  border-color: #9B2C2C;
+}
+.input:focus-visible {
+  outline: 2px solid #22408A;
+  outline-offset: 1px;
+}
