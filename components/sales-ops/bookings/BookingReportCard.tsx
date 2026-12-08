@@ -45,6 +45,15 @@ function cleanFinancier(name: string): string {
   return name.replace(/ Finance\b/g, '');
 }
 
+// Financier table label for one booking. Solrite splits in two so the table
+// is unambiguous: Solrite sold by a Direct region rep is "Solrite Direct"
+// (always counted); standalone Solrite (no region) is "Solrite" and only
+// appears when Include Solrite is on.
+function financierLabel(financier: string, region: string): string {
+  if (financier === 'Solrite') return region === 'Unassigned' ? 'Solrite' : 'Solrite Direct';
+  return cleanFinancier(financier);
+}
+
 // Lane accent map matching WIN card chart line colors
 const LANE_COLORS: Record<string, string> = {
   Direct:       BIGBOARD.lnDirect,
@@ -286,7 +295,11 @@ export default function BookingReportCard({ data, comboChart, windowLabel = 'Thi
         // Scope to current window
         if (windowStart && b.date < windowStart) return false;
         if (windowEnd && b.date > windowEnd) return false;
-        if (drill.kind === 'financier') return b.financier === drill.value;
+        if (drill.kind === 'financier') {
+          if (b.dealer_channel !== 'Direct') return false;
+          if (b.region === 'Unassigned' && !(includeSolrite && b.financier === 'Solrite')) return false;
+          return financierLabel(b.financier, b.region) === drill.value;
+        }
         if (drill.kind === 'region')    return b.region === drill.value;
         if (drill.kind === 'state')     return b.state === drill.value;
         if (drill.kind === 'lane')      return b.dealer_channel === drill.value;
@@ -403,13 +416,14 @@ export default function BookingReportCard({ data, comboChart, windowLabel = 'Thi
         // Financier rows: by default show region-attributed Direct financiers only
         // (standalone Solrite excluded). When Include Solrite is on, add a Solrite
         // row with the standalone count + state breakdown as sub.
-        const financierRows = [...data.byFinancier];
+        const financierRows: Array<(typeof data.byFinancier)[number] & { standalone?: boolean }> = [...data.byFinancier];
         if (includeSolrite && solriteCount > 0) {
           financierRows.push({
             financier: 'Solrite',
             count: solriteCount,
             value: 0,
             byState: data.solriteByState ?? [],
+            standalone: true,
           });
           financierRows.sort((a, b) => b.count - a.count);
         }
@@ -431,11 +445,22 @@ export default function BookingReportCard({ data, comboChart, windowLabel = 'Thi
         const stateTotal = stateRows.reduce((s, x) => s + x.count, 0);
 
         const regionRows = data.byRegion.map(r => ({ label: r.region, count: r.count, onClick: () => openDrill({ kind: 'region', value: r.region }) }));
-        const finRowsMapped = financierRows.map(f => ({
-          label: cleanFinancier(f.financier),
-          count: f.count,
-          onClick: () => openDrill({ kind: 'financier', value: f.financier }),
-        }));
+        // Merge rows that share a display name (e.g. Concert Finance +
+        // Concert Propel -> Propel; LightReach + LightReach Finance).
+        const finMerged = new Map<string, number>();
+        for (const f of financierRows) {
+          // byFinancier rows are region-attributed; only the injected
+          // standalone row counts as plain "Solrite".
+          const label = financierLabel(f.financier, f.standalone ? 'Unassigned' : 'region');
+          finMerged.set(label, (finMerged.get(label) ?? 0) + f.count);
+        }
+        const finRowsMapped = [...finMerged.entries()]
+          .sort((a, b) => b[1] - a[1])
+          .map(([label, count]) => ({
+            label,
+            count,
+            onClick: () => openDrill({ kind: 'financier', value: label }),
+          }));
         const epcRows = data.byEpc.map(e => ({ label: e.epc, count: e.count, onClick: () => openDrill({ kind: 'epc', value: e.epc }) }));
         const stRows = stateRows.map(s => ({ label: s.state, count: s.count, onClick: () => openDrill({ kind: 'state', value: s.state }) }));
 
