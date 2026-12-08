@@ -50,6 +50,7 @@ function ForecastCell({
   canEdit,
   onSaved,
   compact,
+  autoEdit,
 }: {
   region: string;
   windowKey: string;
@@ -58,8 +59,10 @@ function ForecastCell({
   canEdit: boolean;
   onSaved: (region: string, windowKey: string, vertical: string | null, newForecast: number | null) => void;
   compact?: boolean;
+  // Opens straight into the input (used when a product row is added on the fly).
+  autoEdit?: boolean;
 }) {
-  const [editing, setEditing] = useState(false);
+  const [editing, setEditing] = useState(!!autoEdit && canEdit);
   const [inputVal, setInputVal] = useState('');
   const [saving, setSaving] = useState(false);
   const [cellError, setCellError] = useState<string | null>(null);
@@ -235,10 +238,16 @@ export default function ForecastTable({ data, onForecastUpdate, readOnly = false
 
   // v15: Local optimistic state keyed by (region, vertical). vertical='' means region-level.
   const [localForecasts, setLocalForecasts] = useState<Map<string, number | null>>(new Map());
+  // Product rows added on the fly (region|vertical), so a forecast can be set
+  // for a product that has no bookings yet without entering edit mode.
+  const [addedVerticals, setAddedVerticals] = useState<Set<string>>(new Set());
+  const [justAdded, setJustAdded] = useState<string | null>(null);
 
   // Reset local overrides when base data changes (e.g. window switch)
   useEffect(() => {
     setLocalForecasts(new Map());
+    setAddedVerticals(new Set());
+    setJustAdded(null);
   }, [data.windowKey]);
 
   const handleForecastSaved = useCallback((region: string, wKey: string, vertical: string | null, newForecast: number | null) => {
@@ -349,7 +358,13 @@ export default function ForecastTable({ data, onForecastUpdate, readOnly = false
             const vRowsAll = row.verticalRows ?? [];
             const vRows = editMode
               ? vRowsAll
-              : vRowsAll.filter(v => v.vertical !== 'Hollows' && (v.actualBookings > 0 || v.forecastBookings !== null));
+              : vRowsAll.filter(v =>
+                  addedVerticals.has(overrideKey(row.region, v.vertical)) ||
+                  (v.vertical !== 'Hollows' && (v.actualBookings > 0 || v.forecastBookings !== null)));
+            // Products not shown yet that a forecast can still be set for.
+            const addable = rowCanEdit && !editMode
+              ? vRowsAll.filter(v => v.vertical !== 'Hollows' && !vRows.includes(v)).map(v => v.vertical)
+              : [];
             return (
               <React.Fragment key={row.region}>
                 <tr
@@ -418,6 +433,7 @@ export default function ForecastTable({ data, onForecastUpdate, readOnly = false
                           canEdit={rowCanEdit}
                           onSaved={handleForecastSaved}
                           compact
+                          autoEdit={justAdded === overrideKey(row.region, vr.vertical)}
                         />
                       </td>
                       <td style={{ ...TD, fontFamily: BIGBOARD.fontMono, fontSize: 13, color: varColorLane, fontWeight: varCount !== null ? 600 : 400 }}>
@@ -426,6 +442,34 @@ export default function ForecastTable({ data, onForecastUpdate, readOnly = false
                     </tr>
                   );
                 })}
+                {expanded && addable.length > 0 && (
+                  <tr style={{ background: BIGBOARD.surfaceSub }}>
+                    <td style={{ ...TD, width: 28 }} />
+                    <td colSpan={4} style={{ ...TD, textAlign: 'left', paddingLeft: 32, fontFamily: BIGBOARD.fontSans, fontSize: 12, color: BIGBOARD.inkSubtle, whiteSpace: 'normal' }}>
+                      <span style={{ marginRight: 8 }}>Add a product forecast:</span>
+                      {addable.map(v => (
+                        <button
+                          key={v}
+                          type="button"
+                          onClick={e => {
+                            e.stopPropagation();
+                            const k = overrideKey(row.region, v);
+                            setAddedVerticals(prev => new Set(prev).add(k));
+                            setJustAdded(k);
+                          }}
+                          style={{
+                            marginRight: 6, marginTop: 2, marginBottom: 2, padding: '2px 9px',
+                            border: `1px solid ${BIGBOARD.lineHi}`, borderRadius: 999,
+                            background: BIGBOARD.surface, color: BIGBOARD.inkBody,
+                            fontFamily: BIGBOARD.fontSans, fontSize: 12, cursor: 'pointer',
+                          }}
+                        >
+                          + {v}
+                        </button>
+                      ))}
+                    </td>
+                  </tr>
+                )}
               </React.Fragment>
             );
           })}
