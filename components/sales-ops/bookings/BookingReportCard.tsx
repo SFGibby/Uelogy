@@ -141,7 +141,7 @@ function CompactBreakdown({
   expanded,
 }: {
   title: string;
-  rows: Array<{ label: string; count: number; sub?: string; onClick: () => void }>;
+  rows: Array<{ label: string; count: number; sub?: string; tag?: string; onClick: () => void }>;
   totalLabel: number;
   expanded: boolean;
 }) {
@@ -192,6 +192,9 @@ function CompactBreakdown({
                   textOverflow: 'ellipsis',
                 }}>
                   {r.label}
+                  {r.tag && (
+                    <span style={{ marginLeft: 6, fontSize: 11, color: BIGBOARD.inkSubtle }}>{r.tag}</span>
+                  )}
                 </div>
                 {r.sub && (
                   <div style={{
@@ -458,7 +461,23 @@ export default function BookingReportCard({ data, comboChart, windowLabel = 'Thi
             onClick: () => openDrill({ kind: 'financier', value: label }),
           }));
         const epcRows = data.byEpc.map(e => ({ label: e.epc, count: e.count, onClick: () => openDrill({ kind: 'epc', value: e.epc }) }));
-        const stRows = stateRows.map(s => ({ label: s.state, count: s.count, onClick: () => openDrill({ kind: 'state', value: s.state }) }));
+        // Solrite share per state, counted the same way as the row: Direct
+        // lane, rep-sold Solrite always, standalone Solrite only when the
+        // toggle is on. Shown as a light tag next to the state.
+        const solriteByStateInView = new Map<string, number>();
+        for (const b of MOCK_BOOKINGS) {
+          if (b.financier !== 'Solrite' || b.dealer_channel !== 'Direct') continue;
+          if (windowStart && b.date < windowStart) continue;
+          if (windowEnd && b.date > windowEnd) continue;
+          if (b.region === 'Unassigned' && !includeSolrite) continue;
+          const st = b.state || 'Unknown';
+          solriteByStateInView.set(st, (solriteByStateInView.get(st) ?? 0) + 1);
+        }
+        const stRows = stateRows.map(s => {
+          const sol = solriteByStateInView.get(s.state) ?? 0;
+          const tag = sol === 0 ? undefined : sol >= s.count ? 'all Solrite' : `${sol} Solrite`;
+          return { label: s.state, count: s.count, tag, onClick: () => openDrill({ kind: 'state', value: s.state }) };
+        });
 
         // Max hidden rows across all four cards -- drives the shared toggle label
         const hiddenMax = Math.max(
