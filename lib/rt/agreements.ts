@@ -46,7 +46,7 @@ export const TEMPLATES: AgreementTemplate[] = [
     name: 'Consultant Agreement',
     purpose: 'The main contract a new consultant signs with RT Management.',
     status: 'needs-signudoc',
-    statusNote: 'Consultant attaches a photo ID and a voided check. RT Management countersigns page 11 once the consultant is done. Field map is ready; goes in as the template once SignuDoc is live.',
+    statusNote: 'Consultant attaches a photo ID and a voided check. Then Isaac or Sanjeev countersigns page 11, whoever gets to it first. Field map is ready; goes in as the template once SignuDoc is live.',
     signers: ['Consultant', 'RT Management'],
   },
   {
