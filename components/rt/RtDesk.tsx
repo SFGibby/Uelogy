@@ -76,7 +76,7 @@ export default function RtDesk({ signudocUrl }: { signudocUrl: string | null }) 
                 <h3 style={{ fontFamily: RT.serif, fontSize: 18, fontWeight: 600, margin: 0 }}>{t.name}</h3>
                 <p style={{ fontSize: 13.5, color: RT.body, margin: '6px 0 10px', flex: 1 }}>{t.purpose}</p>
                 <p style={{ fontSize: 12.5, color: RT.muted, margin: '0 0 14px' }}>
-                  Signed by {t.signers.join(' and ')}. {t.statusNote}
+                  Signed by {t.signers.join(', then ')}. {t.statusNote}
                 </p>
                 {connected ? (
                   <a
