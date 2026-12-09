@@ -1,9 +1,13 @@
 {
-  "generated": "2026-12-08 19:45 MT (W49 Nov 30 - Dec 6 complete; W50 through ~19:40 MT Tue Dec 8; sources Salesforce, Merdeka, Greenlight, Solrite export of 2026-12-08; dates in Mountain time) | v19 + verticals + Company 81.75 baseline | W49 HVAC held at 7 (6 Bouknight/Revo, 1 Guzman) as presented Dec 7 | Gutschmidt region removed Dec 8; its history rolled into Guzman Division",
+  "generated": "2026-12-09 07:50 MT (W49 complete; W50 through ~07:40 MT Wed Dec 9; sources Salesforce, Merdeka, Greenlight, Solrite export of 2026-12-09, HVAC tracker of 2026-12-09; dates in Mountain time); unassigned HVAC rolled into Bouknight / Revo | v22 + verticals + Company 81.75 baseline | Gutschmidt removed, history in Guzman Division",
   "region_rules": [
     {
       "source": "Movement, Blue Raven, NEEI, Apex",
       "big_board_region": "Guzman Division"
+    },
+    {
+      "source": "HVAC with no rep, or a rep not recognized in Enzy (e.g. \"Pending Information\"), until reps are fixed",
+      "big_board_region": "Bouknight / Revo"
     },
     {
       "source": "Bouknight, Revo (division C Nielsen; Corey and Joel)",
@@ -64,9 +68,87 @@
     {
       "source": "Solrite deal sold by an active SunPower rep (sales partner = SunPower, rep active in Enzy) takes that rep's region; otherwise Unassigned",
       "big_board_region": "(note)"
+    },
+    {
+      "source": "HVAC deals on the HVAC tracker (Tetra / Palmetto) that are not yet in Merdeka are included with booking_id HVAC-TRACKER-<date>-<n>, no contract value (tracker shows margin only), region from the closer",
+      "big_board_region": "(note)"
     }
   ],
   "bookings_fact": [
+    {
+      "booking_id": "FD_48041",
+      "deal_id": null,
+      "booked_at": "2026-12-09T00:00:00-07:00",
+      "booked_date": "2026-12-09",
+      "booked_iso_week": "2026-W50",
+      "booked_iso_year": 2026,
+      "fiscal_quarter": "2026-Q4",
+      "region": "Unassigned",
+      "source_region": "Solrite",
+      "team": null,
+      "rep_id": null,
+      "rep_name": "Sierra Guy",
+      "dealer_channel": "Direct",
+      "product_mix": "Solar + Storage",
+      "is_battery_only": false,
+      "financier": "Solrite",
+      "epc": null,
+      "state": "IL",
+      "template_id": null,
+      "signed_at": "2026-12-09",
+      "installed_at": null,
+      "cancelled_at": null,
+      "status_current": "booked",
+      "current_contract_value_usd": 100105.6,
+      "date_basis": "entry_date",
+      "sales_partner": "SunPower",
+      "partner_deal_id": "FD_48041",
+      "rep_match": "exact",
+      "rep_candidates": "Sales partner SunPower but rep inactive in Enzy (last Revo / Chicago), so Unassigned",
+      "primary_vertical": "Direct Solrite",
+      "vertical_tags": [
+        "Direct",
+        "Solrite",
+        "Direct Solrite"
+      ]
+    },
+    {
+      "booking_id": "FD_48039",
+      "deal_id": null,
+      "booked_at": "2026-12-09T00:00:00-07:00",
+      "booked_date": "2026-12-09",
+      "booked_iso_week": "2026-W50",
+      "booked_iso_year": 2026,
+      "fiscal_quarter": "2026-Q4",
+      "region": "Guzman Division",
+      "source_region": "The Syndicate",
+      "team": "Dallas",
+      "rep_id": null,
+      "rep_name": "Emilio Magana",
+      "dealer_channel": "Direct",
+      "product_mix": "Solar + Storage",
+      "is_battery_only": false,
+      "financier": "Solrite",
+      "epc": null,
+      "state": "TX",
+      "template_id": null,
+      "signed_at": "2026-12-09",
+      "installed_at": null,
+      "cancelled_at": null,
+      "status_current": "booked",
+      "current_contract_value_usd": 38761.4,
+      "date_basis": "entry_date",
+      "sales_partner": "SunPower",
+      "partner_deal_id": "FD_48039",
+      "rep_match": "exact",
+      "rep_candidates": null,
+      "primary_vertical": "Direct Solrite",
+      "vertical_tags": [
+        "Direct",
+        "Solrite",
+        "Direct Solrite"
+      ]
+    },
     {
       "booking_id": "FD_47596",
       "deal_id": null,
@@ -102,6 +184,113 @@
         "Direct",
         "Solrite",
         "Direct Solrite"
+      ]
+    },
+    {
+      "booking_id": "006iL00000OD5AXQA1",
+      "deal_id": null,
+      "booked_at": "2026-12-08T00:00:00-07:00",
+      "booked_date": "2026-12-08",
+      "booked_iso_week": "2026-W50",
+      "booked_iso_year": 2026,
+      "fiscal_quarter": "2026-Q4",
+      "region": "Unassigned",
+      "source_region": "Solrite",
+      "team": null,
+      "rep_id": null,
+      "rep_name": "Nick Ramsby",
+      "dealer_channel": "Direct",
+      "product_mix": "Solar + Storage",
+      "is_battery_only": false,
+      "financier": "Solrite",
+      "epc": null,
+      "state": "IL",
+      "template_id": null,
+      "signed_at": "2026-12-09",
+      "installed_at": null,
+      "cancelled_at": null,
+      "status_current": "booked",
+      "current_contract_value_usd": 35752.0,
+      "date_basis": "entry_date",
+      "sales_partner": "SOLRITE ELECTRIC LLC",
+      "partner_deal_id": "FD_48036",
+      "rep_match": "exact",
+      "rep_candidates": null,
+      "primary_vertical": "Direct Solrite",
+      "vertical_tags": [
+        "Direct",
+        "Solrite",
+        "Direct Solrite"
+      ]
+    },
+    {
+      "booking_id": "006iL00000OCUm7QAH",
+      "deal_id": "3079b357-de60-431b-bd80-b6e64783160e",
+      "booked_at": "2026-12-08T00:00:00-07:00",
+      "booked_date": "2026-12-08",
+      "booked_iso_week": "2026-W50",
+      "booked_iso_year": 2026,
+      "fiscal_quarter": "2026-Q4",
+      "region": "Guzman Division",
+      "source_region": "Movement",
+      "team": "X Pros",
+      "rep_id": null,
+      "rep_name": "Nicolas Knight",
+      "dealer_channel": "Direct",
+      "product_mix": "Solar",
+      "is_battery_only": false,
+      "financier": "LightReach Finance",
+      "epc": null,
+      "state": "VA",
+      "template_id": null,
+      "signed_at": "2026-12-08",
+      "installed_at": null,
+      "cancelled_at": null,
+      "status_current": "booked",
+      "current_contract_value_usd": 56588.0,
+      "date_basis": "booked_date",
+      "sales_partner": null,
+      "partner_deal_id": null,
+      "rep_match": null,
+      "rep_candidates": null,
+      "primary_vertical": "Direct",
+      "vertical_tags": [
+        "Direct"
+      ]
+    },
+    {
+      "booking_id": "006iL00000OCM3lQAH",
+      "deal_id": "2500441e-8e1b-4d00-960f-dd21f4513829",
+      "booked_at": "2026-12-08T00:00:00-07:00",
+      "booked_date": "2026-12-08",
+      "booked_iso_week": "2026-W50",
+      "booked_iso_year": 2026,
+      "fiscal_quarter": "2026-Q4",
+      "region": "Precision",
+      "source_region": "Precision",
+      "team": "Gldn",
+      "rep_id": null,
+      "rep_name": "Jacob Ray",
+      "dealer_channel": "Direct",
+      "product_mix": "Solar",
+      "is_battery_only": false,
+      "financier": "LightReach Finance",
+      "epc": null,
+      "state": "OR",
+      "template_id": null,
+      "signed_at": "2026-12-08",
+      "installed_at": null,
+      "cancelled_at": null,
+      "status_current": "booked",
+      "current_contract_value_usd": 29412.6,
+      "date_basis": "booked_date",
+      "sales_partner": null,
+      "partner_deal_id": null,
+      "rep_match": null,
+      "rep_candidates": null,
+      "primary_vertical": "Direct",
+      "vertical_tags": [
+        "Direct"
       ]
     },
     {
@@ -455,6 +644,218 @@
       ]
     },
     {
+      "booking_id": "006Pk00000wpGULIA2",
+      "deal_id": null,
+      "booked_at": "2026-12-08T00:00:00-07:00",
+      "booked_date": "2026-12-08",
+      "booked_iso_week": "2026-W50",
+      "booked_iso_year": 2026,
+      "fiscal_quarter": "2026-Q4",
+      "region": "Unassigned",
+      "source_region": "Solrite",
+      "team": null,
+      "rep_id": null,
+      "rep_name": "John Rankins",
+      "dealer_channel": "Direct",
+      "product_mix": "Solar + Storage",
+      "is_battery_only": false,
+      "financier": "Solrite",
+      "epc": null,
+      "state": "TX",
+      "template_id": null,
+      "signed_at": "2026-10-10",
+      "installed_at": null,
+      "cancelled_at": null,
+      "status_current": "booked",
+      "current_contract_value_usd": 81288.0,
+      "date_basis": "entry_date",
+      "sales_partner": "SOLRITE ELECTRIC LLC",
+      "partner_deal_id": "FD_43418",
+      "rep_match": "probable",
+      "rep_candidates": "Greenlight signed 2026-10-10; Solrite export FD_43418 (John Rankins, Sonnen) shows 2026-10-09. Both first seen 2026-12-08",
+      "primary_vertical": "Direct Solrite",
+      "vertical_tags": [
+        "Direct",
+        "Solrite",
+        "Direct Solrite"
+      ]
+    },
+    {
+      "booking_id": "d5f2ffc2-57de-4c3d-8529-727e00d527ec",
+      "deal_id": "d5f2ffc2-57de-4c3d-8529-727e00d527ec",
+      "booked_at": "2026-12-08T00:00:00-07:00",
+      "booked_date": "2026-12-08",
+      "booked_iso_week": "2026-W50",
+      "booked_iso_year": 2026,
+      "fiscal_quarter": "2026-Q4",
+      "region": "Bouknight / Revo",
+      "source_region": "Bouknight",
+      "team": "Bouknight",
+      "rep_id": null,
+      "rep_name": "Ashley Salmo",
+      "dealer_channel": "3rd Party",
+      "product_mix": "Solar",
+      "is_battery_only": false,
+      "financier": "LightReach",
+      "epc": "EMPWR",
+      "state": "GA",
+      "template_id": null,
+      "signed_at": null,
+      "installed_at": null,
+      "cancelled_at": null,
+      "status_current": "booked",
+      "current_contract_value_usd": 51407.0,
+      "date_basis": "booked_date",
+      "sales_partner": null,
+      "partner_deal_id": null,
+      "rep_match": null,
+      "rep_candidates": null,
+      "primary_vertical": "3rd Party",
+      "vertical_tags": [
+        "3rd Party"
+      ]
+    },
+    {
+      "booking_id": "d471379e-d0b8-4bb5-ad7e-d2608644b212",
+      "deal_id": "d471379e-d0b8-4bb5-ad7e-d2608644b212",
+      "booked_at": "2026-12-08T00:00:00-07:00",
+      "booked_date": "2026-12-08",
+      "booked_iso_week": "2026-W50",
+      "booked_iso_year": 2026,
+      "fiscal_quarter": "2026-Q4",
+      "region": "Precision",
+      "source_region": "Precision",
+      "team": "Kaizen Legacy",
+      "rep_id": null,
+      "rep_name": "Jacob Brock",
+      "dealer_channel": "3rd Party",
+      "product_mix": "Solar",
+      "is_battery_only": false,
+      "financier": "LightReach",
+      "epc": "EMPWR",
+      "state": "WV",
+      "template_id": null,
+      "signed_at": null,
+      "installed_at": null,
+      "cancelled_at": null,
+      "status_current": "booked",
+      "current_contract_value_usd": 25735.5,
+      "date_basis": "booked_date",
+      "sales_partner": null,
+      "partner_deal_id": null,
+      "rep_match": null,
+      "rep_candidates": null,
+      "primary_vertical": "3rd Party",
+      "vertical_tags": [
+        "3rd Party"
+      ]
+    },
+    {
+      "booking_id": "d2c58381-dc9e-4c1f-bc99-e7d1d17b27a0",
+      "deal_id": "d2c58381-dc9e-4c1f-bc99-e7d1d17b27a0",
+      "booked_at": "2026-12-08T00:00:00-07:00",
+      "booked_date": "2026-12-08",
+      "booked_iso_week": "2026-W50",
+      "booked_iso_year": 2026,
+      "fiscal_quarter": "2026-Q4",
+      "region": "Precision",
+      "source_region": "Precision",
+      "team": "Kaizen Legacy",
+      "rep_id": null,
+      "rep_name": "Kylee Tavares",
+      "dealer_channel": "3rd Party",
+      "product_mix": "Solar",
+      "is_battery_only": false,
+      "financier": "LightReach",
+      "epc": "EMPWR",
+      "state": "WV",
+      "template_id": null,
+      "signed_at": null,
+      "installed_at": null,
+      "cancelled_at": null,
+      "status_current": "booked",
+      "current_contract_value_usd": 34875.0,
+      "date_basis": "booked_date",
+      "sales_partner": null,
+      "partner_deal_id": null,
+      "rep_match": null,
+      "rep_candidates": null,
+      "primary_vertical": "3rd Party",
+      "vertical_tags": [
+        "3rd Party"
+      ]
+    },
+    {
+      "booking_id": "8fb5fb5b-f3c1-4be0-ab03-c9ffa7166ecb",
+      "deal_id": "8fb5fb5b-f3c1-4be0-ab03-c9ffa7166ecb",
+      "booked_at": "2026-12-08T00:00:00-07:00",
+      "booked_date": "2026-12-08",
+      "booked_iso_week": "2026-W50",
+      "booked_iso_year": 2026,
+      "fiscal_quarter": "2026-Q4",
+      "region": "Precision",
+      "source_region": "Precision",
+      "team": "Kaizen Legacy",
+      "rep_id": null,
+      "rep_name": "Hakeem Henson",
+      "dealer_channel": "3rd Party",
+      "product_mix": "Solar",
+      "is_battery_only": false,
+      "financier": "LightReach",
+      "epc": "EMPWR",
+      "state": "WV",
+      "template_id": null,
+      "signed_at": null,
+      "installed_at": null,
+      "cancelled_at": null,
+      "status_current": "booked",
+      "current_contract_value_usd": 29295.0,
+      "date_basis": "booked_date",
+      "sales_partner": null,
+      "partner_deal_id": null,
+      "rep_match": null,
+      "rep_candidates": null,
+      "primary_vertical": "3rd Party",
+      "vertical_tags": [
+        "3rd Party"
+      ]
+    },
+    {
+      "booking_id": "8155f69f-7fa3-4000-9531-95c9bc4c4bdd",
+      "deal_id": "8155f69f-7fa3-4000-9531-95c9bc4c4bdd",
+      "booked_at": "2026-12-08T00:00:00-07:00",
+      "booked_date": "2026-12-08",
+      "booked_iso_week": "2026-W50",
+      "booked_iso_year": 2026,
+      "fiscal_quarter": "2026-Q4",
+      "region": "Precision",
+      "source_region": "Precision",
+      "team": "Kaizen Legacy",
+      "rep_id": null,
+      "rep_name": "Alexander Brown-Clay",
+      "dealer_channel": "3rd Party",
+      "product_mix": "Solar",
+      "is_battery_only": false,
+      "financier": "LightReach",
+      "epc": "EMPWR",
+      "state": "WV",
+      "template_id": null,
+      "signed_at": null,
+      "installed_at": null,
+      "cancelled_at": null,
+      "status_current": "booked",
+      "current_contract_value_usd": 41553.0,
+      "date_basis": "booked_date",
+      "sales_partner": null,
+      "partner_deal_id": null,
+      "rep_match": null,
+      "rep_candidates": null,
+      "primary_vertical": "3rd Party",
+      "vertical_tags": [
+        "3rd Party"
+      ]
+    },
+    {
       "booking_id": "671e8017-beba-4e2f-ae26-ce2c946b8f11",
       "deal_id": "671e8017-beba-4e2f-ae26-ce2c946b8f11",
       "booked_at": "2026-12-08T00:00:00-07:00",
@@ -522,6 +923,181 @@
       "primary_vertical": "3rd Party",
       "vertical_tags": [
         "3rd Party"
+      ]
+    },
+    {
+      "booking_id": "35a86c84-2769-4524-b099-bd2dd98bc779",
+      "deal_id": "35a86c84-2769-4524-b099-bd2dd98bc779",
+      "booked_at": "2026-12-08T00:00:00-07:00",
+      "booked_date": "2026-12-08",
+      "booked_iso_week": "2026-W50",
+      "booked_iso_year": 2026,
+      "fiscal_quarter": "2026-Q4",
+      "region": "Bouknight / Revo",
+      "source_region": "Bouknight",
+      "team": "Bouknight",
+      "rep_id": null,
+      "rep_name": "Ashley Salmo",
+      "dealer_channel": "3rd Party",
+      "product_mix": "Solar",
+      "is_battery_only": false,
+      "financier": "LightReach",
+      "epc": "EMPWR",
+      "state": "GA",
+      "template_id": null,
+      "signed_at": null,
+      "installed_at": null,
+      "cancelled_at": null,
+      "status_current": "booked",
+      "current_contract_value_usd": 14800.5,
+      "date_basis": "booked_date",
+      "sales_partner": null,
+      "partner_deal_id": null,
+      "rep_match": null,
+      "rep_candidates": null,
+      "primary_vertical": "3rd Party",
+      "vertical_tags": [
+        "3rd Party"
+      ]
+    },
+    {
+      "booking_id": "1a138b2c-5d8b-4168-aaf7-ae2b3ece60f0",
+      "deal_id": "1a138b2c-5d8b-4168-aaf7-ae2b3ece60f0",
+      "booked_at": "2026-12-08T00:00:00-07:00",
+      "booked_date": "2026-12-08",
+      "booked_iso_week": "2026-W50",
+      "booked_iso_year": 2026,
+      "fiscal_quarter": "2026-Q4",
+      "region": "Bouknight / Revo",
+      "source_region": "Bouknight",
+      "team": "Bouknight",
+      "rep_id": null,
+      "rep_name": "Zachary Wilson",
+      "dealer_channel": "3rd Party",
+      "product_mix": "Solar",
+      "is_battery_only": false,
+      "financier": "LightReach",
+      "epc": "EMPWR",
+      "state": "GA",
+      "template_id": null,
+      "signed_at": null,
+      "installed_at": null,
+      "cancelled_at": null,
+      "status_current": "booked",
+      "current_contract_value_usd": 15066.0,
+      "date_basis": "booked_date",
+      "sales_partner": null,
+      "partner_deal_id": null,
+      "rep_match": null,
+      "rep_candidates": null,
+      "primary_vertical": "3rd Party",
+      "vertical_tags": [
+        "3rd Party"
+      ]
+    },
+    {
+      "booking_id": "05c9531c-6686-491e-b5c6-5bad191351f9",
+      "deal_id": "05c9531c-6686-491e-b5c6-5bad191351f9",
+      "booked_at": "2026-12-08T00:00:00-07:00",
+      "booked_date": "2026-12-08",
+      "booked_iso_week": "2026-W50",
+      "booked_iso_year": 2026,
+      "fiscal_quarter": "2026-Q4",
+      "region": "Precision",
+      "source_region": "Precision",
+      "team": "Kaizen Legacy",
+      "rep_id": null,
+      "rep_name": "Kylee Tavares",
+      "dealer_channel": "3rd Party",
+      "product_mix": "Solar",
+      "is_battery_only": false,
+      "financier": "LightReach",
+      "epc": "EMPWR",
+      "state": "WV",
+      "template_id": null,
+      "signed_at": null,
+      "installed_at": null,
+      "cancelled_at": null,
+      "status_current": "booked",
+      "current_contract_value_usd": 28917.0,
+      "date_basis": "booked_date",
+      "sales_partner": null,
+      "partner_deal_id": null,
+      "rep_match": null,
+      "rep_candidates": null,
+      "primary_vertical": "3rd Party",
+      "vertical_tags": [
+        "3rd Party"
+      ]
+    },
+    {
+      "booking_id": "HVAC-TRACKER-2026-12-07-2",
+      "deal_id": null,
+      "booked_at": "2026-12-07T00:00:00-07:00",
+      "booked_date": "2026-12-07",
+      "booked_iso_week": "2026-W50",
+      "booked_iso_year": 2026,
+      "fiscal_quarter": "2026-Q4",
+      "region": "Bouknight / Revo",
+      "source_region": "Revo",
+      "team": "Coastal Empire",
+      "rep_id": null,
+      "rep_name": "Lorenzo Harris",
+      "dealer_channel": "HVAC",
+      "product_mix": "HVAC Only",
+      "is_battery_only": false,
+      "financier": "Palmetto",
+      "epc": "Tetra",
+      "state": null,
+      "template_id": null,
+      "signed_at": "2026-12-07",
+      "installed_at": null,
+      "cancelled_at": null,
+      "status_current": "booked",
+      "current_contract_value_usd": null,
+      "date_basis": "booked_date",
+      "sales_partner": null,
+      "partner_deal_id": null,
+      "rep_match": "HVAC tracker only (not in Merdeka as of 2026-12-09)",
+      "rep_candidates": null,
+      "primary_vertical": "HVAC",
+      "vertical_tags": [
+        "HVAC"
+      ]
+    },
+    {
+      "booking_id": "HVAC-TRACKER-2026-12-07-1",
+      "deal_id": null,
+      "booked_at": "2026-12-07T00:00:00-07:00",
+      "booked_date": "2026-12-07",
+      "booked_iso_week": "2026-W50",
+      "booked_iso_year": 2026,
+      "fiscal_quarter": "2026-Q4",
+      "region": "Bouknight / Revo",
+      "source_region": "Revo",
+      "team": null,
+      "rep_id": null,
+      "rep_name": "Chance Turner",
+      "dealer_channel": "HVAC",
+      "product_mix": "HVAC Only",
+      "is_battery_only": false,
+      "financier": "Palmetto",
+      "epc": "Tetra",
+      "state": null,
+      "template_id": null,
+      "signed_at": "2026-12-07",
+      "installed_at": null,
+      "cancelled_at": null,
+      "status_current": "booked",
+      "current_contract_value_usd": null,
+      "date_basis": "booked_date",
+      "sales_partner": null,
+      "partner_deal_id": null,
+      "rep_match": "HVAC tracker only (not in Merdeka as of 2026-12-09)",
+      "rep_candidates": null,
+      "primary_vertical": "HVAC",
+      "vertical_tags": [
+        "HVAC"
       ]
     },
     {
@@ -1840,6 +2416,76 @@
       ]
     },
     {
+      "booking_id": "HVAC-TRACKER-2026-12-05-2",
+      "deal_id": null,
+      "booked_at": "2026-12-05T00:00:00-07:00",
+      "booked_date": "2026-12-05",
+      "booked_iso_week": "2026-W49",
+      "booked_iso_year": 2026,
+      "fiscal_quarter": "2026-Q4",
+      "region": "Bouknight / Revo",
+      "source_region": "Revo",
+      "team": null,
+      "rep_id": null,
+      "rep_name": "Chance Turner",
+      "dealer_channel": "HVAC",
+      "product_mix": "HVAC Only",
+      "is_battery_only": false,
+      "financier": "Palmetto",
+      "epc": "Tetra",
+      "state": null,
+      "template_id": null,
+      "signed_at": "2026-12-05",
+      "installed_at": null,
+      "cancelled_at": null,
+      "status_current": "booked",
+      "current_contract_value_usd": null,
+      "date_basis": "booked_date",
+      "sales_partner": null,
+      "partner_deal_id": null,
+      "rep_match": "HVAC tracker only (not in Merdeka as of 2026-12-09)",
+      "rep_candidates": null,
+      "primary_vertical": "HVAC",
+      "vertical_tags": [
+        "HVAC"
+      ]
+    },
+    {
+      "booking_id": "HVAC-TRACKER-2026-12-05-1",
+      "deal_id": null,
+      "booked_at": "2026-12-05T00:00:00-07:00",
+      "booked_date": "2026-12-05",
+      "booked_iso_week": "2026-W49",
+      "booked_iso_year": 2026,
+      "fiscal_quarter": "2026-Q4",
+      "region": "Bouknight / Revo",
+      "source_region": "Revo",
+      "team": "WXLF",
+      "rep_id": null,
+      "rep_name": "Chase Larson",
+      "dealer_channel": "HVAC",
+      "product_mix": "HVAC Only",
+      "is_battery_only": false,
+      "financier": "Palmetto",
+      "epc": "Tetra",
+      "state": null,
+      "template_id": null,
+      "signed_at": "2026-12-05",
+      "installed_at": null,
+      "cancelled_at": null,
+      "status_current": "booked",
+      "current_contract_value_usd": null,
+      "date_basis": "booked_date",
+      "sales_partner": null,
+      "partner_deal_id": null,
+      "rep_match": "HVAC tracker only (not in Merdeka as of 2026-12-09)",
+      "rep_candidates": null,
+      "primary_vertical": "HVAC",
+      "vertical_tags": [
+        "HVAC"
+      ]
+    },
+    {
       "booking_id": "006iL00000NZRCzQAP",
       "deal_id": "786a83b0-0806-4c13-810d-c7f89bd66986",
       "booked_at": "2026-12-05T00:00:00-07:00",
@@ -2257,6 +2903,76 @@
       "primary_vertical": "3rd Party",
       "vertical_tags": [
         "3rd Party"
+      ]
+    },
+    {
+      "booking_id": "a822d7b3-56bc-4cf0-8080-296e09b1b980",
+      "deal_id": "a822d7b3-56bc-4cf0-8080-296e09b1b980",
+      "booked_at": "2026-12-04T00:00:00-07:00",
+      "booked_date": "2026-12-04",
+      "booked_iso_week": "2026-W49",
+      "booked_iso_year": 2026,
+      "fiscal_quarter": "2026-Q4",
+      "region": "Bouknight / Revo",
+      "source_region": "Revo",
+      "team": "WXLF",
+      "rep_id": null,
+      "rep_name": "Logan Harris",
+      "dealer_channel": "HVAC",
+      "product_mix": "HVAC Only",
+      "is_battery_only": false,
+      "financier": null,
+      "epc": "Tetra",
+      "state": "GA",
+      "template_id": null,
+      "signed_at": "2026-12-04",
+      "installed_at": null,
+      "cancelled_at": null,
+      "status_current": "booked",
+      "current_contract_value_usd": 17500.0,
+      "date_basis": "booked_date",
+      "sales_partner": null,
+      "partner_deal_id": null,
+      "rep_match": null,
+      "rep_candidates": null,
+      "primary_vertical": "HVAC",
+      "vertical_tags": [
+        "HVAC"
+      ]
+    },
+    {
+      "booking_id": "119f38c4-4f6d-4b9d-aba4-d1da2a482a73",
+      "deal_id": "119f38c4-4f6d-4b9d-aba4-d1da2a482a73",
+      "booked_at": "2026-12-04T00:00:00-07:00",
+      "booked_date": "2026-12-04",
+      "booked_iso_week": "2026-W49",
+      "booked_iso_year": 2026,
+      "fiscal_quarter": "2026-Q4",
+      "region": "Bouknight / Revo",
+      "source_region": "Revo",
+      "team": "WXLF",
+      "rep_id": null,
+      "rep_name": "Logan Harris",
+      "dealer_channel": "HVAC",
+      "product_mix": "HVAC Only",
+      "is_battery_only": false,
+      "financier": null,
+      "epc": "Tetra",
+      "state": "GA",
+      "template_id": null,
+      "signed_at": "2026-12-04",
+      "installed_at": null,
+      "cancelled_at": null,
+      "status_current": "booked",
+      "current_contract_value_usd": 28888.48,
+      "date_basis": "booked_date",
+      "sales_partner": null,
+      "partner_deal_id": null,
+      "rep_match": null,
+      "rep_candidates": null,
+      "primary_vertical": "HVAC",
+      "vertical_tags": [
+        "HVAC"
       ]
     },
     {
@@ -2856,6 +3572,76 @@
       "primary_vertical": "3rd Party",
       "vertical_tags": [
         "3rd Party"
+      ]
+    },
+    {
+      "booking_id": "e4e7dada-abe1-42b7-a788-f991970a10b3",
+      "deal_id": "e4e7dada-abe1-42b7-a788-f991970a10b3",
+      "booked_at": "2026-12-03T00:00:00-07:00",
+      "booked_date": "2026-12-03",
+      "booked_iso_week": "2026-W49",
+      "booked_iso_year": 2026,
+      "fiscal_quarter": "2026-Q4",
+      "region": "Bouknight / Revo",
+      "source_region": "Bouknight",
+      "team": "Bouknight",
+      "rep_id": null,
+      "rep_name": "Ashley Salmo",
+      "dealer_channel": "HVAC",
+      "product_mix": "HVAC Only",
+      "is_battery_only": false,
+      "financier": null,
+      "epc": "Tetra",
+      "state": "OH",
+      "template_id": null,
+      "signed_at": "2026-12-03",
+      "installed_at": null,
+      "cancelled_at": null,
+      "status_current": "booked",
+      "current_contract_value_usd": 18737.52,
+      "date_basis": "booked_date",
+      "sales_partner": null,
+      "partner_deal_id": null,
+      "rep_match": null,
+      "rep_candidates": null,
+      "primary_vertical": "HVAC",
+      "vertical_tags": [
+        "HVAC"
+      ]
+    },
+    {
+      "booking_id": "HVAC-TRACKER-2026-12-03-1",
+      "deal_id": null,
+      "booked_at": "2026-12-03T00:00:00-07:00",
+      "booked_date": "2026-12-03",
+      "booked_iso_week": "2026-W49",
+      "booked_iso_year": 2026,
+      "fiscal_quarter": "2026-Q4",
+      "region": "Bouknight / Revo",
+      "source_region": "Revo",
+      "team": "WXLF",
+      "rep_id": null,
+      "rep_name": "Chase Larson",
+      "dealer_channel": "HVAC",
+      "product_mix": "HVAC Only",
+      "is_battery_only": false,
+      "financier": "Palmetto",
+      "epc": "Tetra",
+      "state": null,
+      "template_id": null,
+      "signed_at": "2026-12-03",
+      "installed_at": null,
+      "cancelled_at": null,
+      "status_current": "booked",
+      "current_contract_value_usd": null,
+      "date_basis": "booked_date",
+      "sales_partner": null,
+      "partner_deal_id": null,
+      "rep_match": "HVAC tracker only (not in Merdeka as of 2026-12-09)",
+      "rep_candidates": null,
+      "primary_vertical": "HVAC",
+      "vertical_tags": [
+        "HVAC"
       ]
     },
     {
@@ -5145,6 +5931,41 @@
       "primary_vertical": "3rd Party",
       "vertical_tags": [
         "3rd Party"
+      ]
+    },
+    {
+      "booking_id": "8093f268-b61d-4eba-adba-53f6c4c9363d",
+      "deal_id": "8093f268-b61d-4eba-adba-53f6c4c9363d",
+      "booked_at": "2026-11-30T00:00:00-07:00",
+      "booked_date": "2026-11-30",
+      "booked_iso_week": "2026-W49",
+      "booked_iso_year": 2026,
+      "fiscal_quarter": "2026-Q4",
+      "region": "Bouknight / Revo",
+      "source_region": "Bouknight",
+      "team": null,
+      "rep_id": null,
+      "rep_name": "Ashley Salmo",
+      "dealer_channel": "HVAC",
+      "product_mix": "HVAC Only",
+      "is_battery_only": false,
+      "financier": null,
+      "epc": "Tetra",
+      "state": null,
+      "template_id": null,
+      "signed_at": "2026-11-30",
+      "installed_at": null,
+      "cancelled_at": null,
+      "status_current": "booked",
+      "current_contract_value_usd": 19559.78,
+      "date_basis": "booked_date",
+      "sales_partner": null,
+      "partner_deal_id": null,
+      "rep_match": null,
+      "rep_candidates": null,
+      "primary_vertical": "HVAC",
+      "vertical_tags": [
+        "HVAC"
       ]
     },
     {
@@ -12613,244 +13434,6 @@
       "vertical_tags": [
         "3rd Party"
       ]
-    },
-    {
-      "booking_id": "f64e3c1d-223e-4063-af3b-f471a58082f6",
-      "deal_id": "f64e3c1d-223e-4063-af3b-f471a58082f6",
-      "booked_at": "2026-11-30T00:00:00-07:00",
-      "booked_date": "2026-11-30",
-      "booked_iso_week": "2026-W49",
-      "booked_iso_year": 2026,
-      "fiscal_quarter": "2026-Q4",
-      "region": "Guzman Division",
-      "source_region": "Guzman Division",
-      "team": null,
-      "rep_id": null,
-      "rep_name": "Enrique Arroyo",
-      "dealer_channel": "HVAC",
-      "product_mix": "HVAC Only",
-      "is_battery_only": false,
-      "financier": null,
-      "epc": "Tetra",
-      "state": "MA",
-      "template_id": null,
-      "signed_at": "2026-11-30",
-      "installed_at": null,
-      "cancelled_at": null,
-      "status_current": "booked",
-      "current_contract_value_usd": 19500.0,
-      "date_basis": "booked_date",
-      "sales_partner": null,
-      "partner_deal_id": null,
-      "customer_name": "Laura goodspeed",
-      "primary_vertical": "HVAC",
-      "vertical_tags": [
-        "HVAC"
-      ]
-    },
-    {
-      "booking_id": "c0460b79-928d-4bea-851d-73a85efe1f6e",
-      "deal_id": "c0460b79-928d-4bea-851d-73a85efe1f6e",
-      "booked_at": "2026-12-01T00:00:00-07:00",
-      "booked_date": "2026-12-01",
-      "booked_iso_week": "2026-W49",
-      "booked_iso_year": 2026,
-      "fiscal_quarter": "2026-Q4",
-      "region": "Bouknight / Revo",
-      "source_region": "Bouknight / Revo",
-      "team": null,
-      "rep_id": null,
-      "rep_name": "Lorenzo Harris",
-      "dealer_channel": "HVAC",
-      "product_mix": "HVAC Only",
-      "is_battery_only": false,
-      "financier": null,
-      "epc": "Tetra",
-      "state": "SC",
-      "template_id": null,
-      "signed_at": "2026-12-01",
-      "installed_at": null,
-      "cancelled_at": null,
-      "status_current": "booked",
-      "current_contract_value_usd": 19500.0,
-      "date_basis": "booked_date",
-      "sales_partner": null,
-      "partner_deal_id": null,
-      "customer_name": "Tasha Freeman",
-      "primary_vertical": "HVAC",
-      "vertical_tags": [
-        "HVAC"
-      ]
-    },
-    {
-      "booking_id": "4bb2a436-3a8f-4558-ae2b-a7babc2fc315",
-      "deal_id": "4bb2a436-3a8f-4558-ae2b-a7babc2fc315",
-      "booked_at": "2026-12-03T00:00:00-07:00",
-      "booked_date": "2026-12-03",
-      "booked_iso_week": "2026-W49",
-      "booked_iso_year": 2026,
-      "fiscal_quarter": "2026-Q4",
-      "region": "Bouknight / Revo",
-      "source_region": "Bouknight / Revo",
-      "team": null,
-      "rep_id": null,
-      "rep_name": "Ashley Salmo",
-      "dealer_channel": "HVAC",
-      "product_mix": "HVAC Only",
-      "is_battery_only": false,
-      "financier": null,
-      "epc": "Tetra",
-      "state": "GA",
-      "template_id": null,
-      "signed_at": "2026-12-03",
-      "installed_at": null,
-      "cancelled_at": null,
-      "status_current": "booked",
-      "current_contract_value_usd": 19500.0,
-      "date_basis": "booked_date",
-      "sales_partner": null,
-      "partner_deal_id": null,
-      "customer_name": "Alexander Veal",
-      "primary_vertical": "HVAC",
-      "vertical_tags": [
-        "HVAC"
-      ]
-    },
-    {
-      "booking_id": "35ba604f-812b-49bc-9da6-e48ed5474e30",
-      "deal_id": "35ba604f-812b-49bc-9da6-e48ed5474e30",
-      "booked_at": "2026-12-03T00:00:00-07:00",
-      "booked_date": "2026-12-03",
-      "booked_iso_week": "2026-W49",
-      "booked_iso_year": 2026,
-      "fiscal_quarter": "2026-Q4",
-      "region": "Bouknight / Revo",
-      "source_region": "Bouknight / Revo",
-      "team": null,
-      "rep_id": null,
-      "rep_name": "Ashley Salmo",
-      "dealer_channel": "HVAC",
-      "product_mix": "HVAC Only",
-      "is_battery_only": false,
-      "financier": null,
-      "epc": "Tetra",
-      "state": "OH",
-      "template_id": null,
-      "signed_at": "2026-12-03",
-      "installed_at": null,
-      "cancelled_at": null,
-      "status_current": "booked",
-      "current_contract_value_usd": 19500.0,
-      "date_basis": "booked_date",
-      "sales_partner": null,
-      "partner_deal_id": null,
-      "customer_name": "Christine Besgrove",
-      "primary_vertical": "HVAC",
-      "vertical_tags": [
-        "HVAC"
-      ]
-    },
-    {
-      "booking_id": "b0363e06-4c72-4a02-b6d7-f02503cefedf",
-      "deal_id": "b0363e06-4c72-4a02-b6d7-f02503cefedf",
-      "booked_at": "2026-12-04T00:00:00-07:00",
-      "booked_date": "2026-12-04",
-      "booked_iso_week": "2026-W49",
-      "booked_iso_year": 2026,
-      "fiscal_quarter": "2026-Q4",
-      "region": "Bouknight / Revo",
-      "source_region": "Bouknight / Revo",
-      "team": null,
-      "rep_id": null,
-      "rep_name": "Logan Harris",
-      "dealer_channel": "HVAC",
-      "product_mix": "HVAC Only",
-      "is_battery_only": false,
-      "financier": null,
-      "epc": "Tetra",
-      "state": "GA",
-      "template_id": null,
-      "signed_at": "2026-12-04",
-      "installed_at": null,
-      "cancelled_at": null,
-      "status_current": "booked",
-      "current_contract_value_usd": 19500.0,
-      "date_basis": "booked_date",
-      "sales_partner": null,
-      "partner_deal_id": null,
-      "customer_name": "Abdoul bah",
-      "primary_vertical": "HVAC",
-      "vertical_tags": [
-        "HVAC"
-      ]
-    },
-    {
-      "booking_id": "18b79482-3b1f-4189-af43-0343e65ea8b3",
-      "deal_id": "18b79482-3b1f-4189-af43-0343e65ea8b3",
-      "booked_at": "2026-12-04T00:00:00-07:00",
-      "booked_date": "2026-12-04",
-      "booked_iso_week": "2026-W49",
-      "booked_iso_year": 2026,
-      "fiscal_quarter": "2026-Q4",
-      "region": "Bouknight / Revo",
-      "source_region": "Bouknight / Revo",
-      "team": null,
-      "rep_id": null,
-      "rep_name": "Chase Larson",
-      "dealer_channel": "HVAC",
-      "product_mix": "HVAC Only",
-      "is_battery_only": false,
-      "financier": null,
-      "epc": "Tetra",
-      "state": "GA",
-      "template_id": null,
-      "signed_at": "2026-12-04",
-      "installed_at": null,
-      "cancelled_at": null,
-      "status_current": "booked",
-      "current_contract_value_usd": 19500.0,
-      "date_basis": "booked_date",
-      "sales_partner": null,
-      "partner_deal_id": null,
-      "customer_name": "Magdalene Tucker",
-      "primary_vertical": "HVAC",
-      "vertical_tags": [
-        "HVAC"
-      ]
-    },
-    {
-      "booking_id": "68834f0d-394e-4ea0-958b-09de458fddd5",
-      "deal_id": "68834f0d-394e-4ea0-958b-09de458fddd5",
-      "booked_at": "2026-12-04T00:00:00-07:00",
-      "booked_date": "2026-12-04",
-      "booked_iso_week": "2026-W49",
-      "booked_iso_year": 2026,
-      "fiscal_quarter": "2026-Q4",
-      "region": "Bouknight / Revo",
-      "source_region": "Bouknight / Revo",
-      "team": null,
-      "rep_id": null,
-      "rep_name": "Logan Harris",
-      "dealer_channel": "HVAC",
-      "product_mix": "HVAC Only",
-      "is_battery_only": false,
-      "financier": null,
-      "epc": "Tetra",
-      "state": "GA",
-      "template_id": null,
-      "signed_at": "2026-12-04",
-      "installed_at": null,
-      "cancelled_at": null,
-      "status_current": "booked",
-      "current_contract_value_usd": 19500.0,
-      "date_basis": "booked_date",
-      "sales_partner": null,
-      "partner_deal_id": null,
-      "customer_name": "Bernice Harris",
-      "primary_vertical": "HVAC",
-      "vertical_tags": [
-        "HVAC"
-      ]
     }
   ],
   "weekly_bookings": [
@@ -13112,11 +13695,11 @@
       "dealer_channel": "HVAC",
       "product_mix": "HVAC Only",
       "region": "Bouknight / Revo",
-      "bookings": 63,
+      "bookings": 132,
       "cancelled_since": 0,
-      "installed_since": 0,
-      "contract_value_usd": 418862,
-      "rows_missing_value": 43,
+      "installed_since": 2,
+      "contract_value_usd": 893266,
+      "rows_missing_value": 87,
       "is_solrite": false,
       "date_basis": "booked_date"
     },
@@ -13173,20 +13756,6 @@
       "installed_since": 0,
       "contract_value_usd": 0,
       "rows_missing_value": 3,
-      "is_solrite": false,
-      "date_basis": "booked_date"
-    },
-    {
-      "iso_week": "2026-W27",
-      "fiscal_quarter": "2026-Q3",
-      "dealer_channel": "HVAC",
-      "product_mix": "HVAC Only",
-      "region": "Unassigned",
-      "bookings": 69,
-      "cancelled_since": 0,
-      "installed_since": 2,
-      "contract_value_usd": 474404,
-      "rows_missing_value": 44,
       "is_solrite": false,
       "date_basis": "booked_date"
     },
@@ -13448,11 +14017,11 @@
       "dealer_channel": "HVAC",
       "product_mix": "HVAC Only",
       "region": "Bouknight / Revo",
-      "bookings": 10,
+      "bookings": 21,
       "cancelled_since": 0,
       "installed_since": 1,
-      "contract_value_usd": 55484,
-      "rows_missing_value": 7,
+      "contract_value_usd": 161484,
+      "rows_missing_value": 10,
       "is_solrite": false,
       "date_basis": "booked_date"
     },
@@ -13467,20 +14036,6 @@
       "installed_since": 0,
       "contract_value_usd": 13890,
       "rows_missing_value": 2,
-      "is_solrite": false,
-      "date_basis": "booked_date"
-    },
-    {
-      "iso_week": "2026-W28",
-      "fiscal_quarter": "2026-Q3",
-      "dealer_channel": "HVAC",
-      "product_mix": "HVAC Only",
-      "region": "Unassigned",
-      "bookings": 11,
-      "cancelled_since": 0,
-      "installed_since": 0,
-      "contract_value_usd": 106000,
-      "rows_missing_value": 3,
       "is_solrite": false,
       "date_basis": "booked_date"
     },
@@ -13728,24 +14283,10 @@
       "dealer_channel": "HVAC",
       "product_mix": "HVAC Only",
       "region": "Bouknight / Revo",
-      "bookings": 5,
+      "bookings": 8,
       "cancelled_since": 0,
       "installed_since": 1,
-      "contract_value_usd": 96588,
-      "rows_missing_value": 0,
-      "is_solrite": false,
-      "date_basis": "booked_date"
-    },
-    {
-      "iso_week": "2026-W29",
-      "fiscal_quarter": "2026-Q3",
-      "dealer_channel": "HVAC",
-      "product_mix": "HVAC Only",
-      "region": "Unassigned",
-      "bookings": 3,
-      "cancelled_since": 0,
-      "installed_since": 0,
-      "contract_value_usd": 31500,
+      "contract_value_usd": 128088,
       "rows_missing_value": 0,
       "is_solrite": false,
       "date_basis": "booked_date"
@@ -14050,10 +14591,10 @@
       "dealer_channel": "HVAC",
       "product_mix": "HVAC Only",
       "region": "Bouknight / Revo",
-      "bookings": 80,
-      "cancelled_since": 14,
-      "installed_since": 35,
-      "contract_value_usd": 1411782,
+      "bookings": 90,
+      "cancelled_since": 17,
+      "installed_since": 39,
+      "contract_value_usd": 1597955,
       "rows_missing_value": 0,
       "is_solrite": false,
       "date_basis": "booked_date"
@@ -14068,20 +14609,6 @@
       "cancelled_since": 5,
       "installed_since": 11,
       "contract_value_usd": 275469,
-      "rows_missing_value": 0,
-      "is_solrite": false,
-      "date_basis": "booked_date"
-    },
-    {
-      "iso_week": "2026-W30",
-      "fiscal_quarter": "2026-Q3",
-      "dealer_channel": "HVAC",
-      "product_mix": "HVAC Only",
-      "region": "Unassigned",
-      "bookings": 10,
-      "cancelled_since": 3,
-      "installed_since": 4,
-      "contract_value_usd": 186173,
       "rows_missing_value": 0,
       "is_solrite": false,
       "date_basis": "booked_date"
@@ -14358,10 +14885,10 @@
       "dealer_channel": "HVAC",
       "product_mix": "HVAC Only",
       "region": "Bouknight / Revo",
-      "bookings": 16,
+      "bookings": 18,
       "cancelled_since": 3,
-      "installed_since": 5,
-      "contract_value_usd": 315146,
+      "installed_since": 7,
+      "contract_value_usd": 339646,
       "rows_missing_value": 0,
       "is_solrite": false,
       "date_basis": "booked_date"
@@ -14390,20 +14917,6 @@
       "cancelled_since": 1,
       "installed_since": 1,
       "contract_value_usd": 53630,
-      "rows_missing_value": 0,
-      "is_solrite": false,
-      "date_basis": "booked_date"
-    },
-    {
-      "iso_week": "2026-W31",
-      "fiscal_quarter": "2026-Q3",
-      "dealer_channel": "HVAC",
-      "product_mix": "HVAC Only",
-      "region": "Unassigned",
-      "bookings": 2,
-      "cancelled_since": 0,
-      "installed_since": 2,
-      "contract_value_usd": 24500,
       "rows_missing_value": 0,
       "is_solrite": false,
       "date_basis": "booked_date"
@@ -14680,10 +15193,10 @@
       "dealer_channel": "HVAC",
       "product_mix": "HVAC Only",
       "region": "Bouknight / Revo",
-      "bookings": 5,
+      "bookings": 6,
       "cancelled_since": 1,
       "installed_since": 1,
-      "contract_value_usd": 68500,
+      "contract_value_usd": 78500,
       "rows_missing_value": 0,
       "is_solrite": false,
       "date_basis": "booked_date"
@@ -14698,20 +15211,6 @@
       "cancelled_since": 0,
       "installed_since": 1,
       "contract_value_usd": 126505,
-      "rows_missing_value": 0,
-      "is_solrite": false,
-      "date_basis": "booked_date"
-    },
-    {
-      "iso_week": "2026-W32",
-      "fiscal_quarter": "2026-Q3",
-      "dealer_channel": "HVAC",
-      "product_mix": "HVAC Only",
-      "region": "Unassigned",
-      "bookings": 1,
-      "cancelled_since": 0,
-      "installed_since": 0,
-      "contract_value_usd": 10000,
       "rows_missing_value": 0,
       "is_solrite": false,
       "date_basis": "booked_date"
@@ -14974,10 +15473,10 @@
       "dealer_channel": "HVAC",
       "product_mix": "HVAC Only",
       "region": "Bouknight / Revo",
-      "bookings": 3,
+      "bookings": 5,
       "cancelled_since": 0,
       "installed_since": 2,
-      "contract_value_usd": 77766,
+      "contract_value_usd": 97096,
       "rows_missing_value": 0,
       "is_solrite": false,
       "date_basis": "booked_date"
@@ -14992,20 +15491,6 @@
       "cancelled_since": 2,
       "installed_since": 1,
       "contract_value_usd": 63884,
-      "rows_missing_value": 0,
-      "is_solrite": false,
-      "date_basis": "booked_date"
-    },
-    {
-      "iso_week": "2026-W33",
-      "fiscal_quarter": "2026-Q3",
-      "dealer_channel": "HVAC",
-      "product_mix": "HVAC Only",
-      "region": "Unassigned",
-      "bookings": 2,
-      "cancelled_since": 0,
-      "installed_since": 0,
-      "contract_value_usd": 19330,
       "rows_missing_value": 0,
       "is_solrite": false,
       "date_basis": "booked_date"
@@ -15492,10 +15977,10 @@
       "dealer_channel": "HVAC",
       "product_mix": "HVAC Only",
       "region": "Bouknight / Revo",
-      "bookings": 2,
+      "bookings": 5,
       "cancelled_since": 0,
       "installed_since": 1,
-      "contract_value_usd": 44475,
+      "contract_value_usd": 86020,
       "rows_missing_value": 0,
       "is_solrite": false,
       "date_basis": "booked_date"
@@ -15524,20 +16009,6 @@
       "cancelled_since": 0,
       "installed_since": 1,
       "contract_value_usd": 38002,
-      "rows_missing_value": 0,
-      "is_solrite": false,
-      "date_basis": "booked_date"
-    },
-    {
-      "iso_week": "2026-W35",
-      "fiscal_quarter": "2026-Q3",
-      "dealer_channel": "HVAC",
-      "product_mix": "HVAC Only",
-      "region": "Unassigned",
-      "bookings": 3,
-      "cancelled_since": 0,
-      "installed_since": 0,
-      "contract_value_usd": 41545,
       "rows_missing_value": 0,
       "is_solrite": false,
       "date_basis": "booked_date"
@@ -15758,10 +16229,10 @@
       "dealer_channel": "HVAC",
       "product_mix": "HVAC Only",
       "region": "Bouknight / Revo",
-      "bookings": 7,
+      "bookings": 11,
       "cancelled_since": 0,
       "installed_since": 5,
-      "contract_value_usd": 169183,
+      "contract_value_usd": 224403,
       "rows_missing_value": 0,
       "is_solrite": false,
       "date_basis": "booked_date"
@@ -15776,20 +16247,6 @@
       "cancelled_since": 0,
       "installed_since": 3,
       "contract_value_usd": 103454,
-      "rows_missing_value": 0,
-      "is_solrite": false,
-      "date_basis": "booked_date"
-    },
-    {
-      "iso_week": "2026-W36",
-      "fiscal_quarter": "2026-Q3",
-      "dealer_channel": "HVAC",
-      "product_mix": "HVAC Only",
-      "region": "Unassigned",
-      "bookings": 4,
-      "cancelled_since": 0,
-      "installed_since": 0,
-      "contract_value_usd": 55220,
       "rows_missing_value": 0,
       "is_solrite": false,
       "date_basis": "booked_date"
@@ -16038,24 +16495,10 @@
       "dealer_channel": "HVAC",
       "product_mix": "HVAC Only",
       "region": "Bouknight / Revo",
-      "bookings": 17,
+      "bookings": 18,
       "cancelled_since": 3,
       "installed_since": 5,
-      "contract_value_usd": 391850,
-      "rows_missing_value": 0,
-      "is_solrite": false,
-      "date_basis": "booked_date"
-    },
-    {
-      "iso_week": "2026-W37",
-      "fiscal_quarter": "2026-Q3",
-      "dealer_channel": "HVAC",
-      "product_mix": "HVAC Only",
-      "region": "Unassigned",
-      "bookings": 1,
-      "cancelled_since": 0,
-      "installed_since": 0,
-      "contract_value_usd": 14039,
+      "contract_value_usd": 405889,
       "rows_missing_value": 0,
       "is_solrite": false,
       "date_basis": "booked_date"
@@ -16276,10 +16719,10 @@
       "dealer_channel": "HVAC",
       "product_mix": "HVAC Only",
       "region": "Bouknight / Revo",
-      "bookings": 16,
-      "cancelled_since": 1,
-      "installed_since": 6,
-      "contract_value_usd": 328370,
+      "bookings": 19,
+      "cancelled_since": 2,
+      "installed_since": 9,
+      "contract_value_usd": 372596,
       "rows_missing_value": 0,
       "is_solrite": false,
       "date_basis": "booked_date"
@@ -16308,20 +16751,6 @@
       "cancelled_since": 3,
       "installed_since": 2,
       "contract_value_usd": 187187,
-      "rows_missing_value": 0,
-      "is_solrite": false,
-      "date_basis": "booked_date"
-    },
-    {
-      "iso_week": "2026-W38",
-      "fiscal_quarter": "2026-Q3",
-      "dealer_channel": "HVAC",
-      "product_mix": "HVAC Only",
-      "region": "Unassigned",
-      "bookings": 3,
-      "cancelled_since": 1,
-      "installed_since": 3,
-      "contract_value_usd": 44226,
       "rows_missing_value": 0,
       "is_solrite": false,
       "date_basis": "booked_date"
@@ -16542,10 +16971,10 @@
       "dealer_channel": "HVAC",
       "product_mix": "HVAC Only",
       "region": "Bouknight / Revo",
-      "bookings": 14,
+      "bookings": 15,
       "cancelled_since": 1,
       "installed_since": 6,
-      "contract_value_usd": 309831,
+      "contract_value_usd": 331752,
       "rows_missing_value": 0,
       "is_solrite": false,
       "date_basis": "booked_date"
@@ -16560,20 +16989,6 @@
       "cancelled_since": 0,
       "installed_since": 1,
       "contract_value_usd": 123191,
-      "rows_missing_value": 0,
-      "is_solrite": false,
-      "date_basis": "booked_date"
-    },
-    {
-      "iso_week": "2026-W39",
-      "fiscal_quarter": "2026-Q3",
-      "dealer_channel": "HVAC",
-      "product_mix": "HVAC Only",
-      "region": "Unassigned",
-      "bookings": 1,
-      "cancelled_since": 0,
-      "installed_since": 0,
-      "contract_value_usd": 21921,
       "rows_missing_value": 0,
       "is_solrite": false,
       "date_basis": "booked_date"
@@ -18195,7 +18610,7 @@
       "product_mix": "Solar + Storage",
       "region": "Unassigned",
       "bookings": 11,
-      "cancelled_since": 2,
+      "cancelled_since": 3,
       "installed_since": 0,
       "contract_value_usd": 0,
       "rows_missing_value": 11,
@@ -18861,15 +19276,29 @@
       "date_basis": "entry_date (TX)"
     },
     {
+      "iso_week": "2026-W49",
+      "fiscal_quarter": "2026-Q4",
+      "dealer_channel": "HVAC",
+      "product_mix": "HVAC Only",
+      "region": "Bouknight / Revo",
+      "bookings": 7,
+      "cancelled_since": 0,
+      "installed_since": 0,
+      "contract_value_usd": 84686,
+      "rows_missing_value": 3,
+      "is_solrite": false,
+      "date_basis": "booked_date"
+    },
+    {
       "iso_week": "2026-W50",
       "fiscal_quarter": "2026-Q4",
       "dealer_channel": "3rd Party",
       "product_mix": "Solar",
       "region": "Bouknight / Revo",
-      "bookings": 1,
+      "bookings": 4,
       "cancelled_since": 0,
       "installed_since": 0,
-      "contract_value_usd": 29718,
+      "contract_value_usd": 110992,
       "rows_missing_value": 0,
       "is_solrite": false,
       "date_basis": "booked_date"
@@ -18880,10 +19309,10 @@
       "dealer_channel": "3rd Party",
       "product_mix": "Solar",
       "region": "Precision",
-      "bookings": 13,
+      "bookings": 18,
       "cancelled_since": 0,
       "installed_since": 0,
-      "contract_value_usd": 379710,
+      "contract_value_usd": 540086,
       "rows_missing_value": 0,
       "is_solrite": false,
       "date_basis": "booked_date"
@@ -18894,10 +19323,10 @@
       "dealer_channel": "Direct",
       "product_mix": "Solar",
       "region": "Guzman Division",
-      "bookings": 1,
+      "bookings": 2,
       "cancelled_since": 0,
       "installed_since": 0,
-      "contract_value_usd": 31969,
+      "contract_value_usd": 88557,
       "rows_missing_value": 0,
       "is_solrite": false,
       "date_basis": "booked_date"
@@ -18908,10 +19337,10 @@
       "dealer_channel": "Direct",
       "product_mix": "Solar",
       "region": "Precision",
-      "bookings": 1,
+      "bookings": 2,
       "cancelled_since": 0,
       "installed_since": 0,
-      "contract_value_usd": 25859,
+      "contract_value_usd": 55272,
       "rows_missing_value": 0,
       "is_solrite": false,
       "date_basis": "booked_date"
@@ -18949,6 +19378,20 @@
       "fiscal_quarter": "2026-Q4",
       "dealer_channel": "Direct",
       "product_mix": "Solar + Storage",
+      "region": "Guzman Division",
+      "bookings": 1,
+      "cancelled_since": 0,
+      "installed_since": 0,
+      "contract_value_usd": 38761,
+      "rows_missing_value": 0,
+      "is_solrite": true,
+      "date_basis": "entry_date (TX)"
+    },
+    {
+      "iso_week": "2026-W50",
+      "fiscal_quarter": "2026-Q4",
+      "dealer_channel": "Direct",
+      "product_mix": "Solar + Storage",
       "region": "Solar's Dead",
       "bookings": 9,
       "cancelled_since": 0,
@@ -18964,10 +19407,10 @@
       "dealer_channel": "Direct",
       "product_mix": "Solar + Storage",
       "region": "Unassigned",
-      "bookings": 4,
+      "bookings": 6,
       "cancelled_since": 0,
       "installed_since": 0,
-      "contract_value_usd": 328918,
+      "contract_value_usd": 464776,
       "rows_missing_value": 0,
       "is_solrite": true,
       "date_basis": "entry_date (IL)"
@@ -18978,10 +19421,10 @@
       "dealer_channel": "Direct",
       "product_mix": "Solar + Storage",
       "region": "Unassigned",
-      "bookings": 2,
+      "bookings": 3,
       "cancelled_since": 0,
       "installed_since": 0,
-      "contract_value_usd": 129550,
+      "contract_value_usd": 210838,
       "rows_missing_value": 0,
       "is_solrite": true,
       "date_basis": "entry_date (TX)"
@@ -18992,39 +19435,11 @@
       "dealer_channel": "HVAC",
       "product_mix": "HVAC Only",
       "region": "Bouknight / Revo",
-      "bookings": 1,
+      "bookings": 3,
       "cancelled_since": 0,
       "installed_since": 0,
       "contract_value_usd": 17236,
-      "rows_missing_value": 0,
-      "is_solrite": false,
-      "date_basis": "booked_date"
-    },
-    {
-      "iso_week": "2026-W49",
-      "fiscal_quarter": "2026-Q4",
-      "dealer_channel": "HVAC",
-      "product_mix": "HVAC Only",
-      "region": "Bouknight / Revo",
-      "bookings": 6,
-      "cancelled_since": 0,
-      "installed_since": 0,
-      "contract_value_usd": 84686,
-      "rows_missing_value": 0,
-      "is_solrite": false,
-      "date_basis": "booked_date"
-    },
-    {
-      "iso_week": "2026-W49",
-      "fiscal_quarter": "2026-Q4",
-      "dealer_channel": "HVAC",
-      "product_mix": "HVAC Only",
-      "region": "Guzman Division",
-      "bookings": 1,
-      "cancelled_since": 0,
-      "installed_since": 0,
-      "contract_value_usd": 84686,
-      "rows_missing_value": 0,
+      "rows_missing_value": 2,
       "is_solrite": false,
       "date_basis": "booked_date"
     }
@@ -19033,162 +19448,162 @@
     {
       "region": "Bouknight / Revo",
       "iso_week": "2026-W30",
-      "forecast_bookings": 46,
+      "forecast_bookings": 73,
       "source": "other",
       "basis": "trailing 3-wk avg of actual bookings (derived for mock)",
-      "created_at": "2026-12-07T00:00:00-07:00"
+      "created_at": "2026-12-09T00:00:00-07:00"
     },
     {
       "region": "Bouknight / Revo",
       "iso_week": "2026-W31",
-      "forecast_bookings": 66,
+      "forecast_bookings": 90,
       "source": "other",
       "basis": "trailing 4-wk avg of actual bookings (derived for mock)",
-      "created_at": "2026-12-07T00:00:00-07:00"
+      "created_at": "2026-12-09T00:00:00-07:00"
     },
     {
       "region": "Bouknight / Revo",
       "iso_week": "2026-W32",
-      "forecast_bookings": 64,
+      "forecast_bookings": 83,
       "source": "other",
       "basis": "trailing 5-wk avg of actual bookings (derived for mock)",
-      "created_at": "2026-12-07T00:00:00-07:00"
+      "created_at": "2026-12-09T00:00:00-07:00"
     },
     {
       "region": "Bouknight / Revo",
       "iso_week": "2026-W33",
-      "forecast_bookings": 56,
+      "forecast_bookings": 72,
       "source": "other",
       "basis": "trailing 6-wk avg of actual bookings (derived for mock)",
-      "created_at": "2026-12-07T00:00:00-07:00"
+      "created_at": "2026-12-09T00:00:00-07:00"
     },
     {
       "region": "Bouknight / Revo",
       "iso_week": "2026-W34",
-      "forecast_bookings": 54,
+      "forecast_bookings": 68,
       "source": "other",
       "basis": "trailing 7-wk avg of actual bookings (derived for mock)",
-      "created_at": "2026-12-07T00:00:00-07:00"
+      "created_at": "2026-12-09T00:00:00-07:00"
     },
     {
       "region": "Bouknight / Revo",
       "iso_week": "2026-W35",
-      "forecast_bookings": 53,
+      "forecast_bookings": 65,
       "source": "other",
       "basis": "trailing 8-wk avg of actual bookings (derived for mock)",
-      "created_at": "2026-12-07T00:00:00-07:00"
+      "created_at": "2026-12-09T00:00:00-07:00"
     },
     {
       "region": "Bouknight / Revo",
       "iso_week": "2026-W36",
-      "forecast_bookings": 50,
+      "forecast_bookings": 61,
       "source": "other",
       "basis": "trailing 9-wk avg of actual bookings (derived for mock)",
-      "created_at": "2026-12-07T00:00:00-07:00"
+      "created_at": "2026-12-09T00:00:00-07:00"
     },
     {
       "region": "Bouknight / Revo",
       "iso_week": "2026-W37",
-      "forecast_bookings": 48,
+      "forecast_bookings": 58,
       "source": "other",
       "basis": "trailing 10-wk avg of actual bookings (derived for mock)",
-      "created_at": "2026-12-07T00:00:00-07:00"
+      "created_at": "2026-12-09T00:00:00-07:00"
     },
     {
       "region": "Bouknight / Revo",
       "iso_week": "2026-W38",
-      "forecast_bookings": 46,
+      "forecast_bookings": 56,
       "source": "other",
       "basis": "trailing 11-wk avg of actual bookings (derived for mock)",
-      "created_at": "2026-12-07T00:00:00-07:00"
+      "created_at": "2026-12-09T00:00:00-07:00"
     },
     {
       "region": "Bouknight / Revo",
       "iso_week": "2026-W39",
-      "forecast_bookings": 45,
+      "forecast_bookings": 54,
       "source": "other",
       "basis": "trailing 12-wk avg of actual bookings (derived for mock)",
-      "created_at": "2026-12-07T00:00:00-07:00"
+      "created_at": "2026-12-09T00:00:00-07:00"
     },
     {
       "region": "Bouknight / Revo",
       "iso_week": "2026-W40",
-      "forecast_bookings": 44,
+      "forecast_bookings": 52,
       "source": "other",
       "basis": "trailing 13-wk avg of actual bookings (derived for mock)",
-      "created_at": "2026-12-07T00:00:00-07:00"
+      "created_at": "2026-12-09T00:00:00-07:00"
     },
     {
       "region": "Bouknight / Revo",
       "iso_week": "2026-W41",
-      "forecast_bookings": 40,
+      "forecast_bookings": 43,
       "source": "other",
       "basis": "trailing 13-wk avg of actual bookings (derived for mock)",
-      "created_at": "2026-12-07T00:00:00-07:00"
+      "created_at": "2026-12-09T00:00:00-07:00"
     },
     {
       "region": "Bouknight / Revo",
       "iso_week": "2026-W42",
-      "forecast_bookings": 39,
+      "forecast_bookings": 42,
       "source": "other",
       "basis": "trailing 13-wk avg of actual bookings (derived for mock)",
-      "created_at": "2026-12-07T00:00:00-07:00"
+      "created_at": "2026-12-09T00:00:00-07:00"
     },
     {
       "region": "Bouknight / Revo",
       "iso_week": "2026-W43",
-      "forecast_bookings": 39,
+      "forecast_bookings": 41,
       "source": "other",
       "basis": "trailing 13-wk avg of actual bookings (derived for mock)",
-      "created_at": "2026-12-07T00:00:00-07:00"
+      "created_at": "2026-12-09T00:00:00-07:00"
     },
     {
       "region": "Bouknight / Revo",
       "iso_week": "2026-W44",
-      "forecast_bookings": 31,
+      "forecast_bookings": 32,
       "source": "other",
       "basis": "trailing 13-wk avg of actual bookings (derived for mock)",
-      "created_at": "2026-12-07T00:00:00-07:00"
+      "created_at": "2026-12-09T00:00:00-07:00"
     },
     {
       "region": "Bouknight / Revo",
       "iso_week": "2026-W45",
-      "forecast_bookings": 28,
+      "forecast_bookings": 29,
       "source": "other",
       "basis": "trailing 13-wk avg of actual bookings (derived for mock)",
-      "created_at": "2026-12-07T00:00:00-07:00"
+      "created_at": "2026-12-09T00:00:00-07:00"
     },
     {
       "region": "Bouknight / Revo",
       "iso_week": "2026-W46",
-      "forecast_bookings": 28,
+      "forecast_bookings": 29,
       "source": "other",
       "basis": "trailing 13-wk avg of actual bookings (derived for mock)",
-      "created_at": "2026-12-07T00:00:00-07:00"
+      "created_at": "2026-12-09T00:00:00-07:00"
     },
     {
       "region": "Bouknight / Revo",
       "iso_week": "2026-W47",
-      "forecast_bookings": 26,
+      "forecast_bookings": 27,
       "source": "other",
       "basis": "trailing 13-wk avg of actual bookings (derived for mock)",
-      "created_at": "2026-12-07T00:00:00-07:00"
+      "created_at": "2026-12-09T00:00:00-07:00"
     },
     {
       "region": "Bouknight / Revo",
       "iso_week": "2026-W48",
-      "forecast_bookings": 25,
+      "forecast_bookings": 26,
       "source": "other",
       "basis": "trailing 13-wk avg of actual bookings (derived for mock)",
-      "created_at": "2026-12-07T00:00:00-07:00"
+      "created_at": "2026-12-09T00:00:00-07:00"
     },
     {
       "region": "Bouknight / Revo",
       "iso_week": "2026-W49",
-      "forecast_bookings": 23,
+      "forecast_bookings": 24,
       "source": "other",
       "basis": "trailing 13-wk avg of actual bookings (derived for mock)",
-      "created_at": "2026-12-07T00:00:00-07:00"
+      "created_at": "2026-12-09T00:00:00-07:00"
     },
     {
       "region": "Bouknight / Revo",
@@ -19196,7 +19611,7 @@
       "forecast_bookings": 23,
       "source": "other",
       "basis": "trailing 13-wk avg of actual bookings (derived for mock)",
-      "created_at": "2026-12-07T00:00:00-07:00"
+      "created_at": "2026-12-09T00:00:00-07:00"
     },
     {
       "region": "Bouknight / Revo",
@@ -19204,7 +19619,7 @@
       "forecast_bookings": 23,
       "source": "other",
       "basis": "trailing 13-wk avg of actual bookings (derived for mock)",
-      "created_at": "2026-12-07T00:00:00-07:00"
+      "created_at": "2026-12-09T00:00:00-07:00"
     },
     {
       "region": "Bouknight / Revo",
@@ -19212,7 +19627,7 @@
       "forecast_bookings": 23,
       "source": "other",
       "basis": "trailing 13-wk avg of actual bookings (derived for mock)",
-      "created_at": "2026-12-07T00:00:00-07:00"
+      "created_at": "2026-12-09T00:00:00-07:00"
     },
     {
       "region": "Dealer",
@@ -19220,7 +19635,7 @@
       "forecast_bookings": 8,
       "source": "other",
       "basis": "trailing 3-wk avg of actual bookings (derived for mock)",
-      "created_at": "2026-12-07T00:00:00-07:00"
+      "created_at": "2026-12-09T00:00:00-07:00"
     },
     {
       "region": "Dealer",
@@ -19228,7 +19643,7 @@
       "forecast_bookings": 7,
       "source": "other",
       "basis": "trailing 4-wk avg of actual bookings (derived for mock)",
-      "created_at": "2026-12-07T00:00:00-07:00"
+      "created_at": "2026-12-09T00:00:00-07:00"
     },
     {
       "region": "Dealer",
@@ -19236,7 +19651,7 @@
       "forecast_bookings": 8,
       "source": "other",
       "basis": "trailing 5-wk avg of actual bookings (derived for mock)",
-      "created_at": "2026-12-07T00:00:00-07:00"
+      "created_at": "2026-12-09T00:00:00-07:00"
     },
     {
       "region": "Dealer",
@@ -19244,7 +19659,7 @@
       "forecast_bookings": 8,
       "source": "other",
       "basis": "trailing 6-wk avg of actual bookings (derived for mock)",
-      "created_at": "2026-12-07T00:00:00-07:00"
+      "created_at": "2026-12-09T00:00:00-07:00"
     },
     {
       "region": "Dealer",
@@ -19252,7 +19667,7 @@
       "forecast_bookings": 8,
       "source": "other",
       "basis": "trailing 7-wk avg of actual bookings (derived for mock)",
-      "created_at": "2026-12-07T00:00:00-07:00"
+      "created_at": "2026-12-09T00:00:00-07:00"
     },
     {
       "region": "Dealer",
@@ -19260,7 +19675,7 @@
       "forecast_bookings": 7,
       "source": "other",
       "basis": "trailing 8-wk avg of actual bookings (derived for mock)",
-      "created_at": "2026-12-07T00:00:00-07:00"
+      "created_at": "2026-12-09T00:00:00-07:00"
     },
     {
       "region": "Dealer",
@@ -19268,7 +19683,7 @@
       "forecast_bookings": 6,
       "source": "other",
       "basis": "trailing 9-wk avg of actual bookings (derived for mock)",
-      "created_at": "2026-12-07T00:00:00-07:00"
+      "created_at": "2026-12-09T00:00:00-07:00"
     },
     {
       "region": "Dealer",
@@ -19276,7 +19691,7 @@
       "forecast_bookings": 6,
       "source": "other",
       "basis": "trailing 10-wk avg of actual bookings (derived for mock)",
-      "created_at": "2026-12-07T00:00:00-07:00"
+      "created_at": "2026-12-09T00:00:00-07:00"
     },
     {
       "region": "Dealer",
@@ -19284,7 +19699,7 @@
       "forecast_bookings": 5,
       "source": "other",
       "basis": "trailing 11-wk avg of actual bookings (derived for mock)",
-      "created_at": "2026-12-07T00:00:00-07:00"
+      "created_at": "2026-12-09T00:00:00-07:00"
     },
     {
       "region": "Dealer",
@@ -19292,7 +19707,7 @@
       "forecast_bookings": 5,
       "source": "other",
       "basis": "trailing 12-wk avg of actual bookings (derived for mock)",
-      "created_at": "2026-12-07T00:00:00-07:00"
+      "created_at": "2026-12-09T00:00:00-07:00"
     },
     {
       "region": "Dealer",
@@ -19300,7 +19715,7 @@
       "forecast_bookings": 5,
       "source": "other",
       "basis": "trailing 13-wk avg of actual bookings (derived for mock)",
-      "created_at": "2026-12-07T00:00:00-07:00"
+      "created_at": "2026-12-09T00:00:00-07:00"
     },
     {
       "region": "Dealer",
@@ -19308,7 +19723,7 @@
       "forecast_bookings": 4,
       "source": "other",
       "basis": "trailing 13-wk avg of actual bookings (derived for mock)",
-      "created_at": "2026-12-07T00:00:00-07:00"
+      "created_at": "2026-12-09T00:00:00-07:00"
     },
     {
       "region": "Dealer",
@@ -19316,7 +19731,7 @@
       "forecast_bookings": 4,
       "source": "other",
       "basis": "trailing 13-wk avg of actual bookings (derived for mock)",
-      "created_at": "2026-12-07T00:00:00-07:00"
+      "created_at": "2026-12-09T00:00:00-07:00"
     },
     {
       "region": "Dealer",
@@ -19324,7 +19739,7 @@
       "forecast_bookings": 3,
       "source": "other",
       "basis": "trailing 13-wk avg of actual bookings (derived for mock)",
-      "created_at": "2026-12-07T00:00:00-07:00"
+      "created_at": "2026-12-09T00:00:00-07:00"
     },
     {
       "region": "Dealer",
@@ -19332,7 +19747,7 @@
       "forecast_bookings": 3,
       "source": "other",
       "basis": "trailing 13-wk avg of actual bookings (derived for mock)",
-      "created_at": "2026-12-07T00:00:00-07:00"
+      "created_at": "2026-12-09T00:00:00-07:00"
     },
     {
       "region": "Dealer",
@@ -19340,7 +19755,7 @@
       "forecast_bookings": 2,
       "source": "other",
       "basis": "trailing 13-wk avg of actual bookings (derived for mock)",
-      "created_at": "2026-12-07T00:00:00-07:00"
+      "created_at": "2026-12-09T00:00:00-07:00"
     },
     {
       "region": "Dealer",
@@ -19348,7 +19763,7 @@
       "forecast_bookings": 2,
       "source": "other",
       "basis": "trailing 13-wk avg of actual bookings (derived for mock)",
-      "created_at": "2026-12-07T00:00:00-07:00"
+      "created_at": "2026-12-09T00:00:00-07:00"
     },
     {
       "region": "Dealer",
@@ -19356,7 +19771,7 @@
       "forecast_bookings": 2,
       "source": "other",
       "basis": "trailing 13-wk avg of actual bookings (derived for mock)",
-      "created_at": "2026-12-07T00:00:00-07:00"
+      "created_at": "2026-12-09T00:00:00-07:00"
     },
     {
       "region": "Dealer",
@@ -19364,7 +19779,7 @@
       "forecast_bookings": 2,
       "source": "other",
       "basis": "trailing 13-wk avg of actual bookings (derived for mock)",
-      "created_at": "2026-12-07T00:00:00-07:00"
+      "created_at": "2026-12-09T00:00:00-07:00"
     },
     {
       "region": "Dealer",
@@ -19372,7 +19787,7 @@
       "forecast_bookings": 1,
       "source": "other",
       "basis": "trailing 13-wk avg of actual bookings (derived for mock)",
-      "created_at": "2026-12-07T00:00:00-07:00"
+      "created_at": "2026-12-09T00:00:00-07:00"
     },
     {
       "region": "Dealer",
@@ -19380,7 +19795,7 @@
       "forecast_bookings": 2,
       "source": "other",
       "basis": "trailing 13-wk avg of actual bookings (derived for mock)",
-      "created_at": "2026-12-07T00:00:00-07:00"
+      "created_at": "2026-12-09T00:00:00-07:00"
     },
     {
       "region": "Dealer",
@@ -19388,7 +19803,7 @@
       "forecast_bookings": 2,
       "source": "other",
       "basis": "trailing 13-wk avg of actual bookings (derived for mock)",
-      "created_at": "2026-12-07T00:00:00-07:00"
+      "created_at": "2026-12-09T00:00:00-07:00"
     },
     {
       "region": "Dealer",
@@ -19396,7 +19811,7 @@
       "forecast_bookings": 2,
       "source": "other",
       "basis": "trailing 13-wk avg of actual bookings (derived for mock)",
-      "created_at": "2026-12-07T00:00:00-07:00"
+      "created_at": "2026-12-09T00:00:00-07:00"
     },
     {
       "region": "Guzman Division",
@@ -19404,7 +19819,7 @@
       "forecast_bookings": 51,
       "source": "other",
       "basis": "trailing 3-wk avg of actual bookings (derived for mock)",
-      "created_at": "2026-12-07T00:00:00-07:00"
+      "created_at": "2026-12-09T00:00:00-07:00"
     },
     {
       "region": "Guzman Division",
@@ -19412,7 +19827,7 @@
       "forecast_bookings": 54,
       "source": "other",
       "basis": "trailing 4-wk avg of actual bookings (derived for mock)",
-      "created_at": "2026-12-07T00:00:00-07:00"
+      "created_at": "2026-12-09T00:00:00-07:00"
     },
     {
       "region": "Guzman Division",
@@ -19420,7 +19835,7 @@
       "forecast_bookings": 52,
       "source": "other",
       "basis": "trailing 5-wk avg of actual bookings (derived for mock)",
-      "created_at": "2026-12-07T00:00:00-07:00"
+      "created_at": "2026-12-09T00:00:00-07:00"
     },
     {
       "region": "Guzman Division",
@@ -19428,7 +19843,7 @@
       "forecast_bookings": 50,
       "source": "other",
       "basis": "trailing 6-wk avg of actual bookings (derived for mock)",
-      "created_at": "2026-12-07T00:00:00-07:00"
+      "created_at": "2026-12-09T00:00:00-07:00"
     },
     {
       "region": "Guzman Division",
@@ -19436,7 +19851,7 @@
       "forecast_bookings": 48,
       "source": "other",
       "basis": "trailing 7-wk avg of actual bookings (derived for mock)",
-      "created_at": "2026-12-07T00:00:00-07:00"
+      "created_at": "2026-12-09T00:00:00-07:00"
     },
     {
       "region": "Guzman Division",
@@ -19444,7 +19859,7 @@
       "forecast_bookings": 48,
       "source": "other",
       "basis": "trailing 8-wk avg of actual bookings (derived for mock)",
-      "created_at": "2026-12-07T00:00:00-07:00"
+      "created_at": "2026-12-09T00:00:00-07:00"
     },
     {
       "region": "Guzman Division",
@@ -19452,7 +19867,7 @@
       "forecast_bookings": 48,
       "source": "other",
       "basis": "trailing 9-wk avg of actual bookings (derived for mock)",
-      "created_at": "2026-12-07T00:00:00-07:00"
+      "created_at": "2026-12-09T00:00:00-07:00"
     },
     {
       "region": "Guzman Division",
@@ -19460,7 +19875,7 @@
       "forecast_bookings": 48,
       "source": "other",
       "basis": "trailing 10-wk avg of actual bookings (derived for mock)",
-      "created_at": "2026-12-07T00:00:00-07:00"
+      "created_at": "2026-12-09T00:00:00-07:00"
     },
     {
       "region": "Guzman Division",
@@ -19468,7 +19883,7 @@
       "forecast_bookings": 47,
       "source": "other",
       "basis": "trailing 11-wk avg of actual bookings (derived for mock)",
-      "created_at": "2026-12-07T00:00:00-07:00"
+      "created_at": "2026-12-09T00:00:00-07:00"
     },
     {
       "region": "Guzman Division",
@@ -19476,7 +19891,7 @@
       "forecast_bookings": 48,
       "source": "other",
       "basis": "trailing 12-wk avg of actual bookings (derived for mock)",
-      "created_at": "2026-12-07T00:00:00-07:00"
+      "created_at": "2026-12-09T00:00:00-07:00"
     },
     {
       "region": "Guzman Division",
@@ -19484,7 +19899,7 @@
       "forecast_bookings": 48,
       "source": "other",
       "basis": "trailing 13-wk avg of actual bookings (derived for mock)",
-      "created_at": "2026-12-07T00:00:00-07:00"
+      "created_at": "2026-12-09T00:00:00-07:00"
     },
     {
       "region": "Guzman Division",
@@ -19492,7 +19907,7 @@
       "forecast_bookings": 49,
       "source": "other",
       "basis": "trailing 13-wk avg of actual bookings (derived for mock)",
-      "created_at": "2026-12-07T00:00:00-07:00"
+      "created_at": "2026-12-09T00:00:00-07:00"
     },
     {
       "region": "Guzman Division",
@@ -19500,7 +19915,7 @@
       "forecast_bookings": 48,
       "source": "other",
       "basis": "trailing 13-wk avg of actual bookings (derived for mock)",
-      "created_at": "2026-12-07T00:00:00-07:00"
+      "created_at": "2026-12-09T00:00:00-07:00"
     },
     {
       "region": "Guzman Division",
@@ -19508,7 +19923,7 @@
       "forecast_bookings": 47,
       "source": "other",
       "basis": "trailing 13-wk avg of actual bookings (derived for mock)",
-      "created_at": "2026-12-07T00:00:00-07:00"
+      "created_at": "2026-12-09T00:00:00-07:00"
     },
     {
       "region": "Guzman Division",
@@ -19516,7 +19931,7 @@
       "forecast_bookings": 45,
       "source": "other",
       "basis": "trailing 13-wk avg of actual bookings (derived for mock)",
-      "created_at": "2026-12-07T00:00:00-07:00"
+      "created_at": "2026-12-09T00:00:00-07:00"
     },
     {
       "region": "Guzman Division",
@@ -19524,7 +19939,7 @@
       "forecast_bookings": 44,
       "source": "other",
       "basis": "trailing 13-wk avg of actual bookings (derived for mock)",
-      "created_at": "2026-12-07T00:00:00-07:00"
+      "created_at": "2026-12-09T00:00:00-07:00"
     },
     {
       "region": "Guzman Division",
@@ -19532,7 +19947,7 @@
       "forecast_bookings": 43,
       "source": "other",
       "basis": "trailing 13-wk avg of actual bookings (derived for mock)",
-      "created_at": "2026-12-07T00:00:00-07:00"
+      "created_at": "2026-12-09T00:00:00-07:00"
     },
     {
       "region": "Guzman Division",
@@ -19540,7 +19955,7 @@
       "forecast_bookings": 42,
       "source": "other",
       "basis": "trailing 13-wk avg of actual bookings (derived for mock)",
-      "created_at": "2026-12-07T00:00:00-07:00"
+      "created_at": "2026-12-09T00:00:00-07:00"
     },
     {
       "region": "Guzman Division",
@@ -19548,7 +19963,7 @@
       "forecast_bookings": 40,
       "source": "other",
       "basis": "trailing 13-wk avg of actual bookings (derived for mock)",
-      "created_at": "2026-12-07T00:00:00-07:00"
+      "created_at": "2026-12-09T00:00:00-07:00"
     },
     {
       "region": "Guzman Division",
@@ -19556,7 +19971,7 @@
       "forecast_bookings": 38,
       "source": "other",
       "basis": "trailing 13-wk avg of actual bookings (derived for mock)",
-      "created_at": "2026-12-07T00:00:00-07:00"
+      "created_at": "2026-12-09T00:00:00-07:00"
     },
     {
       "region": "Guzman Division",
@@ -19564,7 +19979,7 @@
       "forecast_bookings": 37,
       "source": "other",
       "basis": "trailing 13-wk avg of actual bookings (derived for mock)",
-      "created_at": "2026-12-07T00:00:00-07:00"
+      "created_at": "2026-12-09T00:00:00-07:00"
     },
     {
       "region": "Guzman Division",
@@ -19572,7 +19987,7 @@
       "forecast_bookings": 37,
       "source": "other",
       "basis": "trailing 13-wk avg of actual bookings (derived for mock)",
-      "created_at": "2026-12-07T00:00:00-07:00"
+      "created_at": "2026-12-09T00:00:00-07:00"
     },
     {
       "region": "Guzman Division",
@@ -19580,7 +19995,7 @@
       "forecast_bookings": 37,
       "source": "other",
       "basis": "trailing 13-wk avg of actual bookings (derived for mock)",
-      "created_at": "2026-12-07T00:00:00-07:00"
+      "created_at": "2026-12-09T00:00:00-07:00"
     },
     {
       "region": "Precision",
@@ -19588,7 +20003,7 @@
       "forecast_bookings": 43,
       "source": "other",
       "basis": "trailing 3-wk avg of actual bookings (derived for mock)",
-      "created_at": "2026-12-07T00:00:00-07:00"
+      "created_at": "2026-12-09T00:00:00-07:00"
     },
     {
       "region": "Precision",
@@ -19596,7 +20011,7 @@
       "forecast_bookings": 41,
       "source": "other",
       "basis": "trailing 4-wk avg of actual bookings (derived for mock)",
-      "created_at": "2026-12-07T00:00:00-07:00"
+      "created_at": "2026-12-09T00:00:00-07:00"
     },
     {
       "region": "Precision",
@@ -19604,7 +20019,7 @@
       "forecast_bookings": 38,
       "source": "other",
       "basis": "trailing 5-wk avg of actual bookings (derived for mock)",
-      "created_at": "2026-12-07T00:00:00-07:00"
+      "created_at": "2026-12-09T00:00:00-07:00"
     },
     {
       "region": "Precision",
@@ -19612,7 +20027,7 @@
       "forecast_bookings": 37,
       "source": "other",
       "basis": "trailing 6-wk avg of actual bookings (derived for mock)",
-      "created_at": "2026-12-07T00:00:00-07:00"
+      "created_at": "2026-12-09T00:00:00-07:00"
     },
     {
       "region": "Precision",
@@ -19620,7 +20035,7 @@
       "forecast_bookings": 39,
       "source": "other",
       "basis": "trailing 7-wk avg of actual bookings (derived for mock)",
-      "created_at": "2026-12-07T00:00:00-07:00"
+      "created_at": "2026-12-09T00:00:00-07:00"
     },
     {
       "region": "Precision",
@@ -19628,7 +20043,7 @@
       "forecast_bookings": 40,
       "source": "other",
       "basis": "trailing 8-wk avg of actual bookings (derived for mock)",
-      "created_at": "2026-12-07T00:00:00-07:00"
+      "created_at": "2026-12-09T00:00:00-07:00"
     },
     {
       "region": "Precision",
@@ -19636,7 +20051,7 @@
       "forecast_bookings": 39,
       "source": "other",
       "basis": "trailing 9-wk avg of actual bookings (derived for mock)",
-      "created_at": "2026-12-07T00:00:00-07:00"
+      "created_at": "2026-12-09T00:00:00-07:00"
     },
     {
       "region": "Precision",
@@ -19644,7 +20059,7 @@
       "forecast_bookings": 39,
       "source": "other",
       "basis": "trailing 10-wk avg of actual bookings (derived for mock)",
-      "created_at": "2026-12-07T00:00:00-07:00"
+      "created_at": "2026-12-09T00:00:00-07:00"
     },
     {
       "region": "Precision",
@@ -19652,7 +20067,7 @@
       "forecast_bookings": 39,
       "source": "other",
       "basis": "trailing 11-wk avg of actual bookings (derived for mock)",
-      "created_at": "2026-12-07T00:00:00-07:00"
+      "created_at": "2026-12-09T00:00:00-07:00"
     },
     {
       "region": "Precision",
@@ -19660,7 +20075,7 @@
       "forecast_bookings": 39,
       "source": "other",
       "basis": "trailing 12-wk avg of actual bookings (derived for mock)",
-      "created_at": "2026-12-07T00:00:00-07:00"
+      "created_at": "2026-12-09T00:00:00-07:00"
     },
     {
       "region": "Precision",
@@ -19668,7 +20083,7 @@
       "forecast_bookings": 40,
       "source": "other",
       "basis": "trailing 13-wk avg of actual bookings (derived for mock)",
-      "created_at": "2026-12-07T00:00:00-07:00"
+      "created_at": "2026-12-09T00:00:00-07:00"
     },
     {
       "region": "Precision",
@@ -19676,7 +20091,7 @@
       "forecast_bookings": 40,
       "source": "other",
       "basis": "trailing 13-wk avg of actual bookings (derived for mock)",
-      "created_at": "2026-12-07T00:00:00-07:00"
+      "created_at": "2026-12-09T00:00:00-07:00"
     },
     {
       "region": "Precision",
@@ -19684,7 +20099,7 @@
       "forecast_bookings": 41,
       "source": "other",
       "basis": "trailing 13-wk avg of actual bookings (derived for mock)",
-      "created_at": "2026-12-07T00:00:00-07:00"
+      "created_at": "2026-12-09T00:00:00-07:00"
     },
     {
       "region": "Precision",
@@ -19692,7 +20107,7 @@
       "forecast_bookings": 40,
       "source": "other",
       "basis": "trailing 13-wk avg of actual bookings (derived for mock)",
-      "created_at": "2026-12-07T00:00:00-07:00"
+      "created_at": "2026-12-09T00:00:00-07:00"
     },
     {
       "region": "Precision",
@@ -19700,7 +20115,7 @@
       "forecast_bookings": 40,
       "source": "other",
       "basis": "trailing 13-wk avg of actual bookings (derived for mock)",
-      "created_at": "2026-12-07T00:00:00-07:00"
+      "created_at": "2026-12-09T00:00:00-07:00"
     },
     {
       "region": "Precision",
@@ -19708,7 +20123,7 @@
       "forecast_bookings": 40,
       "source": "other",
       "basis": "trailing 13-wk avg of actual bookings (derived for mock)",
-      "created_at": "2026-12-07T00:00:00-07:00"
+      "created_at": "2026-12-09T00:00:00-07:00"
     },
     {
       "region": "Precision",
@@ -19716,7 +20131,7 @@
       "forecast_bookings": 39,
       "source": "other",
       "basis": "trailing 13-wk avg of actual bookings (derived for mock)",
-      "created_at": "2026-12-07T00:00:00-07:00"
+      "created_at": "2026-12-09T00:00:00-07:00"
     },
     {
       "region": "Precision",
@@ -19724,7 +20139,7 @@
       "forecast_bookings": 38,
       "source": "other",
       "basis": "trailing 13-wk avg of actual bookings (derived for mock)",
-      "created_at": "2026-12-07T00:00:00-07:00"
+      "created_at": "2026-12-09T00:00:00-07:00"
     },
     {
       "region": "Precision",
@@ -19732,7 +20147,7 @@
       "forecast_bookings": 37,
       "source": "other",
       "basis": "trailing 13-wk avg of actual bookings (derived for mock)",
-      "created_at": "2026-12-07T00:00:00-07:00"
+      "created_at": "2026-12-09T00:00:00-07:00"
     },
     {
       "region": "Precision",
@@ -19740,7 +20155,7 @@
       "forecast_bookings": 35,
       "source": "other",
       "basis": "trailing 13-wk avg of actual bookings (derived for mock)",
-      "created_at": "2026-12-07T00:00:00-07:00"
+      "created_at": "2026-12-09T00:00:00-07:00"
     },
     {
       "region": "Precision",
@@ -19748,7 +20163,7 @@
       "forecast_bookings": 36,
       "source": "other",
       "basis": "trailing 13-wk avg of actual bookings (derived for mock)",
-      "created_at": "2026-12-07T00:00:00-07:00"
+      "created_at": "2026-12-09T00:00:00-07:00"
     },
     {
       "region": "Precision",
@@ -19756,7 +20171,7 @@
       "forecast_bookings": 36,
       "source": "other",
       "basis": "trailing 13-wk avg of actual bookings (derived for mock)",
-      "created_at": "2026-12-07T00:00:00-07:00"
+      "created_at": "2026-12-09T00:00:00-07:00"
     },
     {
       "region": "Precision",
@@ -19764,7 +20179,7 @@
       "forecast_bookings": 36,
       "source": "other",
       "basis": "trailing 13-wk avg of actual bookings (derived for mock)",
-      "created_at": "2026-12-07T00:00:00-07:00"
+      "created_at": "2026-12-09T00:00:00-07:00"
     },
     {
       "region": "Rising Tide",
@@ -19772,7 +20187,7 @@
       "forecast_bookings": 8,
       "source": "other",
       "basis": "trailing 3-wk avg of actual bookings (derived for mock)",
-      "created_at": "2026-12-07T00:00:00-07:00"
+      "created_at": "2026-12-09T00:00:00-07:00"
     },
     {
       "region": "Rising Tide",
@@ -19780,7 +20195,7 @@
       "forecast_bookings": 9,
       "source": "other",
       "basis": "trailing 4-wk avg of actual bookings (derived for mock)",
-      "created_at": "2026-12-07T00:00:00-07:00"
+      "created_at": "2026-12-09T00:00:00-07:00"
     },
     {
       "region": "Rising Tide",
@@ -19788,7 +20203,7 @@
       "forecast_bookings": 10,
       "source": "other",
       "basis": "trailing 5-wk avg of actual bookings (derived for mock)",
-      "created_at": "2026-12-07T00:00:00-07:00"
+      "created_at": "2026-12-09T00:00:00-07:00"
     },
     {
       "region": "Rising Tide",
@@ -19796,7 +20211,7 @@
       "forecast_bookings": 10,
       "source": "other",
       "basis": "trailing 6-wk avg of actual bookings (derived for mock)",
-      "created_at": "2026-12-07T00:00:00-07:00"
+      "created_at": "2026-12-09T00:00:00-07:00"
     },
     {
       "region": "Rising Tide",
@@ -19804,7 +20219,7 @@
       "forecast_bookings": 10,
       "source": "other",
       "basis": "trailing 7-wk avg of actual bookings (derived for mock)",
-      "created_at": "2026-12-07T00:00:00-07:00"
+      "created_at": "2026-12-09T00:00:00-07:00"
     },
     {
       "region": "Rising Tide",
@@ -19812,7 +20227,7 @@
       "forecast_bookings": 10,
       "source": "other",
       "basis": "trailing 8-wk avg of actual bookings (derived for mock)",
-      "created_at": "2026-12-07T00:00:00-07:00"
+      "created_at": "2026-12-09T00:00:00-07:00"
     },
     {
       "region": "Rising Tide",
@@ -19820,7 +20235,7 @@
       "forecast_bookings": 11,
       "source": "other",
       "basis": "trailing 9-wk avg of actual bookings (derived for mock)",
-      "created_at": "2026-12-07T00:00:00-07:00"
+      "created_at": "2026-12-09T00:00:00-07:00"
     },
     {
       "region": "Rising Tide",
@@ -19828,7 +20243,7 @@
       "forecast_bookings": 10,
       "source": "other",
       "basis": "trailing 10-wk avg of actual bookings (derived for mock)",
-      "created_at": "2026-12-07T00:00:00-07:00"
+      "created_at": "2026-12-09T00:00:00-07:00"
     },
     {
       "region": "Rising Tide",
@@ -19836,7 +20251,7 @@
       "forecast_bookings": 10,
       "source": "other",
       "basis": "trailing 11-wk avg of actual bookings (derived for mock)",
-      "created_at": "2026-12-07T00:00:00-07:00"
+      "created_at": "2026-12-09T00:00:00-07:00"
     },
     {
       "region": "Rising Tide",
@@ -19844,7 +20259,7 @@
       "forecast_bookings": 9,
       "source": "other",
       "basis": "trailing 12-wk avg of actual bookings (derived for mock)",
-      "created_at": "2026-12-07T00:00:00-07:00"
+      "created_at": "2026-12-09T00:00:00-07:00"
     },
     {
       "region": "Rising Tide",
@@ -19852,7 +20267,7 @@
       "forecast_bookings": 8,
       "source": "other",
       "basis": "trailing 13-wk avg of actual bookings (derived for mock)",
-      "created_at": "2026-12-07T00:00:00-07:00"
+      "created_at": "2026-12-09T00:00:00-07:00"
     },
     {
       "region": "Rising Tide",
@@ -19860,7 +20275,7 @@
       "forecast_bookings": 8,
       "source": "other",
       "basis": "trailing 13-wk avg of actual bookings (derived for mock)",
-      "created_at": "2026-12-07T00:00:00-07:00"
+      "created_at": "2026-12-09T00:00:00-07:00"
     },
     {
       "region": "Rising Tide",
@@ -19868,7 +20283,7 @@
       "forecast_bookings": 7,
       "source": "other",
       "basis": "trailing 13-wk avg of actual bookings (derived for mock)",
-      "created_at": "2026-12-07T00:00:00-07:00"
+      "created_at": "2026-12-09T00:00:00-07:00"
     },
     {
       "region": "Rising Tide",
@@ -19876,7 +20291,7 @@
       "forecast_bookings": 6,
       "source": "other",
       "basis": "trailing 13-wk avg of actual bookings (derived for mock)",
-      "created_at": "2026-12-07T00:00:00-07:00"
+      "created_at": "2026-12-09T00:00:00-07:00"
     },
     {
       "region": "Rising Tide",
@@ -19884,7 +20299,7 @@
       "forecast_bookings": 6,
       "source": "other",
       "basis": "trailing 13-wk avg of actual bookings (derived for mock)",
-      "created_at": "2026-12-07T00:00:00-07:00"
+      "created_at": "2026-12-09T00:00:00-07:00"
     },
     {
       "region": "Rising Tide",
@@ -19892,7 +20307,7 @@
       "forecast_bookings": 4,
       "source": "other",
       "basis": "trailing 13-wk avg of actual bookings (derived for mock)",
-      "created_at": "2026-12-07T00:00:00-07:00"
+      "created_at": "2026-12-09T00:00:00-07:00"
     },
     {
       "region": "Rising Tide",
@@ -19900,7 +20315,7 @@
       "forecast_bookings": 4,
       "source": "other",
       "basis": "trailing 13-wk avg of actual bookings (derived for mock)",
-      "created_at": "2026-12-07T00:00:00-07:00"
+      "created_at": "2026-12-09T00:00:00-07:00"
     },
     {
       "region": "Rising Tide",
@@ -19908,7 +20323,7 @@
       "forecast_bookings": 3,
       "source": "other",
       "basis": "trailing 13-wk avg of actual bookings (derived for mock)",
-      "created_at": "2026-12-07T00:00:00-07:00"
+      "created_at": "2026-12-09T00:00:00-07:00"
     },
     {
       "region": "Rising Tide",
@@ -19916,7 +20331,7 @@
       "forecast_bookings": 2,
       "source": "other",
       "basis": "trailing 13-wk avg of actual bookings (derived for mock)",
-      "created_at": "2026-12-07T00:00:00-07:00"
+      "created_at": "2026-12-09T00:00:00-07:00"
     },
     {
       "region": "Rising Tide",
@@ -19924,7 +20339,7 @@
       "forecast_bookings": 1,
       "source": "other",
       "basis": "trailing 13-wk avg of actual bookings (derived for mock)",
-      "created_at": "2026-12-07T00:00:00-07:00"
+      "created_at": "2026-12-09T00:00:00-07:00"
     },
     {
       "region": "Rising Tide",
@@ -19932,7 +20347,7 @@
       "forecast_bookings": 0,
       "source": "other",
       "basis": "trailing 13-wk avg of actual bookings (derived for mock)",
-      "created_at": "2026-12-07T00:00:00-07:00"
+      "created_at": "2026-12-09T00:00:00-07:00"
     },
     {
       "region": "Rising Tide",
@@ -19940,7 +20355,7 @@
       "forecast_bookings": 0,
       "source": "other",
       "basis": "trailing 13-wk avg of actual bookings (derived for mock)",
-      "created_at": "2026-12-07T00:00:00-07:00"
+      "created_at": "2026-12-09T00:00:00-07:00"
     },
     {
       "region": "Rising Tide",
@@ -19948,7 +20363,7 @@
       "forecast_bookings": 0,
       "source": "other",
       "basis": "trailing 13-wk avg of actual bookings (derived for mock)",
-      "created_at": "2026-12-07T00:00:00-07:00"
+      "created_at": "2026-12-09T00:00:00-07:00"
     },
     {
       "region": "Solar's Dead",
@@ -19956,7 +20371,7 @@
       "forecast_bookings": 97,
       "source": "other",
       "basis": "trailing 3-wk avg of actual bookings (derived for mock)",
-      "created_at": "2026-12-07T00:00:00-07:00"
+      "created_at": "2026-12-09T00:00:00-07:00"
     },
     {
       "region": "Solar's Dead",
@@ -19964,7 +20379,7 @@
       "forecast_bookings": 100,
       "source": "other",
       "basis": "trailing 4-wk avg of actual bookings (derived for mock)",
-      "created_at": "2026-12-07T00:00:00-07:00"
+      "created_at": "2026-12-09T00:00:00-07:00"
     },
     {
       "region": "Solar's Dead",
@@ -19972,7 +20387,7 @@
       "forecast_bookings": 107,
       "source": "other",
       "basis": "trailing 5-wk avg of actual bookings (derived for mock)",
-      "created_at": "2026-12-07T00:00:00-07:00"
+      "created_at": "2026-12-09T00:00:00-07:00"
     },
     {
       "region": "Solar's Dead",
@@ -19980,7 +20395,7 @@
       "forecast_bookings": 100,
       "source": "other",
       "basis": "trailing 6-wk avg of actual bookings (derived for mock)",
-      "created_at": "2026-12-07T00:00:00-07:00"
+      "created_at": "2026-12-09T00:00:00-07:00"
     },
     {
       "region": "Solar's Dead",
@@ -19988,7 +20403,7 @@
       "forecast_bookings": 98,
       "source": "other",
       "basis": "trailing 7-wk avg of actual bookings (derived for mock)",
-      "created_at": "2026-12-07T00:00:00-07:00"
+      "created_at": "2026-12-09T00:00:00-07:00"
     },
     {
       "region": "Solar's Dead",
@@ -19996,7 +20411,7 @@
       "forecast_bookings": 90,
       "source": "other",
       "basis": "trailing 8-wk avg of actual bookings (derived for mock)",
-      "created_at": "2026-12-07T00:00:00-07:00"
+      "created_at": "2026-12-09T00:00:00-07:00"
     },
     {
       "region": "Solar's Dead",
@@ -20004,7 +20419,7 @@
       "forecast_bookings": 83,
       "source": "other",
       "basis": "trailing 9-wk avg of actual bookings (derived for mock)",
-      "created_at": "2026-12-07T00:00:00-07:00"
+      "created_at": "2026-12-09T00:00:00-07:00"
     },
     {
       "region": "Solar's Dead",
@@ -20012,7 +20427,7 @@
       "forecast_bookings": 76,
       "source": "other",
       "basis": "trailing 10-wk avg of actual bookings (derived for mock)",
-      "created_at": "2026-12-07T00:00:00-07:00"
+      "created_at": "2026-12-09T00:00:00-07:00"
     },
     {
       "region": "Solar's Dead",
@@ -20020,7 +20435,7 @@
       "forecast_bookings": 72,
       "source": "other",
       "basis": "trailing 11-wk avg of actual bookings (derived for mock)",
-      "created_at": "2026-12-07T00:00:00-07:00"
+      "created_at": "2026-12-09T00:00:00-07:00"
     },
     {
       "region": "Solar's Dead",
@@ -20028,7 +20443,7 @@
       "forecast_bookings": 70,
       "source": "other",
       "basis": "trailing 12-wk avg of actual bookings (derived for mock)",
-      "created_at": "2026-12-07T00:00:00-07:00"
+      "created_at": "2026-12-09T00:00:00-07:00"
     },
     {
       "region": "Solar's Dead",
@@ -20036,7 +20451,7 @@
       "forecast_bookings": 65,
       "source": "other",
       "basis": "trailing 13-wk avg of actual bookings (derived for mock)",
-      "created_at": "2026-12-07T00:00:00-07:00"
+      "created_at": "2026-12-09T00:00:00-07:00"
     },
     {
       "region": "Solar's Dead",
@@ -20044,7 +20459,7 @@
       "forecast_bookings": 58,
       "source": "other",
       "basis": "trailing 13-wk avg of actual bookings (derived for mock)",
-      "created_at": "2026-12-07T00:00:00-07:00"
+      "created_at": "2026-12-09T00:00:00-07:00"
     },
     {
       "region": "Solar's Dead",
@@ -20052,7 +20467,7 @@
       "forecast_bookings": 52,
       "source": "other",
       "basis": "trailing 13-wk avg of actual bookings (derived for mock)",
-      "created_at": "2026-12-07T00:00:00-07:00"
+      "created_at": "2026-12-09T00:00:00-07:00"
     },
     {
       "region": "Solar's Dead",
@@ -20060,7 +20475,7 @@
       "forecast_bookings": 45,
       "source": "other",
       "basis": "trailing 13-wk avg of actual bookings (derived for mock)",
-      "created_at": "2026-12-07T00:00:00-07:00"
+      "created_at": "2026-12-09T00:00:00-07:00"
     },
     {
       "region": "Solar's Dead",
@@ -20068,7 +20483,7 @@
       "forecast_bookings": 38,
       "source": "other",
       "basis": "trailing 13-wk avg of actual bookings (derived for mock)",
-      "created_at": "2026-12-07T00:00:00-07:00"
+      "created_at": "2026-12-09T00:00:00-07:00"
     },
     {
       "region": "Solar's Dead",
@@ -20076,7 +20491,7 @@
       "forecast_bookings": 29,
       "source": "other",
       "basis": "trailing 13-wk avg of actual bookings (derived for mock)",
-      "created_at": "2026-12-07T00:00:00-07:00"
+      "created_at": "2026-12-09T00:00:00-07:00"
     },
     {
       "region": "Solar's Dead",
@@ -20084,7 +20499,7 @@
       "forecast_bookings": 26,
       "source": "other",
       "basis": "trailing 13-wk avg of actual bookings (derived for mock)",
-      "created_at": "2026-12-07T00:00:00-07:00"
+      "created_at": "2026-12-09T00:00:00-07:00"
     },
     {
       "region": "Solar's Dead",
@@ -20092,7 +20507,7 @@
       "forecast_bookings": 21,
       "source": "other",
       "basis": "trailing 13-wk avg of actual bookings (derived for mock)",
-      "created_at": "2026-12-07T00:00:00-07:00"
+      "created_at": "2026-12-09T00:00:00-07:00"
     },
     {
       "region": "Solar's Dead",
@@ -20100,7 +20515,7 @@
       "forecast_bookings": 20,
       "source": "other",
       "basis": "trailing 13-wk avg of actual bookings (derived for mock)",
-      "created_at": "2026-12-07T00:00:00-07:00"
+      "created_at": "2026-12-09T00:00:00-07:00"
     },
     {
       "region": "Solar's Dead",
@@ -20108,7 +20523,7 @@
       "forecast_bookings": 19,
       "source": "other",
       "basis": "trailing 13-wk avg of actual bookings (derived for mock)",
-      "created_at": "2026-12-07T00:00:00-07:00"
+      "created_at": "2026-12-09T00:00:00-07:00"
     },
     {
       "region": "Solar's Dead",
@@ -20116,7 +20531,7 @@
       "forecast_bookings": 19,
       "source": "other",
       "basis": "trailing 13-wk avg of actual bookings (derived for mock)",
-      "created_at": "2026-12-07T00:00:00-07:00"
+      "created_at": "2026-12-09T00:00:00-07:00"
     },
     {
       "region": "Solar's Dead",
@@ -20124,7 +20539,7 @@
       "forecast_bookings": 19,
       "source": "other",
       "basis": "trailing 13-wk avg of actual bookings (derived for mock)",
-      "created_at": "2026-12-07T00:00:00-07:00"
+      "created_at": "2026-12-09T00:00:00-07:00"
     },
     {
       "region": "Solar's Dead",
@@ -20132,167 +20547,167 @@
       "forecast_bookings": 19,
       "source": "other",
       "basis": "trailing 13-wk avg of actual bookings (derived for mock)",
-      "created_at": "2026-12-07T00:00:00-07:00"
+      "created_at": "2026-12-09T00:00:00-07:00"
     },
     {
       "region": "Unassigned",
       "iso_week": "2026-W30",
-      "forecast_bookings": 40,
+      "forecast_bookings": 12,
       "source": "other",
       "basis": "trailing 3-wk avg of actual bookings (derived for mock)",
-      "created_at": "2026-12-07T00:00:00-07:00"
+      "created_at": "2026-12-09T00:00:00-07:00"
     },
     {
       "region": "Unassigned",
       "iso_week": "2026-W31",
-      "forecast_bookings": 34,
+      "forecast_bookings": 11,
       "source": "other",
       "basis": "trailing 4-wk avg of actual bookings (derived for mock)",
-      "created_at": "2026-12-07T00:00:00-07:00"
+      "created_at": "2026-12-09T00:00:00-07:00"
     },
     {
       "region": "Unassigned",
       "iso_week": "2026-W32",
-      "forecast_bookings": 29,
+      "forecast_bookings": 10,
       "source": "other",
       "basis": "trailing 5-wk avg of actual bookings (derived for mock)",
-      "created_at": "2026-12-07T00:00:00-07:00"
+      "created_at": "2026-12-09T00:00:00-07:00"
     },
     {
       "region": "Unassigned",
       "iso_week": "2026-W33",
-      "forecast_bookings": 26,
+      "forecast_bookings": 10,
       "source": "other",
       "basis": "trailing 6-wk avg of actual bookings (derived for mock)",
-      "created_at": "2026-12-07T00:00:00-07:00"
+      "created_at": "2026-12-09T00:00:00-07:00"
     },
     {
       "region": "Unassigned",
       "iso_week": "2026-W34",
-      "forecast_bookings": 23,
+      "forecast_bookings": 9,
       "source": "other",
       "basis": "trailing 7-wk avg of actual bookings (derived for mock)",
-      "created_at": "2026-12-07T00:00:00-07:00"
+      "created_at": "2026-12-09T00:00:00-07:00"
     },
     {
       "region": "Unassigned",
       "iso_week": "2026-W35",
-      "forecast_bookings": 21,
+      "forecast_bookings": 8,
       "source": "other",
       "basis": "trailing 8-wk avg of actual bookings (derived for mock)",
-      "created_at": "2026-12-07T00:00:00-07:00"
+      "created_at": "2026-12-09T00:00:00-07:00"
     },
     {
       "region": "Unassigned",
       "iso_week": "2026-W36",
-      "forecast_bookings": 21,
+      "forecast_bookings": 10,
       "source": "other",
       "basis": "trailing 9-wk avg of actual bookings (derived for mock)",
-      "created_at": "2026-12-07T00:00:00-07:00"
+      "created_at": "2026-12-09T00:00:00-07:00"
     },
     {
       "region": "Unassigned",
       "iso_week": "2026-W37",
-      "forecast_bookings": 21,
+      "forecast_bookings": 11,
       "source": "other",
       "basis": "trailing 10-wk avg of actual bookings (derived for mock)",
-      "created_at": "2026-12-07T00:00:00-07:00"
+      "created_at": "2026-12-09T00:00:00-07:00"
     },
     {
       "region": "Unassigned",
       "iso_week": "2026-W38",
-      "forecast_bookings": 22,
+      "forecast_bookings": 12,
       "source": "other",
       "basis": "trailing 11-wk avg of actual bookings (derived for mock)",
-      "created_at": "2026-12-07T00:00:00-07:00"
+      "created_at": "2026-12-09T00:00:00-07:00"
     },
     {
       "region": "Unassigned",
       "iso_week": "2026-W39",
-      "forecast_bookings": 23,
+      "forecast_bookings": 14,
       "source": "other",
       "basis": "trailing 12-wk avg of actual bookings (derived for mock)",
-      "created_at": "2026-12-07T00:00:00-07:00"
+      "created_at": "2026-12-09T00:00:00-07:00"
     },
     {
       "region": "Unassigned",
       "iso_week": "2026-W40",
-      "forecast_bookings": 24,
+      "forecast_bookings": 16,
       "source": "other",
       "basis": "trailing 13-wk avg of actual bookings (derived for mock)",
-      "created_at": "2026-12-07T00:00:00-07:00"
+      "created_at": "2026-12-09T00:00:00-07:00"
     },
     {
       "region": "Unassigned",
       "iso_week": "2026-W41",
-      "forecast_bookings": 21,
+      "forecast_bookings": 17,
       "source": "other",
       "basis": "trailing 13-wk avg of actual bookings (derived for mock)",
-      "created_at": "2026-12-07T00:00:00-07:00"
+      "created_at": "2026-12-09T00:00:00-07:00"
     },
     {
       "region": "Unassigned",
       "iso_week": "2026-W42",
-      "forecast_bookings": 22,
+      "forecast_bookings": 20,
       "source": "other",
       "basis": "trailing 13-wk avg of actual bookings (derived for mock)",
-      "created_at": "2026-12-07T00:00:00-07:00"
+      "created_at": "2026-12-09T00:00:00-07:00"
     },
     {
       "region": "Unassigned",
       "iso_week": "2026-W43",
-      "forecast_bookings": 23,
+      "forecast_bookings": 21,
       "source": "other",
       "basis": "trailing 13-wk avg of actual bookings (derived for mock)",
-      "created_at": "2026-12-07T00:00:00-07:00"
+      "created_at": "2026-12-09T00:00:00-07:00"
     },
     {
       "region": "Unassigned",
       "iso_week": "2026-W44",
-      "forecast_bookings": 24,
+      "forecast_bookings": 22,
       "source": "other",
       "basis": "trailing 13-wk avg of actual bookings (derived for mock)",
-      "created_at": "2026-12-07T00:00:00-07:00"
+      "created_at": "2026-12-09T00:00:00-07:00"
     },
     {
       "region": "Unassigned",
       "iso_week": "2026-W45",
-      "forecast_bookings": 23,
+      "forecast_bookings": 22,
       "source": "other",
       "basis": "trailing 13-wk avg of actual bookings (derived for mock)",
-      "created_at": "2026-12-07T00:00:00-07:00"
+      "created_at": "2026-12-09T00:00:00-07:00"
     },
     {
       "region": "Unassigned",
       "iso_week": "2026-W46",
-      "forecast_bookings": 23,
+      "forecast_bookings": 22,
       "source": "other",
       "basis": "trailing 13-wk avg of actual bookings (derived for mock)",
-      "created_at": "2026-12-07T00:00:00-07:00"
+      "created_at": "2026-12-09T00:00:00-07:00"
     },
     {
       "region": "Unassigned",
       "iso_week": "2026-W47",
-      "forecast_bookings": 25,
+      "forecast_bookings": 24,
       "source": "other",
       "basis": "trailing 13-wk avg of actual bookings (derived for mock)",
-      "created_at": "2026-12-07T00:00:00-07:00"
+      "created_at": "2026-12-09T00:00:00-07:00"
     },
     {
       "region": "Unassigned",
       "iso_week": "2026-W48",
-      "forecast_bookings": 26,
+      "forecast_bookings": 25,
       "source": "other",
       "basis": "trailing 13-wk avg of actual bookings (derived for mock)",
-      "created_at": "2026-12-07T00:00:00-07:00"
+      "created_at": "2026-12-09T00:00:00-07:00"
     },
     {
       "region": "Unassigned",
       "iso_week": "2026-W49",
-      "forecast_bookings": 25,
+      "forecast_bookings": 24,
       "source": "other",
       "basis": "trailing 13-wk avg of actual bookings (derived for mock)",
-      "created_at": "2026-12-07T00:00:00-07:00"
+      "created_at": "2026-12-09T00:00:00-07:00"
     },
     {
       "region": "Unassigned",
@@ -20300,7 +20715,7 @@
       "forecast_bookings": 24,
       "source": "other",
       "basis": "trailing 13-wk avg of actual bookings (derived for mock)",
-      "created_at": "2026-12-07T00:00:00-07:00"
+      "created_at": "2026-12-09T00:00:00-07:00"
     },
     {
       "region": "Unassigned",
@@ -20308,7 +20723,7 @@
       "forecast_bookings": 24,
       "source": "other",
       "basis": "trailing 13-wk avg of actual bookings (derived for mock)",
-      "created_at": "2026-12-07T00:00:00-07:00"
+      "created_at": "2026-12-09T00:00:00-07:00"
     },
     {
       "region": "Unassigned",
@@ -20316,7 +20731,7 @@
       "forecast_bookings": 24,
       "source": "other",
       "basis": "trailing 13-wk avg of actual bookings (derived for mock)",
-      "created_at": "2026-12-07T00:00:00-07:00"
+      "created_at": "2026-12-09T00:00:00-07:00"
     },
     {
       "region": "Company",
