@@ -1006,6 +1006,10 @@ export function buildForecastTable(
   // useful even though edits still live at the weekly grain.
   const isRollupView = view === 'quarter' || view === 'year' || view === 'custom';
   const weekKeysInRange: string[] = [];
+  // Share of each week that counts. Quarter / year take whole weeks; a custom
+  // range prorates by the days of each week that fall inside it (one day of a
+  // 70/wk forecast is 10), matching how the goal line is prorated.
+  const weekWeight = new Map<string, number>();
   if (isRollupView) {
     const cur = mondayOf(new Date(range.start + 'T00:00:00'));
     const last = new Date(range.end + 'T00:00:00');
@@ -1013,7 +1017,17 @@ export function buildForecastTable(
       weekKeysInRange.push(isoWeekKey(cur));
       cur.setDate(cur.getDate() + 7);
     }
+    if (view === 'custom') {
+      const day = new Date(range.start + 'T00:00:00');
+      while (day <= last) {
+        const wk = isoWeekKey(day);
+        weekWeight.set(wk, (weekWeight.get(wk) ?? 0) + 1 / 7);
+        day.setDate(day.getDate() + 1);
+      }
+    }
   }
+  const weightOf = (wk: string) => (view === 'custom' ? weekWeight.get(wk) ?? 0 : 1);
+  const round1 = (n: number) => Math.round(n * 10) / 10;
   function forecastForRegion(region: string): number | null {
     if (!isRollupView) {
       const raw = forecastMap.get(`${region}|${wKey}`);
@@ -1023,9 +1037,9 @@ export function buildForecastTable(
     let found = false;
     for (const wk of weekKeysInRange) {
       const v = forecastMap.get(`${region}|${wk}`);
-      if (v !== undefined) { sum += v; found = true; }
+      if (v !== undefined) { sum += v * weightOf(wk); found = true; }
     }
-    return found ? sum : null;
+    return found ? round1(sum) : null;
   }
 
   // v15: per-region per-vertical forecast lookup (composite window key `${wKey}:${vertical}`)
@@ -1038,9 +1052,9 @@ export function buildForecastTable(
     let found = false;
     for (const wk of weekKeysInRange) {
       const v = forecastMap.get(`${region}|${wk}:${vertical}`);
-      if (v !== undefined) { sum += v; found = true; }
+      if (v !== undefined) { sum += v * weightOf(wk); found = true; }
     }
-    return found ? sum : null;
+    return found ? round1(sum) : null;
   }
 
   // Use FORECAST_REGIONS so all regions with a forecast line show up even if
@@ -1061,9 +1075,9 @@ export function buildForecastTable(
     let found = false;
     for (const wk of weekKeysInRange) {
       const c = forecastMap.get(`Company|${wk}`);
-      if (c !== undefined) { sum += c; found = true; }
+      if (c !== undefined) { sum += c * weightOf(wk); found = true; }
     }
-    return found ? sum / regionList.length : null;
+    return found ? round1(sum / regionList.length) : null;
   }
   const companyShare = companyShareFor();
 
@@ -1084,7 +1098,7 @@ export function buildForecastTable(
         ? verticalRows.reduce((s, r) => s + (r.forecastBookings ?? 0), 0)
         : (regionLevelForecast !== null ? regionLevelForecast : companyShare);
       const actualBookings = actualByRegion.get(region) ?? 0;
-      const varianceCount = forecastBookings !== null ? actualBookings - forecastBookings : null;
+      const varianceCount = forecastBookings !== null ? round1(actualBookings - forecastBookings) : null;
       const variancePct = (forecastBookings !== null && forecastBookings > 0)
         ? Math.round((actualBookings - forecastBookings) / forecastBookings * 1000) / 10
         : null;
@@ -1099,9 +1113,9 @@ export function buildForecastTable(
   // Total forecast: sum only regions that have a manual forecast entered
   const rowsWithForecast = rows.filter(r => r.forecastBookings !== null);
   const totalForecast = rowsWithForecast.length > 0
-    ? rowsWithForecast.reduce((s, r) => s + (r.forecastBookings as number), 0)
+    ? round1(rowsWithForecast.reduce((s, r) => s + (r.forecastBookings as number), 0))
     : null;
-  const totalVarianceCount = totalForecast !== null ? totalActual - totalForecast : null;
+  const totalVarianceCount = totalForecast !== null ? round1(totalActual - totalForecast) : null;
   const totalVariancePct = (totalForecast !== null && totalForecast > 0)
     ? Math.round((totalActual - totalForecast) / totalForecast * 1000) / 10
     : null;

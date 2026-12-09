@@ -273,7 +273,7 @@ export default function ForecastTable({ data, onForecastUpdate, readOnly = false
     const forecastBookings = anyVerticalForecast
       ? vRows.reduce((s, v) => s + (v.forecastBookings ?? 0), 0)
       : (regionLevelOverride !== undefined ? regionLevelOverride : row.forecastBookings);
-    const varianceCount = forecastBookings !== null ? row.actualBookings - forecastBookings : null;
+    const varianceCount = forecastBookings !== null ? Math.round((row.actualBookings - forecastBookings) * 10) / 10 : null;
     const variancePct = (forecastBookings !== null && forecastBookings > 0)
       ? Math.round((row.actualBookings - forecastBookings) / forecastBookings * 1000) / 10
       : null;
@@ -289,9 +289,9 @@ export default function ForecastTable({ data, onForecastUpdate, readOnly = false
   const totalActual = rows.reduce((s, r) => s + r.actualBookings, 0);
   const rowsWithForecast = rows.filter(r => r.forecastBookings !== null);
   const totalForecast = rowsWithForecast.length > 0
-    ? rowsWithForecast.reduce((s, r) => s + (r.forecastBookings as number), 0)
+    ? Math.round(rowsWithForecast.reduce((s, r) => s + (r.forecastBookings as number), 0) * 10) / 10
     : null;
-  const totalVarianceCount = totalForecast !== null ? totalActual - totalForecast : null;
+  const totalVarianceCount = totalForecast !== null ? Math.round((totalActual - totalForecast) * 10) / 10 : null;
   const totalVariancePct = (totalForecast !== null && totalForecast > 0)
     ? Math.round((totalActual - totalForecast) / totalForecast * 1000) / 10
     : null;
@@ -413,7 +413,7 @@ export default function ForecastTable({ data, onForecastUpdate, readOnly = false
                 </tr>
                 {expanded && vRows.map(vr => {
                   const fcst = vr.forecastBookings;
-                  const varCount = fcst !== null ? vr.actualBookings - fcst : null;
+                  const varCount = fcst !== null ? Math.round((vr.actualBookings - fcst) * 10) / 10 : null;
                   const varColorLane = varCount !== null ? (varCount >= 0 ? BIGBOARD.good : BIGBOARD.bad) : BIGBOARD.inkMuted;
                   return (
                     <tr key={`${row.region}-${vr.vertical}`} style={{ background: BIGBOARD.surfaceSub }}>
