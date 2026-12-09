@@ -45,11 +45,13 @@ function cleanFinancier(name: string): string {
   return name.replace(/ Finance\b/g, '');
 }
 
-// Financier table label. Include Solrite off: only rep-sold Solrite shows,
-// labeled "Solrite Direct". Include Solrite on: rep-sold and standalone
-// Solrite combine into one "Solrite" row.
-function financierLabel(financier: string, includeSolrite: boolean): string {
-  if (financier === 'Solrite') return includeSolrite ? 'Solrite' : 'Solrite Direct';
+// Financier table label. Rep-sold Solrite (has a region) is always its own
+// "Solrite Direct" row. Standalone Solrite (no region) shows as a separate
+// "Solrite" row only when Include Solrite is on. Sam 2026-12-09: keep the two apart.
+const STANDALONE_SOLRITE = 'Solrite (standalone)';
+function financierLabel(financier: string): string {
+  if (financier === STANDALONE_SOLRITE) return 'Solrite';
+  if (financier === 'Solrite') return 'Solrite Direct';
   return cleanFinancier(financier);
 }
 
@@ -300,7 +302,8 @@ export default function BookingReportCard({ data, comboChart, windowLabel = 'Thi
         if (drill.kind === 'financier') {
           if (b.dealer_channel !== 'Direct') return false;
           if (b.region === 'Unassigned' && !(includeSolrite && b.financier === 'Solrite')) return false;
-          return financierLabel(b.financier, includeSolrite) === drill.value;
+          const key = b.region === 'Unassigned' && b.financier === 'Solrite' ? STANDALONE_SOLRITE : b.financier;
+          return financierLabel(key) === drill.value;
         }
         if (drill.kind === 'region')    return b.region === drill.value;
         if (drill.kind === 'state')     return b.state === drill.value;
@@ -416,12 +419,12 @@ export default function BookingReportCard({ data, comboChart, windowLabel = 'Thi
         </div>
       ) : (() => {
         // Financier rows: by default show region-attributed Direct financiers only
-        // (standalone Solrite excluded). When Include Solrite is on, add a Solrite
-        // row with the standalone count + state breakdown as sub.
+        // (standalone Solrite excluded). When Include Solrite is on, add a separate
+        // Solrite row for the standalone deals; rep-sold stays "Solrite Direct".
         const financierRows = [...data.byFinancier];
         if (includeSolrite && solriteCount > 0) {
           financierRows.push({
-            financier: 'Solrite',
+            financier: STANDALONE_SOLRITE,
             count: solriteCount,
             value: 0,
             byState: data.solriteByState ?? [],
@@ -450,7 +453,7 @@ export default function BookingReportCard({ data, comboChart, windowLabel = 'Thi
         // Concert Propel -> Propel; LightReach + LightReach Finance).
         const finMerged = new Map<string, number>();
         for (const f of financierRows) {
-          const label = financierLabel(f.financier, includeSolrite);
+          const label = financierLabel(f.financier);
           finMerged.set(label, (finMerged.get(label) ?? 0) + f.count);
         }
         const finRowsMapped = [...finMerged.entries()]
