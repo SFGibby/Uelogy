@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-09 07:50 MT (W49 complete; W50 through ~07:40 MT Wed Dec 9; sources Salesforce, Merdeka, Greenlight, Solrite export of 2026-12-09, HVAC tracker of 2026-12-09; dates in Mountain time); unassigned HVAC rolled into Bouknight / Revo | v22 + verticals + Company 81.75 baseline | Gutschmidt removed, history in Guzman Division",
+  "generated": "2026-12-09 07:50 MT (W49 complete; W50 through ~07:40 MT Wed Dec 9; sources Salesforce, Merdeka, Greenlight, Solrite export of 2026-12-09, HVAC tracker of 2026-12-09; dates in Mountain time); unassigned HVAC rolled into Bouknight / Revo | loaded with verticals, Company 81.75 baseline, Gutschmidt removed, manual fixes: FD_48039, FD_48041",
   "region_rules": [
     {
       "source": "Movement, Blue Raven, NEEI, Apex",
@@ -105,18 +105,16 @@
       "partner_deal_id": "FD_48041",
       "rep_match": "exact",
       "rep_candidates": "Sales partner SunPower but rep inactive in Enzy (last Revo / Chicago), so Unassigned",
-      "primary_vertical": "Direct Solrite",
+      "primary_vertical": "Solrite",
       "vertical_tags": [
-        "Direct",
-        "Solrite",
-        "Direct Solrite"
+        "Solrite"
       ]
     },
     {
       "booking_id": "FD_48039",
       "deal_id": null,
-      "booked_at": "2026-12-09T00:00:00-07:00",
-      "booked_date": "2026-12-09",
+      "booked_at": "2026-12-08T00:00:00-07:00",
+      "booked_date": "2026-12-08",
       "booked_iso_week": "2026-W50",
       "booked_iso_year": 2026,
       "fiscal_quarter": "2026-Q4",
@@ -137,7 +135,7 @@
       "cancelled_at": null,
       "status_current": "booked",
       "current_contract_value_usd": 38761.4,
-      "date_basis": "entry_date",
+      "date_basis": "booking_date",
       "sales_partner": "SunPower",
       "partner_deal_id": "FD_48039",
       "rep_match": "exact",
