@@ -56,6 +56,9 @@ def set_date(b, day):
     b['date_basis'] = 'booking_date'
 
 
+RENAMES = {'Guzman Division': 'BRS/Guzman'}
+
+
 def main(src):
     new = json.load(open(src))
     old = json.load(open(OUT))
@@ -97,6 +100,12 @@ def main(src):
     new['generated'] = new['generated'].replace('; Gutschmidt split out as its own region', '') \
         + ' | loaded with verticals, Company 81.75 baseline, Gutschmidt removed' \
         + (f', manual fixes: {", ".join(applied)}' if applied else '')
+    # Sam's call 2026-12-10: the region shows as BRS/Guzman.
+    def rename(o):
+        if isinstance(o, dict): return {k: rename(v) for k, v in o.items()}
+        if isinstance(o, list): return [rename(v) for v in o]
+        return RENAMES.get(o, o) if isinstance(o, str) else o
+    new = rename(new)
     json.dump(new, open(OUT, 'w'), indent=2)
     print('loaded', src, '| manual fixes applied:', applied or 'none')
 
