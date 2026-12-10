@@ -51,7 +51,7 @@
     },
     {
       "source": "Enzy has no region for the rep",
-      "big_board_region": "Fall back to the Salesforce sales office prefix (e.g. \"Movement - X Pros\" -> Guzman Division)"
+      "big_board_region": "Fall back to the Salesforce sales office prefix (e.g. \"Movement - X Pros\" -> BRS/Guzman)"
     },
     {
       "source": "Convoy reps outside a Convoy office (Ian Aguilar, Aaron Partridge, Osmar Ramos)",
