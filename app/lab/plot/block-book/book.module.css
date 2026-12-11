@@ -765,8 +765,13 @@ path.draw[fill]:not([fill='none']) {
     grid-row: 3;
     align-self: start;
     margin: 30px 40px 0 0;
+    padding: 22px 0 0;
+    background: transparent;
+    border-top: 4px solid var(--text);
     animation: none;
   }
+  .flap { background: var(--text); color: var(--ink); top: -34px; height: 30px; padding: 0 14px; }
+  .sheetClose { right: -10px; }
   .addr { font-size: 32px; }
   .tally { display: block; grid-column: 2; grid-row: 3; align-self: start; margin: 0 48px 0 0; }
   .hn { font-size: 40px; }

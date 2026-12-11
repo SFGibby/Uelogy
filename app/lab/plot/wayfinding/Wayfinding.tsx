@@ -328,6 +328,17 @@ function Today({ m }: { m: Mock }) {
         </p>
         <HourStrip hours={REPS[0].hours} sets={REPS[0].setHours} color={P.good} />
         <div className={s.hourLabels}>{HOUR_LABELS.map((h) => <span key={h}>{h}</span>)}</div>
+        <ol className={s.queue} style={{ marginTop: 24 }}>
+          {m.queue.slice(0, ME.callbacks).map((l) => (
+            <li key={l.id}>
+              <button className={s.qRow} onClick={() => m.setSection('dialer')} style={{ borderLeftColor: SOURCE_COLOR[l.source] }}>
+                <span className={s.qDue}>{l.due}</span>
+                <span className={s.qName}>{l.name}<small>{l.town}</small></span>
+                <span className={s.qBill}>${l.bill}</span>
+              </button>
+            </li>
+          ))}
+        </ol>
       </div>
       <section className={s.visitSlab} style={{ background: SEC_COLOR.today }}>
         <span className={s.visitTime}>{ME.next.time}</span>
