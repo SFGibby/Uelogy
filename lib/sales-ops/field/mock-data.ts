@@ -6,6 +6,7 @@ import type {
   Appointment, ApptState, Campaign, Deal, DealStatus, DailyStat, DoorStatus,
   FieldState, FieldUser, Home, Knock, Lead, Zone, CallLog,
 } from './types';
+import { DEMO_CITY, DEMO_HOMES } from './demo-homes';
 
 // ---------------------------------------------------------------------------
 // Seeded random so every reload of a fresh seed looks the same.
@@ -170,29 +171,28 @@ export function migrateDoorColor(c: string): string {
 }
 
 // ---------------------------------------------------------------------------
-// Canvass homes: one neighborhood, 4 streets, 2 sides, 9 lots per side.
-
-export const CANVASS_STREETS = ['Saguaro Bloom Dr', 'Copper Ridge Ln', 'Palo Verde Way', 'Desert Wren Ct'];
+// Canvass homes: real building positions in one south Gilbert neighborhood
+// (see demo-homes.ts). Owner names are invented.
 
 const SEED_HOMES: Home[] = (() => {
   const r = rng(42);
-  const out: Home[] = [];
-  CANVASS_STREETS.forEach((street, row) => {
-    for (const side of [0, 1] as const) {
-      for (let slot = 0; slot < 9; slot++) {
-        const number = 2100 + row * 200 + slot * 12 + side;
-        out.push({
-          id: `h-${row}-${side}-${slot}`,
-          street, number, city: 'Gilbert', zip: '85297',
-          campaignId: 'cp-gilbert',
-          row, side, slot,
-          ownerName: person(r),
-          hasSolar: r() < 0.08,
-        });
-      }
-    }
-  });
-  return out;
+  return DEMO_HOMES.map(([lat, lng, number, street], i) => ({
+    id: `h-${i}`,
+    lat, lng, number, street,
+    city: DEMO_CITY.city, zip: DEMO_CITY.zip,
+    campaignId: 'cp-gilbert',
+    ownerName: person(r),
+    hasSolar: r() < 0.08,
+  }));
+})();
+
+// Territory drawn around the demo neighborhood with a little margin.
+const GILBERT_AREA: Array<[number, number]> = (() => {
+  const lats = DEMO_HOMES.map(h => h[0]);
+  const lngs = DEMO_HOMES.map(h => h[1]);
+  const pad = 0.0006;
+  const w = Math.min(...lngs) - pad, e = Math.max(...lngs) + pad, s = Math.min(...lats) - pad, n = Math.max(...lats) + pad;
+  return [[w, s], [e, s], [e, n], [w, n]];
 })();
 
 // ---------------------------------------------------------------------------
@@ -207,6 +207,7 @@ const CAMPAIGNS: Campaign[] = [
     spend: 73600, appts: 212, closes: 41, leads: 3260, hourlyCap: 4, refreshedDaysAgo: 6,
     notes: 'Owner-occupied single family, built 1998 to 2012. Strong SRP bills.',
     shape: [[10, 20], [70, 10], [90, 45], [75, 85], [25, 90], [8, 55]],
+    area: GILBERT_AREA,
   },
   {
     id: 'cp-queen', name: 'Queen Creek new builds', territory: 'Queen Creek, AZ', zips: ['85142', '85140'],
@@ -414,11 +415,20 @@ function buildKnocks(today: Date, r: () => number): Knock[] {
   const out: Knock[] = [];
   const reps = DOOR_SETTERS.filter(u => u.status === 'active').slice(0, 3);
   let n = 1;
+  // Most homes were knocked once in the last week, some twice; the latest
+  // knock decides the pin color. About a third are still untouched.
   SEED_HOMES.forEach((h, i) => {
-    if (r() < 0.45) return;
-    const status = r() < 0.55 ? 'ds-none' : pick(r, ['ds-later', 'ds-pass', 'ds-info', 'ds-renter', 'ds-later', 'ds-booked']);
-    const rep = reps[i % reps.length];
-    out.push({ id: `k-${n++}`, homeId: h.id, statusId: h.hasSolar ? 'ds-solar' : status, repId: rep.id, at: at(today, 9 + Math.floor(r() * 4), Math.floor(r() * 60)) });
+    if (r() < 0.35) return;
+    const times = r() < 0.3 ? 2 : 1;
+    let back = Math.floor(r() * 6);
+    for (let t = 0; t < times; t++) {
+      const last = t === times - 1;
+      const status = !last || r() < 0.5 ? 'ds-none' : pick(r, ['ds-later', 'ds-pass', 'ds-info', 'ds-renter', 'ds-later', 'ds-booked']);
+      const rep = reps[(i + t) % reps.length];
+      const when = at(addDays(today, -back), 10 + Math.floor(r() * 7), Math.floor(r() * 60));
+      out.push({ id: `k-${n++}`, homeId: h.id, statusId: h.hasSolar && last ? 'ds-solar' : status, repId: rep.id, at: when });
+      back = Math.max(0, back - 1 - Math.floor(r() * 3));
+    }
   });
   return out;
 }

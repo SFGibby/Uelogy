@@ -8,7 +8,7 @@ import { FIELD } from '../../../lib/sales-ops/reporting-design';
 import { FButton } from './primitives';
 import { FilterChip, Label, inputStyle } from './ui';
 import { useField } from './FieldStore';
-import { addDays, campaignById, dayKey } from '../../../lib/sales-ops/field/mock-data';
+import { addDays, campaignById, closers, dayKey } from '../../../lib/sales-ops/field/mock-data';
 
 const TIMES = ['09:00', '10:00', '11:00', '12:00', '13:00', '14:00', '15:00', '16:00', '17:00', '18:00', '19:00'];
 
@@ -17,7 +17,7 @@ function label12(t: string) {
   return `${((h + 11) % 12) + 1}:${String(m).padStart(2, '0')} ${h < 12 ? 'AM' : 'PM'}`;
 }
 
-export interface BookResult { start: string; notes: string }
+export interface BookResult { start: string; notes: string; closerId: string | null }
 
 export default function BookVisitForm({
   campaignId, onBook, onCancel, submitLabel = 'Book visit',
@@ -31,6 +31,7 @@ export default function BookVisitForm({
   const [dayOff, setDayOff] = useState(1);
   const [time, setTime] = useState('17:00');
   const [notes, setNotes] = useState('');
+  const [closerId, setCloserId] = useState('');
 
   const start = useMemo(() => {
     const d = addDays(today, dayOff);
@@ -70,12 +71,19 @@ export default function BookVisitForm({
         </div>
       </div>
       <div>
+        <Label optional>Closer</Label>
+        <select aria-label="Closer" value={closerId} onChange={e => setCloserId(e.target.value)} style={{ ...inputStyle, cursor: 'pointer' }}>
+          <option value="" style={{ background: FIELD.surface }}>Leave open for dispatch</option>
+          {closers().map(c => <option key={c.id} value={c.id} style={{ background: FIELD.surface }}>{c.name}</option>)}
+        </select>
+      </div>
+      <div>
         <Label optional>Notes for the closer</Label>
         <textarea value={notes} onChange={e => setNotes(e.target.value)} rows={3} style={{ ...inputStyle, resize: 'vertical' }} placeholder="Who will be home, gate code, what they care about" />
       </div>
       <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end' }}>
         <FButton variant="ghost" onClick={onCancel}>Back</FButton>
-        <FButton disabled={full} onClick={() => onBook({ start: start.toISOString(), notes })}>{submitLabel}</FButton>
+        <FButton disabled={full} onClick={() => onBook({ start: start.toISOString(), notes, closerId: closerId || null })}>{submitLabel}</FButton>
       </div>
     </div>
   );

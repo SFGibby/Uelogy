@@ -41,7 +41,8 @@ function loadLocal(today: Date): FieldState {
     const raw = window.localStorage.getItem(KEY);
     if (raw) {
       const parsed = JSON.parse(raw) as FieldState;
-      if (parsed.seedDay === dayKey(today)) {
+      const geoHomes = Array.isArray(parsed.homes) && parsed.homes.every(h => typeof h.lat === 'number');
+      if (parsed.seedDay === dayKey(today) && (geoHomes || !parsed.homes)) {
         // Older saves had no team, campaigns or homes, and kept do-not-contact as a list.
         const seed = seedState(today);
         const legacyDnc = (parsed as unknown as { dnc?: string[] }).dnc;
@@ -53,7 +54,8 @@ function loadLocal(today: Date): FieldState {
           ...parsed,
           users: parsed.users ?? seed.users,
           campaigns: parsed.campaigns ?? seed.campaigns,
-          homes: parsed.homes ?? seed.homes,
+          homes: geoHomes ? parsed.homes : seed.homes,
+          knocks: geoHomes ? parsed.knocks : seed.knocks,
           leads,
           doorStatuses: parsed.doorStatuses.map(d => ({ ...d, color: migrateDoorColor(d.color) })),
         };

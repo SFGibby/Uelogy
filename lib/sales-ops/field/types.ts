@@ -41,17 +41,17 @@ export interface DoorStatus {
 
 export interface Home {
   id: string;
+  lat: number;
+  lng: number;
+  number: string; // house number as written on the street
   street: string;
-  number: number;
   city: string;
   zip: string;
-  campaignId: string;
-  // schematic grid position
-  row: number; // street index
-  side: 0 | 1; // north or south side of the street
-  slot: number; // position along the street
-  ownerName: string;
+  campaignId: string; // territory it fell inside when added, '' if none
+  ownerName: string; // '' when unknown
   hasSolar: boolean;
+  addedBy?: string;
+  addedAt?: string;
 }
 
 export interface Knock {
@@ -221,6 +221,7 @@ export interface Campaign {
   refreshedDaysAgo: number;
   notes: string;
   shape: Array<[number, number]>; // 0..100 polygon for the thumbnail
+  area?: Array<[number, number]>; // territory on the map, [lng, lat] ring
 }
 
 // ---------------------------------------------------------------------------

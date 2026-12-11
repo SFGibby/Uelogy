@@ -1,36 +1,26 @@
 'use client';
 
-// Field Desk / Canvass
-// Schematic street map of one neighborhood. Pins take the color of the last
-// door result. Tap a home to log a knock, capture contact info, or book a visit
-// from the door. Undo removes your last knock. Door results are editable by admins.
+// Plot / Canvass
+// Real street map. Pins are homes, colored by the last door result. Tap a pin
+// to log a knock; tap any building or spot to add a home there (the address is
+// looked up automatically). Filter pins by result or rep, find yourself, and
+// outline campaign territories right on the map.
 
 import { useMemo, useState } from 'react';
 import { FIELD } from '../../../lib/sales-ops/reporting-design';
 import { FButton, FCard, FChip, FTable } from './primitives';
 import { newId, useField } from './FieldStore';
 import BookVisitForm from './BookVisitForm';
-import { Drawer, Empty, Label, Muted, Mono, SectionHeader, Segmented, Select, Toast, inputStyle, useToast } from './ui';
-import { CANVASS_STREETS, DOOR_COLORS, dayKey, doorSetters, nameOf } from '../../../lib/sales-ops/field/mock-data';
+import MapView from './MapView';
+import { Drawer, Empty, FilterChip, Label, Muted, Mono, SectionHeader, Segmented, Select, Toast, inputStyle, useToast } from './ui';
+import { DOOR_COLORS, dayKey, doorSetters, nameOf } from '../../../lib/sales-ops/field/mock-data';
 import { timeOf } from '../../../lib/sales-ops/field/labels';
-import type { DoorAction, DoorStatus, Home, Knock } from '../../../lib/sales-ops/field/types';
+import { bounds, inRing, meters, type LngLat } from '../../../lib/sales-ops/field/geo';
+import { SATELLITE_AVAILABLE, type Basemap, type MapArea, type MapFocus, type MapPin, type MapTap } from '../../../lib/sales-ops/field/map-provider';
+import { DEMO_CENTER } from '../../../lib/sales-ops/field/demo-homes';
+import { directionsUrl } from '../../../lib/sales-ops/field/directions';
+import type { Campaign, DoorAction, DoorStatus, FieldState, Home, Knock, Lead } from '../../../lib/sales-ops/field/types';
 import { useIsNarrow } from '../useBreakpoint';
-
-const LOT_W = 92;
-const LOT_H = 56;
-const STREET_H = 26;
-const PAD_X = 34;
-const BAND_H = LOT_H * 2 + STREET_H + 22;
-const MAP_W = PAD_X * 2 + LOT_W * 9;
-const MAP_H = BAND_H * CANVASS_STREETS.length;
-
-const PALETTE = DOOR_COLORS;
-
-// Dark schematic map surfaces.
-const MAP_GROUND = '#11152D';
-const MAP_STREET = '#262C5A';
-const MAP_LOT = '#1C2146';
-const MAP_DASH = 'rgba(255,255,255,0.22)';
 
 const ACTION_LABEL: Record<DoorAction, string> = {
   none: 'Just log it',
@@ -39,39 +29,78 @@ const ACTION_LABEL: Record<DoorAction, string> = {
   block: 'Never knock again',
 };
 
+const AREA_COLORS = ['#1a73e8', '#d93025', '#188038', '#e37400', '#9334e6', '#007b83'];
+const UNTOUCHED = '__untouched';
+
+export function homeAddress(h: Pick<Home, 'number' | 'street'>): string {
+  return `${h.number} ${h.street}`.trim() || 'Address not set';
+}
+
+// The territory a point falls in, if any.
+function campaignAt(campaigns: Campaign[], p: LngLat): string {
+  return campaigns.find(c => c.area && inRing(p, c.area))?.id ?? '';
+}
+
+type Draft = { lat: number; lng: number; number: string; street: string; city: string; zip: string; looking: boolean; note?: string };
+
 export default function CanvassView() {
   const { state, update, today } = useField();
   const narrow = useIsNarrow();
-  const HOMES = state.homes;
-  const DOOR_SETTERS = doorSetters();
-  const [rep, setRep] = useState(() => doorSetters()[0]?.id ?? '');
+  const setters = doorSetters().filter(u => u.status === 'active');
+  const [rep, setRep] = useState(() => doorSetters().find(u => u.status === 'active')?.id ?? '');
   const [homeId, setHomeId] = useState<string | null>(null);
+  const [draft, setDraft] = useState<Draft | null>(null);
   const [editing, setEditing] = useState(false);
-  const [street, setStreet] = useState(0);
   const [toast, showToast] = useToast();
+  const [basemap, setBasemap] = useState<Basemap>('map');
+  const [resultFilter, setResultFilter] = useState<Set<string>>(new Set());
+  const [repFilter, setRepFilter] = useState('');
+  const [me, setMe] = useState<{ lng: number; lat: number; accuracy: number } | null>(null);
+  const [watchId, setWatchId] = useState<number | null>(null);
+  const [focus, setFocus] = useState<MapFocus | null>(null);
+  const [drawing, setDrawing] = useState<LngLat[] | null>(null);
+  const [savingArea, setSavingArea] = useState(false);
 
+  const homes = state.homes;
   const statusById = useMemo(() => new Map(state.doorStatuses.map(s => [s.id, s])), [state.doorStatuses]);
 
-  // Latest knock per home, and how many times each home was knocked.
-  const latest = useMemo(() => {
-    const m = new Map<string, Knock>();
+  // Latest knock per home, how many knocks, and who knocked it.
+  const byHome = useMemo(() => {
+    const last = new Map<string, Knock>();
     const n = new Map<string, number>();
+    const reps = new Map<string, Set<string>>();
     for (const k of [...state.knocks].sort((a, b) => a.at.localeCompare(b.at))) {
-      m.set(k.homeId, k);
+      last.set(k.homeId, k);
       n.set(k.homeId, (n.get(k.homeId) ?? 0) + 1);
+      if (!reps.has(k.homeId)) reps.set(k.homeId, new Set());
+      reps.get(k.homeId)!.add(k.repId);
     }
-    return { m, n };
+    return { last, n, reps };
   }, [state.knocks]);
 
-  function pinFor(h: Home) {
-    const k = latest.m.get(h.id);
-    return { color: k ? statusById.get(k.statusId)?.color ?? FIELD.inkMuted : null, count: latest.n.get(h.id) ?? 0 };
-  }
+  const visibleHomes = homes.filter(h => {
+    const k = byHome.last.get(h.id);
+    if (resultFilter.size && !resultFilter.has(k ? k.statusId : UNTOUCHED)) return false;
+    if (repFilter && !byHome.reps.get(h.id)?.has(repFilter)) return false;
+    return true;
+  });
+
+  const pins: MapPin[] = visibleHomes.map(h => {
+    const k = byHome.last.get(h.id);
+    return {
+      id: h.id, lng: h.lng, lat: h.lat,
+      color: k ? statusById.get(k.statusId)?.color ?? '#8B91B5' : null,
+      count: byHome.n.get(h.id) ?? 0,
+      selected: h.id === homeId,
+    };
+  });
+  if (draft) pins.push({ id: '__draft', lng: draft.lng, lat: draft.lat, color: null, count: 0, selected: true });
+
+  const areas: MapArea[] = state.campaigns.filter(c => c.area && c.area.length >= 3).map((c, i) => ({ id: c.id, label: c.name, ring: c.area!, color: AREA_COLORS[i % AREA_COLORS.length] }));
 
   const tKey = dayKey(today);
   const todayKnocks = state.knocks.filter(k => dayKey(new Date(k.at)) === tKey);
-
-  const perRep = DOOR_SETTERS.map(u => {
+  const perRep = doorSetters().map(u => {
     const ks = todayKnocks.filter(k => k.repId === u.id);
     return {
       u,
@@ -79,96 +108,165 @@ export default function CanvassView() {
       contacts: ks.filter(k => statusById.get(k.statusId)?.countsAsContact).length,
       booked: ks.filter(k => statusById.get(k.statusId)?.action === 'book').length,
     };
-  }).sort((a, b) => b.doors - a.doors);
+  }).filter(r => r.doors > 0 || r.u.status === 'active').sort((a, b) => b.doors - a.doors);
 
   const myLast = [...state.knocks].filter(k => k.repId === rep && k.id.startsWith('kn-')).sort((a, b) => b.at.localeCompare(a.at))[0];
 
   function undo() {
     if (!myLast) return;
-    update(s => ({
-      ...s,
-      knocks: s.knocks.filter(k => k.id !== myLast.id),
-      appointments: myLast.apptId ? s.appointments.filter(a => a.id !== myLast.apptId) : s.appointments,
-    }));
-    showToast(`Removed ${statusById.get(myLast.statusId)?.label ?? 'knock'} at ${HOMES.find(h => h.id === myLast.homeId)?.number ?? ''}`);
+    const h = homes.find(x => x.id === myLast.homeId);
+    update(s => {
+      const knocks = s.knocks.filter(k => k.id !== myLast.id);
+      // A home added with this knock goes away with it.
+      const orphan = h?.addedBy === rep && !knocks.some(k => k.homeId === myLast.homeId) && h.addedAt === myLast.at;
+      return {
+        ...s,
+        knocks,
+        homes: orphan ? s.homes.filter(x => x.id !== myLast.homeId) : s.homes,
+        appointments: myLast.apptId ? s.appointments.filter(a => a.id !== myLast.apptId) : s.appointments,
+      };
+    });
+    showToast(`Removed ${statusById.get(myLast.statusId)?.label ?? 'knock'} at ${h ? homeAddress(h) : 'that home'}`);
   }
 
-  const knocked = new Set(state.knocks.map(k => k.homeId)).size;
-  const home = homeId ? HOMES.find(h => h.id === homeId) ?? null : null;
+  const onPinTap = (id: string) => {
+    if (id === '__draft') return;
+    setDraft(null);
+    setHomeId(id);
+  };
+
+  const onMapTap = (t: MapTap) => {
+    if (drawing) {
+      setDrawing(d => [...(d ?? []), [t.lng, t.lat]]);
+      return;
+    }
+    const at: LngLat = t.building ? [t.building.lng, t.building.lat] : [t.lng, t.lat];
+    // A tap right on top of a known home opens it instead of adding a twin.
+    const near = homes.find(h => meters([h.lng, h.lat], at) < 10);
+    if (near) { setDraft(null); setHomeId(near.id); return; }
+    setHomeId(null);
+    setDraft({ lng: at[0], lat: at[1], number: '', street: '', city: '', zip: '', looking: true });
+    fetch(`/api/sales-ops/field/geocode?lat=${at[1].toFixed(6)}&lng=${at[0].toFixed(6)}`)
+      .then(r => r.ok ? r.json() : r.json().then(j => Promise.reject(new Error(j.error ?? 'lookup failed'))))
+      .then((a: { number: string; street: string; city: string; zip: string }) => {
+        setDraft(d => d && d.lng === at[0] && d.lat === at[1] ? { ...d, number: a.number, street: a.street, city: a.city, zip: a.zip, looking: false } : d);
+      })
+      .catch((e: Error) => {
+        setDraft(d => d && d.lng === at[0] && d.lat === at[1] ? { ...d, looking: false, note: `${e.message}. Type the address in.` } : d);
+      });
+  };
+
+  function locate() {
+    if (!('geolocation' in navigator)) { showToast('This browser cannot share location.'); return; }
+    if (watchId != null) {
+      if (me) setFocus({ key: Date.now(), lng: me.lng, lat: me.lat, zoom: 18 });
+      return;
+    }
+    let first = true;
+    const id = navigator.geolocation.watchPosition(
+      p => {
+        const pos = { lng: p.coords.longitude, lat: p.coords.latitude, accuracy: p.coords.accuracy };
+        setMe(pos);
+        if (first) { first = false; setFocus({ key: Date.now(), lng: pos.lng, lat: pos.lat, zoom: 18 }); }
+      },
+      err => {
+        showToast(err.code === err.PERMISSION_DENIED ? 'Location is blocked for this site. Allow it in your browser settings.' : 'Could not find your location.');
+        navigator.geolocation.clearWatch(id);
+        setWatchId(null);
+      },
+      { enableHighAccuracy: true, maximumAge: 10_000, timeout: 20_000 },
+    );
+    setWatchId(id);
+  }
+
+  function toggleResult(id: string) {
+    setResultFilter(f => {
+      const n = new Set(f);
+      if (n.has(id)) n.delete(id); else n.add(id);
+      return n;
+    });
+  }
+
+  const knocked = homes.filter(h => byHome.last.has(h.id)).length;
+  const home = homeId ? homes.find(h => h.id === homeId) ?? null : null;
+  const mapH = narrow ? 'calc(100svh - 230px)' : 600;
+  const allPoints: LngLat[] = homes.map(h => [h.lng, h.lat]);
 
   return (
     <div>
       <SectionHeader
         label="Canvass"
-        sub={`Gilbert south · ${knocked} of ${HOMES.length} homes knocked in this area`}
+        sub={`${knocked} of ${homes.length} homes knocked. Tap a building to add it.`}
         right={
           <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
             <Muted>Knocking as</Muted>
-            <Select ariaLabel="Knocking as" value={rep} onChange={setRep} options={DOOR_SETTERS.filter(u => u.status === 'active').map(u => ({ id: u.id, label: u.name }))} />
+            <Select ariaLabel="Knocking as" value={rep} onChange={setRep} options={setters.map(u => ({ id: u.id, label: u.name }))} />
             <FButton variant="ghost" small onClick={undo} disabled={!myLast}>Undo last knock</FButton>
           </div>
         }
       />
 
-      <div style={{ display: 'grid', gridTemplateColumns: narrow ? '1fr' : 'minmax(0, 1fr) 300px', gap: 16, alignItems: 'start' }}>
-        <FCard title="Map" titleRight={<Muted>Tap a home</Muted>} noPad>
-          {narrow ? (
-            <div style={{ background: MAP_GROUND }}>
-              <div style={{ padding: '8px 10px 0' }}>
-                <Segmented<string>
-                  options={CANVASS_STREETS.map((st, i) => ({ id: String(i), label: st.replace(/ (Dr|Ln|Way|Ct)$/, '') }))}
-                  value={String(street)}
-                  onChange={v => setStreet(Number(v))}
-                />
-              </div>
-              <StreetStrip homes={HOMES} row={street} pin={pinFor} selected={homeId} onPick={setHomeId} />
-            </div>
-          ) : (
-          <div style={{ background: MAP_GROUND, overflowX: 'auto' }}>
-            <svg viewBox={`0 0 ${MAP_W} ${MAP_H}`} style={{ display: 'block', width: '100%', height: 'auto' }} role="img" aria-label="Neighborhood map">
-              {CANVASS_STREETS.map((street, row) => {
-                const y0 = row * BAND_H + 10;
-                const sy = y0 + LOT_H;
-                return (
-                  <g key={street}>
-                    <rect x={0} y={sy} width={MAP_W} height={STREET_H} fill={MAP_STREET} />
-                    <line x1={0} x2={MAP_W} y1={sy + STREET_H / 2} y2={sy + STREET_H / 2} stroke={MAP_DASH} strokeWidth={1.5} strokeDasharray="10 8" />
-                    <text x={10} y={sy + STREET_H / 2 + 4} fontSize={11} fontFamily={FIELD.fontSans} fill={FIELD.inkBody} fontWeight={700}>{street}</text>
-                  </g>
-                );
-              })}
-              {HOMES.map(h => {
-                const y0 = h.row * BAND_H + 10;
-                const x = PAD_X + h.slot * LOT_W;
-                const y = h.side === 0 ? y0 : y0 + LOT_H + STREET_H;
-                const k = latest.m.get(h.id);
-                const st = k ? statusById.get(k.statusId) : undefined;
-                const color = k ? st?.color ?? FIELD.inkMuted : 'transparent';
-                const sel = h.id === homeId;
-                const count = latest.n.get(h.id) ?? 0;
-                const cx = x + LOT_W / 2;
-                const cy = h.side === 0 ? y + LOT_H / 2 - 2 : y + LOT_H / 2 + 2;
-                return (
-                  <g key={h.id} onClick={() => setHomeId(h.id)} style={{ cursor: 'pointer' }}>
-                    <rect x={x + 4} y={y + 4} width={LOT_W - 8} height={LOT_H - 8} rx={4} fill={MAP_LOT} stroke={sel ? FIELD.accent : FIELD.lineHi} strokeWidth={sel ? 2.5 : 1} />
-                    <circle cx={cx} cy={cy} r={12} fill={color} stroke={k ? 'rgba(0,0,0,0.35)' : FIELD.inkMuted} strokeWidth={k ? 1 : 1.5} strokeDasharray={k ? undefined : '3 3'} />
-                    {count > 1 && <text x={cx} y={cy + 4} textAnchor="middle" fontSize={11} fontFamily={FIELD.fontMono} fontWeight={700} fill={FIELD.accentInk}>{count}</text>}
-                    <text x={x + 10} y={h.side === 0 ? y + 16 : y + LOT_H - 9} fontSize={10} fontFamily={FIELD.fontMono} fill={FIELD.inkSubtle}>{h.number}</text>
-                  </g>
-                );
-              })}
-            </svg>
+      <div style={{ display: 'grid', gridTemplateColumns: narrow ? '1fr' : 'minmax(0, 1fr) 320px', gap: 16, alignItems: 'start' }}>
+        <FCard noPad>
+          {/* Toolbar */}
+          <div style={{ display: 'flex', gap: 8, alignItems: 'center', padding: '10px 12px', borderBottom: `1px solid ${FIELD.line}`, overflowX: 'auto', WebkitOverflowScrolling: 'touch' }}>
+            <FButton small onClick={locate} style={{ whiteSpace: 'nowrap' }}>{watchId != null ? 'Center on me' : 'Locate me'}</FButton>
+            {SATELLITE_AVAILABLE && (
+              <Segmented<Basemap> options={[{ id: 'map', label: 'Map' }, { id: 'satellite', label: 'Satellite' }]} value={basemap} onChange={setBasemap} />
+            )}
+            <Select
+              ariaLabel="Show homes knocked by"
+              value={repFilter}
+              onChange={setRepFilter}
+              options={[{ id: '', label: 'All reps' }, ...doorSetters().map(u => ({ id: u.id, label: u.name }))]}
+              style={{ fontSize: 13, padding: '5px 8px', flexShrink: 0 }}
+            />
+            <FButton small variant="ghost" onClick={() => setFocus({ key: Date.now(), lng: DEMO_CENTER[0], lat: DEMO_CENTER[1], bounds: bounds(allPoints) ?? undefined })} style={{ whiteSpace: 'nowrap' }}>
+              Fit all homes
+            </FButton>
+            <FButton small variant="ghost" onClick={() => { setDrawing([]); setHomeId(null); setDraft(null); }} disabled={!!drawing} style={{ whiteSpace: 'nowrap' }}>
+              Draw territory
+            </FButton>
           </div>
-          )}
-          <div style={{ padding: '10px 14px', display: 'flex', gap: 12, flexWrap: 'wrap', borderTop: `1px solid ${FIELD.line}` }}>
-            <span style={{ display: 'inline-flex', gap: 6, alignItems: 'center', fontSize: 12, color: FIELD.inkBody }}>
-              <span style={{ width: 11, height: 11, borderRadius: 999, border: `1.5px dashed ${FIELD.inkMuted}` }} />Not knocked
-            </span>
+          <div style={{ display: 'flex', gap: 6, padding: '8px 12px', borderBottom: `1px solid ${FIELD.line}`, overflowX: 'auto', WebkitOverflowScrolling: 'touch' }}>
+            <FilterChip active={resultFilter.size === 0} onClick={() => setResultFilter(new Set())}>All results</FilterChip>
+            <FilterChip active={resultFilter.has(UNTOUCHED)} onClick={() => toggleResult(UNTOUCHED)}>
+              <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, whiteSpace: 'nowrap' }}><Dot color={null} />Not knocked</span>
+            </FilterChip>
             {state.doorStatuses.filter(s => s.visible).map(s => (
-              <span key={s.id} style={{ display: 'inline-flex', gap: 6, alignItems: 'center', fontSize: 12, color: FIELD.inkBody }}>
-                <span style={{ width: 11, height: 11, borderRadius: 999, background: s.color }} />{s.label}
-              </span>
+              <FilterChip key={s.id} active={resultFilter.has(s.id)} onClick={() => toggleResult(s.id)}>
+                <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, whiteSpace: 'nowrap' }}><Dot color={s.color} />{s.label}</span>
+              </FilterChip>
             ))}
+          </div>
+
+          <div style={{ position: 'relative' }}>
+            <MapView
+              initialCenter={DEMO_CENTER}
+              initialZoom={16.3}
+              basemap={basemap}
+              pins={pins}
+              areas={areas}
+              draft={drawing}
+              me={me}
+              focus={focus}
+              onPinTap={onPinTap}
+              onMapTap={onMapTap}
+              height={mapH}
+            />
+            {drawing && (
+              <div style={{ position: 'absolute', left: 10, right: 10, top: 10, background: FIELD.surface, border: `1px solid ${FIELD.lineHi}`, borderRadius: FIELD.radiusCard, padding: '10px 12px', display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap', boxShadow: FIELD.shadowDrawer }}>
+                <span style={{ fontSize: 13, flex: 1, minWidth: 160 }}>
+                  Tap the map to outline the territory. <Mono>{drawing.length}</Mono> points.
+                </span>
+                <FButton small variant="ghost" onClick={() => setDrawing(d => (d ?? []).slice(0, -1))} disabled={drawing.length === 0}>Undo point</FButton>
+                <FButton small variant="ghost" onClick={() => setDrawing(null)}>Cancel</FButton>
+                <FButton small onClick={() => setSavingArea(true)} disabled={drawing.length < 3}>Finish</FButton>
+              </div>
+            )}
+          </div>
+          <div style={{ padding: '8px 12px', fontSize: 12, color: FIELD.inkSubtle, borderTop: `1px solid ${FIELD.line}` }}>
+            Showing {visibleHomes.length} of {homes.length} homes. Hollow pins have not been knocked.
           </div>
         </FCard>
 
@@ -185,22 +283,33 @@ export default function CanvassView() {
               }))}
             />
           </FCard>
+          <TerritoryList state={state} onShow={c => { const b = bounds(c.area ?? []); if (b) setFocus({ key: Date.now(), lng: 0, lat: 0, bounds: b }); }} />
           <FCard title="Door results" titleRight={<FButton small variant="ghost" onClick={() => setEditing(true)}>Edit list</FButton>}>
             <div style={{ fontSize: 13, color: FIELD.inkBody, lineHeight: 1.5 }}>
-              The buttons a rep sees at the door. Admins set the name, pin color and what each one does. Changes show up on every phone right away.
+              The buttons a rep sees at the door: name, pin color and what each one does. Changes reach every phone within a few seconds.
             </div>
           </FCard>
         </div>
       </div>
 
-      {home && (
+      {(home || draft) && (
         <HomeDrawer
+          key={home?.id ?? `draft-${draft!.lng}-${draft!.lat}`}
           home={home}
+          draft={home ? null : draft}
+          setDraft={setDraft}
           rep={rep}
-          knocks={state.knocks.filter(k => k.homeId === home.id).sort((a, b) => b.at.localeCompare(a.at))}
+          knocks={home ? state.knocks.filter(k => k.homeId === home.id).sort((a, b) => b.at.localeCompare(a.at)) : []}
           statuses={state.doorStatuses}
-          onClose={() => setHomeId(null)}
-          onLogged={msg => { showToast(msg); setHomeId(null); }}
+          onClose={() => { setHomeId(null); setDraft(null); }}
+          onLogged={msg => { showToast(msg); setHomeId(null); setDraft(null); }}
+        />
+      )}
+      {savingArea && drawing && (
+        <SaveAreaDrawer
+          ring={drawing}
+          onClose={() => setSavingArea(false)}
+          onSaved={msg => { setSavingArea(false); setDrawing(null); showToast(msg); }}
         />
       )}
       {editing && <StatusEditor onClose={() => setEditing(false)} />}
@@ -209,49 +318,78 @@ export default function CanvassView() {
   );
 }
 
-// Phone layout: one street at a time, running top to bottom, with big tap targets.
-function StreetStrip({
-  homes: allHomes, row, pin, selected, onPick,
-}: {
-  homes: Home[];
-  row: number;
-  pin: (h: Home) => { color: string | null; count: number };
-  selected: string | null;
-  onPick: (id: string) => void;
-}) {
-  const W = 360;
-  const ROAD = 34;
-  const LW = (W - ROAD - 16) / 2;
-  const LH = 58;
-  const homes = allHomes.filter(h => h.row === row);
-  const H = LH * 9 + 16;
+function Dot({ color }: { color: string | null }) {
+  return <span style={{ width: 10, height: 10, borderRadius: 999, background: color ?? 'transparent', border: color ? 'none' : `1.5px solid ${FIELD.inkMuted}`, flexShrink: 0 }} />;
+}
+
+function TerritoryList({ state, onShow }: { state: FieldState; onShow: (c: Campaign) => void }) {
+  const withArea = state.campaigns.filter(c => c.area && c.area.length >= 3);
+  const knockedIds = new Set(state.knocks.map(k => k.homeId));
   return (
-    <svg viewBox={`0 0 ${W} ${H}`} style={{ display: 'block', width: '100%', height: 'auto' }} role="img" aria-label={`${CANVASS_STREETS[row]} homes`}>
-      <rect x={8 + LW} y={0} width={ROAD} height={H} fill={MAP_STREET} />
-      <line x1={8 + LW + ROAD / 2} x2={8 + LW + ROAD / 2} y1={0} y2={H} stroke={MAP_DASH} strokeWidth={1.5} strokeDasharray="10 8" />
-      {homes.map(h => {
-        const x = h.side === 0 ? 8 : 8 + LW + ROAD;
-        const y = 8 + h.slot * LH;
-        const p = pin(h);
-        const sel = selected === h.id;
-        const cx = h.side === 0 ? x + LW - 26 : x + 26;
+    <FCard title="Territories" titleRight={<Mono style={{ fontSize: 13 }}>{withArea.length}</Mono>} noPad>
+      {withArea.length === 0 ? <div style={{ padding: 12 }}><Empty>No territory drawn yet. Use Draw territory on the map.</Empty></div> : withArea.map((c, i) => {
+        const inside = state.homes.filter(h => inRing([h.lng, h.lat], c.area!));
+        const done = inside.filter(h => knockedIds.has(h.id)).length;
         return (
-          <g key={h.id} onClick={() => onPick(h.id)} style={{ cursor: 'pointer' }}>
-            <rect x={x + 3} y={y + 3} width={LW - 6} height={LH - 6} rx={5} fill={MAP_LOT} stroke={sel ? FIELD.accent : FIELD.lineHi} strokeWidth={sel ? 2.5 : 1} />
-            <circle cx={cx} cy={y + LH / 2} r={13} fill={p.color ?? 'transparent'} stroke={p.color ? 'rgba(0,0,0,0.35)' : FIELD.inkMuted} strokeWidth={1.5} strokeDasharray={p.color ? undefined : '3 3'} />
-            {p.count > 1 && <text x={cx} y={y + LH / 2 + 4} textAnchor="middle" fontSize={11} fontFamily={FIELD.fontMono} fontWeight={700} fill={FIELD.accentInk}>{p.count}</text>}
-            <text x={h.side === 0 ? x + 12 : x + LW - 12} textAnchor={h.side === 0 ? 'start' : 'end'} y={y + LH / 2 + 5} fontSize={15} fontFamily={FIELD.fontMono} fill={FIELD.ink} fontWeight={700}>{h.number}</text>
-          </g>
+          <div key={c.id} style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '9px 12px', borderBottom: `1px solid ${FIELD.line}` }}>
+            <span style={{ width: 10, height: 10, borderRadius: 2, background: AREA_COLORS[i % AREA_COLORS.length], flexShrink: 0 }} />
+            <div style={{ flex: 1, minWidth: 0 }}>
+              <div style={{ fontSize: 14, fontWeight: 600 }}>{c.name}</div>
+              <Muted>{inside.length} homes inside, {done} knocked</Muted>
+            </div>
+            <FButton small variant="ghost" onClick={() => onShow(c)}>Show</FButton>
+          </div>
         );
       })}
-    </svg>
+    </FCard>
+  );
+}
+
+function SaveAreaDrawer({ ring, onClose, onSaved }: { ring: LngLat[]; onClose: () => void; onSaved: (msg: string) => void }) {
+  const { state, update } = useField();
+  const [target, setTarget] = useState<string>('__new');
+  const [name, setName] = useState('');
+  const inside = state.homes.filter(h => inRing([h.lng, h.lat], ring)).length;
+  const ok = target !== '__new' || name.trim().length > 0;
+
+  function save() {
+    if (target === '__new') {
+      const c: Campaign = {
+        id: newId('cp'), name: name.trim(), territory: '', zips: [], homes: 0, addedByHand: 0, overlap: 0,
+        inventory: { untouched: 0, backInPool: 0, working: 0, paused: 0, visitBooked: 0, exhausted: 0, blocked: 0, won: 0 },
+        teamIds: [], spend: 0, appts: 0, closes: 0, leads: 0, hourlyCap: 4, refreshedDaysAgo: 0, notes: '', shape: [], area: ring,
+      };
+      update(s => ({ ...s, campaigns: [...s.campaigns, c] }));
+      onSaved(`${c.name} saved with ${inside} homes inside`);
+    } else {
+      update(s => ({ ...s, campaigns: s.campaigns.map(c => c.id === target ? { ...c, area: ring } : c) }));
+      onSaved(`Territory updated, ${inside} homes inside`);
+    }
+  }
+
+  return (
+    <Drawer title="Save territory" sub={`${ring.length} points, ${inside} homes inside`} onClose={onClose} footer={<><FButton variant="ghost" onClick={onClose}>Back</FButton><FButton disabled={!ok} onClick={save}>Save</FButton></>}>
+      <Label>Use it for</Label>
+      <Select
+        ariaLabel="Campaign"
+        value={target}
+        onChange={setTarget}
+        options={[{ id: '__new', label: 'A new campaign' }, ...state.campaigns.map(c => ({ id: c.id, label: `${c.name}${c.area ? ' (replace its territory)' : ''}` }))]}
+        style={{ width: '100%', marginBottom: 12 }}
+      />
+      {target === '__new' && (
+        <div><Label>Campaign name</Label><input value={name} onChange={e => setName(e.target.value)} style={inputStyle} placeholder="Gilbert north blitz" maxLength={80} /></div>
+      )}
+    </Drawer>
   );
 }
 
 function HomeDrawer({
-  home, rep, knocks, statuses, onClose, onLogged,
+  home, draft, setDraft, rep, knocks, statuses, onClose, onLogged,
 }: {
-  home: Home;
+  home: Home | null;
+  draft: Draft | null;
+  setDraft: (fn: (d: Draft | null) => Draft | null) => void;
   rep: string;
   knocks: Knock[];
   statuses: DoorStatus[];
@@ -265,11 +403,30 @@ function HomeDrawer({
   const statusById = new Map(statuses.map(s => [s.id, s]));
   const blocked = knocks.some(k => statusById.get(k.statusId)?.action === 'block');
   const captured = knocks.find(k => k.contactName);
+  const owner = home?.ownerName ?? '';
 
-  function log(st: DoorStatus, extra: Partial<Knock> = {}) {
-    const knock: Knock = { id: newId('kn'), homeId: home.id, statusId: st.id, repId: rep, at: new Date().toISOString(), ...extra };
-    update(s => ({ ...s, knocks: [...s.knocks, knock] }));
-    onLogged(`${st.label} logged at ${home.number} ${home.street}`);
+  // Make sure the home exists before anything is logged against it.
+  function ensureHome(s: FieldState, at: string): { s: FieldState; h: Home } {
+    if (home) return { s, h: home };
+    const d = draft!;
+    const h: Home = {
+      id: newId('hm'), lat: d.lat, lng: d.lng, number: d.number.trim(), street: d.street.trim(), city: d.city.trim(), zip: d.zip.trim(),
+      campaignId: campaignAt(s.campaigns, [d.lng, d.lat]), ownerName: '', hasSolar: false, addedBy: rep, addedAt: at,
+    };
+    return { s: { ...s, homes: [...s.homes, h] }, h };
+  }
+
+  function log(st: DoorStatus, extra: Partial<Knock> = {}, more?: (s: FieldState, h: Home) => FieldState) {
+    const at = new Date().toISOString();
+    let label = '';
+    update(s0 => {
+      const { s, h } = ensureHome(s0, at);
+      label = homeAddress(h);
+      const knock: Knock = { id: newId('kn'), homeId: h.id, statusId: st.id, repId: rep, at, ...extra };
+      const s1 = { ...s, knocks: [...s.knocks, knock] };
+      return more ? more(s1, h) : s1;
+    });
+    onLogged(`${st.label} logged at ${label}`);
   }
 
   function tap(st: DoorStatus) {
@@ -277,16 +434,36 @@ function HomeDrawer({
     else setPending(st);
   }
 
-  const address = `${home.number} ${home.street}`;
+  const addrOk = !!home || (!!draft && !draft.looking && draft.street.trim().length > 0);
+  const title = home ? homeAddress(home) : draft?.looking ? 'Finding address' : draft?.street ? homeAddress(draft) : 'New home';
+  const city = home ?? draft;
 
   return (
-    <Drawer title={address} sub={`${home.city}, AZ ${home.zip} · ${knocks.length} knock${knocks.length === 1 ? '' : 's'}`} onClose={onClose}>
+    <Drawer title={title} sub={home ? `${home.city}, AZ ${home.zip} · ${knocks.length} knock${knocks.length === 1 ? '' : 's'}` : 'New home. It is saved when you log a result.'} onClose={onClose}>
+      {draft && !home && (
+        <div style={{ marginBottom: 14 }}>
+          {draft.note && <div style={{ fontSize: 13, color: FIELD.warn, marginBottom: 8 }}>{draft.note}</div>}
+          <div style={{ display: 'grid', gridTemplateColumns: '90px 1fr', gap: 8 }}>
+            <div><Label>Number</Label><input value={draft.number} onChange={e => { const v = e.target.value; setDraft(d => d && { ...d, number: v }); }} style={inputStyle} inputMode="numeric" maxLength={12} disabled={draft.looking} /></div>
+            <div><Label>Street</Label><input value={draft.street} onChange={e => { const v = e.target.value; setDraft(d => d && { ...d, street: v }); }} style={inputStyle} maxLength={80} disabled={draft.looking} placeholder={draft.looking ? 'Looking it up' : 'Street name'} /></div>
+          </div>
+          <div style={{ display: 'grid', gridTemplateColumns: '1fr 110px', gap: 8, marginTop: 8 }}>
+            <div><Label>City</Label><input value={draft.city} onChange={e => { const v = e.target.value; setDraft(d => d && { ...d, city: v }); }} style={inputStyle} maxLength={60} disabled={draft.looking} /></div>
+            <div><Label>ZIP</Label><input value={draft.zip} onChange={e => { const v = e.target.value; setDraft(d => d && { ...d, zip: v }); }} style={inputStyle} inputMode="numeric" maxLength={10} disabled={draft.looking} /></div>
+          </div>
+        </div>
+      )}
       {blocked && (
         <div style={{ background: FIELD.chipBg.bad, color: FIELD.chipText.bad, padding: '8px 12px', borderRadius: FIELD.radius, fontSize: 13, marginBottom: 12 }}>
           This home is marked do not knock. Leave it alone.
         </div>
       )}
-      {home.hasSolar && <div style={{ marginBottom: 10 }}><FChip variant="warn">Panels seen on roof</FChip></div>}
+      {home && (
+        <div style={{ marginBottom: 12 }}>
+          <a href={directionsUrl({ lat: home.lat, lng: home.lng })} target="_blank" rel="noreferrer" style={{ fontSize: 14, color: FIELD.accent, fontWeight: 600 }}>Directions</a>
+        </div>
+      )}
+      {home?.hasSolar && <div style={{ marginBottom: 10 }}><FChip variant="warn">Panels seen on roof</FChip></div>}
 
       {!pending && (
         <>
@@ -296,13 +473,13 @@ function HomeDrawer({
               <button
                 key={s.id}
                 type="button"
-                disabled={blocked}
+                disabled={blocked || !addrOk}
                 onClick={() => tap(s)}
                 style={{
                   display: 'flex', alignItems: 'center', gap: 8, padding: '12px 10px', minHeight: 48,
                   border: `1px solid ${FIELD.lineHi}`, borderLeft: `5px solid ${s.color}`, borderRadius: FIELD.radius,
                   background: FIELD.surface, color: FIELD.ink, fontFamily: FIELD.fontSans, fontSize: 14, fontWeight: 600,
-                  textAlign: 'left', cursor: blocked ? 'not-allowed' : 'pointer', opacity: blocked ? 0.5 : 1,
+                  textAlign: 'left', cursor: blocked || !addrOk ? 'not-allowed' : 'pointer', opacity: blocked || !addrOk ? 0.5 : 1,
                 }}
               >
                 {s.label}
@@ -315,11 +492,19 @@ function HomeDrawer({
       {pending?.action === 'capture' && (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 10, marginBottom: 18 }}>
           <div style={{ fontWeight: 700 }}>{pending.label}</div>
-          <div><Label>Name</Label><input value={name} onChange={e => setName(e.target.value)} style={inputStyle} placeholder="Homeowner name" /></div>
-          <div><Label>Phone</Label><input value={phone} onChange={e => setPhone(e.target.value)} style={inputStyle} inputMode="tel" placeholder="(480) 555-0100" /></div>
+          <div><Label>Name</Label><input value={name} onChange={e => setName(e.target.value)} style={inputStyle} placeholder="Homeowner name" maxLength={80} /></div>
+          <div><Label>Phone</Label><input value={phone} onChange={e => setPhone(e.target.value)} style={inputStyle} inputMode="tel" placeholder="(480) 555-0100" maxLength={20} /></div>
+          <Muted>Saving adds them to the call list so the phone team can follow up.</Muted>
           <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end' }}>
             <FButton variant="ghost" onClick={() => setPending(null)}>Back</FButton>
-            <FButton disabled={!name.trim()} onClick={() => log(pending, { contactName: name.trim(), contactPhone: phone.trim() })}>Save</FButton>
+            <FButton disabled={!name.trim()} onClick={() => log(pending, { contactName: name.trim(), contactPhone: phone.trim() }, (s, h) => {
+              if (!phone.trim()) return { ...s, homes: s.homes.map(x => x.id === h.id ? { ...x, ownerName: name.trim() } : x) };
+              const lead: Lead = {
+                id: newId('ld'), name: name.trim(), phone: phone.trim(), address: homeAddress(h), city: h.city, zone: 'east',
+                campaignId: h.campaignId || s.campaigns[0]?.id || '', attempts: 0, monthlyBill: 0, utility: '',
+              };
+              return { ...s, leads: [...s.leads, lead], homes: s.homes.map(x => x.id === h.id ? { ...x, ownerName: name.trim() } : x) };
+            })}>Save</FButton>
           </div>
         </div>
       )}
@@ -337,62 +522,65 @@ function HomeDrawer({
       {pending?.action === 'book' && (
         <div style={{ marginBottom: 18 }}>
           <div style={{ fontWeight: 700, marginBottom: 4 }}>Book a visit from the door</div>
-          <Muted>Tagged as a door set for {nameOf(rep)}.</Muted>
+          <Muted>Tagged as a door set for {nameOf(rep)}. It shows up on the Calendar right away.</Muted>
           <div style={{ height: 10 }} />
-          <div><Label>Homeowner</Label><input value={name || captured?.contactName || home.ownerName} onChange={e => setName(e.target.value)} style={inputStyle} /></div>
+          <div><Label>Homeowner</Label><input value={name || captured?.contactName || owner} onChange={e => setName(e.target.value)} style={inputStyle} maxLength={80} /></div>
+          <div style={{ height: 10 }} />
+          <div><Label optional>Phone</Label><input value={phone || captured?.contactPhone || ''} onChange={e => setPhone(e.target.value)} style={inputStyle} inputMode="tel" maxLength={20} /></div>
           <div style={{ height: 10 }} />
           <BookVisitForm
-            campaignId={home.campaignId}
+            campaignId={home?.campaignId || campaignAt(state.campaigns, [city!.lng, city!.lat]) || state.campaigns[0]?.id || ''}
             onCancel={() => setPending(null)}
-            onBook={({ start, notes }) => {
+            onBook={({ start, notes, closerId }) => {
               const apptId = newId('apn');
-              update(s => ({
+              log(pending, { apptId }, (s, h) => ({
                 ...s,
                 appointments: [...s.appointments, {
                   id: apptId,
-                  homeowner: (name || captured?.contactName || home.ownerName).trim(),
-                  phone: captured?.contactPhone || '',
-                  address: `${home.number} E ${home.street}`,
-                  city: home.city,
+                  homeowner: (name || captured?.contactName || owner || 'Homeowner').trim(),
+                  phone: (phone || captured?.contactPhone || '').trim(),
+                  address: homeAddress(h),
+                  city: h.city,
                   zone: 'east',
-                  campaignId: home.campaignId,
+                  campaignId: h.campaignId || s.campaigns[0]?.id || '',
                   setterId: rep,
                   source: 'door',
-                  closerId: null,
+                  closerId,
                   start,
                   createdAt: new Date().toISOString(),
-                  state: 'open',
-                  utility: 'SRP',
+                  state: closerId ? 'booked' : 'open',
+                  utility: '',
                   monthlyBill: 0,
                   hasBattery: false,
                   notes,
                 }],
               }));
-              log(pending, { apptId });
             }}
           />
         </div>
       )}
 
-      <Label>History at this home</Label>
-      {knocks.length === 0 ? <Empty>No one has knocked here yet.</Empty> : (
-        <div style={{ border: `1px solid ${FIELD.line}`, borderRadius: FIELD.radius }}>
-          {knocks.map(k => {
-            const st = statusById.get(k.statusId);
-            return (
-              <div key={k.id} style={{ display: 'flex', gap: 10, alignItems: 'center', padding: '8px 10px', borderBottom: `1px solid ${FIELD.lineLight}`, fontSize: 13 }}>
-                <span style={{ width: 10, height: 10, borderRadius: 999, background: st?.color ?? FIELD.inkMuted, flexShrink: 0 }} />
-                <span style={{ fontWeight: 600 }}>{st?.label ?? 'Removed result'}</span>
-                {k.contactName && <Muted>{k.contactName}</Muted>}
-                <span style={{ marginLeft: 'auto', color: FIELD.inkSubtle, whiteSpace: 'nowrap' }}>{nameOf(k.repId).split(' ')[0]} · {timeOf(k.at)}</span>
-              </div>
-            );
-          })}
-        </div>
+      {home && (
+        <>
+          <Label>History at this home</Label>
+          {knocks.length === 0 ? <Empty>No one has knocked here yet.</Empty> : (
+            <div style={{ border: `1px solid ${FIELD.line}`, borderRadius: FIELD.radius }}>
+              {knocks.map(k => {
+                const st = statusById.get(k.statusId);
+                return (
+                  <div key={k.id} style={{ display: 'flex', gap: 10, alignItems: 'center', padding: '8px 10px', borderBottom: `1px solid ${FIELD.lineLight}`, fontSize: 13 }}>
+                    <span style={{ width: 10, height: 10, borderRadius: 999, background: st?.color ?? FIELD.inkMuted, flexShrink: 0 }} />
+                    <span style={{ fontWeight: 600 }}>{st?.label ?? 'Removed result'}</span>
+                    {k.contactName && <Muted>{k.contactName}</Muted>}
+                    <span style={{ marginLeft: 'auto', color: FIELD.inkSubtle, whiteSpace: 'nowrap' }}>{nameOf(k.repId).split(' ')[0]} · {new Date(k.at).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })} {timeOf(k.at)}</span>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+          {owner && <div style={{ marginTop: 14, fontSize: 12, color: FIELD.inkSubtle }}>Owner on record: {owner}.</div>}
+        </>
       )}
-      <div style={{ marginTop: 14, fontSize: 12, color: FIELD.inkSubtle }}>
-        Owner on record: {home.ownerName}. {state.leads.filter(l => l.dnc).length} households are on the do-not-contact list company wide.
-      </div>
     </Drawer>
   );
 }
@@ -423,12 +611,12 @@ function StatusEditor({ onClose }: { onClose: () => void }) {
         {list.map((d, i) => (
           <div key={d.id} style={{ border: `1px solid ${FIELD.lineHi}`, borderLeft: `5px solid ${d.color}`, borderRadius: FIELD.radius, padding: 10, opacity: d.visible ? 1 : 0.6 }}>
             <div style={{ display: 'flex', gap: 6, alignItems: 'center' }}>
-              <input aria-label="Name" value={d.label} onChange={e => patch(d.id, { label: e.target.value })} style={{ ...inputStyle, fontSize: 14, padding: '6px 8px' }} />
+              <input aria-label="Name" value={d.label} onChange={e => patch(d.id, { label: e.target.value })} style={{ ...inputStyle, fontSize: 14, padding: '6px 8px' }} maxLength={40} />
               <FButton small variant="ghost" onClick={() => move(i, -1)} disabled={i === 0} aria-label="Move up">Up</FButton>
               <FButton small variant="ghost" onClick={() => move(i, 1)} disabled={i === list.length - 1} aria-label="Move down">Down</FButton>
             </div>
             <div style={{ display: 'flex', gap: 5, flexWrap: 'wrap', margin: '8px 0' }}>
-              {PALETTE.map(c => (
+              {DOOR_COLORS.map(c => (
                 <button key={c} type="button" aria-label={`Color ${c}`} onClick={() => patch(d.id, { color: c })}
                   style={{ width: 22, height: 22, borderRadius: 999, background: c, border: d.color === c ? `2px solid ${FIELD.ink}` : '2px solid transparent', outline: d.color === c ? `2px solid ${FIELD.paper}` : 'none', outlineOffset: -4, cursor: 'pointer' }} />
               ))}
