@@ -11,7 +11,7 @@ import { FButton, FCard, FChip, FTable } from './primitives';
 import { newId, useField } from './FieldStore';
 import BookVisitForm from './BookVisitForm';
 import { Drawer, Empty, Label, Muted, Mono, SectionHeader, Segmented, Select, Toast, inputStyle, useToast } from './ui';
-import { CANVASS_STREETS, DOOR_COLORS, DOOR_SETTERS, HOMES, dayKey, nameOf } from '../../../lib/sales-ops/field/mock-data';
+import { CANVASS_STREETS, DOOR_COLORS, dayKey, doorSetters, nameOf } from '../../../lib/sales-ops/field/mock-data';
 import { timeOf } from '../../../lib/sales-ops/field/labels';
 import type { DoorAction, DoorStatus, Home, Knock } from '../../../lib/sales-ops/field/types';
 import { useIsNarrow } from '../useBreakpoint';
@@ -42,7 +42,9 @@ const ACTION_LABEL: Record<DoorAction, string> = {
 export default function CanvassView() {
   const { state, update, today } = useField();
   const narrow = useIsNarrow();
-  const [rep, setRep] = useState(DOOR_SETTERS[0].id);
+  const HOMES = state.homes;
+  const DOOR_SETTERS = doorSetters();
+  const [rep, setRep] = useState(() => doorSetters()[0]?.id ?? '');
   const [homeId, setHomeId] = useState<string | null>(null);
   const [editing, setEditing] = useState(false);
   const [street, setStreet] = useState(0);
@@ -119,7 +121,7 @@ export default function CanvassView() {
                   onChange={v => setStreet(Number(v))}
                 />
               </div>
-              <StreetStrip row={street} pin={pinFor} selected={homeId} onPick={setHomeId} />
+              <StreetStrip homes={HOMES} row={street} pin={pinFor} selected={homeId} onPick={setHomeId} />
             </div>
           ) : (
           <div style={{ background: MAP_GROUND, overflowX: 'auto' }}>
@@ -209,8 +211,9 @@ export default function CanvassView() {
 
 // Phone layout: one street at a time, running top to bottom, with big tap targets.
 function StreetStrip({
-  row, pin, selected, onPick,
+  homes: allHomes, row, pin, selected, onPick,
 }: {
+  homes: Home[];
   row: number;
   pin: (h: Home) => { color: string | null; count: number };
   selected: string | null;
@@ -220,7 +223,7 @@ function StreetStrip({
   const ROAD = 34;
   const LW = (W - ROAD - 16) / 2;
   const LH = 58;
-  const homes = HOMES.filter(h => h.row === row);
+  const homes = allHomes.filter(h => h.row === row);
   const H = LH * 9 + 16;
   return (
     <svg viewBox={`0 0 ${W} ${H}`} style={{ display: 'block', width: '100%', height: 'auto' }} role="img" aria-label={`${CANVASS_STREETS[row]} homes`}>
@@ -388,7 +391,7 @@ function HomeDrawer({
         </div>
       )}
       <div style={{ marginTop: 14, fontSize: 12, color: FIELD.inkSubtle }}>
-        Owner on record: {home.ownerName}. {state.dnc.length} households are on the do-not-contact list company wide.
+        Owner on record: {home.ownerName}. {state.leads.filter(l => l.dnc).length} households are on the do-not-contact list company wide.
       </div>
     </Drawer>
   );

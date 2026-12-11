@@ -6,6 +6,7 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
+import { useState } from 'react';
 import type { ReactNode } from 'react';
 import { FIELD } from '../../../lib/sales-ops/reporting-design';
 import { FieldStoreProvider, useField } from '../../../components/sales-ops/field/FieldStore';
@@ -22,19 +23,43 @@ const TABS = [
   { id: 'team',      label: 'Team',       href: '/sales-ops/field/team' },
 ];
 
-function ResetButton() {
-  const { reset } = useField();
+function SyncBadge() {
+  const { mode, health } = useField();
+  const shared = mode === 'shared';
+  const color = !shared ? FIELD.warn : health === 'error' ? FIELD.bad : health === 'saving' ? FIELD.inkSubtle : FIELD.good;
+  const label = !shared ? 'This device only' : health === 'error' ? 'Not saved, retrying' : health === 'saving' ? 'Saving' : 'Shared, saved';
+  const title = shared
+    ? 'Everything here is shared with everyone who opens Field Desk. Other people\'s changes show up within about 15 seconds.'
+    : 'Shared saving is not set up yet, so entries stay in this browser only.';
   return (
+    <span title={title} style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontFamily: FIELD.fontMono, fontSize: 10, letterSpacing: '0.14em', textTransform: 'uppercase', color: FIELD.inkBody, whiteSpace: 'nowrap' }}>
+      <span style={{ width: 7, height: 7, borderRadius: 999, background: color }} />
+      {label}
+    </span>
+  );
+}
+
+function ResetButton() {
+  const { reset, mode } = useField();
+  const [busy, setBusy] = useState(false);
+  const msg = mode === 'shared'
+    ? 'Reset Field Desk for everyone? All knocks, homes, calls, visits and edits from every user are cleared and the demo data comes back.'
+    : 'Reset Field Desk to fresh demo data? Your knocks, calls and edits will be cleared.';
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: 8, flexShrink: 0 }}>
+    <SyncBadge />
     <button
       type="button"
-      onClick={() => { if (window.confirm('Reset Field Desk to fresh demo data? Your knocks, calls and edits will be cleared.')) reset(); }}
+      disabled={busy}
+      onClick={async () => { if (!window.confirm(msg)) return; setBusy(true); await reset(); setBusy(false); }}
       style={{
         padding: '8px 14px', borderRadius: 999, border: `1px solid ${FIELD.lineHi}`, flexShrink: 0,
         background: 'transparent', color: FIELD.inkBody, fontFamily: FIELD.fontMono, fontSize: 10, letterSpacing: '0.16em', textTransform: 'uppercase', cursor: 'pointer', whiteSpace: 'nowrap',
       }}
     >
-      Reset demo
+      {busy ? 'Resetting' : 'Reset demo'}
     </button>
+    </div>
   );
 }
 

@@ -11,7 +11,7 @@ import { FButton, FCard, FChip, FStatTile } from './primitives';
 import { newId, useField } from './FieldStore';
 import BookVisitForm from './BookVisitForm';
 import { Divider, Empty, Label, ListRow, Muted, Mono, SectionHeader, Segmented, Select, Toast, inputStyle, useToast } from './ui';
-import { DIALERS, addDays, campaignById, dayKey, nameOf } from '../../../lib/sales-ops/field/mock-data';
+import { dialers, addDays, campaignById, dayKey, nameOf } from '../../../lib/sales-ops/field/mock-data';
 import { APPT_STATE, CALL_OUTCOME, dayLabel, timeOf } from '../../../lib/sales-ops/field/labels';
 import type { Appointment, CallLog, CallOutcome, Lead } from '../../../lib/sales-ops/field/types';
 import { useIsNarrow } from '../useBreakpoint';
@@ -30,8 +30,8 @@ function fillTemplate(tpl: string, lead: Lead, rep: string): string {
 export default function DialerView() {
   const { state, update, today, now } = useField();
   const narrow = useIsNarrow();
-  const active = DIALERS.filter(d => d.status === 'active');
-  const [me, setMe] = useState(active[0].id);
+  const active = dialers().filter(d => d.status === 'active');
+  const [me, setMe] = useState(() => dialers().find(d => d.status === 'active')?.id ?? '');
   const [currentId, setCurrentId] = useState<string | null>(null);
   const [mode, setMode] = useState<null | 'callback' | 'book' | 'dnc'>(null);
   const [followUp, setFollowUp] = useState<Lead | null>(null);
@@ -40,7 +40,7 @@ export default function DialerView() {
   const [toast, showToast] = useToast();
 
   const tKey = dayKey(today);
-  const dnc = useMemo(() => new Set(state.dnc), [state.dnc]);
+  const dnc = useMemo(() => new Set(state.leads.filter(l => l.dnc).map(l => l.id)), [state.leads]);
 
   // Latest call per lead decides whether it is still workable.
   const lastCall = useMemo(() => {
@@ -85,8 +85,11 @@ export default function DialerView() {
     update(s => ({
       ...s,
       calls: [...s.calls, call],
-      leads: s.leads.map(l => l.id === current.id ? { ...l, attempts: l.attempts + 1 } : l),
-      dnc: outcome === 'do_not_contact' ? [...s.dnc, current.id] : s.dnc,
+      leads: s.leads.map(l => l.id === current.id ? {
+        ...l,
+        attempts: l.attempts + 1,
+        dnc: outcome === 'do_not_contact' ? { by: me, at: call.at, reason: 'Asked us to stop' } : l.dnc,
+      } : l),
     }));
     showToast(`${CALL_OUTCOME[outcome].label} logged for ${current.name}`);
     setFollowUp(outcome === 'no_answer' || outcome === 'voicemail' ? current : null);

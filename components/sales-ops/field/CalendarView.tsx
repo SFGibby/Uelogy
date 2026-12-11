@@ -9,7 +9,7 @@ import { FIELD } from '../../../lib/sales-ops/reporting-design';
 import { FButton, FCard, FChip } from './primitives';
 import { useField } from './FieldStore';
 import { Divider, Drawer, Empty, FilterChip, KV, Label, Muted, Mono, SectionHeader, Segmented, Select } from './ui';
-import { CLOSERS, addDays, campaignById, dayKey, nameOf, userById } from '../../../lib/sales-ops/field/mock-data';
+import { closers, addDays, campaignById, dayKey, nameOf, userById } from '../../../lib/sales-ops/field/mock-data';
 import { APPT_STATE, dayLabel, timeOf } from '../../../lib/sales-ops/field/labels';
 import type { Appointment, ApptState, DispatchDraft } from '../../../lib/sales-ops/field/types';
 import { useIsNarrow } from '../useBreakpoint';
@@ -30,7 +30,7 @@ export default function CalendarView() {
 
   const columns: Array<{ id: string | null; title: string; sub: string; list: Appointment[] }> = [
     { id: null, title: 'Needs a closer', sub: 'Not assigned', list: dayAppts.filter(a => !a.closerId && a.state !== 'canceled') },
-    ...CLOSERS.map(c => ({ id: c.id, title: c.name, sub: `${c.zone[0].toUpperCase()}${c.zone.slice(1)} side`, list: dayAppts.filter(a => a.closerId === c.id) })),
+    ...closers().map(c => ({ id: c.id, title: c.name, sub: `${c.zone[0].toUpperCase()}${c.zone.slice(1)} side`, list: dayAppts.filter(a => a.closerId === c.id) })),
   ];
 
   const openAppt = openId ? state.appointments.find(a => a.id === openId) ?? null : null;
@@ -160,7 +160,7 @@ function ApptDrawer({ appt, onClose, update }: { appt: Appointment; onClose: () 
             ariaLabel="Closer"
             value={appt.closerId ?? ''}
             onChange={v => patch({ closerId: v || null, state: v ? (appt.state === 'open' ? 'booked' : appt.state) : 'open' })}
-            options={[{ id: '', label: 'Nobody (unassign)' }, ...CLOSERS.map(c => ({ id: c.id, label: c.name }))]}
+            options={[{ id: '', label: 'Nobody (unassign)' }, ...closers().map(c => ({ id: c.id, label: c.name }))]}
             style={{ width: '100%' }}
           />
         </div>
@@ -258,7 +258,7 @@ function DispatchPanel() {
       <div style={{ display: 'grid', gridTemplateColumns: narrow ? '1fr' : '320px minmax(0, 1fr)', gap: 16, alignItems: 'start' }}>
         <FCard title="Who is closing">
           <div style={{ display: 'flex', flexDirection: 'column', gap: 6, marginBottom: 14 }}>
-            {CLOSERS.map(c => {
+            {closers().map(c => {
               const on = draft.closerIds.includes(c.id);
               return (
                 <label key={c.id} style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 14, padding: '4px 0' }}>
@@ -313,7 +313,7 @@ function DispatchPanel() {
                       if (v) next[a.id] = v; else delete next[a.id];
                       setDraft({ assignments: next, sentAt: null });
                     }}
-                    options={[{ id: '', label: 'Not placed' }, ...CLOSERS.filter(c => draft.closerIds.includes(c.id)).map(c => ({ id: c.id, label: c.name }))]}
+                    options={[{ id: '', label: 'Not placed' }, ...closers().filter(c => draft.closerIds.includes(c.id)).map(c => ({ id: c.id, label: c.name }))]}
                     style={{ fontSize: 13, padding: '5px 8px', width: narrow ? '100%' : 170 }}
                   />
                 </div>

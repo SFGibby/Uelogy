@@ -9,7 +9,7 @@ import { FIELD } from '../../../lib/sales-ops/reporting-design';
 import { FButton, FCard, FChip, FStatTile } from './primitives';
 import { newId, useField } from './FieldStore';
 import { Empty, Label, Muted, Mono, SectionHeader, Select, Toast, inputStyle, useToast } from './ui';
-import { CLOSERS, FINANCIERS, addDays, dayKey, nameOf } from '../../../lib/sales-ops/field/mock-data';
+import { closers, FINANCIERS, addDays, dayKey, nameOf } from '../../../lib/sales-ops/field/mock-data';
 import { APPT_STATE, money, timeOf } from '../../../lib/sales-ops/field/labels';
 import type { Appointment, ApptState, Deal, VisitReport } from '../../../lib/sales-ops/field/types';
 import { useIsNarrow } from '../useBreakpoint';
@@ -30,7 +30,7 @@ function hhmm(iso: string) {
 export default function MyDayView() {
   const { state, update, stats, today } = useField();
   const narrow = useIsNarrow();
-  const [me, setMe] = useState(CLOSERS[0].id);
+  const [me, setMe] = useState(() => closers()[0]?.id ?? '');
   const [toast, showToast] = useToast();
 
   const tKey = dayKey(today);
@@ -92,7 +92,7 @@ export default function MyDayView() {
         right={
           <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
             <Muted>Closer</Muted>
-            <Select ariaLabel="Closer" value={me} onChange={setMe} options={CLOSERS.map(c => ({ id: c.id, label: c.name }))} />
+            <Select ariaLabel="Closer" value={me} onChange={setMe} options={closers().map(c => ({ id: c.id, label: c.name }))} />
           </div>
         }
       />

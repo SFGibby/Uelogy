@@ -1,5 +1,6 @@
 // Field Desk types.
-// Front-end MVP: everything here is mock data held in memory and localStorage.
+// Shared across browsers through /api/sales-ops/field/sync (Supabase), with a
+// localStorage fallback until the table exists.
 
 export type FieldRole =
   | 'owner'
@@ -176,6 +177,7 @@ export interface Lead {
   attempts: number;
   monthlyBill: number;
   utility: string;
+  dnc?: { by: string; at: string; reason?: string }; // do not contact
 }
 
 export interface CallLog {
@@ -276,13 +278,15 @@ export interface DispatchDraft {
 
 export interface FieldState {
   seedDay: string;
+  users: FieldUser[];
+  campaigns: Campaign[];
+  homes: Home[];
   doorStatuses: DoorStatus[];
   knocks: Knock[];
   appointments: Appointment[];
   deals: Deal[];
   leads: Lead[];
   calls: CallLog[];
-  dnc: string[]; // lead ids
   dispatch: DispatchDraft;
   companyTemplate: string;
   personalTemplates: Record<string, string>;

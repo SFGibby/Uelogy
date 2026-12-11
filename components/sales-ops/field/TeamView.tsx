@@ -8,7 +8,7 @@ import { useState } from 'react';
 import { FIELD } from '../../../lib/sales-ops/reporting-design';
 import { FCard, FChip, FTable } from './primitives';
 import { Divider, FilterChip, ListRow, Muted, SectionHeader, Segmented } from './ui';
-import { USERS } from '../../../lib/sales-ops/field/mock-data';
+import { useField } from './FieldStore';
 import { PERMISSION_GROUPS, ROLES } from '../../../lib/sales-ops/field/roles';
 import { ROLE_LABEL, SCOPE_LABEL } from '../../../lib/sales-ops/field/labels';
 import type { FieldRole, PermScope } from '../../../lib/sales-ops/field/types';
@@ -18,6 +18,8 @@ const SCOPE_CHIP: Record<PermScope, 'mute' | 'acc' | 'warn'> = { self: 'mute', t
 const LAST_SEEN = ['Just now', '12 min ago', '1 hr ago', 'Today', 'Yesterday', '2 days ago'];
 
 export default function TeamView() {
+  const { state } = useField();
+  const USERS = state.users;
   const narrow = useIsNarrow();
   const [team, setTeam] = useState('all');
   const [role, setRole] = useState<FieldRole>('area_manager');

@@ -8,7 +8,7 @@ import { FIELD } from '../../../lib/sales-ops/reporting-design';
 import { FCard, FChip, FStatTile } from './primitives';
 import { useField } from './FieldStore';
 import { Muted, Mono, SectionHeader } from './ui';
-import { CAMPAIGNS, userById } from '../../../lib/sales-ops/field/mock-data';
+import { userById } from '../../../lib/sales-ops/field/mock-data';
 import { ROLE_LABEL, money, moneyShort } from '../../../lib/sales-ops/field/labels';
 import type { Campaign, LeadInventory } from '../../../lib/sales-ops/field/types';
 
@@ -34,6 +34,7 @@ function Shape({ c }: { c: Campaign }) {
 
 export default function CampaignsView() {
   const { state } = useField();
+  const CAMPAIGNS = state.campaigns;
   const totals = CAMPAIGNS.reduce(
     (t, c) => ({ spend: t.spend + c.spend, leads: t.leads + c.leads, appts: t.appts + c.appts, closes: t.closes + c.closes }),
     { spend: 0, leads: 0, appts: 0, closes: 0 },

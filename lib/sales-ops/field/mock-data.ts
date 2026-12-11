@@ -49,7 +49,7 @@ const mk = (
   lastSeen: '',
 });
 
-export const USERS: FieldUser[] = [
+export const SEED_USERS: FieldUser[] = [
   mk('u-riley',  'Riley Shaw',      'owner',          'Company',          'north'),
   mk('u-jordan', 'Jordan Pike',     'area_manager',   'East Valley',      'east'),
   mk('u-tessa',  'Tessa Grant',     'dispatcher',     'Company',          'north'),
@@ -77,12 +77,31 @@ export const USERS: FieldUser[] = [
   mk('d-hana',   'Hana Mori',       'phone_setter', 'Call desk', 'west', 'paused'),
 ];
 
-export const CLOSERS = USERS.filter(u => u.role === 'closer');
-export const DOOR_SETTERS = USERS.filter(u => u.role === 'door_setter');
-export const DIALERS = USERS.filter(u => u.role === 'phone_setter');
-export const userById = (id: string | null | undefined) => USERS.find(u => u.id === id);
+const CLOSERS = SEED_USERS.filter(u => u.role === 'closer');
+const DOOR_SETTERS = SEED_USERS.filter(u => u.role === 'door_setter');
+const DIALERS = SEED_USERS.filter(u => u.role === 'phone_setter');
+
+// ---------------------------------------------------------------------------
+// Live registry. The team and campaigns are shared data that anyone can edit,
+// so lookups read whatever the store last loaded. FieldStoreProvider calls
+// setRegistry on every render before any view reads it.
+
+let regUsers: FieldUser[] = SEED_USERS;
+let regCampaigns: Campaign[] = [];
+
+export function setRegistry(users: FieldUser[], campaigns: Campaign[]) {
+  regUsers = users;
+  regCampaigns = campaigns;
+}
+export const allUsers = () => regUsers;
+export const closers = () => regUsers.filter(u => u.role === 'closer' && u.status !== 'paused');
+export const doorSetters = () => regUsers.filter(u => u.role === 'door_setter');
+export const dialers = () => regUsers.filter(u => u.role === 'phone_setter');
+export const userById = (id: string | null | undefined) => regUsers.find(u => u.id === id);
 export const nameOf = (id: string | null | undefined) => userById(id)?.name ?? 'Nobody yet';
 export const firstName = (id: string | null | undefined) => (userById(id)?.name ?? 'Nobody').split(' ')[0];
+export const allCampaigns = () => regCampaigns;
+export const campaignById = (id: string) => regCampaigns.find(c => c.id === id);
 
 // ---------------------------------------------------------------------------
 // Places
@@ -155,7 +174,7 @@ export function migrateDoorColor(c: string): string {
 
 export const CANVASS_STREETS = ['Saguaro Bloom Dr', 'Copper Ridge Ln', 'Palo Verde Way', 'Desert Wren Ct'];
 
-export const HOMES: Home[] = (() => {
+const SEED_HOMES: Home[] = (() => {
   const r = rng(42);
   const out: Home[] = [];
   CANVASS_STREETS.forEach((street, row) => {
@@ -179,7 +198,7 @@ export const HOMES: Home[] = (() => {
 // ---------------------------------------------------------------------------
 // Campaigns
 
-export const CAMPAIGNS: Campaign[] = [
+const CAMPAIGNS: Campaign[] = [
   {
     id: 'cp-gilbert', name: 'Gilbert south', territory: 'Gilbert, AZ', zips: ['85297', '85298'],
     homes: 4120, addedByHand: 36, overlap: 0,
@@ -217,7 +236,6 @@ export const CAMPAIGNS: Campaign[] = [
     shape: [[30, 10], [80, 30], [70, 90], [20, 75]],
   },
 ];
-export const campaignById = (id: string) => CAMPAIGNS.find(c => c.id === id);
 
 // ---------------------------------------------------------------------------
 // Leaderboard daily stats for the last 45 days.
@@ -232,7 +250,7 @@ export function buildDailyStats(today: Date): DailyStat[] {
     const partial = back === 0 ? 0.55 : 1;
     const f = dayFactor * partial;
     const key = dayKey(d);
-    for (const u of USERS) {
+    for (const u of SEED_USERS) {
       const skill = 0.6 + r() * 0.8;
       const base: DailyStat = { day: key, repId: u.id, doors: 0, dials: 0, convos: 0, sets: 0, sits: 0, signed: 0, kw: 0, revenue: 0 };
       if (u.status !== 'active') { out.push(base); continue; }
@@ -396,7 +414,7 @@ function buildKnocks(today: Date, r: () => number): Knock[] {
   const out: Knock[] = [];
   const reps = DOOR_SETTERS.filter(u => u.status === 'active').slice(0, 3);
   let n = 1;
-  HOMES.forEach((h, i) => {
+  SEED_HOMES.forEach((h, i) => {
     if (r() < 0.45) return;
     const status = r() < 0.55 ? 'ds-none' : pick(r, ['ds-later', 'ds-pass', 'ds-info', 'ds-renter', 'ds-later', 'ds-booked']);
     const rep = reps[i % reps.length];
@@ -426,15 +444,19 @@ export const DEFAULT_TEMPLATE =
 export function seedState(today: Date): FieldState {
   const r = rng(Number(dayKey(today).replace(/-/g, '')));
   const leads = buildLeads(r);
+  const stamp = today.toISOString();
+  for (const i of [4, 11]) leads[i] = { ...leads[i], dnc: { by: 'd-grace', at: stamp, reason: 'Asked us to stop calling' } };
   return {
     seedDay: dayKey(today),
+    users: SEED_USERS,
+    campaigns: CAMPAIGNS,
+    homes: SEED_HOMES,
     doorStatuses: DEFAULT_DOOR_STATUSES,
     knocks: buildKnocks(today, r),
     appointments: buildAppointments(today, r),
     deals: buildDeals(today, r),
     leads,
     calls: buildCalls(today, leads, r),
-    dnc: [leads[4].id, leads[11].id],
     dispatch: {
       day: dayKey(addDays(today, 1)),
       closerIds: CLOSERS.slice(0, 4).map(c => c.id),

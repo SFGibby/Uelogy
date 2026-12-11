@@ -10,7 +10,7 @@ import { FIELD } from '../../../lib/sales-ops/reporting-design';
 import { FButton, FCard, FChip, FTable } from './primitives';
 import { useField } from './FieldStore';
 import { Divider, Empty, FilterChip, ListRow, Muted, Mono, SectionHeader, Segmented, Select, inputStyle } from './ui';
-import { addDays, CLOSERS, DIALERS, DOOR_SETTERS, dayKey, nameOf, userById } from '../../../lib/sales-ops/field/mock-data';
+import { addDays, closers, dialers, doorSetters, dayKey, nameOf, userById } from '../../../lib/sales-ops/field/mock-data';
 import { APPT_STATE, DEAL_STATUS, money, timeOf } from '../../../lib/sales-ops/field/labels';
 import type { Appointment, DailyStat, FieldUser } from '../../../lib/sales-ops/field/types';
 import { useIsNarrow } from '../useBreakpoint';
@@ -111,7 +111,7 @@ export default function TodayView() {
   const satSoFar = strip.visits.filter(a => ['signed', 'no_sale', 'sitting', 'report_due'].includes(a.state)).length;
 
   // Leaderboard
-  const people: FieldUser[] = board === 'setters' ? DOOR_SETTERS : board === 'closers' ? CLOSERS : DIALERS;
+  const people: FieldUser[] = board === 'setters' ? doorSetters() : board === 'closers' ? closers() : dialers();
   const [from, to] = rangeBounds(range, today, custom);
   const rows = useMemo(() => {
     const totals = new Map<string, Totals>();
@@ -318,7 +318,7 @@ export default function TodayView() {
                       ariaLabel="Assign closer"
                       value=""
                       onChange={v => v && assign(a.id, v)}
-                      options={[{ id: '', label: 'Assign' }, ...CLOSERS.map(c => ({ id: c.id, label: c.name }))]}
+                      options={[{ id: '', label: 'Assign' }, ...closers().map(c => ({ id: c.id, label: c.name }))]}
                       style={{ fontSize: 13, padding: '4px 8px' }}
                     />
                   </div>
