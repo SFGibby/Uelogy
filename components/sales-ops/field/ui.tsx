@@ -345,18 +345,51 @@ function PinIcon({ size = 13 }: { size?: number }) {
 }
 
 // An address that opens turn-by-turn directions in Google Maps.
+// Tapping an address offers Google Maps or Apple Maps. `href` is the Google
+// directions URL from directionsUrl(); the Apple link reuses its destination.
+function appleMapsUrl(googleHref: string): string {
+  let dest = '';
+  try { dest = new URL(googleHref).searchParams.get('destination') ?? ''; } catch { /* keep empty */ }
+  return `https://maps.apple.com/?daddr=${encodeURIComponent(dest)}&dirflg=d`;
+}
+
 export function AddressLink({ href, children, style }: { href: string; children: ReactNode; style?: CSSProperties }) {
+  const [open, setOpen] = useState(false);
+  const id = useId();
+  useEffect(() => {
+    if (!open) return;
+    const close = (e: Event) => {
+      if (e instanceof KeyboardEvent && e.key !== 'Escape') return;
+      if (e instanceof MouseEvent && (e.target as HTMLElement | null)?.closest(`[data-addr="${id}"]`)) return;
+      setOpen(false);
+    };
+    document.addEventListener('mousedown', close);
+    document.addEventListener('keydown', close);
+    return () => { document.removeEventListener('mousedown', close); document.removeEventListener('keydown', close); };
+  }, [open, id]);
+  const option: CSSProperties = {
+    display: 'block', padding: '10px 14px', color: FIELD.ink, textDecoration: 'none', fontSize: 14, whiteSpace: 'nowrap',
+  };
   return (
-    <a
-      href={href}
-      target="_blank"
-      rel="noreferrer"
-      aria-label={`Directions to ${typeof children === 'string' ? children : 'this address'}`}
-      style={{ color: 'inherit', textDecoration: 'underline', textDecorationColor: FIELD.lineHi, textUnderlineOffset: 3, display: 'inline-flex', alignItems: 'center', gap: 4, ...style }}
-    >
-      {children}
-      <span style={{ color: FIELD.accent, display: 'inline-flex' }}><PinIcon /></span>
-    </a>
+    <span data-addr={id} style={{ position: 'relative', display: 'inline-flex' }}>
+      <button
+        type="button"
+        onClick={() => setOpen(o => !o)}
+        aria-haspopup="menu"
+        aria-expanded={open}
+        aria-label={`Directions to ${typeof children === 'string' ? children : 'this address'}`}
+        style={{ background: 'none', border: 0, padding: 0, font: 'inherit', cursor: 'pointer', color: 'inherit', textDecoration: 'underline', textDecorationColor: FIELD.lineHi, textUnderlineOffset: 3, display: 'inline-flex', alignItems: 'center', gap: 4, textAlign: 'left', ...style }}
+      >
+        {children}
+        <span style={{ color: FIELD.accent, display: 'inline-flex' }}><PinIcon /></span>
+      </button>
+      {open && (
+        <span role="menu" style={{ position: 'absolute', top: 'calc(100% + 6px)', left: 0, zIndex: 50, background: FIELD.surfaceSub, border: `1px solid ${FIELD.lineHi}`, boxShadow: '0 12px 32px rgba(0,0,0,0.45)', minWidth: 160 }}>
+          <a role="menuitem" href={href} target="_blank" rel="noreferrer" onClick={() => setOpen(false)} style={option}>Google Maps</a>
+          <a role="menuitem" href={appleMapsUrl(href)} target="_blank" rel="noreferrer" onClick={() => setOpen(false)} style={{ ...option, borderTop: `1px solid ${FIELD.line}` }}>Apple Maps</a>
+        </span>
+      )}
+    </span>
   );
 }
 
