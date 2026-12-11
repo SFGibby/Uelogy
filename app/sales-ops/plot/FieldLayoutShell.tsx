@@ -1,6 +1,6 @@
 'use client';
 
-// Field Desk inner chrome. Same header pattern as Scorecard: mono kicker,
+// Plot inner chrome. Same header pattern as Scorecard: mono kicker,
 // display title, one-line subtitle, then sun-pill sub-tabs, content below.
 // Sub-tabs use next/link so the in-memory store survives tab changes.
 
@@ -13,14 +13,14 @@ import { FieldStoreProvider, useField } from '../../../components/sales-ops/fiel
 import { useIsNarrow } from '../../../components/sales-ops/useBreakpoint';
 
 const TABS = [
-  { id: 'today',     label: 'Today',      href: '/sales-ops/field' },
-  { id: 'canvass',   label: 'Canvass',    href: '/sales-ops/field/canvass' },
-  { id: 'dialer',    label: 'Dialer',     href: '/sales-ops/field/dialer' },
-  { id: 'calendar',  label: 'Calendar',   href: '/sales-ops/field/calendar' },
-  { id: 'my-day',    label: 'My day',     href: '/sales-ops/field/my-day' },
-  { id: 'deals',     label: 'Deals',      href: '/sales-ops/field/deals' },
-  { id: 'campaigns', label: 'Campaigns',  href: '/sales-ops/field/campaigns' },
-  { id: 'team',      label: 'Team',       href: '/sales-ops/field/team' },
+  { id: 'today',     label: 'Today',      href: '/sales-ops/plot' },
+  { id: 'canvass',   label: 'Canvass',    href: '/sales-ops/plot/canvass' },
+  { id: 'dialer',    label: 'Dialer',     href: '/sales-ops/plot/dialer' },
+  { id: 'calendar',  label: 'Calendar',   href: '/sales-ops/plot/calendar' },
+  { id: 'my-day',    label: 'My day',     href: '/sales-ops/plot/my-day' },
+  { id: 'deals',     label: 'Deals',      href: '/sales-ops/plot/deals' },
+  { id: 'campaigns', label: 'Campaigns',  href: '/sales-ops/plot/campaigns' },
+  { id: 'team',      label: 'Team',       href: '/sales-ops/plot/team' },
 ];
 
 function SyncBadge() {
@@ -29,7 +29,7 @@ function SyncBadge() {
   const color = !shared ? FIELD.warn : health === 'error' ? FIELD.bad : health === 'saving' ? FIELD.inkSubtle : FIELD.good;
   const label = !shared ? 'This device only' : health === 'error' ? 'Not saved, retrying' : health === 'saving' ? 'Saving' : 'Shared, saved';
   const title = shared
-    ? 'Everything here is shared with everyone who opens Field Desk. Other people\'s changes show up within about 15 seconds.'
+    ? 'Everything here is shared with everyone who opens Plot. Other people\'s changes show up within about 15 seconds.'
     : 'Shared saving is not set up yet, so entries stay in this browser only.';
   return (
     <span title={title} style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontFamily: FIELD.fontMono, fontSize: 10, letterSpacing: '0.14em', textTransform: 'uppercase', color: FIELD.inkBody, whiteSpace: 'nowrap' }}>
@@ -43,8 +43,8 @@ function ResetButton() {
   const { reset, mode } = useField();
   const [busy, setBusy] = useState(false);
   const msg = mode === 'shared'
-    ? 'Reset Field Desk for everyone? All knocks, homes, calls, visits and edits from every user are cleared and the demo data comes back.'
-    : 'Reset Field Desk to fresh demo data? Your knocks, calls and edits will be cleared.';
+    ? 'Reset Plot for everyone? All knocks, homes, calls, visits and edits from every user are cleared and the demo data comes back.'
+    : 'Reset Plot to fresh demo data? Your knocks, calls and edits will be cleared.';
   return (
     <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: 8, flexShrink: 0 }}>
     <SyncBadge />
@@ -64,7 +64,7 @@ function ResetButton() {
 }
 
 function Loading() {
-  return <div style={{ padding: 40, textAlign: 'center', color: FIELD.inkSubtle, fontSize: 13 }}>Loading Field Desk</div>;
+  return <div style={{ padding: 40, textAlign: 'center', color: FIELD.inkSubtle, fontSize: 13 }}>Loading Plot</div>;
 }
 
 export default function FieldLayoutShell({ children }: { children: ReactNode }) {
@@ -90,7 +90,7 @@ function Shell({ narrow, active, right, children }: { narrow: boolean; active: s
               Sales Ops
             </div>
             <h1 style={{ fontFamily: FIELD.fontDisplay, fontSize: narrow ? 28 : 32, letterSpacing: '0.02em', margin: '6px 0 2px', fontWeight: 400 }}>
-              Field Desk
+              Plot
             </h1>
             <div style={{ fontSize: 13, color: FIELD.inkBody }}>
               Doors, calls, visits and deals for the whole field team in one place.

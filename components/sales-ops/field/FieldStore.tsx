@@ -14,7 +14,7 @@ import type { DailyStat, FieldState } from '../../../lib/sales-ops/field/types';
 import { buildDailyStats, dayKey, migrateDoorColor, seedState, setRegistry } from '../../../lib/sales-ops/field/mock-data';
 import { applyRows, diffState, rowKey, rowsToState, stateToRows, type FieldRow } from '../../../lib/sales-ops/field/sync';
 
-const KEY = 'fielddesk.v2';
+const KEY = 'fielddesk.v1'; // kept from the Field Desk days so saved demos survive the rename
 const API = '/api/sales-ops/field/sync';
 const POLL_MS = 12_000;
 const FLUSH_MS = 700;
@@ -41,8 +41,22 @@ function loadLocal(today: Date): FieldState {
     const raw = window.localStorage.getItem(KEY);
     if (raw) {
       const parsed = JSON.parse(raw) as FieldState;
-      if (parsed.seedDay === dayKey(today) && Array.isArray(parsed.homes)) {
-        return { ...parsed, doorStatuses: parsed.doorStatuses.map(d => ({ ...d, color: migrateDoorColor(d.color) })) };
+      if (parsed.seedDay === dayKey(today)) {
+        // Older saves had no team, campaigns or homes, and kept do-not-contact as a list.
+        const seed = seedState(today);
+        const legacyDnc = (parsed as unknown as { dnc?: string[] }).dnc;
+        const leads = Array.isArray(legacyDnc)
+          ? parsed.leads.map(l => legacyDnc.includes(l.id) && !l.dnc ? { ...l, dnc: { by: '', at: today.toISOString() } } : l)
+          : parsed.leads;
+        return {
+          ...seed,
+          ...parsed,
+          users: parsed.users ?? seed.users,
+          campaigns: parsed.campaigns ?? seed.campaigns,
+          homes: parsed.homes ?? seed.homes,
+          leads,
+          doorStatuses: parsed.doorStatuses.map(d => ({ ...d, color: migrateDoorColor(d.color) })),
+        };
       }
     }
   } catch { /* fall through to a fresh seed */ }

@@ -359,7 +359,7 @@ export default function TodayView() {
               <MoreRow n={failed.length} open={!!showAll.f} onToggle={() => setShowAll(v => ({ ...v, f: !v.f }))} />
             </FCard>
             <div style={{ fontSize: 12, color: FIELD.inkSubtle }}>
-              Assigning here works the same as the <Link href="/sales-ops/field/calendar" style={{ color: FIELD.accent }}>calendar</Link>.
+              Assigning here works the same as the <Link href="/sales-ops/plot/calendar" style={{ color: FIELD.accent }}>calendar</Link>.
             </div>
           </div>
         </div>
