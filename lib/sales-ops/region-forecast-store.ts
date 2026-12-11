@@ -5,6 +5,10 @@
 // e.g. "Movement|2026-W49" or "Movement|2026-Q4"
 import { supabaseAdmin } from './supabase-admin';
 
+// Renamed regions. Rows saved under the old name still count for the new one;
+// a row saved under the new name wins. Sam renamed Guzman Division 2026-12-10.
+const REGION_ALIASES: Record<string, string> = { 'Guzman Division': 'BRS/Guzman' };
+
 // Fetch all forecast rows and return them as a Map<`region|windowKey`, forecast>.
 // Returns an empty map if Supabase is unreachable or env is not set.
 export async function fetchAllForecasts(): Promise<Map<string, number>> {
@@ -16,10 +20,14 @@ export async function fetchAllForecasts(): Promise<Map<string, number>> {
     return new Map();
   }
   const m = new Map<string, number>();
+  const aliased: Array<[string, number]> = [];
   for (const row of data ?? []) {
     if (row.forecast == null) continue;
-    m.set(`${row.region}|${row.window_key}`, row.forecast as number);
+    const renamed = REGION_ALIASES[row.region as string];
+    if (renamed) aliased.push([`${renamed}|${row.window_key}`, row.forecast as number]);
+    else m.set(`${row.region}|${row.window_key}`, row.forecast as number);
   }
+  for (const [k, v] of aliased) if (!m.has(k)) m.set(k, v);
   return m;
 }
 
