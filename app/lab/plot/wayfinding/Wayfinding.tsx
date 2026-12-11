@@ -316,17 +316,24 @@ function Campaigns() {
 function Today({ m }: { m: Mock }) {
   const doors = repDoors(REPS[0]);
   return (
-    <div className={s.pageBody}>
-      <div className={s.bigThree}>
-        <button onClick={() => m.setSection('canvass')}><b>{doors}</b><span>doors</span></button>
-        <button onClick={() => m.setSection('calendar')}><b>3</b><span>visits</span></button>
-        <button onClick={() => m.setSection('dialer')}><b>{ME.callbacks}</b><span>callbacks</span></button>
+    <div className={s.today}>
+      <div className={s.pageBodyStatic}>
+        <div className={s.bigThree}>
+          <button onClick={() => m.setSection('canvass')}><b>{doors}</b><span>doors</span></button>
+          <button onClick={() => m.setSection('calendar')}><b>3</b><span>visits</span></button>
+          <button onClick={() => m.setSection('dialer')}><b>{ME.callbacks}</b><span>callbacks</span></button>
+        </div>
+        <p className={s.sentence}>
+          <button className={s.tok} onClick={() => m.setSection('canvass')}>{ME.goal - doors} doors</button> to goal.
+        </p>
+        <HourStrip hours={REPS[0].hours} sets={REPS[0].setHours} color={P.good} />
+        <div className={s.hourLabels}>{HOUR_LABELS.map((h) => <span key={h}>{h}</span>)}</div>
       </div>
-      <p className={s.sentence}>
-        Next: <b>{ME.next.time} {ME.next.name}</b> at{' '}
-        <button className={s.tok} data-addr onClick={(e) => { const g = geoForId('a1'); m.openMaps(e, ME.next.address, g.lat, g.lng); }}>{ME.next.address}</button>.{' '}
-        <button className={s.tok} onClick={() => m.setSection('canvass')}>{ME.goal - doors} doors</button> to goal.
-      </p>
+      <section className={s.visitSlab} style={{ background: SEC_COLOR.today }}>
+        <span className={s.visitTime}>{ME.next.time}</span>
+        <span className={s.visitName}>{ME.next.name}</span>
+        <button className={s.slabAddr} data-addr onClick={(e) => { const g = geoForId('a1'); m.openMaps(e, ME.next.address, g.lat, g.lng); }}>{ME.next.address}</button>
+      </section>
     </div>
   );
 }

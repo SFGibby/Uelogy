@@ -436,6 +436,10 @@ function Today({ m }: { m: Mock }) {
           <button className={s.token} onClick={() => m.setSection('dialer')}>{ME.callbacks} callbacks</button> due before 6.
         </p>
         <Gauge done={doorsToday} goal={ME.goal} pace={68} />
+        <div className={s.dayCells} style={{ marginTop: 48 }}>
+          <HourCells hours={REPS[0].hours} sets={REPS[0].setHours} />
+          <span className={s.hourLabels}>{HOUR_LABELS.map((h) => <span key={h}>{h}</span>)}</span>
+        </div>
       </div>
     </div>
   );
