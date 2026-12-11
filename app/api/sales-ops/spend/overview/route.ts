@@ -2,7 +2,6 @@
 // Returns LeadSpendOverview for all sources.
 // Requires: sales_ops_auth=1 cookie AND sales_ops_role=salesops cookie.
 
-import { cookies } from 'next/headers';
 import { NextRequest, NextResponse } from 'next/server';
 import { getRole } from '../../../../../lib/sales-ops/auth';
 import { buildLeadSpendOverview } from '../../../../../lib/sales-ops/aggregates';
@@ -14,10 +13,6 @@ export const dynamic = 'force-dynamic';
 const VALID_WINDOWS: LeadSpendOverview['window'][] = ['l30', 'l90', 'ytd', 'all', 'qtd', 'last_q'];
 
 export async function GET(req: NextRequest) {
-  const store = await cookies();
-  if (store.get('sales_ops_auth')?.value !== '1') {
-    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
-  }
 
   const role = await getRole();
   if (role !== 'salesops') {

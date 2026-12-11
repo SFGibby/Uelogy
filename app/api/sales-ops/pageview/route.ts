@@ -15,9 +15,6 @@ const MAX_PATH_LEN = 300;
 
 export async function POST(req: NextRequest) {
   const store = await cookies();
-  if (store.get('sales_ops_auth')?.value !== '1') {
-    return Response.json({ ok: false }, { status: 401 });
-  }
 
   const ip = clientKey(req);
   const limited = hit(`pageview:${ip}`, PER_IP_MAX, PER_IP_WINDOW_MS);

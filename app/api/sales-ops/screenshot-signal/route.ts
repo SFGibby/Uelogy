@@ -26,9 +26,6 @@ const MAX_META_BYTES = 2_000;
 
 export async function POST(req: NextRequest) {
   const store = await cookies();
-  if (store.get('sales_ops_auth')?.value !== '1') {
-    return Response.json({ ok: false }, { status: 401 });
-  }
 
   const ip = clientKey(req);
   const limited = hit(`sig:${ip}`, PER_IP_MAX, PER_IP_WINDOW_MS);

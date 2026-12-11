@@ -1,5 +1,4 @@
 import { NextRequest } from 'next/server';
-import { cookies } from 'next/headers';
 import { hit, clientKey } from '../../../../lib/sales-ops/rate-limit';
 
 export const dynamic = 'force-dynamic';
@@ -12,10 +11,6 @@ const PER_IP_WINDOW_MS = 60_000;
 const MAX_TEXT_LEN = 4000;
 
 export async function POST(req: NextRequest) {
-  const store = await cookies();
-  if (store.get('sales_ops_auth')?.value !== '1') {
-    return Response.json({ ok: false, error: 'not authorized' }, { status: 401 });
-  }
 
   const ip = clientKey(req);
   const limited = hit(`feedback:${ip}`, PER_IP_MAX, PER_IP_WINDOW_MS);

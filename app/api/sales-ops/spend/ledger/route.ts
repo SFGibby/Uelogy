@@ -20,8 +20,6 @@ function authed(store: Awaited<ReturnType<typeof cookies>>) {
 }
 
 export async function GET(req: NextRequest) {
-  const store = await cookies();
-  if (!authed(store)) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
   const role = await getRole();
   if (role !== 'salesops') return NextResponse.json({ error: 'Forbidden: Sales Ops role required' }, { status: 403 });
 

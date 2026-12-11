@@ -84,13 +84,7 @@ interface ChatRequestBody {
 }
 
 export async function POST(req: NextRequest) {
-  // Gate behind the sales_ops_auth cookie so a random bot can't burn Groq
-  // credits by hitting the endpoint. Same cookie the UI already sets.
-  const cookie = req.headers.get('cookie') || '';
-  if (!cookie.includes('sales_ops_auth=1')) {
-    return NextResponse.json({ error: 'auth required' }, { status: 401 });
-  }
-
+  // Open to link visitors (no password). Rate limits below cap Groq spend.
   // Dual rate limit: per-cookie (keeps a single tab from spamming) + per-IP
   // (covers unauthed probes once we loosen the cookie gate).
   const ip = clientKey(req);

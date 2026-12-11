@@ -1,5 +1,3 @@
-import { cookies } from 'next/headers';
-import { redirect } from 'next/navigation';
 import { getRole } from '../../../lib/sales-ops/auth';
 import {
   MOCK_SOURCES,
@@ -28,8 +26,6 @@ interface PageProps {
 
 export default async function LeadsOverviewPage({ searchParams }: PageProps) {
   // Auth gate is enforced by the layout. Double-check here for direct access.
-  const store = await cookies();
-  if (store.get('sales_ops_auth')?.value !== '1') redirect('/sales-ops');
 
   // Role gate per Ruling 9: Sales Ops only.
   const role = await getRole();

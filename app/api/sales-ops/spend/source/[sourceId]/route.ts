@@ -2,7 +2,6 @@
 // Returns LeadSourceSpend for a single source.
 // Requires: sales_ops_auth=1 cookie AND sales_ops_role=salesops cookie.
 
-import { cookies } from 'next/headers';
 import { NextRequest, NextResponse } from 'next/server';
 import { getRole } from '../../../../../../lib/sales-ops/auth';
 import { buildLeadSourceSpend } from '../../../../../../lib/sales-ops/aggregates';
@@ -17,10 +16,6 @@ export async function GET(
   req: NextRequest,
   { params }: { params: Promise<{ sourceId: string }> },
 ) {
-  const store = await cookies();
-  if (store.get('sales_ops_auth')?.value !== '1') {
-    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
-  }
 
   const role = await getRole();
   if (role !== 'salesops') {

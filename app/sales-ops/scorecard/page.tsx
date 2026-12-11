@@ -1,5 +1,3 @@
-import { cookies } from 'next/headers';
-import { redirect } from 'next/navigation';
 import PrimaryNav from '../../../components/sales-ops/PrimaryNav';
 import HubGibson from '../../../components/sales-ops/HubGibson';
 
@@ -9,10 +7,6 @@ const DISPLAY = 'var(--font-gibson-display), "Archivo Black", Impact, sans-serif
 const MONO = 'var(--font-gibson-mono), ui-monospace, monospace';
 
 export default async function ScorecardPage() {
-  const store = await cookies();
-  // Scorecard carries rep-level data -- gate stays. /sales-ops/unlock is the
-  // login surface now that /sales-ops is a public hub redirect.
-  if (store.get('sales_ops_auth')?.value !== '1') redirect('/sales-ops/unlock');
   return (
     <>
       <PrimaryNav />

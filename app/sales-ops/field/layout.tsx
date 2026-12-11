@@ -1,16 +1,11 @@
 import type { ReactNode } from 'react';
-import { cookies } from 'next/headers';
-import { redirect } from 'next/navigation';
 import PrimaryNav from '../../../components/sales-ops/PrimaryNav';
 import FieldLayoutShell from './FieldLayoutShell';
 
 export const dynamic = 'force-dynamic';
 
-// Field Desk carries rep-level activity, so it sits behind the same
-// sales_ops_auth gate as Scorecard and Map.
+// Open to anyone with the link (Sam, 2026-12-11: no passwords on the site).
 export default async function FieldLayout({ children }: { children: ReactNode }) {
-  const store = await cookies();
-  if (store.get('sales_ops_auth')?.value !== '1') redirect('/sales-ops/unlock');
 
   return (
     <>
