@@ -36,6 +36,7 @@ export const DEAL_STATUS: Record<DealStatus, { label: string; chip: BigBoardChip
 };
 
 export const CALL_OUTCOME: Record<CallOutcome, { label: string; chip: BigBoardChipVariant }> = {
+  connected:      { label: 'Talked',           chip: 'acc' },
   no_answer:      { label: 'No answer',        chip: 'mute' },
   voicemail:      { label: 'Left voicemail',   chip: 'mute' },
   bad_number:     { label: 'Bad number',       chip: 'warn' },

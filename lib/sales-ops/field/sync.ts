@@ -21,7 +21,7 @@ export type ListCollection = keyof typeof LIST_COLLECTIONS;
 type ListKey = (typeof LIST_COLLECTIONS)[ListCollection];
 
 // Single documents live in collection `config`.
-export const CONFIG_IDS = ['doorStatuses', 'dispatch', 'templates', 'meta'] as const;
+export const CONFIG_IDS = ['doorStatuses', 'dispatch', 'templates', 'meta', 'dialer'] as const;
 export type ConfigId = (typeof CONFIG_IDS)[number];
 
 export const ALL_COLLECTIONS = [...Object.keys(LIST_COLLECTIONS), 'config'] as string[];
@@ -44,6 +44,7 @@ function configDoc(s: FieldState, id: ConfigId): Record<string, unknown> {
     case 'dispatch': return { ...s.dispatch };
     case 'templates': return { company: s.companyTemplate, personal: s.personalTemplates };
     case 'meta': return { seedDay: s.seedDay };
+    case 'dialer': return { provider: s.dialerProvider };
   }
 }
 
@@ -75,6 +76,7 @@ export function diffState(prev: FieldState, next: FieldState): FieldRow[] {
   }
   if (prev.doorStatuses !== next.doorStatuses) out.push({ collection: 'config', id: 'doorStatuses', data: configDoc(next, 'doorStatuses') });
   if (prev.dispatch !== next.dispatch) out.push({ collection: 'config', id: 'dispatch', data: configDoc(next, 'dispatch') });
+  if (prev.dialerProvider !== next.dialerProvider) out.push({ collection: 'config', id: 'dialer', data: configDoc(next, 'dialer') });
   if (prev.companyTemplate !== next.companyTemplate || prev.personalTemplates !== next.personalTemplates) {
     out.push({ collection: 'config', id: 'templates', data: configDoc(next, 'templates') });
   }
@@ -103,6 +105,7 @@ export function applyRows(s: FieldState, rows: FieldRow[], skip?: Set<string>): 
         if (typeof d.company === 'string') next.companyTemplate = d.company;
         if (d.personal && typeof d.personal === 'object') next.personalTemplates = d.personal as Record<string, string>;
       } else if (r.id === 'meta' && typeof d.seedDay === 'string') next.seedDay = d.seedDay;
+      else if (r.id === 'dialer' && typeof d.provider === 'string') next.dialerProvider = d.provider;
       continue;
     }
     const key = LIST_COLLECTIONS[r.collection as ListCollection];

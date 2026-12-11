@@ -477,5 +477,6 @@ export function seedState(today: Date): FieldState {
     },
     companyTemplate: DEFAULT_TEMPLATE,
     personalTemplates: {},
+    dialerProvider: 'manual',
   };
 }

@@ -22,7 +22,9 @@ export interface FieldUser {
   team: string;
   zone: Zone;
   status: 'active' | 'invited' | 'paused';
-  lastSeen: string; // ISO
+  lastSeen: string; // ISO, unused: last activity is computed from entries
+  phone?: string;
+  dialerUserId?: string; // the rep's user id in the phone system (e.g. Dialpad)
 }
 
 // ---------------------------------------------------------------------------
@@ -158,6 +160,7 @@ export interface Deal {
 // Dialer
 
 export type CallOutcome =
+  | 'connected'
   | 'no_answer'
   | 'voicemail'
   | 'bad_number'
@@ -187,6 +190,11 @@ export interface CallLog {
   outcome: CallOutcome;
   at: string;
   callbackAt?: string;
+  notes?: string;
+  provider?: string; // dialer provider id
+  providerCallId?: string;
+  durationSec?: number;
+  recordingUrl?: string;
 }
 
 // ---------------------------------------------------------------------------
@@ -291,4 +299,5 @@ export interface FieldState {
   dispatch: DispatchDraft;
   companyTemplate: string;
   personalTemplates: Record<string, string>;
+  dialerProvider: string; // id from lib/sales-ops/field/dialer
 }

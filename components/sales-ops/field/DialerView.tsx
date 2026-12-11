@@ -1,31 +1,61 @@
 'use client';
 
-// Field Desk / Dialer
-// Work the call queue one lead at a time. Log the result, schedule callbacks,
-// book visits by phone. Do-not-contact households never show in the queue.
-// No real calls or texts go out; the follow-up text is a preview.
+// Plot / Dialer
+// Work the call list one lead at a time through whichever phone system is
+// switched on (lib/sales-ops/field/dialer). Every call ends with a result,
+// optional notes, a callback time or a do-not-contact flag, and lands in the
+// shared call log. Power list mode pulls the next lead as soon as you log.
 
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { FIELD } from '../../../lib/sales-ops/reporting-design';
-import { FButton, FCard, FChip, FStatTile } from './primitives';
+import { FButton, FChip, FStatTile } from './primitives';
 import { newId, useField } from './FieldStore';
 import BookVisitForm from './BookVisitForm';
-import { Divider, Empty, Label, ListRow, Muted, Mono, SectionHeader, Segmented, Select, Toast, inputStyle, useToast } from './ui';
-import { dialers, addDays, campaignById, dayKey, nameOf } from '../../../lib/sales-ops/field/mock-data';
+import { Divider, Empty, Label, Muted, Mono, SectionHeader, Segmented, Select, Toast, inputStyle, useToast } from './ui';
+import { dialers, addDays, campaignById, dayKey, nameOf, userById } from '../../../lib/sales-ops/field/mock-data';
 import { APPT_STATE, CALL_OUTCOME, dayLabel, timeOf } from '../../../lib/sales-ops/field/labels';
+import { DIALER_PROVIDERS, activeProvider, smsHref, telHref, type CallHandle, type CallState } from '../../../lib/sales-ops/field/dialer';
+import { directionsUrl } from '../../../lib/sales-ops/field/directions';
 import type { Appointment, CallLog, CallOutcome, Lead } from '../../../lib/sales-ops/field/types';
 import { useIsNarrow } from '../useBreakpoint';
 
+// Results that take a lead off the list for good.
 const FINAL: CallOutcome[] = ['booked', 'not_interested', 'bad_number', 'do_not_contact'];
+const RESULTS: CallOutcome[] = ['connected', 'no_answer', 'voicemail', 'not_interested', 'bad_number'];
 type BookingTab = 'upcoming' | 'sat' | 'closed' | 'fell';
+type Step = null | 'callback' | 'book' | 'dnc';
+
+const STATE_LABEL: Record<CallState, string> = {
+  idle: 'Ready', dialing: 'Dialing', ringing: 'Ringing', connected: 'Connected', ended: 'Call ended', failed: 'Call failed',
+};
 
 function fillTemplate(tpl: string, lead: Lead, rep: string): string {
   return tpl
     .replaceAll('{first}', lead.name.split(' ')[0])
     .replaceAll('{rep}', rep.split(' ')[0])
-    .replaceAll('{utility}', lead.utility)
+    .replaceAll('{utility}', lead.utility || 'power')
     .replaceAll('{city}', lead.city);
 }
+
+function clock(sec: number) {
+  return `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, '0')}`;
+}
+
+// Flat section: a label row and a rule, no rounded box.
+function Panel({ title, right, children, accent }: { title: string; right?: React.ReactNode; children: React.ReactNode; accent?: string }) {
+  return (
+    <section style={{ borderTop: `2px solid ${accent ?? FIELD.lineHi}`, paddingTop: 10 }}>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, marginBottom: 10, flexWrap: 'wrap' }}>
+        <div style={{ fontFamily: FIELD.fontMono, fontSize: 11, letterSpacing: '0.18em', textTransform: 'uppercase', color: FIELD.inkBody }}>{title}</div>
+        {right}
+      </div>
+      {children}
+    </section>
+  );
+}
+
+const rowStyle: React.CSSProperties = { padding: '10px 0', borderBottom: `1px solid ${FIELD.line}` };
+const squareBtn: React.CSSProperties = { borderRadius: 2, minHeight: 44 };
 
 export default function DialerView() {
   const { state, update, today, now } = useField();
@@ -33,70 +63,156 @@ export default function DialerView() {
   const active = dialers().filter(d => d.status === 'active');
   const [me, setMe] = useState(() => dialers().find(d => d.status === 'active')?.id ?? '');
   const [currentId, setCurrentId] = useState<string | null>(null);
-  const [mode, setMode] = useState<null | 'callback' | 'book' | 'dnc'>(null);
-  const [followUp, setFollowUp] = useState<Lead | null>(null);
+  const [step, setStep] = useState<Step>(null);
+  const [notes, setNotes] = useState('');
+  const [cbAt, setCbAt] = useState('');
+  const [power, setPower] = useState(true);
+  const [autoDial, setAutoDial] = useState(false);
   const [tab, setTab] = useState<BookingTab>('upcoming');
+  const [cbScope, setCbScope] = useState<'mine' | 'all'>('mine');
   const [editTpl, setEditTpl] = useState(false);
   const [toast, showToast] = useToast();
 
-  const tKey = dayKey(today);
-  const dnc = useMemo(() => new Set(state.leads.filter(l => l.dnc).map(l => l.id)), [state.leads]);
+  // Live call
+  const [callState, setCallState] = useState<CallState>('idle');
+  const [callInfo, setCallInfo] = useState<{ providerCallId?: string; recordingUrl?: string; durationSec?: number; connectedAt?: number; error?: string }>({});
+  const [started, setStarted] = useState(false); // a call was placed for the current lead
+  const [tick, setTick] = useState(0);
+  const handle = useRef<CallHandle | null>(null);
 
-  // Latest call per lead decides whether it is still workable.
+  const provider = activeProvider(state.dialerProvider);
+  const tKey = dayKey(today);
+  const meUser = userById(me);
+  const meName = nameOf(me);
+
   const lastCall = useMemo(() => {
     const m = new Map<string, CallLog>();
     for (const c of [...state.calls].sort((a, b) => a.at.localeCompare(b.at))) m.set(c.leadId, c);
     return m;
   }, [state.calls]);
 
+  const live = callState === 'dialing' || callState === 'ringing' || callState === 'connected';
+  useEffect(() => {
+    if (!live) return;
+    const t = setInterval(() => setTick(x => x + 1), 1000);
+    return () => clearInterval(t);
+  }, [live]);
+
+  // Callbacks: leads whose latest call asked for one.
+  const allCallbacks = state.leads
+    .filter(l => !l.dnc)
+    .map(l => ({ l, c: lastCall.get(l.id) }))
+    .filter((x): x is { l: Lead; c: CallLog } => x.c?.outcome === 'callback' && !!x.c.callbackAt)
+    .sort((a, b) => a.c.callbackAt!.localeCompare(b.c.callbackAt!));
+  const callbacks = cbScope === 'mine' ? allCallbacks.filter(x => x.c.dialerId === me) : allCallbacks;
+  const dueIds = new Set(allCallbacks.filter(x => new Date(x.c.callbackAt!).getTime() <= now).map(x => x.l.id));
+
+  // The list: callbacks that are due first, then fresh leads with the fewest tries.
   const queue = state.leads
-    .filter(l => !dnc.has(l.id))
+    .filter(l => !l.dnc)
     .filter(l => {
       const c = lastCall.get(l.id);
       if (!c) return true;
       if (FINAL.includes(c.outcome)) return false;
-      if (c.outcome === 'callback') return false; // lives in callbacks
+      if (c.outcome === 'callback') return dueIds.has(l.id);
       return true;
     })
-    .sort((a, b) => a.attempts - b.attempts);
-
-  const callbacks = state.leads
-    .filter(l => !dnc.has(l.id))
-    .map(l => ({ l, c: lastCall.get(l.id) }))
-    .filter((x): x is { l: Lead; c: CallLog } => x.c?.outcome === 'callback' && !!x.c.callbackAt)
-    .sort((a, b) => a.c.callbackAt!.localeCompare(b.c.callbackAt!));
+    .sort((a, b) => Number(dueIds.has(b.id)) - Number(dueIds.has(a.id)) || a.attempts - b.attempts);
 
   const current = currentId ? state.leads.find(l => l.id === currentId) ?? null : null;
-  const myCallsToday = state.calls.filter(c => c.dialerId === me && dayKey(new Date(c.at)) === tKey);
-  const mySetsToday = state.appointments.filter(a => a.setterId === me && dayKey(new Date(a.createdAt)) === tKey).length;
-  const meName = nameOf(me);
+  const myCallsToday = state.calls.filter(c => c.dialerId === me && dayKey(new Date(c.at)) === tKey).sort((a, b) => b.at.localeCompare(a.at));
+  const myTalksToday = myCallsToday.filter(c => !['no_answer', 'voicemail', 'bad_number'].includes(c.outcome)).length;
+  const mySetsToday = state.appointments.filter(a => a.setterId === me && a.source === 'phone' && dayKey(new Date(a.createdAt)) === tKey).length;
   const template = state.personalTemplates[me] ?? state.companyTemplate;
 
-  function nextLead() {
+  function resetCall() {
+    handle.current = null;
+    setCallState('idle');
+    setCallInfo({});
+    setStarted(false);
+    setStep(null);
+    setNotes('');
+    setCbAt('');
+  }
+
+  function load(id: string | null, dial = false) {
+    if (handle.current && live) handle.current.hangUp();
+    resetCall();
+    setCurrentId(id);
+    if (id && dial) setTimeout(() => void startCall(id), 600);
+  }
+
+  function nextLead(dial = false) {
     const n = queue.find(l => l.id !== currentId);
-    setCurrentId(n?.id ?? null);
-    setMode(null);
-    setFollowUp(null);
+    load(n?.id ?? null, dial);
+  }
+
+  async function startCall(leadId = current?.id) {
+    const lead = state.leads.find(l => l.id === leadId);
+    if (!lead || lead.dnc || !meUser) return;
+    setStarted(true);
+    setCallInfo({});
+    handle.current = await provider.startCall(
+      { leadId: lead.id, name: lead.name, phone: lead.phone },
+      { id: meUser.id, name: meUser.name, providerUserId: meUser.dialerUserId },
+      e => {
+        setCallState(e.state);
+        setCallInfo(ci => ({
+          ...ci,
+          providerCallId: e.providerCallId ?? ci.providerCallId,
+          recordingUrl: e.recordingUrl ?? ci.recordingUrl,
+          durationSec: e.durationSec ?? ci.durationSec,
+          connectedAt: e.state === 'connected' ? e.at : ci.connectedAt,
+          error: e.error,
+        }));
+      },
+    );
+  }
+
+  function hangUp() {
+    handle.current?.hangUp();
   }
 
   function logCall(outcome: CallOutcome, extra: Partial<CallLog> = {}) {
     if (!current) return;
-    const call: CallLog = { id: newId('call'), leadId: current.id, dialerId: me, outcome, at: new Date().toISOString(), ...extra };
+    if (live) handle.current?.hangUp();
+    const durationSec = callInfo.durationSec ?? (callInfo.connectedAt ? Math.round((Date.now() - callInfo.connectedAt) / 1000) : undefined);
+    const call: CallLog = {
+      id: newId('call'), leadId: current.id, dialerId: me, outcome, at: new Date().toISOString(),
+      notes: notes.trim() || undefined,
+      provider: provider.id,
+      providerCallId: callInfo.providerCallId,
+      durationSec,
+      recordingUrl: callInfo.recordingUrl,
+      ...extra,
+    };
+    // Drop undefined keys so the row stays clean.
+    for (const k of Object.keys(call) as Array<keyof CallLog>) if (call[k] === undefined) delete call[k];
     update(s => ({
       ...s,
       calls: [...s.calls, call],
       leads: s.leads.map(l => l.id === current.id ? {
         ...l,
         attempts: l.attempts + 1,
-        dnc: outcome === 'do_not_contact' ? { by: me, at: call.at, reason: 'Asked us to stop' } : l.dnc,
+        dnc: outcome === 'do_not_contact' ? { by: me, at: call.at, reason: notes.trim() || 'Asked us to stop calling' } : l.dnc,
       } : l),
     }));
     showToast(`${CALL_OUTCOME[outcome].label} logged for ${current.name}`);
-    setFollowUp(outcome === 'no_answer' || outcome === 'voicemail' ? current : null);
-    setMode(null);
-    const n = queue.find(l => l.id !== current.id);
-    setCurrentId(n?.id ?? null);
+    if (power) {
+      const n = queue.find(l => l.id !== current.id);
+      load(n?.id ?? null, autoDial && provider.kind === 'api');
+    } else {
+      resetCall();
+    }
   }
+
+  // Callback presets
+  const callbackPresets = [
+    { label: 'In 1 hour', at: () => new Date(Date.now() + 3600_000) },
+    { label: 'In 3 hours', at: () => new Date(Date.now() + 3 * 3600_000) },
+    { label: 'Tomorrow 10 AM', at: () => { const d = addDays(today, 1); d.setHours(10, 0, 0, 0); return d; } },
+    { label: 'Tomorrow 6 PM', at: () => { const d = addDays(today, 1); d.setHours(18, 0, 0, 0); return d; } },
+  ];
 
   // My bookings
   const mine = state.appointments.filter(a => a.setterId === me).sort((a, b) => b.start.localeCompare(a.start));
@@ -106,141 +222,233 @@ export default function DialerView() {
     closed: mine.filter(a => a.state === 'signed'),
     fell: mine.filter(a => ['not_home', 'canceled', 'moved'].includes(a.state)),
   };
-
-  const callbackPresets = [
-    { label: 'In 1 hour', at: () => new Date(Date.now() + 3600_000) },
-    { label: 'In 3 hours', at: () => new Date(Date.now() + 3 * 3600_000) },
-    { label: 'Tomorrow 10 AM', at: () => { const d = addDays(today, 1); d.setHours(10, 0, 0, 0); return d; } },
-    { label: 'Tomorrow 6 PM', at: () => { const d = addDays(today, 1); d.setHours(18, 0, 0, 0); return d; } },
-  ];
-
-  const dncLeads = state.leads.filter(l => dnc.has(l.id));
+  const dncLeads = state.leads.filter(l => l.dnc);
+  void tick;
+  const talkSec = callState === 'connected' && callInfo.connectedAt ? Math.round((Date.now() - callInfo.connectedAt) / 1000) : callInfo.durationSec ?? 0;
+  const lastForCurrent = current ? lastCall.get(current.id) : undefined;
 
   return (
     <div>
       <SectionHeader
         label="Dialer"
-        sub="Calls and texts are simulated in this preview."
+        sub={provider.id === 'demo' ? 'Demo phone system: no real calls are placed.' : provider.description}
         right={
-          <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
+          <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
             <Muted>Calling as</Muted>
-            <Select ariaLabel="Calling as" value={me} onChange={v => { setMe(v); setCurrentId(null); setFollowUp(null); }} options={active.map(u => ({ id: u.id, label: u.name }))} />
+            <Select ariaLabel="Calling as" value={me} onChange={v => { setMe(v); load(null); }} options={active.map(u => ({ id: u.id, label: u.name }))} />
+            <Muted>Phone system</Muted>
+            <Select
+              ariaLabel="Phone system"
+              value={provider.id}
+              onChange={v => {
+                const p = DIALER_PROVIDERS.find(x => x.id === v);
+                if (p && !p.available()) { showToast(`${p.label} is not set up. ${p.setupHint ?? ''}`); return; }
+                load(currentId);
+                update(s => ({ ...s, dialerProvider: v }));
+              }}
+              options={DIALER_PROVIDERS.map(p => ({ id: p.id, label: p.available() ? p.label : `${p.label} (not set up)` }))}
+            />
           </div>
         }
       />
 
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(130px, 1fr))', gap: 10, marginBottom: 16 }}>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(130px, 1fr))', gap: 10, marginBottom: 18 }}>
         <FStatTile label="My dials today" value={myCallsToday.length} />
-        <FStatTile label="Callbacks waiting" value={callbacks.length} />
-        <FStatTile label="My sets today" value={mySetsToday} />
-        <FStatTile label="In the queue" value={queue.length} accent />
+        <FStatTile label="Talked to" value={myTalksToday} />
+        <FStatTile label="My phone sets today" value={mySetsToday} />
+        <FStatTile label="Callbacks due" value={allCallbacks.filter(x => dueIds.has(x.l.id) && x.c.dialerId === me).length} />
+        <FStatTile label="On the list" value={queue.length} accent />
       </div>
 
-      <div style={{ display: 'grid', gridTemplateColumns: narrow ? '1fr' : 'minmax(0, 3fr) minmax(0, 2fr)', gap: 16, alignItems: 'start' }}>
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-          <FCard
+      <div style={{ display: 'grid', gridTemplateColumns: narrow ? '1fr' : 'minmax(0, 3fr) minmax(0, 2fr)', gap: 24, alignItems: 'start' }}>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 22 }}>
+          <Panel
             title="On the line"
-            titleRight={<FButton small onClick={nextLead} disabled={queue.length === 0}>Next lead</FButton>}
-            accentTop={current ? FIELD.accent : undefined}
+            accent={current ? FIELD.accent : undefined}
+            right={
+              <div style={{ display: 'flex', gap: 10, alignItems: 'center', flexWrap: 'wrap' }}>
+                <label style={{ display: 'inline-flex', gap: 6, alignItems: 'center', fontSize: 13 }}>
+                  <input type="checkbox" checked={power} onChange={e => setPower(e.target.checked)} /> Power list
+                </label>
+                {power && provider.kind === 'api' && (
+                  <label style={{ display: 'inline-flex', gap: 6, alignItems: 'center', fontSize: 13 }}>
+                    <input type="checkbox" checked={autoDial} onChange={e => setAutoDial(e.target.checked)} /> Dial next automatically
+                  </label>
+                )}
+                <FButton small onClick={() => nextLead(false)} disabled={queue.length === 0} style={{ borderRadius: 2 }}>Next lead</FButton>
+              </div>
+            }
           >
             {!current ? (
-              <Empty>{queue.length ? 'Tap Next lead to pull the next household.' : 'The queue is empty. Nice work.'}</Empty>
+              <Empty>{queue.length ? `Tap Next lead to pull the next household. ${power ? 'Power list is on: after you log a result the next one loads by itself.' : ''}` : 'The list is empty. Nice work.'}</Empty>
             ) : (
               <div>
                 <div style={{ display: 'flex', justifyContent: 'space-between', gap: 10, flexWrap: 'wrap', alignItems: 'flex-start' }}>
                   <div>
-                    <div style={{ fontSize: 20, fontWeight: 700 }}>{current.name}</div>
-                    <div style={{ fontSize: 13, color: FIELD.inkBody }}>{current.address}, {current.city}</div>
+                    <div style={{ fontSize: 22, fontWeight: 700 }}>{current.name}</div>
+                    <div style={{ fontSize: 13, color: FIELD.inkBody }}>
+                      {current.address}, {current.city}{' '}
+                      <a href={directionsUrl({ address: `${current.address}, ${current.city}, AZ` })} target="_blank" rel="noreferrer" style={{ color: FIELD.accent, marginLeft: 6 }}>Directions</a>
+                    </div>
                   </div>
                   <div style={{ textAlign: narrow ? 'left' : 'right' }}>
-                    <Mono style={{ fontSize: 18, fontWeight: 700 }}>{current.phone}</Mono>
-                    <div><Muted>Attempt {current.attempts + 1} · {campaignById(current.campaignId)?.name}</Muted></div>
+                    <Mono style={{ fontSize: 20, fontWeight: 700 }}>{current.phone}</Mono>
+                    <div><Muted>Try {current.attempts + 1} · {campaignById(current.campaignId)?.name ?? 'No campaign'}</Muted></div>
                   </div>
                 </div>
                 <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', margin: '10px 0 14px' }}>
-                  <FChip variant="mute">{current.utility}</FChip>
-                  <FChip variant="acc">${current.monthlyBill} a month</FChip>
-                  {lastCall.get(current.id) && <FChip variant="mute">Last: {CALL_OUTCOME[lastCall.get(current.id)!.outcome].label}</FChip>}
+                  {current.utility && <FChip variant="mute">{current.utility}</FChip>}
+                  {current.monthlyBill > 0 && <FChip variant="acc">${current.monthlyBill} a month</FChip>}
+                  {lastForCurrent && <FChip variant="mute">Last: {CALL_OUTCOME[lastForCurrent.outcome].label}{lastForCurrent.notes ? `, "${lastForCurrent.notes.slice(0, 60)}"` : ''}</FChip>}
+                  {dueIds.has(current.id) && <FChip variant="warn">Callback due</FChip>}
                 </div>
 
-                {mode === null && (
-                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))', gap: 8 }}>
-                    {(['no_answer', 'voicemail', 'bad_number', 'not_interested'] as CallOutcome[]).map(o => (
-                      <FButton key={o} variant="ghost" onClick={() => logCall(o)} style={{ minHeight: 44 }}>{CALL_OUTCOME[o].label}</FButton>
-                    ))}
-                    <FButton variant="ghost" onClick={() => setMode('callback')} style={{ minHeight: 44 }}>Call back later</FButton>
-                    <FButton onClick={() => setMode('book')} style={{ minHeight: 44 }}>Book a visit</FButton>
-                    <FButton variant="destructive" onClick={() => setMode('dnc')} style={{ minHeight: 44 }}>Do not contact</FButton>
+                {current.dnc ? (
+                  <div style={{ background: FIELD.chipBg.bad, color: FIELD.chipText.bad, padding: '10px 12px', fontSize: 14 }}>
+                    Do not contact. Marked by {nameOf(current.dnc.by)} on {new Date(current.dnc.at).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}
+                    {current.dnc.reason ? `: ${current.dnc.reason}` : ''}. Calling and texting are turned off for this household.
                   </div>
-                )}
-
-                {mode === 'callback' && (
-                  <div>
-                    <Label>When should we call back</Label>
-                    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 8 }}>
-                      {callbackPresets.map(p => (
-                        <FButton key={p.label} variant="ghost" onClick={() => logCall('callback', { callbackAt: p.at().toISOString() })}>{p.label}</FButton>
-                      ))}
+                ) : (
+                  <>
+                    {/* Call controls */}
+                    <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center', marginBottom: 12 }}>
+                      {provider.kind === 'manual' ? (
+                        <a
+                          href={telHref(current.phone)}
+                          onClick={() => { if (!started) void startCall(); }}
+                          style={{ ...squareBtn, display: 'inline-flex', alignItems: 'center', padding: '0 22px', background: FIELD.accent, color: FIELD.accentInk, fontWeight: 700, fontSize: 15, textDecoration: 'none' }}
+                        >
+                          Call
+                        </a>
+                      ) : live ? (
+                        <FButton variant="destructive" onClick={hangUp} style={squareBtn}>Hang up</FButton>
+                      ) : (
+                        <FButton onClick={() => void startCall()} style={squareBtn}>{started ? 'Call again' : 'Call'}</FButton>
+                      )}
+                      <a href={smsHref(current.phone, fillTemplate(template, current, meName))} style={{ ...squareBtn, display: 'inline-flex', alignItems: 'center', padding: '0 16px', border: `1px solid ${FIELD.lineHi}`, color: FIELD.ink, fontSize: 14, textDecoration: 'none' }}>
+                        Text
+                      </a>
+                      {provider.kind === 'api' && (
+                        <a href={telHref(current.phone)} onClick={() => setStarted(true)} style={{ fontSize: 13, color: FIELD.inkSubtle }}>Use my own phone instead</a>
+                      )}
+                      <span style={{ marginLeft: 'auto', fontFamily: FIELD.fontMono, fontSize: 12, letterSpacing: '0.12em', textTransform: 'uppercase', color: callState === 'connected' ? FIELD.good : callState === 'failed' ? FIELD.bad : FIELD.inkSubtle }}>
+                        {provider.kind === 'manual' && started ? 'On your phone' : STATE_LABEL[callState]}
+                        {(callState === 'connected' || (callState === 'ended' && talkSec > 0)) && ` ${clock(talkSec)}`}
+                      </span>
                     </div>
-                    <div style={{ marginTop: 8 }}><FButton small variant="ghost" onClick={() => setMode(null)}>Back</FButton></div>
-                  </div>
-                )}
+                    {callInfo.error && <div style={{ color: FIELD.bad, fontSize: 13, marginBottom: 10 }}>{callInfo.error}</div>}
+                    {provider.kind === 'manual' && started && !narrow && (
+                      <div style={{ display: 'flex', gap: 12, alignItems: 'center', padding: '10px 0', marginBottom: 10, borderTop: `1px solid ${FIELD.line}`, borderBottom: `1px solid ${FIELD.line}` }}>
+                        <Mono style={{ fontSize: 30, fontWeight: 700, letterSpacing: '0.04em' }}>{current.phone}</Mono>
+                        <FButton small variant="ghost" style={{ borderRadius: 2 }} onClick={() => { void navigator.clipboard?.writeText(current.phone).then(() => showToast('Number copied')); }}>Copy</FButton>
+                        <Muted>Dial it on your phone, then log how it went.</Muted>
+                      </div>
+                    )}
 
-                {mode === 'dnc' && (
-                  <div>
-                    <div style={{ fontSize: 14, marginBottom: 10 }}>
-                      {current.name} asked us to stop. They come off every call list today and stay off until a call desk lead lifts it.
-                    </div>
-                    <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end' }}>
-                      <FButton variant="ghost" onClick={() => setMode(null)}>Back</FButton>
-                      <FButton variant="destructive" onClick={() => logCall('do_not_contact')}>Add to do not contact</FButton>
-                    </div>
-                  </div>
-                )}
+                    {/* Result */}
+                    {(started || callState !== 'idle') ? (
+                      <div>
+                        <Label>How did it go</Label>
+                        {step === null && (
+                          <>
+                            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(130px, 1fr))', gap: 6, marginBottom: 10 }}>
+                              {RESULTS.map(o => (
+                                <FButton key={o} variant="ghost" onClick={() => logCall(o)} style={squareBtn}>{CALL_OUTCOME[o].label}</FButton>
+                              ))}
+                              <FButton variant="ghost" onClick={() => setStep('callback')} style={squareBtn}>Call back later</FButton>
+                              <FButton onClick={() => setStep('book')} style={squareBtn}>Booked a visit</FButton>
+                              <FButton variant="destructive" onClick={() => setStep('dnc')} style={squareBtn}>Do not call</FButton>
+                            </div>
+                          </>
+                        )}
+                        <div style={{ marginBottom: 10 }}>
+                          <Label optional>Notes</Label>
+                          <textarea rows={2} value={notes} onChange={e => setNotes(e.target.value)} maxLength={1000} style={{ ...inputStyle, borderRadius: 2, resize: 'vertical' }} placeholder="What they said, who to ask for, best time" />
+                        </div>
 
-                {mode === 'book' && (
-                  <BookVisitForm
-                    campaignId={current.campaignId}
-                    onCancel={() => setMode(null)}
-                    onBook={({ start, notes, closerId }) => {
-                      update(s => ({
-                        ...s,
-                        appointments: [...s.appointments, {
-                          id: newId('apn'), homeowner: current.name, phone: current.phone, address: current.address, city: current.city,
-                          zone: current.zone, campaignId: current.campaignId, setterId: me, source: 'phone', closerId, start,
-                          createdAt: new Date().toISOString(), state: closerId ? 'booked' : 'open', utility: current.utility, monthlyBill: current.monthlyBill,
-                          hasBattery: false, notes,
-                        }],
-                      }));
-                      logCall('booked');
-                    }}
-                  />
+                        {step === 'callback' && (
+                          <div>
+                            <Label>When should we call back</Label>
+                            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 6 }}>
+                              {callbackPresets.map(p => (
+                                <FButton key={p.label} variant="ghost" style={squareBtn} onClick={() => logCall('callback', { callbackAt: p.at().toISOString() })}>{p.label}</FButton>
+                              ))}
+                            </div>
+                            <div style={{ display: 'flex', gap: 8, marginTop: 8, alignItems: 'center', flexWrap: 'wrap' }}>
+                              <input type="datetime-local" aria-label="Callback time" value={cbAt} onChange={e => setCbAt(e.target.value)} style={{ ...inputStyle, width: 230, borderRadius: 2 }} />
+                              <FButton small disabled={!cbAt} style={{ borderRadius: 2 }} onClick={() => logCall('callback', { callbackAt: new Date(cbAt).toISOString() })}>Set callback</FButton>
+                              <FButton small variant="ghost" style={{ borderRadius: 2 }} onClick={() => setStep(null)}>Back</FButton>
+                            </div>
+                          </div>
+                        )}
+
+                        {step === 'dnc' && (
+                          <div>
+                            <div style={{ fontSize: 14, marginBottom: 10 }}>
+                              {current.name} comes off every call list and stays off. Add a note above if they said why.
+                            </div>
+                            <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end' }}>
+                              <FButton variant="ghost" style={squareBtn} onClick={() => setStep(null)}>Back</FButton>
+                              <FButton variant="destructive" style={squareBtn} onClick={() => logCall('do_not_contact')}>Mark do not call</FButton>
+                            </div>
+                          </div>
+                        )}
+
+                        {step === 'book' && (
+                          <BookVisitForm
+                            campaignId={current.campaignId}
+                            onCancel={() => setStep(null)}
+                            onBook={({ start, notes: visitNotes, closerId }) => {
+                              update(s => ({
+                                ...s,
+                                appointments: [...s.appointments, {
+                                  id: newId('apn'), homeowner: current.name, phone: current.phone, address: current.address, city: current.city,
+                                  zone: current.zone, campaignId: current.campaignId, setterId: me, source: 'phone', closerId, start,
+                                  createdAt: new Date().toISOString(), state: closerId ? 'booked' : 'open', utility: current.utility, monthlyBill: current.monthlyBill,
+                                  hasBattery: false, notes: [visitNotes, notes.trim()].filter(Boolean).join(' '),
+                                }],
+                              }));
+                              logCall('booked');
+                            }}
+                          />
+                        )}
+                      </div>
+                    ) : (
+                      <Muted>Tap Call. When the call ends, pick the result here.</Muted>
+                    )}
+                  </>
                 )}
               </div>
             )}
-          </FCard>
+          </Panel>
 
-          {followUp && (
-            <FCard title="Follow-up text" titleRight={<Muted>preview, not sent</Muted>}>
-              <div style={{ fontSize: 13, color: FIELD.inkSubtle, marginBottom: 8 }}>
-                Goes to {followUp.name} at <Mono>{followUp.phone}</Mono> after a missed call.
-              </div>
-              <div style={{ background: FIELD.chipBg.acc, color: FIELD.ink, padding: '10px 12px', borderRadius: 12, fontSize: 14, lineHeight: 1.45, maxWidth: 420 }}>
-                {fillTemplate(template, followUp, meName)}
-              </div>
-            </FCard>
-          )}
+          <Panel title="My calls today" right={<Mono style={{ fontSize: 13 }}>{myCallsToday.length}</Mono>}>
+            {myCallsToday.length === 0 ? <Muted>No calls logged yet today.</Muted> : myCallsToday.slice(0, 12).map(c => {
+              const l = state.leads.find(x => x.id === c.leadId);
+              return (
+                <div key={c.id} style={{ ...rowStyle, display: 'flex', gap: 10, alignItems: 'baseline', flexWrap: 'wrap' }}>
+                  <Mono style={{ fontSize: 12, color: FIELD.inkSubtle, width: 64 }}>{timeOf(c.at)}</Mono>
+                  <span style={{ fontWeight: 600, fontSize: 14 }}>{l?.name ?? 'Removed lead'}</span>
+                  <FChip variant={CALL_OUTCOME[c.outcome].chip}>{CALL_OUTCOME[c.outcome].label}</FChip>
+                  {c.durationSec ? <Muted>{clock(c.durationSec)}</Muted> : null}
+                  {c.callbackAt && <Muted>back {dayLabel(c.callbackAt)} {timeOf(c.callbackAt)}</Muted>}
+                  {c.recordingUrl && <a href={c.recordingUrl} target="_blank" rel="noreferrer" style={{ fontSize: 12, color: FIELD.accent }}>Recording</a>}
+                  {c.notes && <div style={{ width: '100%', fontSize: 12, color: FIELD.inkBody, paddingLeft: 74 }}>{c.notes}</div>}
+                </div>
+              );
+            })}
+          </Panel>
 
-          <FCard title="Text template" titleRight={<FButton small variant="ghost" onClick={() => setEditTpl(e => !e)}>{editTpl ? 'Done' : 'Edit'}</FButton>}>
+          <Panel title="Text template" right={<FButton small variant="ghost" style={{ borderRadius: 2 }} onClick={() => setEditTpl(e => !e)}>{editTpl ? 'Done' : 'Edit'}</FButton>}>
             {!editTpl ? (
               <div style={{ fontSize: 13, color: FIELD.inkBody, lineHeight: 1.5 }}>
-                {state.personalTemplates[me] ? 'Using your own text.' : 'Using the company text.'} Fill-ins: <Mono>{'{first}'}</Mono> <Mono>{'{rep}'}</Mono> <Mono>{'{utility}'}</Mono> <Mono>{'{city}'}</Mono>
+                The Text button opens your phone&apos;s messages with this filled in. {state.personalTemplates[me] ? 'Using your own text.' : 'Using the company text.'} Fill-ins: <Mono>{'{first}'}</Mono> <Mono>{'{rep}'}</Mono> <Mono>{'{utility}'}</Mono> <Mono>{'{city}'}</Mono>
               </div>
             ) : (
               <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
                 <div>
                   <Label>Company text</Label>
-                  <textarea rows={3} value={state.companyTemplate} onChange={e => update(s => ({ ...s, companyTemplate: e.target.value }))} style={{ ...inputStyle, fontSize: 14, resize: 'vertical' }} />
+                  <textarea rows={3} value={state.companyTemplate} maxLength={600} onChange={e => update(s => ({ ...s, companyTemplate: e.target.value }))} style={{ ...inputStyle, borderRadius: 2, fontSize: 14, resize: 'vertical' }} />
                 </div>
                 <label style={{ display: 'flex', gap: 6, alignItems: 'center', fontSize: 13 }}>
                   <input
@@ -255,42 +463,47 @@ export default function DialerView() {
                   Use my own text instead
                 </label>
                 {state.personalTemplates[me] != null && (
-                  <textarea rows={3} value={state.personalTemplates[me]} onChange={e => update(s => ({ ...s, personalTemplates: { ...s.personalTemplates, [me]: e.target.value } }))} style={{ ...inputStyle, fontSize: 14, resize: 'vertical' }} />
+                  <textarea rows={3} value={state.personalTemplates[me]} maxLength={600} onChange={e => update(s => ({ ...s, personalTemplates: { ...s.personalTemplates, [me]: e.target.value } }))} style={{ ...inputStyle, borderRadius: 2, fontSize: 14, resize: 'vertical' }} />
                 )}
               </div>
             )}
-          </FCard>
+          </Panel>
         </div>
 
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-          <FCard title="Callbacks" titleRight={<Mono style={{ fontSize: 13 }}>{callbacks.length}</Mono>} noPad>
-            {callbacks.length === 0 ? <div style={{ padding: 12 }}><Empty>No callbacks waiting.</Empty></div> : callbacks.map(({ l, c }) => {
-              const due = new Date(c.callbackAt!).getTime() <= now;
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 22 }}>
+          <Panel
+            title="Callbacks"
+            right={<Segmented<'mine' | 'all'> options={[{ id: 'mine', label: 'Mine' }, { id: 'all', label: 'Everyone' }]} value={cbScope} onChange={setCbScope} />}
+          >
+            {callbacks.length === 0 ? <Muted>No callbacks waiting.</Muted> : callbacks.map(({ l, c }) => {
+              const due = dueIds.has(l.id);
               return (
-                <ListRow key={l.id} accent={due ? FIELD.warn : undefined}>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8, alignItems: 'center' }}>
-                    <div style={{ minWidth: 0 }}>
-                      <div style={{ fontSize: 14, fontWeight: 600 }}>{l.name}</div>
-                      <Muted>{due ? 'Due now' : `${dayKey(new Date(c.callbackAt!)) === tKey ? 'Today' : dayLabel(c.callbackAt!)} ${timeOf(c.callbackAt!)}`} · set by {nameOf(c.dialerId).split(' ')[0]}</Muted>
-                    </div>
-                    <FButton small variant={due ? 'primary' : 'ghost'} onClick={() => { setCurrentId(l.id); setMode(null); setFollowUp(null); }}>Call</FButton>
+                <div key={l.id} style={{ ...rowStyle, display: 'flex', justifyContent: 'space-between', gap: 8, alignItems: 'center', borderLeft: due ? `3px solid ${FIELD.warn}` : '3px solid transparent', paddingLeft: 8 }}>
+                  <div style={{ minWidth: 0 }}>
+                    <div style={{ fontSize: 14, fontWeight: 600 }}>{l.name}</div>
+                    <Muted>{due ? 'Due now' : `${dayKey(new Date(c.callbackAt!)) === tKey ? 'Today' : dayLabel(c.callbackAt!)} ${timeOf(c.callbackAt!)}`} · set by {nameOf(c.dialerId).split(' ')[0]}{c.notes ? ` · ${c.notes.slice(0, 50)}` : ''}</Muted>
                   </div>
-                </ListRow>
+                  <FButton small variant={due ? 'primary' : 'ghost'} style={{ borderRadius: 2 }} onClick={() => load(l.id)}>Open</FButton>
+                </div>
               );
             })}
-          </FCard>
+          </Panel>
 
-          <FCard title="Do not contact" titleRight={<Mono style={{ fontSize: 13 }}>{dncLeads.length}</Mono>} noPad>
-            {dncLeads.length === 0 ? <div style={{ padding: 12 }}><Empty>Nobody on the list.</Empty></div> : dncLeads.map(l => (
-              <ListRow key={l.id}>
-                <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8 }}>
-                  <span style={{ fontSize: 14 }}>{l.name}</span>
-                  <Mono style={{ fontSize: 12, color: FIELD.inkSubtle }}>{l.phone}</Mono>
+          <Panel title="Do not call" right={<Mono style={{ fontSize: 13 }}>{dncLeads.length}</Mono>}>
+            {dncLeads.length === 0 ? <Muted>Nobody on the list.</Muted> : dncLeads.map(l => (
+              <div key={l.id} style={{ ...rowStyle, display: 'flex', justifyContent: 'space-between', gap: 8 }}>
+                <div style={{ minWidth: 0 }}>
+                  <div style={{ fontSize: 14 }}>{l.name}</div>
+                  <Muted>{l.dnc?.reason ?? 'No reason given'} · {nameOf(l.dnc?.by)}</Muted>
                 </div>
-              </ListRow>
+                <FButton small variant="ghost" style={{ borderRadius: 2 }} onClick={() => {
+                  if (!window.confirm(`Take ${l.name} off the do-not-call list? Only do this if they asked to hear from us again.`)) return;
+                  update(s => ({ ...s, leads: s.leads.map(x => x.id === l.id ? { ...x, dnc: undefined } : x) }));
+                }}>Lift</FButton>
+              </div>
             ))}
-            <div style={{ padding: '8px 12px', fontSize: 12, color: FIELD.inkSubtle }}>These households never show up in anyone&apos;s queue.</div>
-          </FCard>
+            <div style={{ paddingTop: 8, fontSize: 12, color: FIELD.inkSubtle }}>These households never show up on anyone&apos;s list, and their call and text buttons are hidden.</div>
+          </Panel>
         </div>
       </div>
 
@@ -315,22 +528,20 @@ export default function DialerView() {
         onChange={setTab}
         style={{ marginBottom: 10 }}
       />
-      <FCard noPad>
-        {groups[tab].length === 0 ? <div style={{ padding: 12 }}><Empty>Nothing in this list.</Empty></div> : groups[tab].slice(0, 25).map(a => (
-          <ListRow key={a.id}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
-              <div style={{ minWidth: 0 }}>
-                <div style={{ fontSize: 14, fontWeight: 600 }}>{a.homeowner}</div>
-                <Muted>{a.address}, {a.city}</Muted>
-              </div>
-              <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
-                <Muted>{dayLabel(a.start)} {timeOf(a.start)}</Muted>
-                <FChip variant={APPT_STATE[a.state].chip}>{APPT_STATE[a.state].label}</FChip>
-              </div>
+      <div>
+        {groups[tab].length === 0 ? <Muted>Nothing in this list.</Muted> : groups[tab].slice(0, 25).map(a => (
+          <div key={a.id} style={{ ...rowStyle, display: 'flex', justifyContent: 'space-between', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
+            <div style={{ minWidth: 0 }}>
+              <div style={{ fontSize: 14, fontWeight: 600 }}>{a.homeowner}</div>
+              <Muted>{a.address}, {a.city}</Muted>
             </div>
-          </ListRow>
+            <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
+              <Muted>{dayLabel(a.start)} {timeOf(a.start)}</Muted>
+              <FChip variant={APPT_STATE[a.state].chip}>{APPT_STATE[a.state].label}</FChip>
+            </div>
+          </div>
         ))}
-      </FCard>
+      </div>
       <Toast text={toast} />
     </div>
   );
