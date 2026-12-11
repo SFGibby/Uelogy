@@ -8,7 +8,10 @@ import { useState } from 'react';
 import { FIELD } from '../../../lib/sales-ops/reporting-design';
 import { FButton, FCard, FChip } from './primitives';
 import { useField } from './FieldStore';
-import { Divider, Drawer, Empty, FilterChip, KV, Label, Muted, Mono, SectionHeader, Segmented, Select } from './ui';
+import { AddressLink, Divider, Drawer, Empty, FilterChip, KV, Label, Muted, Mono, RouteLinks, SectionHeader, Segmented, Select } from './ui';
+import { directionsUrl, routeUrls } from '../../../lib/sales-ops/field/directions';
+
+const routeFor = (list: Appointment[]) => routeUrls(list.filter(a => !['canceled', 'moved'].includes(a.state)).map(a => ({ address: `${a.address}, ${a.city}, AZ` })));
 import { closers, addDays, campaignById, dayKey, nameOf, userById } from '../../../lib/sales-ops/field/mock-data';
 import { APPT_STATE, dayLabel, timeOf } from '../../../lib/sales-ops/field/labels';
 import type { Appointment, ApptState, DispatchDraft } from '../../../lib/sales-ops/field/types';
@@ -58,7 +61,7 @@ export default function CalendarView() {
       {narrow ? (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
           {columns.filter(c => c.id === null || c.list.length > 0).map(col => (
-            <FCard key={col.id ?? 'open'} title={col.title} titleRight={<Mono style={{ fontSize: 13 }}>{col.list.length}</Mono>} accentTop={col.id === null && col.list.length ? FIELD.bad : undefined}>
+            <FCard key={col.id ?? 'open'} title={col.title} titleRight={<span style={{ display: 'inline-flex', gap: 10, alignItems: 'center' }}>{col.id && <RouteLinks urls={routeFor(col.list)} />}<Mono style={{ fontSize: 13 }}>{col.list.length}</Mono></span>} accentTop={col.id === null && col.list.length ? FIELD.bad : undefined}>
               <ColumnList list={col.list} onOpen={setOpenId} />
             </FCard>
           ))}
@@ -75,7 +78,7 @@ export default function CalendarView() {
                   <div style={{ fontSize: 13, fontWeight: 700, display: 'flex', justifyContent: 'space-between' }}>
                     <span>{col.title}</span><Mono>{col.list.length}</Mono>
                   </div>
-                  <Muted>{col.sub}</Muted>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', gap: 6 }}><Muted>{col.sub}</Muted>{col.id && <RouteLinks urls={routeFor(col.list)} />}</div>
                 </div>
                 <ColumnList list={col.list} onOpen={setOpenId} />
               </div>
@@ -125,7 +128,6 @@ function ApptDrawer({ appt, onClose, update }: { appt: Appointment; onClose: () 
   function patch(p: Partial<Appointment>) {
     update(s => ({ ...s, appointments: s.appointments.map(a => a.id === appt.id ? { ...a, ...p } : a) }));
   }
-  const maps = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${appt.address}, ${appt.city}, AZ`)}`;
   const canceled = appt.state === 'canceled';
 
   return (
@@ -135,7 +137,6 @@ function ApptDrawer({ appt, onClose, update }: { appt: Appointment; onClose: () 
       onClose={onClose}
       footer={
         <>
-          <a href={maps} target="_blank" rel="noreferrer" style={{ fontSize: 14, color: FIELD.accent, alignSelf: 'center', marginRight: 'auto' }}>Open in maps</a>
           {canceled
             ? <FButton variant="ghost" onClick={() => patch({ state: appt.closerId ? 'booked' : 'open' })}>Bring it back</FButton>
             : <FButton variant="destructive" onClick={() => patch({ state: 'canceled' })}>Cancel visit</FButton>}
@@ -144,7 +145,7 @@ function ApptDrawer({ appt, onClose, update }: { appt: Appointment; onClose: () 
     >
       <div style={{ marginBottom: 14 }}><FChip variant={APPT_STATE[appt.state].chip}>{APPT_STATE[appt.state].label}</FChip></div>
       <KV rows={[
-        ['Address', `${appt.address}, ${appt.city}`],
+        ['Address', <AddressLink key="a" href={directionsUrl({ address: `${appt.address}, ${appt.city}, AZ` })}>{`${appt.address}, ${appt.city}`}</AddressLink>],
         ['Phone', <Mono key="p">{appt.phone || 'Not captured'}</Mono>],
         ['Set by', `${nameOf(appt.setterId)}, ${appt.source === 'door' ? 'at the door' : 'by phone'}`],
         ['Campaign', campaignById(appt.campaignId)?.name ?? ''],

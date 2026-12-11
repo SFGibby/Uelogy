@@ -11,7 +11,8 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import type { DailyStat, FieldState } from '../../../lib/sales-ops/field/types';
-import { buildDailyStats, dayKey, migrateDoorColor, seedState, setRegistry } from '../../../lib/sales-ops/field/mock-data';
+import { dayKey, migrateDoorColor, seedState, setRegistry } from '../../../lib/sales-ops/field/mock-data';
+import { computeDailyStats } from '../../../lib/sales-ops/field/metrics';
 import { applyRows, diffState, rowKey, rowsToState, stateToRows, type FieldRow } from '../../../lib/sales-ops/field/sync';
 
 const KEY = 'fielddesk.v1'; // kept from the Field Desk days so saved demos survive the rename
@@ -253,7 +254,7 @@ export function FieldStoreProvider({ children, fallback }: { children: ReactNode
     setLastSync(Date.now());
   }, [today]);
 
-  const stats = useMemo(() => buildDailyStats(today), [today]);
+  const stats = useMemo(() => (state ? computeDailyStats(state) : []), [state]);
 
   if (!state) return <>{fallback}</>;
   setRegistry(state.users, state.campaigns);

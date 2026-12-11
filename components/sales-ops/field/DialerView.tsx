@@ -11,7 +11,7 @@ import { FIELD } from '../../../lib/sales-ops/reporting-design';
 import { FButton, FChip, FStatTile } from './primitives';
 import { newId, useField } from './FieldStore';
 import BookVisitForm from './BookVisitForm';
-import { Divider, Empty, Label, Muted, Mono, SectionHeader, Segmented, Select, Toast, inputStyle, useToast } from './ui';
+import { AddressLink, Divider, Empty, Hint, Label, Muted, Mono, SectionHeader, Segmented, Select, Toast, inputStyle, useToast } from './ui';
 import { dialers, addDays, campaignById, dayKey, nameOf, userById } from '../../../lib/sales-ops/field/mock-data';
 import { APPT_STATE, CALL_OUTCOME, dayLabel, timeOf } from '../../../lib/sales-ops/field/labels';
 import { DIALER_PROVIDERS, activeProvider, smsHref, telHref, type CallHandle, type CallState } from '../../../lib/sales-ops/field/dialer';
@@ -231,7 +231,7 @@ export default function DialerView() {
     <div>
       <SectionHeader
         label="Dialer"
-        sub={provider.id === 'demo' ? 'Demo phone system: no real calls are placed.' : provider.description}
+        sub={<>{provider.label}<Hint>{provider.description} Change it under Phone system. Each call ends with a result, notes, a callback or a do-not-call flag, all saved to the shared call log.</Hint></>}
         right={
           <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
             <Muted>Calling as</Muted>
@@ -270,6 +270,7 @@ export default function DialerView() {
                 <label style={{ display: 'inline-flex', gap: 6, alignItems: 'center', fontSize: 13 }}>
                   <input type="checkbox" checked={power} onChange={e => setPower(e.target.checked)} /> Power list
                 </label>
+                <Hint>Power list: after you log a result the next lead loads by itself. Due callbacks come first.</Hint>
                 {power && provider.kind === 'api' && (
                   <label style={{ display: 'inline-flex', gap: 6, alignItems: 'center', fontSize: 13 }}>
                     <input type="checkbox" checked={autoDial} onChange={e => setAutoDial(e.target.checked)} /> Dial next automatically
@@ -280,15 +281,14 @@ export default function DialerView() {
             }
           >
             {!current ? (
-              <Empty>{queue.length ? `Tap Next lead to pull the next household. ${power ? 'Power list is on: after you log a result the next one loads by itself.' : ''}` : 'The list is empty. Nice work.'}</Empty>
+              <Empty>{queue.length ? 'Tap Next lead' : 'List is empty'}</Empty>
             ) : (
               <div>
                 <div style={{ display: 'flex', justifyContent: 'space-between', gap: 10, flexWrap: 'wrap', alignItems: 'flex-start' }}>
                   <div>
                     <div style={{ fontSize: 22, fontWeight: 700 }}>{current.name}</div>
                     <div style={{ fontSize: 13, color: FIELD.inkBody }}>
-                      {current.address}, {current.city}{' '}
-                      <a href={directionsUrl({ address: `${current.address}, ${current.city}, AZ` })} target="_blank" rel="noreferrer" style={{ color: FIELD.accent, marginLeft: 6 }}>Directions</a>
+                      <AddressLink href={directionsUrl({ address: `${current.address}, ${current.city}, AZ` })}>{`${current.address}, ${current.city}`}</AddressLink>
                     </div>
                   </div>
                   <div style={{ textAlign: narrow ? 'left' : 'right' }}>
@@ -341,7 +341,6 @@ export default function DialerView() {
                       <div style={{ display: 'flex', gap: 12, alignItems: 'center', padding: '10px 0', marginBottom: 10, borderTop: `1px solid ${FIELD.line}`, borderBottom: `1px solid ${FIELD.line}` }}>
                         <Mono style={{ fontSize: 30, fontWeight: 700, letterSpacing: '0.04em' }}>{current.phone}</Mono>
                         <FButton small variant="ghost" style={{ borderRadius: 2 }} onClick={() => { void navigator.clipboard?.writeText(current.phone).then(() => showToast('Number copied')); }}>Copy</FButton>
-                        <Muted>Dial it on your phone, then log how it went.</Muted>
                       </div>
                     )}
 
@@ -414,7 +413,7 @@ export default function DialerView() {
                         )}
                       </div>
                     ) : (
-                      <Muted>Tap Call. When the call ends, pick the result here.</Muted>
+                      <Muted>Results show once you call.</Muted>
                     )}
                   </>
                 )}
@@ -423,7 +422,7 @@ export default function DialerView() {
           </Panel>
 
           <Panel title="My calls today" right={<Mono style={{ fontSize: 13 }}>{myCallsToday.length}</Mono>}>
-            {myCallsToday.length === 0 ? <Muted>No calls logged yet today.</Muted> : myCallsToday.slice(0, 12).map(c => {
+            {myCallsToday.length === 0 ? <Muted>None yet</Muted> : myCallsToday.slice(0, 12).map(c => {
               const l = state.leads.find(x => x.id === c.leadId);
               return (
                 <div key={c.id} style={{ ...rowStyle, display: 'flex', gap: 10, alignItems: 'baseline', flexWrap: 'wrap' }}>
@@ -441,8 +440,9 @@ export default function DialerView() {
 
           <Panel title="Text template" right={<FButton small variant="ghost" style={{ borderRadius: 2 }} onClick={() => setEditTpl(e => !e)}>{editTpl ? 'Done' : 'Edit'}</FButton>}>
             {!editTpl ? (
-              <div style={{ fontSize: 13, color: FIELD.inkBody, lineHeight: 1.5 }}>
-                The Text button opens your phone&apos;s messages with this filled in. {state.personalTemplates[me] ? 'Using your own text.' : 'Using the company text.'} Fill-ins: <Mono>{'{first}'}</Mono> <Mono>{'{rep}'}</Mono> <Mono>{'{utility}'}</Mono> <Mono>{'{city}'}</Mono>
+              <div style={{ fontSize: 13, color: FIELD.inkBody }}>
+                {state.personalTemplates[me] ? 'Yours' : 'Company'}
+                <Hint>Text opens your phone&apos;s messages with this filled in. Fill-ins: {'{first}'} {'{rep}'} {'{utility}'} {'{city}'}</Hint>
               </div>
             ) : (
               <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
@@ -475,7 +475,7 @@ export default function DialerView() {
             title="Callbacks"
             right={<Segmented<'mine' | 'all'> options={[{ id: 'mine', label: 'Mine' }, { id: 'all', label: 'Everyone' }]} value={cbScope} onChange={setCbScope} />}
           >
-            {callbacks.length === 0 ? <Muted>No callbacks waiting.</Muted> : callbacks.map(({ l, c }) => {
+            {callbacks.length === 0 ? <Muted>None</Muted> : callbacks.map(({ l, c }) => {
               const due = dueIds.has(l.id);
               return (
                 <div key={l.id} style={{ ...rowStyle, display: 'flex', justifyContent: 'space-between', gap: 8, alignItems: 'center', borderLeft: due ? `3px solid ${FIELD.warn}` : '3px solid transparent', paddingLeft: 8 }}>
@@ -489,8 +489,8 @@ export default function DialerView() {
             })}
           </Panel>
 
-          <Panel title="Do not call" right={<Mono style={{ fontSize: 13 }}>{dncLeads.length}</Mono>}>
-            {dncLeads.length === 0 ? <Muted>Nobody on the list.</Muted> : dncLeads.map(l => (
+          <Panel title="Do not call" right={<span><Mono style={{ fontSize: 13 }}>{dncLeads.length}</Mono><Hint>Never on anyone&apos;s list. Call and text are hidden for them.</Hint></span>}>
+            {dncLeads.length === 0 ? <Muted>None</Muted> : dncLeads.map(l => (
               <div key={l.id} style={{ ...rowStyle, display: 'flex', justifyContent: 'space-between', gap: 8 }}>
                 <div style={{ minWidth: 0 }}>
                   <div style={{ fontSize: 14 }}>{l.name}</div>
@@ -502,14 +502,13 @@ export default function DialerView() {
                 }}>Lift</FButton>
               </div>
             ))}
-            <div style={{ paddingTop: 8, fontSize: 12, color: FIELD.inkSubtle }}>These households never show up on anyone&apos;s list, and their call and text buttons are hidden.</div>
           </Panel>
         </div>
       </div>
 
       <Divider />
 
-      <SectionHeader label="My bookings" sub={`Visits ${meName.split(' ')[0]} set by phone or door`} />
+      <SectionHeader label="My bookings" />
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(110px, 1fr))', gap: 10, marginBottom: 12 }}>
         <FStatTile label="Sets" value={mine.length} />
         <FStatTile label="Upcoming" value={groups.upcoming.length} />

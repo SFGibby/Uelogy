@@ -3,7 +3,7 @@
 // the day the browser first loads the page so the demo always looks current.
 
 import type {
-  Appointment, ApptState, Campaign, Deal, DealStatus, DailyStat, DoorStatus,
+  Appointment, ApptState, Campaign, Deal, DealStatus, DoorStatus,
   FieldState, FieldUser, Home, Knock, Lead, Zone, CallLog,
 } from './types';
 import { DEMO_CITY, DEMO_HOMES } from './demo-homes';
@@ -239,47 +239,6 @@ const CAMPAIGNS: Campaign[] = [
 ];
 
 // ---------------------------------------------------------------------------
-// Leaderboard daily stats for the last 45 days.
-
-export function buildDailyStats(today: Date): DailyStat[] {
-  const r = rng(7);
-  const out: DailyStat[] = [];
-  for (let back = 45; back >= 0; back--) {
-    const d = addDays(today, -back);
-    const dow = d.getDay();
-    const dayFactor = dow === 0 ? 0 : dow === 6 ? 0.6 : 1;
-    const partial = back === 0 ? 0.55 : 1;
-    const f = dayFactor * partial;
-    const key = dayKey(d);
-    for (const u of SEED_USERS) {
-      const skill = 0.6 + r() * 0.8;
-      const base: DailyStat = { day: key, repId: u.id, doors: 0, dials: 0, convos: 0, sets: 0, sits: 0, signed: 0, kw: 0, revenue: 0 };
-      if (u.status !== 'active') { out.push(base); continue; }
-      if (u.role === 'door_setter') {
-        base.doors = Math.round((70 + r() * 60) * f);
-        base.convos = Math.round(base.doors * (0.18 + r() * 0.1));
-        base.sets = Math.round(base.convos * 0.12 * skill);
-        base.sits = Math.round(base.sets * (0.6 + r() * 0.3));
-        base.signed = r() < 0.25 * skill * f ? 1 : 0;
-      } else if (u.role === 'phone_setter') {
-        base.dials = Math.round((140 + r() * 90) * f);
-        base.convos = Math.round(base.dials * (0.1 + r() * 0.06));
-        base.sets = Math.round(base.convos * 0.14 * skill);
-        base.sits = Math.round(base.sets * (0.5 + r() * 0.3));
-        base.signed = r() < 0.2 * skill * f ? 1 : 0;
-      } else if (u.role === 'closer') {
-        base.sits = Math.round((1.5 + r() * 2.5) * f);
-        base.signed = Math.min(base.sits, Math.round(base.sits * (0.25 + r() * 0.25) * skill));
-        base.kw = Math.round(base.signed * (7 + r() * 5) * 10) / 10;
-        base.revenue = Math.round(base.kw * 1000 * (3.1 + r() * 0.6));
-      }
-      out.push(base);
-    }
-  }
-  return out;
-}
-
-// ---------------------------------------------------------------------------
 // Appointments from 14 days ago to 2 days ahead.
 
 const SLOTS = [9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19];
@@ -444,7 +403,16 @@ function buildCalls(today: Date, leads: Lead[], r: () => number): CallLog[] {
       callbackAt: at(today, 13 + i, 0),
     });
   }
-  void r;
+  // A few days of earlier dialing so the callers board is not empty.
+  for (let i = 0; i < 36; i++) {
+    const lead = leads[i % 28];
+    const back = 1 + Math.floor(r() * 5);
+    out.push({
+      id: `cl-h${i}`, leadId: lead.id, dialerId: dialers[i % dialers.length].id,
+      outcome: pick(r, ['no_answer', 'no_answer', 'voicemail', 'connected'] as const),
+      at: at(addDays(today, -back), 9 + Math.floor(r() * 9), Math.floor(r() * 60)),
+    });
+  }
   return out;
 }
 

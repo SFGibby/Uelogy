@@ -123,28 +123,10 @@ export default function TodayView() {
       t.doors += s.doors; t.dials += s.dials; t.convos += s.convos; t.sets += s.sets;
       t.sits += s.sits; t.signed += s.signed; t.kw += s.kw; t.revenue += s.revenue;
     }
-    // Live activity logged in this browser today counts too.
-    if (tKey >= from && tKey <= to) {
-      for (const k of state.knocks) {
-        if (!k.id.startsWith('kn-')) continue;
-        const t = totals.get(k.repId);
-        if (t) { t.doors += 1; if (state.doorStatuses.find(d => d.id === k.statusId)?.countsAsContact) t.convos += 1; }
-      }
-      for (const c of state.calls) {
-        if (!c.id.startsWith('call-')) continue;
-        const t = totals.get(c.dialerId);
-        if (t) { t.dials += 1; if (!['no_answer', 'voicemail', 'bad_number'].includes(c.outcome)) t.convos += 1; }
-      }
-      for (const a of appts) {
-        if (!a.id.startsWith('apn-')) continue;
-        const t = totals.get(a.setterId);
-        if (t) t.sets += 1;
-      }
-    }
     return people
       .map(p => ({ p, t: totals.get(p.id)!, v: metricValue(metric, totals.get(p.id)!) }))
       .sort((a, b) => b.v - a.v);
-  }, [people, stats, from, to, metric, state.knocks, state.calls, state.doorStatuses, appts, tKey]);
+  }, [people, stats, from, to, metric]);
 
   function switchBoard(b: Board) {
     setBoard(b);
@@ -156,19 +138,33 @@ export default function TodayView() {
     .filter(a => !a.closerId && a.state === 'open' && new Date(a.start).getTime() > now - 3600_000 && new Date(a.start).getTime() < now + 24 * 3600_000)
     .sort((a, b) => a.start.localeCompare(b.start));
   const stalled = state.deals.filter(d => (d.status === 'return_visit' || d.status === 'reschedule') && !d.nextVisit);
-  const failed = state.deals.filter(d => d.sync !== 'ok');
+  // Callbacks due by end of today, from the latest call on each lead.
+  const latestCall = new Map<string, (typeof state.calls)[number]>();
+  for (const c of [...state.calls].sort((a, b) => a.at.localeCompare(b.at))) latestCall.set(c.leadId, c);
+  const endOfDay = new Date(today); endOfDay.setHours(23, 59, 59, 999);
+  const dueCallbacks = state.leads
+    .filter(l => !l.dnc)
+    .map(l => ({ l, c: latestCall.get(l.id) }))
+    .filter(x => x.c?.outcome === 'callback' && x.c.callbackAt && new Date(x.c.callbackAt).getTime() <= endOfDay.getTime())
+    .sort((a, b) => a.c!.callbackAt!.localeCompare(b.c!.callbackAt!));
 
   function assign(apptId: string, closerId: string) {
     update(s => ({ ...s, appointments: s.appointments.map(a => a.id === apptId ? { ...a, closerId, state: 'booked' } : a) }));
   }
+  // Puts a return visit on the calendar two days out at 5 PM with the same closer.
   function bookReturn(dealId: string) {
-    update(s => ({ ...s, deals: s.deals.map(d => d.id === dealId ? { ...d, nextVisit: addDays(today, 2).toISOString() } : d) }));
-  }
-  function retry(dealId: string) {
-    update(s => ({ ...s, deals: s.deals.map(d => d.id === dealId ? { ...d, sync: 'sending' } : d) }));
-    setTimeout(() => {
-      update(s => ({ ...s, deals: s.deals.map(d => d.id === dealId ? { ...d, sync: 'ok' } : d) }));
-    }, 1200);
+    const start = addDays(today, 2);
+    start.setHours(17, 0, 0, 0);
+    update(s => {
+      const d = s.deals.find(x => x.id === dealId);
+      if (!d) return s;
+      const appt: Appointment = {
+        id: `apn-ret-${dealId}-${Date.now().toString(36)}`, homeowner: d.homeowner, phone: '', address: d.address, city: d.city, zone: 'east',
+        campaignId: d.campaignId, setterId: d.setterId, source: d.source, closerId: d.closerId, start: start.toISOString(),
+        createdAt: new Date().toISOString(), state: 'booked', utility: '', monthlyBill: 0, hasBattery: false, notes: 'Return visit',
+      };
+      return { ...s, appointments: [...s.appointments, appt], deals: s.deals.map(x => x.id === dealId ? { ...x, nextVisit: start.toISOString() } : x) };
+    });
   }
 
   const stripTiles: Array<{ key: StripKey; label: string; list: Appointment[] }> = [
@@ -178,7 +174,7 @@ export default function TodayView() {
     { key: 'signed', label: 'Signed', list: strip.signed },
   ];
 
-  const attentionCount = unstaffed.length + stalled.length + failed.length;
+  const attentionCount = unstaffed.length + stalled.length + dueCallbacks.length;
 
   return (
     <div>
@@ -342,25 +338,20 @@ export default function TodayView() {
               <MoreRow n={stalled.length} open={!!showAll.s} onToggle={() => setShowAll(v => ({ ...v, s: !v.s }))} />
             </FCard>
 
-            <FCard title="Enerflo sync failed" noPad accentTop={failed.length ? FIELD.bad : undefined}>
-              {failed.length === 0 ? <div style={{ padding: 12 }}><Empty>Every deal is in Enerflo.</Empty></div> : failed.slice(0, cap('f', failed.length)).map(d => (
-                <ListRow key={d.id}>
+            <FCard title="Callbacks due today" noPad accentTop={dueCallbacks.length ? FIELD.warn : undefined}>
+              {dueCallbacks.length === 0 ? <div style={{ padding: 12 }}><Empty>None</Empty></div> : dueCallbacks.slice(0, cap('c', dueCallbacks.length)).map(({ l, c }) => (
+                <ListRow key={l.id}>
                   <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
                     <div style={{ minWidth: 0 }}>
-                      <div style={{ fontSize: 14, fontWeight: 600 }}>{d.homeowner}</div>
-                      <Muted><Mono>{d.enerfloId}</Mono> · {money(d.contractValue)}</Muted>
+                      <div style={{ fontSize: 14, fontWeight: 600 }}>{l.name}</div>
+                      <Muted>{timeOf(c!.callbackAt!)} · {nameOf(c!.dialerId)}</Muted>
                     </div>
-                    <FButton small onClick={() => retry(d.id)} disabled={d.sync === 'sending'}>
-                      {d.sync === 'sending' ? 'Sending' : 'Retry'}
-                    </FButton>
+                    <Link href="/sales-ops/plot/dialer" style={{ fontSize: 13, color: FIELD.accent }}>Dialer</Link>
                   </div>
                 </ListRow>
               ))}
-              <MoreRow n={failed.length} open={!!showAll.f} onToggle={() => setShowAll(v => ({ ...v, f: !v.f }))} />
+              <MoreRow n={dueCallbacks.length} open={!!showAll.c} onToggle={() => setShowAll(v => ({ ...v, c: !v.c }))} />
             </FCard>
-            <div style={{ fontSize: 12, color: FIELD.inkSubtle }}>
-              Assigning here works the same as the <Link href="/sales-ops/plot/calendar" style={{ color: FIELD.accent }}>calendar</Link>.
-            </div>
           </div>
         </div>
       </div>

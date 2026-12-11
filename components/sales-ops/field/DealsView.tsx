@@ -2,13 +2,14 @@
 
 // Field Desk / Deals
 // Every deal with the money on it: contract value, size, price per watt, lender
-// and the odds it reaches install. Status changes write back to Enerflo (simulated).
+// and the odds it reaches install. The Enerflo number is a reference only;
+// Plot is not connected to Enerflo.
 
 import { useMemo, useState } from 'react';
 import { FIELD } from '../../../lib/sales-ops/reporting-design';
-import { FButton, FCard, FChip, FStatTile, FTable } from './primitives';
+import { FCard, FChip, FStatTile, FTable } from './primitives';
 import { useField } from './FieldStore';
-import { Drawer, Empty, FilterChip, KV, Label, ListRow, Muted, Mono, SectionHeader, Select, inputStyle } from './ui';
+import { Drawer, Empty, FilterChip, Hint, KV, Label, ListRow, Muted, Mono, SectionHeader, Select, inputStyle } from './ui';
 import { campaignById, nameOf } from '../../../lib/sales-ops/field/mock-data';
 import { DEAL_STATUS, dateOf, money, moneyShort } from '../../../lib/sales-ops/field/labels';
 import type { Deal, DealStatus } from '../../../lib/sales-ops/field/types';
@@ -27,9 +28,7 @@ function ppw(d: Deal) {
 }
 
 function SyncTag({ d }: { d: Deal }) {
-  if (d.sync === 'ok') return <Mono style={{ fontSize: 12, color: FIELD.inkBody }}>{d.enerfloId}</Mono>;
-  if (d.sync === 'sending') return <FChip variant="acc">Sending</FChip>;
-  return <FChip variant="bad">Not synced</FChip>;
+  return <Mono style={{ fontSize: 12, color: FIELD.inkBody }}>{d.enerfloId || 'None'}</Mono>;
 }
 
 export default function DealsView() {
@@ -56,8 +55,7 @@ export default function DealsView() {
   const avgPpw = signedKw ? signedValue / (signedKw * 1000) : 0;
 
   function setStatus(id: string, status: DealStatus) {
-    update(s => ({ ...s, deals: s.deals.map(d => d.id === id ? { ...d, status, sync: 'sending' } : d) }));
-    setTimeout(() => update(s => ({ ...s, deals: s.deals.map(d => d.id === id ? { ...d, sync: 'ok' } : d) })), 1000);
+    update(s => ({ ...s, deals: s.deals.map(d => d.id === id ? { ...d, status } : d) }));
   }
 
   const chips: Array<{ id: Filter; label: string }> = [
@@ -128,7 +126,7 @@ export default function DealsView() {
               { label: 'Setter', align: 'left' },
               { label: 'Closer', align: 'left' },
               { label: 'Last visit', align: 'left' },
-              { label: 'Enerflo', align: 'left' },
+              { label: 'Enerflo #', align: 'left' },
             ]}
             rows={list.map(d => ({
               onClick: () => setOpenId(d.id),
@@ -155,9 +153,6 @@ export default function DealsView() {
           title={open.homeowner}
           sub={`${open.address}, ${open.city}`}
           onClose={() => setOpenId(null)}
-          footer={open.sync === 'failed'
-            ? <FButton onClick={() => setStatus(open.id, open.status)}>Retry Enerflo sync</FButton>
-            : <Muted>Enerflo {open.enerfloId}{open.sync === 'sending' ? ', sending' : ', in sync'}</Muted>}
         >
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 8, marginBottom: 16 }}>
             <FStatTile label="Value" value={moneyShort(open.contractValue)} style={{ minWidth: 0, padding: '10px 12px' }} />
@@ -173,7 +168,6 @@ export default function DealsView() {
               options={(Object.keys(DEAL_STATUS) as DealStatus[]).map(s => ({ id: s, label: DEAL_STATUS[s].label }))}
               style={{ width: '100%' }}
             />
-            <Muted>Changing this writes back to Enerflo.</Muted>
           </div>
           <KV rows={[
             ['Lender', open.financier],
@@ -183,7 +177,7 @@ export default function DealsView() {
             ['Campaign', campaignById(open.campaignId)?.name ?? 'Unknown'],
             ['Last visit', dateOf(open.lastVisit)],
             ['Next visit', open.nextVisit ? dateOf(open.nextVisit) : 'None booked'],
-            ['Enerflo', <SyncTag key="e" d={open} />],
+            ['Enerflo #', <span key="e"><SyncTag d={open} /><Hint>Reference only. Plot does not send anything to Enerflo.</Hint></span>],
           ]} />
         </Drawer>
       )}

@@ -2,7 +2,7 @@
 
 // Small shared pieces for Field Desk screens. Dark Gibson skin throughout.
 
-import { useEffect, useState } from 'react';
+import { useEffect, useId, useState } from 'react';
 import type { CSSProperties, ReactNode } from 'react';
 import { FIELD } from '../../../lib/sales-ops/reporting-design';
 import { FButton } from './primitives';
@@ -294,4 +294,89 @@ export function useToast(): [string | null, (t: string) => void] {
     return () => clearTimeout(t);
   }, [text]);
   return [text, setText];
+}
+
+// "?" that explains something on hover, focus or tap. Use it instead of
+// helper paragraphs.
+export function Hint({ children, label = 'More info' }: { children: ReactNode; label?: string }) {
+  const [open, setOpen] = useState(false);
+  const id = useId();
+  return (
+    <span style={{ position: 'relative', display: 'inline-flex', verticalAlign: 'middle' }} onMouseEnter={() => setOpen(true)} onMouseLeave={() => setOpen(false)}>
+      <button
+        type="button"
+        aria-label={label}
+        aria-describedby={open ? id : undefined}
+        aria-expanded={open}
+        onClick={() => setOpen(o => !o)}
+        onFocus={() => setOpen(true)}
+        onBlur={() => setOpen(false)}
+        style={{
+          width: 18, height: 18, borderRadius: 999, border: `1px solid ${FIELD.lineHi}`, background: 'transparent', color: FIELD.inkSubtle,
+          fontFamily: FIELD.fontMono, fontSize: 11, lineHeight: '16px', padding: 0, cursor: 'help', marginLeft: 6,
+        }}
+      >
+        ?
+      </button>
+      {open && (
+        <span
+          id={id}
+          role="tooltip"
+          style={{
+            position: 'absolute', top: 24, left: 0, zIndex: 50, width: 'max-content', maxWidth: 260,
+            background: FIELD.surfaceHi, color: FIELD.ink, border: `1px solid ${FIELD.lineHi}`, padding: '8px 10px',
+            fontFamily: FIELD.fontSans, fontSize: 12, lineHeight: 1.45, letterSpacing: 0, textTransform: 'none', fontWeight: 400,
+            boxShadow: FIELD.shadowDrawer,
+          }}
+        >
+          {children}
+        </span>
+      )}
+    </span>
+  );
+}
+
+function PinIcon({ size = 13 }: { size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden style={{ flexShrink: 0 }}>
+      <path d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z" fill="currentColor" />
+    </svg>
+  );
+}
+
+// An address that opens turn-by-turn directions in Google Maps.
+export function AddressLink({ href, children, style }: { href: string; children: ReactNode; style?: CSSProperties }) {
+  return (
+    <a
+      href={href}
+      target="_blank"
+      rel="noreferrer"
+      aria-label={`Directions to ${typeof children === 'string' ? children : 'this address'}`}
+      style={{ color: 'inherit', textDecoration: 'underline', textDecorationColor: FIELD.lineHi, textUnderlineOffset: 3, display: 'inline-flex', alignItems: 'center', gap: 4, ...style }}
+    >
+      {children}
+      <span style={{ color: FIELD.accent, display: 'inline-flex' }}><PinIcon /></span>
+    </a>
+  );
+}
+
+// Opens one or more Google Maps routes through a list of stops.
+export function RouteLinks({ urls, label = 'Route' }: { urls: string[]; label?: string }) {
+  if (urls.length === 0) return null;
+  return (
+    <span style={{ display: 'inline-flex', gap: 8 }}>
+      {urls.map((u, i) => (
+        <a
+          key={u}
+          href={u}
+          target="_blank"
+          rel="noreferrer"
+          aria-label={urls.length > 1 ? `Driving route, part ${i + 1} of ${urls.length}` : 'Driving route for these visits'}
+          style={{ display: 'inline-flex', alignItems: 'center', gap: 5, color: FIELD.accent, fontSize: 13, fontWeight: 600, textDecoration: 'none', whiteSpace: 'nowrap' }}
+        >
+          <PinIcon />{urls.length > 1 ? `${label} ${i + 1}` : label}
+        </a>
+      ))}
+    </span>
+  );
 }

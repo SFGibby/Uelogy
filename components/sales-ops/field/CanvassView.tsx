@@ -12,7 +12,7 @@ import { FButton, FCard, FChip, FTable } from './primitives';
 import { newId, useField } from './FieldStore';
 import BookVisitForm from './BookVisitForm';
 import MapView from './MapView';
-import { Drawer, Empty, FilterChip, Label, Muted, Mono, SectionHeader, Segmented, Select, Toast, inputStyle, useToast } from './ui';
+import { AddressLink, Drawer, Empty, FilterChip, Hint, Label, Muted, Mono, SectionHeader, Segmented, Select, Toast, inputStyle, useToast } from './ui';
 import { DOOR_COLORS, dayKey, doorSetters, nameOf } from '../../../lib/sales-ops/field/mock-data';
 import { timeOf } from '../../../lib/sales-ops/field/labels';
 import { bounds, inRing, meters, type LngLat } from '../../../lib/sales-ops/field/geo';
@@ -196,7 +196,7 @@ export default function CanvassView() {
     <div>
       <SectionHeader
         label="Canvass"
-        sub={`${knocked} of ${homes.length} homes knocked. Tap a building to add it.`}
+        sub={<><Mono>{knocked}/{homes.length}</Mono> knocked<Hint>Tap a pin to log a knock. Tap any building or spot to add a home there; the address fills in by itself. Hollow pins are not knocked yet.</Hint></>}
         right={
           <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
             <Muted>Knocking as</Muted>
@@ -265,8 +265,8 @@ export default function CanvassView() {
               </div>
             )}
           </div>
-          <div style={{ padding: '8px 12px', fontSize: 12, color: FIELD.inkSubtle, borderTop: `1px solid ${FIELD.line}` }}>
-            Showing {visibleHomes.length} of {homes.length} homes. Hollow pins have not been knocked.
+          <div style={{ padding: '6px 12px', fontSize: 12, color: FIELD.inkSubtle }}>
+            <Mono>{visibleHomes.length}</Mono> of <Mono>{homes.length}</Mono> shown
           </div>
         </FCard>
 
@@ -284,11 +284,10 @@ export default function CanvassView() {
             />
           </FCard>
           <TerritoryList state={state} onShow={c => { const b = bounds(c.area ?? []); if (b) setFocus({ key: Date.now(), lng: 0, lat: 0, bounds: b }); }} />
-          <FCard title="Door results" titleRight={<FButton small variant="ghost" onClick={() => setEditing(true)}>Edit list</FButton>}>
-            <div style={{ fontSize: 13, color: FIELD.inkBody, lineHeight: 1.5 }}>
-              The buttons a rep sees at the door: name, pin color and what each one does. Changes reach every phone within a few seconds.
-            </div>
-          </FCard>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
+            <FButton small variant="ghost" onClick={() => setEditing(true)} style={{ borderRadius: 2 }}>Edit door results</FButton>
+            <Hint>The buttons a rep sees at the door: name, pin color and what each one does. Changes reach every phone within a few seconds.</Hint>
+          </div>
         </div>
       </div>
 
@@ -327,7 +326,7 @@ function TerritoryList({ state, onShow }: { state: FieldState; onShow: (c: Campa
   const knockedIds = new Set(state.knocks.map(k => k.homeId));
   return (
     <FCard title="Territories" titleRight={<Mono style={{ fontSize: 13 }}>{withArea.length}</Mono>} noPad>
-      {withArea.length === 0 ? <div style={{ padding: 12 }}><Empty>No territory drawn yet. Use Draw territory on the map.</Empty></div> : withArea.map((c, i) => {
+      {withArea.length === 0 ? <div style={{ padding: 12 }}><Muted>None yet<Hint>Use Draw territory above the map, tap the corners, then Finish.</Hint></Muted></div> : withArea.map((c, i) => {
         const inside = state.homes.filter(h => inRing([h.lng, h.lat], c.area!));
         const done = inside.filter(h => knockedIds.has(h.id)).length;
         return (
@@ -439,17 +438,17 @@ function HomeDrawer({
   const city = home ?? draft;
 
   return (
-    <Drawer title={title} sub={home ? `${home.city}, AZ ${home.zip} · ${knocks.length} knock${knocks.length === 1 ? '' : 's'}` : 'New home. It is saved when you log a result.'} onClose={onClose}>
+    <Drawer title={title} sub={home ? `${knocks.length} knock${knocks.length === 1 ? '' : 's'}` : 'New home, saved when you log a result'} onClose={onClose}>
       {draft && !home && (
         <div style={{ marginBottom: 14 }}>
           {draft.note && <div style={{ fontSize: 13, color: FIELD.warn, marginBottom: 8 }}>{draft.note}</div>}
           <div style={{ display: 'grid', gridTemplateColumns: '90px 1fr', gap: 8 }}>
-            <div><Label>Number</Label><input value={draft.number} onChange={e => { const v = e.target.value; setDraft(d => d && { ...d, number: v }); }} style={inputStyle} inputMode="numeric" maxLength={12} disabled={draft.looking} /></div>
-            <div><Label>Street</Label><input value={draft.street} onChange={e => { const v = e.target.value; setDraft(d => d && { ...d, street: v }); }} style={inputStyle} maxLength={80} disabled={draft.looking} placeholder={draft.looking ? 'Looking it up' : 'Street name'} /></div>
+            <div><Label>Number</Label><input aria-label="Number" value={draft.number} onChange={e => { const v = e.target.value; setDraft(d => d && { ...d, number: v }); }} style={inputStyle} inputMode="numeric" maxLength={12} disabled={draft.looking} /></div>
+            <div><Label>Street</Label><input aria-label="Street" value={draft.street} onChange={e => { const v = e.target.value; setDraft(d => d && { ...d, street: v }); }} style={inputStyle} maxLength={80} disabled={draft.looking} placeholder={draft.looking ? 'Looking it up' : 'Street name'} /></div>
           </div>
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 110px', gap: 8, marginTop: 8 }}>
-            <div><Label>City</Label><input value={draft.city} onChange={e => { const v = e.target.value; setDraft(d => d && { ...d, city: v }); }} style={inputStyle} maxLength={60} disabled={draft.looking} /></div>
-            <div><Label>ZIP</Label><input value={draft.zip} onChange={e => { const v = e.target.value; setDraft(d => d && { ...d, zip: v }); }} style={inputStyle} inputMode="numeric" maxLength={10} disabled={draft.looking} /></div>
+            <div><Label>City</Label><input aria-label="City" value={draft.city} onChange={e => { const v = e.target.value; setDraft(d => d && { ...d, city: v }); }} style={inputStyle} maxLength={60} disabled={draft.looking} /></div>
+            <div><Label>ZIP</Label><input aria-label="ZIP" value={draft.zip} onChange={e => { const v = e.target.value; setDraft(d => d && { ...d, zip: v }); }} style={inputStyle} inputMode="numeric" maxLength={10} disabled={draft.looking} /></div>
           </div>
         </div>
       )}
@@ -459,8 +458,8 @@ function HomeDrawer({
         </div>
       )}
       {home && (
-        <div style={{ marginBottom: 12 }}>
-          <a href={directionsUrl({ lat: home.lat, lng: home.lng })} target="_blank" rel="noreferrer" style={{ fontSize: 14, color: FIELD.accent, fontWeight: 600 }}>Directions</a>
+        <div style={{ marginBottom: 12, fontSize: 14 }}>
+          <AddressLink href={directionsUrl({ lat: home.lat, lng: home.lng })}>{`${homeAddress(home)}, ${home.city}`}</AddressLink>
         </div>
       )}
       {home?.hasSolar && <div style={{ marginBottom: 10 }}><FChip variant="warn">Panels seen on roof</FChip></div>}
@@ -494,7 +493,7 @@ function HomeDrawer({
           <div style={{ fontWeight: 700 }}>{pending.label}</div>
           <div><Label>Name</Label><input value={name} onChange={e => setName(e.target.value)} style={inputStyle} placeholder="Homeowner name" maxLength={80} /></div>
           <div><Label>Phone</Label><input value={phone} onChange={e => setPhone(e.target.value)} style={inputStyle} inputMode="tel" placeholder="(480) 555-0100" maxLength={20} /></div>
-          <Muted>Saving adds them to the call list so the phone team can follow up.</Muted>
+          <Muted>Adds them to the call list.</Muted>
           <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end' }}>
             <FButton variant="ghost" onClick={() => setPending(null)}>Back</FButton>
             <FButton disabled={!name.trim()} onClick={() => log(pending, { contactName: name.trim(), contactPhone: phone.trim() }, (s, h) => {
@@ -522,11 +521,11 @@ function HomeDrawer({
       {pending?.action === 'book' && (
         <div style={{ marginBottom: 18 }}>
           <div style={{ fontWeight: 700, marginBottom: 4 }}>Book a visit from the door</div>
-          <Muted>Tagged as a door set for {nameOf(rep)}. It shows up on the Calendar right away.</Muted>
+          <Muted>Door set for {nameOf(rep)}. Goes on the Calendar.</Muted>
           <div style={{ height: 10 }} />
-          <div><Label>Homeowner</Label><input value={name || captured?.contactName || owner} onChange={e => setName(e.target.value)} style={inputStyle} maxLength={80} /></div>
+          <div><Label>Homeowner</Label><input aria-label="Homeowner" value={name || captured?.contactName || owner} onChange={e => setName(e.target.value)} style={inputStyle} maxLength={80} /></div>
           <div style={{ height: 10 }} />
-          <div><Label optional>Phone</Label><input value={phone || captured?.contactPhone || ''} onChange={e => setPhone(e.target.value)} style={inputStyle} inputMode="tel" maxLength={20} /></div>
+          <div><Label optional>Phone</Label><input aria-label="Phone" value={phone || captured?.contactPhone || ''} onChange={e => setPhone(e.target.value)} style={inputStyle} inputMode="tel" maxLength={20} /></div>
           <div style={{ height: 10 }} />
           <BookVisitForm
             campaignId={home?.campaignId || campaignAt(state.campaigns, [city!.lng, city!.lat]) || state.campaigns[0]?.id || ''}

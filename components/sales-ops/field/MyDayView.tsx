@@ -8,7 +8,8 @@ import { useMemo, useState } from 'react';
 import { FIELD } from '../../../lib/sales-ops/reporting-design';
 import { FButton, FCard, FChip, FStatTile } from './primitives';
 import { newId, useField } from './FieldStore';
-import { Empty, Label, Muted, Mono, SectionHeader, Select, Toast, inputStyle, useToast } from './ui';
+import { AddressLink, Empty, Hint, Label, Muted, Mono, RouteLinks, SectionHeader, Select, Toast, inputStyle, useToast } from './ui';
+import { directionsUrl, routeUrls } from '../../../lib/sales-ops/field/directions';
 import { closers, FINANCIERS, addDays, dayKey, nameOf } from '../../../lib/sales-ops/field/mock-data';
 import { APPT_STATE, money, timeOf } from '../../../lib/sales-ops/field/labels';
 import type { Appointment, ApptState, Deal, VisitReport } from '../../../lib/sales-ops/field/types';
@@ -40,23 +41,20 @@ export default function MyDayView() {
   const active = mine.find(a => a.state === 'sitting' || a.state === 'report_due' || a.state === 'on_the_way');
   const needsReport = mine.find(a => a.state === 'sitting' || a.state === 'report_due');
 
-  // Personal numbers: seeded history plus reports filed in this browser.
+  // Personal numbers, from shared entries (see lib/sales-ops/field/metrics.ts).
   const nums = useMemo(() => {
     const dow = (today.getDay() + 6) % 7;
     const weekStart = dayKey(addDays(today, -dow));
     const monthStart = dayKey(new Date(today.getFullYear(), today.getMonth(), 1));
     const acc = { weekSits: 0, weekSigned: 0, monthSits: 0, monthSigned: 0, monthKw: 0 };
     for (const s of stats) {
-      if (s.repId !== me || s.day === tKey) continue;
+      if (s.repId !== me) continue;
       if (s.day >= weekStart) { acc.weekSits += s.sits; acc.weekSigned += s.signed; }
       if (s.day >= monthStart) { acc.monthSits += s.sits; acc.monthSigned += s.signed; acc.monthKw += s.kw; }
     }
-    for (const a of mine) {
-      if (a.state === 'signed' || a.state === 'no_sale') { acc.weekSits++; acc.monthSits++; }
-      if (a.state === 'signed') { acc.weekSigned++; acc.monthSigned++; acc.monthKw += a.report?.kw ?? 0; }
-    }
     return acc;
-  }, [stats, me, tKey, today, mine]);
+  }, [stats, me, today]);
+  const stops = mine.filter(a => !['canceled', 'moved', 'signed', 'no_sale', 'not_home'].includes(a.state)).map(a => ({ address: `${a.address}, ${a.city}, AZ` }));
 
   function patch(id: string, p: Partial<Appointment>) {
     update(s => ({ ...s, appointments: s.appointments.map(a => a.id === id ? { ...a, ...p } : a) }));
@@ -110,7 +108,7 @@ export default function MyDayView() {
         <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
           <FCard
             title="Today's visits"
-            titleRight={<FButton small onClick={getNext} disabled={!!active}>Get next visit</FButton>}
+            titleRight={<span style={{ display: 'inline-flex', gap: 12, alignItems: 'center' }}><RouteLinks urls={routeUrls(stops)} /><FButton small onClick={getNext} disabled={!!active}>Get next visit</FButton></span>}
             noPad
           >
             {active && (
@@ -118,7 +116,7 @@ export default function MyDayView() {
                 {needsReport ? `Finish the report for ${active.homeowner} before taking another visit.` : `You are on the way to ${active.homeowner}.`}
               </div>
             )}
-            {mine.length === 0 ? <div style={{ padding: 12 }}><Empty>Nothing on your calendar yet. Tap Get next visit to pick one up.</Empty></div> : mine.map(a => {
+            {mine.length === 0 ? <div style={{ padding: 12 }}><Empty>No visits yet</Empty></div> : mine.map(a => {
               const blocked = !!active && active.id !== a.id;
               const lbl = stepLabel[a.state];
               return (
@@ -127,7 +125,7 @@ export default function MyDayView() {
                     <div style={{ minWidth: 0 }}>
                       <Mono style={{ fontSize: 13, fontWeight: 700 }}>{timeOf(a.start)}</Mono>
                       <div style={{ fontSize: 15, fontWeight: 600 }}>{a.homeowner}</div>
-                      <Muted>{a.address}, {a.city}</Muted>
+                      <Muted><AddressLink href={directionsUrl({ address: `${a.address}, ${a.city}, AZ` })}>{`${a.address}, ${a.city}`}</AddressLink></Muted>
                       {a.notes && <div style={{ fontSize: 12, color: FIELD.inkBody, marginTop: 4 }}>{a.notes}</div>}
                       <div style={{ fontSize: 12, color: FIELD.inkSubtle, marginTop: 4 }}>
                         {a.source === 'door' ? 'Door' : 'Phone'} set by {nameOf(a.setterId)}{a.monthlyBill ? ` · $${a.monthlyBill} ${a.utility} bill` : ''}
@@ -163,7 +161,7 @@ export default function MyDayView() {
                       status: report.outcome === 'signed' ? 'signed' : 'return_visit',
                       contractValue: report.contractValue ?? 0, kw: report.kw ?? 0, financier: report.financier ?? 'Not picked',
                       setterId: needsReport.setterId, closerId: me, source: needsReport.source, lastVisit: new Date().toISOString(),
-                      nextVisit: null, enerfloId: `EF-${49900 + Math.floor(Math.random() * 99)}`, sync: 'ok', campaignId: needsReport.campaignId,
+                      nextVisit: null, enerfloId: '', sync: 'ok', campaignId: needsReport.campaignId,
                     };
                     deals.unshift(deal);
                   }
@@ -178,7 +176,7 @@ export default function MyDayView() {
             />
           ) : (
             <FCard title="In-home report">
-              <Empty>When you tap I&apos;m here at a visit, the report opens here. File it before moving on.</Empty>
+              <Muted>Opens at I&apos;m here<Hint>The report opens when you tap I&apos;m here at a visit. File it before taking the next one.</Hint></Muted>
               {mine.filter(a => a.report).length > 0 && (
                 <div style={{ marginTop: 12 }}>
                   <Label>Filed today</Label>
