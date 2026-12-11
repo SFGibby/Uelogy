@@ -58,7 +58,7 @@ function Shell({ narrow, active, right, children }: { narrow: boolean; active: s
   const side = narrow ? 12 : 32;
   return (
     <div style={{ background: FIELD.paper, color: FIELD.ink, fontFamily: FIELD.fontSans, minHeight: 'calc(100vh - 55px)', colorScheme: 'dark', accentColor: FIELD.accent }}>
-      <div style={{ padding: `${narrow ? 22 : 28}px ${side}px 0` }}>
+      <div style={{ padding: `${narrow ? 22 : 28}px ${side}px 0`, borderBottom: `1px solid ${FIELD.line}` }}>
         <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 16 }}>
           <div style={{ minWidth: 0 }}>
             <div style={{ fontFamily: FIELD.fontMono, fontSize: 11, letterSpacing: '0.28em', textTransform: 'uppercase', color: FIELD.inkMuted }}>
@@ -79,7 +79,6 @@ function Shell({ narrow, active, right, children }: { narrow: boolean; active: s
             WebkitOverflowScrolling: 'touch',
             margin: `${narrow ? 16 : 20}px -${side}px 0`,
             padding: `0 ${side}px ${narrow ? 14 : 18}px`,
-            borderBottom: `1px solid ${FIELD.line}`,
           }}
         >
           <div style={{ display: 'inline-flex', background: FIELD.surface, border: `1px solid ${FIELD.lineHi}`, borderRadius: 999, overflow: 'hidden' }}>
