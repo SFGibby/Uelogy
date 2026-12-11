@@ -7,7 +7,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import type { ReactNode } from 'react';
 import type { DailyStat, FieldState } from '../../../lib/sales-ops/field/types';
-import { buildDailyStats, dayKey, seedState } from '../../../lib/sales-ops/field/mock-data';
+import { buildDailyStats, dayKey, migrateDoorColor, seedState } from '../../../lib/sales-ops/field/mock-data';
 
 const KEY = 'fielddesk.v1';
 
@@ -38,7 +38,9 @@ export function FieldStoreProvider({ children, fallback }: { children: ReactNode
       const raw = window.localStorage.getItem(KEY);
       if (raw) {
         const parsed = JSON.parse(raw) as FieldState;
-        if (parsed.seedDay === dayKey(today)) loaded = parsed;
+        if (parsed.seedDay === dayKey(today)) {
+          loaded = { ...parsed, doorStatuses: parsed.doorStatuses.map(d => ({ ...d, color: migrateDoorColor(d.color) })) };
+        }
       }
     } catch {
       loaded = null;

@@ -116,3 +116,64 @@ export const GIBSON = {
   radiusPanel:  10,  // panels, accordions, big articles
   radiusModal:  12,  // modals, drawers, overlays
 } as const;
+
+// Field Desk tokens. Same keys Field Desk used from BIGBOARD, mapped onto the
+// dark Gibson palette so Field Desk sits next to Map, Scorecard and Resources.
+// accentInk is the text color to use on a filled accent (sun) background.
+export const FIELD = {
+  paper:      GIBSON.ink,
+  surface:    GIBSON.surface,
+  surfaceSub: '#1E2346',
+  surfaceHi:  GIBSON.surfaceHi,
+
+  ink:        GIBSON.text,
+  inkBody:    GIBSON.subtle,
+  inkSubtle:  '#A9AECB',
+  inkMuted:   GIBSON.muted,
+
+  line:       GIBSON.line,
+  lineHi:     GIBSON.lineHi,
+  lineLight:  'rgba(255,255,255,0.05)',
+
+  accent:     GIBSON.sun,
+  accentAlt:  '#7FB4FF',
+  accentHi:   '#FFE17A',
+  accentBg:   'rgba(250,214,70,0.12)',
+  accentInk:  GIBSON.ink,
+
+  good:       GIBSON.good,
+  goodAlt:    GIBSON.good,
+  warn:       '#FFB547',
+  warnAlt:    '#FF8A4C',
+  bad:        GIBSON.behind,
+
+  chipBg: {
+    good: 'rgba(94,228,147,0.14)',
+    warn: 'rgba(255,181,71,0.15)',
+    bad:  'rgba(255,94,122,0.15)',
+    mute: 'rgba(255,255,255,0.07)',
+    acc:  'rgba(127,180,255,0.15)',
+  },
+  chipText: {
+    good: '#7CF0AA',
+    warn: '#FFC876',
+    bad:  '#FF8FA3',
+    mute: GIBSON.subtle,
+    acc:  '#A8CBFF',
+  },
+
+  fontSans:    GIBSON.fontSans,
+  fontDisplay: GIBSON.fontDisplay,
+  fontMono:    GIBSON.fontMono,
+
+  radius:       GIBSON.radiusInline,
+  radiusCard:   GIBSON.radiusPanel,
+  radiusMini:   GIBSON.radiusInline,
+  radiusDrawer: GIBSON.radiusModal,
+
+  shadowCard:   'none',
+  shadowDrawer: '0 12px 48px rgba(0,0,0,0.55)',
+
+  cardPad:      '16px 20px',
+  contentMaxW:  1400,
+} as const;

@@ -1,21 +1,21 @@
 'use client';
 
-// Small shared pieces for Field Desk screens. Big Board skin throughout.
+// Small shared pieces for Field Desk screens. Dark Gibson skin throughout.
 
 import { useEffect, useState } from 'react';
 import type { CSSProperties, ReactNode } from 'react';
-import { BIGBOARD } from '../../../lib/sales-ops/reporting-design';
-import { BBButton } from '../reporting/primitives';
+import { FIELD } from '../../../lib/sales-ops/reporting-design';
+import { FButton } from './primitives';
 import { useIsNarrow } from '../useBreakpoint';
 
 export function SectionHeader({ label, sub, right }: { label: string; sub?: ReactNode; right?: ReactNode }) {
   return (
     <div style={{ display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap', marginBottom: 12 }}>
       <div>
-        <div style={{ fontSize: 15, fontWeight: 700, letterSpacing: '0.04em', textTransform: 'uppercase', color: BIGBOARD.ink, lineHeight: 1.1 }}>
+        <div style={{ fontFamily: FIELD.fontDisplay, fontSize: 18, letterSpacing: '0.01em', textTransform: 'uppercase', color: FIELD.ink, lineHeight: 1.1 }}>
           {label}
         </div>
-        {sub && <div style={{ fontSize: 12, color: BIGBOARD.inkSubtle, marginTop: 4 }}>{sub}</div>}
+        {sub && <div style={{ fontSize: 13, color: FIELD.inkSubtle, marginTop: 5 }}>{sub}</div>}
       </div>
       {right}
     </div>
@@ -23,7 +23,7 @@ export function SectionHeader({ label, sub, right }: { label: string; sub?: Reac
 }
 
 export function Divider() {
-  return <div style={{ borderTop: `1px solid ${BIGBOARD.line}`, margin: '28px 0' }} />;
+  return <div style={{ borderTop: `1px solid ${FIELD.line}`, margin: '28px 0' }} />;
 }
 
 // Pill tab strip that scrolls sideways instead of overflowing on phones.
@@ -37,8 +37,8 @@ export function Segmented<T extends string>({
 }) {
   return (
     <div style={{ maxWidth: '100%', overflowX: 'auto', WebkitOverflowScrolling: 'touch', ...style }}>
-      <div style={{ display: 'inline-flex', border: `1px solid ${BIGBOARD.lineHi}`, borderRadius: BIGBOARD.radiusMini, overflow: 'hidden', background: BIGBOARD.surface }}>
-        {options.map((o, i) => {
+      <div style={{ display: 'inline-flex', border: `1px solid ${FIELD.lineHi}`, borderRadius: 999, overflow: 'hidden', background: FIELD.surface }}>
+        {options.map(o => {
           const active = o.id === value;
           return (
             <button
@@ -47,14 +47,14 @@ export function Segmented<T extends string>({
               onClick={() => onChange(o.id)}
               style={{
                 border: 'none',
-                borderLeft: i > 0 ? `1px solid ${BIGBOARD.lineHi}` : 'none',
-                background: BIGBOARD.surface,
-                color: active ? BIGBOARD.accent : BIGBOARD.inkBody,
-                boxShadow: active ? `inset 0 -3px 0 ${BIGBOARD.accent}` : 'none',
-                fontFamily: BIGBOARD.fontSans,
-                fontSize: 13,
+                background: active ? FIELD.accent : 'transparent',
+                color: active ? FIELD.accentInk : FIELD.inkBody,
+                fontFamily: FIELD.fontMono,
+                fontSize: 11,
+                letterSpacing: '0.18em',
+                textTransform: 'uppercase',
                 fontWeight: active ? 700 : 400,
-                padding: '7px 14px',
+                padding: '9px 16px',
                 cursor: 'pointer',
                 whiteSpace: 'nowrap',
               }}
@@ -75,12 +75,12 @@ export function FilterChip({ active, onClick, children, count }: { active: boole
       type="button"
       onClick={onClick}
       style={{
-        padding: '5px 11px',
+        padding: '6px 13px',
         borderRadius: 999,
-        border: `1px solid ${active ? BIGBOARD.accent : BIGBOARD.lineHi}`,
-        background: active ? BIGBOARD.accentBg : BIGBOARD.surface,
-        color: active ? BIGBOARD.accent : BIGBOARD.inkBody,
-        fontFamily: BIGBOARD.fontSans,
+        border: `1px solid ${active ? FIELD.accent : FIELD.lineHi}`,
+        background: active ? FIELD.accent : 'transparent',
+        color: active ? FIELD.accentInk : FIELD.inkBody,
+        fontFamily: FIELD.fontSans,
         fontSize: 13,
         fontWeight: active ? 700 : 400,
         cursor: 'pointer',
@@ -92,7 +92,7 @@ export function FilterChip({ active, onClick, children, count }: { active: boole
     >
       {children}
       {count != null && (
-        <span style={{ fontFamily: BIGBOARD.fontMono, fontSize: 11, color: active ? BIGBOARD.accent : BIGBOARD.inkMuted }}>{count}</span>
+        <span style={{ fontFamily: FIELD.fontMono, fontSize: 11, color: active ? FIELD.accentInk : FIELD.inkMuted, opacity: active ? 0.75 : 1 }}>{count}</span>
       )}
     </button>
   );
@@ -108,24 +108,25 @@ export function TileGrid({ children, min = 150 }: { children: ReactNode; min?: n
 
 export function Label({ children, optional }: { children: ReactNode; optional?: boolean }) {
   return (
-    <div style={{ fontSize: 12, fontWeight: 600, color: BIGBOARD.inkBody, textTransform: 'uppercase', letterSpacing: '0.04em', marginBottom: 5, display: 'flex', gap: 6 }}>
+    <div style={{ fontFamily: FIELD.fontMono, fontSize: 11, color: FIELD.inkMuted, textTransform: 'uppercase', letterSpacing: '0.16em', marginBottom: 6, display: 'flex', gap: 8, alignItems: 'baseline' }}>
       {children}
-      {optional && <span style={{ fontWeight: 400, color: BIGBOARD.inkMuted, textTransform: 'none', letterSpacing: 0, fontSize: 11 }}>optional</span>}
+      {optional && <span style={{ fontFamily: FIELD.fontSans, color: FIELD.inkMuted, textTransform: 'none', letterSpacing: 0, fontSize: 11, opacity: 0.8 }}>optional</span>}
     </div>
   );
 }
 
 export const inputStyle: CSSProperties = {
   width: '100%',
-  padding: '9px 10px',
-  background: BIGBOARD.surface,
-  border: `1px solid ${BIGBOARD.lineHi}`,
-  borderRadius: BIGBOARD.radius,
-  color: BIGBOARD.ink,
-  fontFamily: BIGBOARD.fontSans,
+  padding: '9px 12px',
+  background: FIELD.surfaceSub,
+  border: `1px solid ${FIELD.lineHi}`,
+  borderRadius: FIELD.radius,
+  color: FIELD.ink,
+  fontFamily: FIELD.fontSans,
   fontSize: 15,
   outline: 'none',
   boxSizing: 'border-box',
+  colorScheme: 'dark',
 };
 
 export function Select<T extends string>({
@@ -144,25 +145,25 @@ export function Select<T extends string>({
       onChange={e => onChange(e.target.value as T)}
       style={{ ...inputStyle, width: 'auto', fontSize: 14, padding: '7px 10px', cursor: 'pointer', ...style }}
     >
-      {options.map(o => <option key={o.id} value={o.id}>{o.label}</option>)}
+      {options.map(o => <option key={o.id} value={o.id} style={{ background: FIELD.surface, color: FIELD.ink }}>{o.label}</option>)}
     </select>
   );
 }
 
 export function Empty({ children }: { children: ReactNode }) {
   return (
-    <div style={{ padding: '18px 14px', textAlign: 'center', color: BIGBOARD.inkSubtle, fontSize: 13, background: BIGBOARD.surfaceSub, borderRadius: BIGBOARD.radiusCard }}>
+    <div style={{ padding: '18px 14px', textAlign: 'center', color: FIELD.inkSubtle, fontSize: 13, background: FIELD.surface, border: `1px dashed ${FIELD.lineHi}`, borderRadius: FIELD.radiusCard }}>
       {children}
     </div>
   );
 }
 
 export function Muted({ children, style }: { children: ReactNode; style?: CSSProperties }) {
-  return <span style={{ color: BIGBOARD.inkSubtle, fontSize: 12, ...style }}>{children}</span>;
+  return <span style={{ color: FIELD.inkSubtle, fontSize: 12, ...style }}>{children}</span>;
 }
 
 export function Mono({ children, style }: { children: ReactNode; style?: CSSProperties }) {
-  return <span style={{ fontFamily: BIGBOARD.fontMono, ...style }}>{children}</span>;
+  return <span style={{ fontFamily: FIELD.fontMono, ...style }}>{children}</span>;
 }
 
 // Right-side drawer on desktop, bottom sheet on phones.
@@ -189,7 +190,7 @@ export function Drawer({
   const panel: CSSProperties = narrow
     ? {
         left: 0, right: 0, bottom: 0, maxHeight: '88vh',
-        borderRadius: `${BIGBOARD.radiusDrawer}px ${BIGBOARD.radiusDrawer}px 0 0`,
+        borderRadius: `${FIELD.radiusDrawer}px ${FIELD.radiusDrawer}px 0 0`,
         transform: shown ? 'translateY(0)' : 'translateY(100%)',
       }
     : {
@@ -199,32 +200,33 @@ export function Drawer({
 
   return (
     <div style={{ position: 'fixed', inset: 0, zIndex: 200 }}>
-      <div onClick={onClose} style={{ position: 'absolute', inset: 0, background: 'rgba(11,18,32,0.32)', opacity: shown ? 1 : 0, transition: 'opacity 0.18s' }} />
+      <div onClick={onClose} style={{ position: 'absolute', inset: 0, background: 'rgba(5,7,18,0.66)', opacity: shown ? 1 : 0, transition: 'opacity 0.18s' }} />
       <div
         role="dialog"
         aria-modal="true"
         style={{
           position: 'absolute',
-          background: BIGBOARD.surface,
-          boxShadow: BIGBOARD.shadowDrawer,
+          background: FIELD.surface,
+          border: `1px solid ${FIELD.lineHi}`,
+          boxShadow: FIELD.shadowDrawer,
           display: 'flex',
           flexDirection: 'column',
           transition: 'transform 0.22s ease',
-          fontFamily: BIGBOARD.fontSans,
-          color: BIGBOARD.ink,
+          fontFamily: FIELD.fontSans,
+          color: FIELD.ink,
           ...panel,
         }}
       >
-        <div style={{ padding: '14px 18px', borderBottom: `1px solid ${BIGBOARD.line}`, display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 12 }}>
+        <div style={{ padding: '14px 18px', borderBottom: `1px solid ${FIELD.line}`, display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 12 }}>
           <div style={{ minWidth: 0 }}>
-            <div style={{ fontSize: 16, fontWeight: 700 }}>{title}</div>
-            {sub && <div style={{ fontSize: 12, color: BIGBOARD.inkSubtle, marginTop: 3 }}>{sub}</div>}
+            <div style={{ fontFamily: FIELD.fontDisplay, fontSize: 18, letterSpacing: '0.01em', textTransform: 'uppercase' }}>{title}</div>
+            {sub && <div style={{ fontSize: 12, color: FIELD.inkSubtle, marginTop: 3 }}>{sub}</div>}
           </div>
-          <BBButton variant="ghost" small onClick={onClose}>Close</BBButton>
+          <FButton variant="ghost" small onClick={onClose}>Close</FButton>
         </div>
         <div style={{ padding: '16px 18px', overflowY: 'auto', flex: 1 }}>{children}</div>
         {footer && (
-          <div style={{ padding: '12px 18px', borderTop: `1px solid ${BIGBOARD.line}`, display: 'flex', gap: 8, justifyContent: 'flex-end', flexWrap: 'wrap' }}>
+          <div style={{ padding: '12px 18px', borderTop: `1px solid ${FIELD.line}`, display: 'flex', gap: 8, justifyContent: 'flex-end', flexWrap: 'wrap' }}>
             {footer}
           </div>
         )}
@@ -239,8 +241,8 @@ export function KV({ rows }: { rows: Array<[string, ReactNode]> }) {
     <div style={{ display: 'grid', gridTemplateColumns: 'minmax(110px, auto) 1fr', rowGap: 8, columnGap: 14, fontSize: 14 }}>
       {rows.map(([k, v]) => (
         <div key={k} style={{ display: 'contents' }}>
-          <div style={{ color: BIGBOARD.inkSubtle, fontSize: 12, textTransform: 'uppercase', letterSpacing: '0.04em', paddingTop: 2 }}>{k}</div>
-          <div style={{ color: BIGBOARD.ink, minWidth: 0, overflowWrap: 'anywhere' }}>{v}</div>
+          <div style={{ color: FIELD.inkMuted, fontFamily: FIELD.fontMono, fontSize: 11, textTransform: 'uppercase', letterSpacing: '0.14em', paddingTop: 3 }}>{k}</div>
+          <div style={{ color: FIELD.ink, minWidth: 0, overflowWrap: 'anywhere' }}>{v}</div>
         </div>
       ))}
     </div>
@@ -257,10 +259,10 @@ export function ListRow({ children, onClick, accent }: { children: ReactNode; on
       onKeyDown={onClick ? e => { if (e.key === 'Enter') onClick(); } : undefined}
       style={{
         padding: '10px 12px',
-        borderBottom: `1px solid ${BIGBOARD.line}`,
+        borderBottom: `1px solid ${FIELD.line}`,
         borderLeft: accent ? `3px solid ${accent}` : undefined,
         cursor: onClick ? 'pointer' : undefined,
-        background: BIGBOARD.surface,
+        background: FIELD.surface,
       }}
     >
       {children}
@@ -275,8 +277,8 @@ export function Toast({ text }: { text: string | null }) {
       role="status"
       style={{
         position: 'fixed', left: '50%', bottom: 24, transform: 'translateX(-50%)', zIndex: 300,
-        background: BIGBOARD.ink, color: '#fff', padding: '10px 16px', borderRadius: BIGBOARD.radiusMini,
-        fontSize: 13, boxShadow: BIGBOARD.shadowDrawer, maxWidth: 'calc(100vw - 32px)',
+        background: FIELD.surfaceHi, color: FIELD.ink, border: `1px solid ${FIELD.lineHi}`, padding: '10px 18px', borderRadius: 999,
+        fontSize: 13, boxShadow: FIELD.shadowDrawer, maxWidth: 'calc(100vw - 32px)',
       }}
     >
       {text}

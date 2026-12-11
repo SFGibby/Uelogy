@@ -5,8 +5,8 @@
 // builds, auto-fills, adjusts and then sends to closers.
 
 import { useState } from 'react';
-import { BIGBOARD } from '../../../lib/sales-ops/reporting-design';
-import { BBButton, BBCard, BBChip } from '../reporting/primitives';
+import { FIELD } from '../../../lib/sales-ops/reporting-design';
+import { FButton, FCard, FChip } from './primitives';
 import { useField } from './FieldStore';
 import { Divider, Drawer, Empty, FilterChip, KV, Label, Muted, Mono, SectionHeader, Segmented, Select } from './ui';
 import { CLOSERS, addDays, campaignById, dayKey, nameOf, userById } from '../../../lib/sales-ops/field/mock-data';
@@ -52,15 +52,15 @@ export default function CalendarView() {
       />
 
       <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', marginBottom: 12 }}>
-        {LEGEND.map(s => <BBChip key={s} variant={APPT_STATE[s].chip}>{APPT_STATE[s].label}</BBChip>)}
+        {LEGEND.map(s => <FChip key={s} variant={APPT_STATE[s].chip}>{APPT_STATE[s].label}</FChip>)}
       </div>
 
       {narrow ? (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
           {columns.filter(c => c.id === null || c.list.length > 0).map(col => (
-            <BBCard key={col.id ?? 'open'} title={col.title} titleRight={<Mono style={{ fontSize: 13 }}>{col.list.length}</Mono>} accentTop={col.id === null && col.list.length ? BIGBOARD.bad : undefined}>
+            <FCard key={col.id ?? 'open'} title={col.title} titleRight={<Mono style={{ fontSize: 13 }}>{col.list.length}</Mono>} accentTop={col.id === null && col.list.length ? FIELD.bad : undefined}>
               <ColumnList list={col.list} onOpen={setOpenId} />
-            </BBCard>
+            </FCard>
           ))}
           {columns.filter(c => c.id !== null && c.list.length === 0).length > 0 && (
             <Muted>No visits for {columns.filter(c => c.id !== null && c.list.length === 0).map(c => c.title.split(' ')[0]).join(', ')}.</Muted>
@@ -70,7 +70,7 @@ export default function CalendarView() {
         <div style={{ overflowX: 'auto', paddingBottom: 6 }}>
           <div style={{ display: 'grid', gridTemplateColumns: `repeat(${columns.length}, minmax(190px, 1fr))`, gap: 10, minWidth: columns.length * 200 }}>
             {columns.map(col => (
-              <div key={col.id ?? 'open'} style={{ background: col.id === null ? BIGBOARD.chipBg.bad + '66' : BIGBOARD.surfaceSub, borderRadius: BIGBOARD.radiusCard, padding: 8, minHeight: 200 }}>
+              <div key={col.id ?? 'open'} style={{ background: col.id === null ? 'rgba(255,94,122,0.07)' : FIELD.surfaceSub, borderRadius: FIELD.radiusCard, padding: 8, minHeight: 200 }}>
                 <div style={{ padding: '2px 4px 8px' }}>
                   <div style={{ fontSize: 13, fontWeight: 700, display: 'flex', justifyContent: 'space-between' }}>
                     <span>{col.title}</span><Mono>{col.list.length}</Mono>
@@ -102,19 +102,19 @@ function ColumnList({ list, onOpen }: { list: Appointment[]; onOpen: (id: string
           type="button"
           onClick={() => onOpen(a.id)}
           style={{
-            textAlign: 'left', background: BIGBOARD.surface, border: `1px solid ${BIGBOARD.lineHi}`,
-            borderLeft: `4px solid ${BIGBOARD.chipText[APPT_STATE[a.state].chip]}`,
-            borderRadius: BIGBOARD.radius, padding: '8px 10px', cursor: 'pointer', fontFamily: BIGBOARD.fontSans, color: BIGBOARD.ink,
+            textAlign: 'left', background: FIELD.surface, border: `1px solid ${FIELD.lineHi}`,
+            borderLeft: `4px solid ${FIELD.chipText[APPT_STATE[a.state].chip]}`,
+            borderRadius: FIELD.radius, padding: '8px 10px', cursor: 'pointer', fontFamily: FIELD.fontSans, color: FIELD.ink,
             opacity: a.state === 'canceled' || a.state === 'moved' ? 0.55 : 1,
           }}
         >
           <div style={{ display: 'flex', justifyContent: 'space-between', gap: 6 }}>
             <Mono style={{ fontSize: 13, fontWeight: 700 }}>{timeOf(a.start)}</Mono>
-            <span style={{ fontSize: 11, color: BIGBOARD.inkSubtle }}>{a.source === 'door' ? 'Door set' : 'Phone set'}</span>
+            <span style={{ fontSize: 11, color: FIELD.inkSubtle }}>{a.source === 'door' ? 'Door set' : 'Phone set'}</span>
           </div>
           <div style={{ fontSize: 14, fontWeight: 600, marginTop: 2 }}>{a.homeowner}</div>
-          <div style={{ fontSize: 12, color: BIGBOARD.inkSubtle, marginBottom: 5 }}>{a.city}</div>
-          <BBChip variant={APPT_STATE[a.state].chip}>{APPT_STATE[a.state].label}</BBChip>
+          <div style={{ fontSize: 12, color: FIELD.inkSubtle, marginBottom: 5 }}>{a.city}</div>
+          <FChip variant={APPT_STATE[a.state].chip}>{APPT_STATE[a.state].label}</FChip>
         </button>
       ))}
     </div>
@@ -135,14 +135,14 @@ function ApptDrawer({ appt, onClose, update }: { appt: Appointment; onClose: () 
       onClose={onClose}
       footer={
         <>
-          <a href={maps} target="_blank" rel="noreferrer" style={{ fontSize: 14, color: BIGBOARD.accent, alignSelf: 'center', marginRight: 'auto' }}>Open in maps</a>
+          <a href={maps} target="_blank" rel="noreferrer" style={{ fontSize: 14, color: FIELD.accent, alignSelf: 'center', marginRight: 'auto' }}>Open in maps</a>
           {canceled
-            ? <BBButton variant="ghost" onClick={() => patch({ state: appt.closerId ? 'booked' : 'open' })}>Bring it back</BBButton>
-            : <BBButton variant="destructive" onClick={() => patch({ state: 'canceled' })}>Cancel visit</BBButton>}
+            ? <FButton variant="ghost" onClick={() => patch({ state: appt.closerId ? 'booked' : 'open' })}>Bring it back</FButton>
+            : <FButton variant="destructive" onClick={() => patch({ state: 'canceled' })}>Cancel visit</FButton>}
         </>
       }
     >
-      <div style={{ marginBottom: 14 }}><BBChip variant={APPT_STATE[appt.state].chip}>{APPT_STATE[appt.state].label}</BBChip></div>
+      <div style={{ marginBottom: 14 }}><FChip variant={APPT_STATE[appt.state].chip}>{APPT_STATE[appt.state].label}</FChip></div>
       <KV rows={[
         ['Address', `${appt.address}, ${appt.city}`],
         ['Phone', <Mono key="p">{appt.phone || 'Not captured'}</Mono>],
@@ -177,8 +177,8 @@ function ApptDrawer({ appt, onClose, update }: { appt: Appointment; onClose: () 
         <div>
           <Label>Move it</Label>
           <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-            <BBButton variant="ghost" small onClick={() => patch({ start: addDays(new Date(appt.start), 1).toISOString(), state: appt.closerId ? 'booked' : 'open' })}>Same time tomorrow</BBButton>
-            <BBButton variant="ghost" small onClick={() => { const d = new Date(appt.start); d.setHours(d.getHours() + 2); patch({ start: d.toISOString() }); }}>Two hours later</BBButton>
+            <FButton variant="ghost" small onClick={() => patch({ start: addDays(new Date(appt.start), 1).toISOString(), state: appt.closerId ? 'booked' : 'open' })}>Same time tomorrow</FButton>
+            <FButton variant="ghost" small onClick={() => { const d = new Date(appt.start); d.setHours(d.getHours() + 2); patch({ start: d.toISOString() }); }}>Two hours later</FButton>
           </div>
         </div>
       </div>
@@ -252,11 +252,11 @@ function DispatchPanel() {
       <SectionHeader
         label="Dispatch for tomorrow"
         sub={`${dayLabel(tomorrow.toISOString())} · ${open.length} visits still need a closer`}
-        right={sentToday ? <BBChip variant="good">Sent {timeOf(draft.sentAt!)}</BBChip> : <BBChip variant="warn">Draft</BBChip>}
+        right={sentToday ? <FChip variant="good">Sent {timeOf(draft.sentAt!)}</FChip> : <FChip variant="warn">Draft</FChip>}
       />
 
       <div style={{ display: 'grid', gridTemplateColumns: narrow ? '1fr' : '320px minmax(0, 1fr)', gap: 16, alignItems: 'start' }}>
-        <BBCard title="Who is closing">
+        <FCard title="Who is closing">
           <div style={{ display: 'flex', flexDirection: 'column', gap: 6, marginBottom: 14 }}>
             {CLOSERS.map(c => {
               const on = draft.closerIds.includes(c.id);
@@ -265,16 +265,16 @@ function DispatchPanel() {
                   <input type="checkbox" checked={on} onChange={() => toggleCloser(c.id)} />
                   <span style={{ flex: 1 }}>{c.name}</span>
                   <Muted>{c.zone}</Muted>
-                  {on && <Mono style={{ fontSize: 12, color: (loads.get(c.id) ?? 0) >= draft.maxEach ? BIGBOARD.warnAlt : BIGBOARD.inkSubtle }}>{loads.get(c.id) ?? 0}/{draft.maxEach}</Mono>}
+                  {on && <Mono style={{ fontSize: 12, color: (loads.get(c.id) ?? 0) >= draft.maxEach ? FIELD.warnAlt : FIELD.inkSubtle }}>{loads.get(c.id) ?? 0}/{draft.maxEach}</Mono>}
                 </label>
               );
             })}
           </div>
           <Label>Most visits per closer</Label>
           <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 14 }}>
-            <BBButton small variant="ghost" onClick={() => setDraft({ maxEach: Math.max(1, draft.maxEach - 1) })} aria-label="Fewer">Less</BBButton>
+            <FButton small variant="ghost" onClick={() => setDraft({ maxEach: Math.max(1, draft.maxEach - 1) })} aria-label="Fewer">Less</FButton>
             <Mono style={{ fontSize: 20, fontWeight: 700, minWidth: 24, textAlign: 'center' }}>{draft.maxEach}</Mono>
-            <BBButton small variant="ghost" onClick={() => setDraft({ maxEach: Math.min(6, draft.maxEach + 1) })} aria-label="More">More</BBButton>
+            <FButton small variant="ghost" onClick={() => setDraft({ maxEach: Math.min(6, draft.maxEach + 1) })} aria-label="More">More</FButton>
           </div>
           <Label>How to spread them</Label>
           <Segmented<DispatchDraft['mode']>
@@ -284,12 +284,12 @@ function DispatchPanel() {
             style={{ marginBottom: 14 }}
           />
           <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-            <BBButton onClick={() => setDraft({ assignments: autoAssign(open, draft), sentAt: null })} disabled={draft.closerIds.length === 0 || open.length === 0}>Fill it in for me</BBButton>
-            <BBButton variant="ghost" onClick={() => setDraft({ assignments: {} })} disabled={assignedCount === 0}>Start over</BBButton>
+            <FButton onClick={() => setDraft({ assignments: autoAssign(open, draft), sentAt: null })} disabled={draft.closerIds.length === 0 || open.length === 0}>Fill it in for me</FButton>
+            <FButton variant="ghost" onClick={() => setDraft({ assignments: {} })} disabled={assignedCount === 0}>Start over</FButton>
           </div>
-        </BBCard>
+        </FCard>
 
-        <BBCard
+        <FCard
           title="Tomorrow's open visits"
           titleRight={<Muted>{assignedCount} of {open.length} placed</Muted>}
           noPad
@@ -299,7 +299,7 @@ function DispatchPanel() {
           ) : (
             <>
               {open.map(a => (
-                <div key={a.id} style={{ display: 'flex', gap: 10, alignItems: 'center', padding: '9px 12px', borderBottom: `1px solid ${BIGBOARD.line}`, flexWrap: narrow ? 'wrap' : 'nowrap' }}>
+                <div key={a.id} style={{ display: 'flex', gap: 10, alignItems: 'center', padding: '9px 12px', borderBottom: `1px solid ${FIELD.line}`, flexWrap: narrow ? 'wrap' : 'nowrap' }}>
                   <Mono style={{ fontSize: 13, fontWeight: 700, width: 68, flexShrink: 0 }}>{timeOf(a.start)}</Mono>
                   <div style={{ flex: 1, minWidth: 140 }}>
                     <div style={{ fontSize: 14, fontWeight: 600 }}>{a.homeowner}</div>
@@ -320,11 +320,11 @@ function DispatchPanel() {
               ))}
               <div style={{ padding: 12, display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
                 <Muted>Closers get their day when you send. Anything not placed stays open.</Muted>
-                <BBButton onClick={send} disabled={assignedCount === 0}>Send to closers</BBButton>
+                <FButton onClick={send} disabled={assignedCount === 0}>Send to closers</FButton>
               </div>
             </>
           )}
-        </BBCard>
+        </FCard>
       </div>
     </div>
   );

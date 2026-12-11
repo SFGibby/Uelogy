@@ -6,8 +6,8 @@
 
 import { useMemo, useState } from 'react';
 import Link from 'next/link';
-import { BIGBOARD } from '../../../lib/sales-ops/reporting-design';
-import { BBButton, BBCard, BBChip, BBTable } from '../reporting/primitives';
+import { FIELD } from '../../../lib/sales-ops/reporting-design';
+import { FButton, FCard, FChip, FTable } from './primitives';
 import { useField } from './FieldStore';
 import { Divider, Empty, FilterChip, ListRow, Muted, Mono, SectionHeader, Segmented, Select, inputStyle } from './ui';
 import { addDays, CLOSERS, DIALERS, DOOR_SETTERS, dayKey, nameOf, userById } from '../../../lib/sales-ops/field/mock-data';
@@ -76,7 +76,7 @@ function MoreRow({ n, open, onToggle }: { n: number; open: boolean; onToggle: ()
     <button
       type="button"
       onClick={onToggle}
-      style={{ width: '100%', padding: '9px 12px', border: 'none', background: BIGBOARD.surfaceSub, color: BIGBOARD.accent, fontFamily: BIGBOARD.fontSans, fontSize: 13, fontWeight: 600, cursor: 'pointer' }}
+      style={{ width: '100%', padding: '9px 12px', border: 'none', background: FIELD.surfaceSub, color: FIELD.accent, fontFamily: FIELD.fontSans, fontSize: 13, fontWeight: 600, cursor: 'pointer' }}
     >
       {open ? 'Show fewer' : `Show all ${n}`}
     </button>
@@ -197,31 +197,31 @@ export default function TodayView() {
               onClick={() => setOpen(on ? null : t.key)}
               style={{
                 textAlign: 'left',
-                background: on ? BIGBOARD.chipBg.acc : BIGBOARD.surface,
-                border: `1px solid ${on ? BIGBOARD.accentAlt : BIGBOARD.lineHi}`,
-                borderRadius: BIGBOARD.radiusCard,
+                background: on ? FIELD.surfaceHi : FIELD.surface,
+                border: `1px solid ${on ? FIELD.accent : FIELD.line}`,
+                borderRadius: FIELD.radiusCard,
                 padding: '12px 16px',
                 cursor: 'pointer',
-                fontFamily: BIGBOARD.fontSans,
-                boxShadow: BIGBOARD.shadowCard,
+                fontFamily: FIELD.fontSans,
+                boxShadow: FIELD.shadowCard,
               }}
             >
-              <div style={{ fontSize: 11, color: BIGBOARD.inkBody, letterSpacing: '0.03em', textTransform: 'uppercase', fontWeight: 600 }}>{t.label}</div>
-              <div style={{ fontFamily: BIGBOARD.fontMono, fontSize: 28, fontWeight: 700, color: BIGBOARD.ink, lineHeight: 1.15 }}>{t.list.length}</div>
-              <div style={{ fontSize: 12, color: on ? BIGBOARD.accent : BIGBOARD.inkSubtle }}>{on ? 'Hide list' : 'Show list'}</div>
+              <div style={{ fontFamily: FIELD.fontMono, fontSize: 10, color: FIELD.inkMuted, letterSpacing: '0.16em', textTransform: 'uppercase' }}>{t.label}</div>
+              <div style={{ fontFamily: FIELD.fontDisplay, fontSize: 30, color: on ? FIELD.accent : FIELD.ink, lineHeight: 1.1, margin: '6px 0 2px' }}>{t.list.length}</div>
+              <div style={{ fontSize: 12, color: on ? FIELD.accent : FIELD.inkSubtle }}>{on ? 'Hide list' : 'Show list'}</div>
             </button>
           );
         })}
       </div>
 
-      <div style={{ marginTop: 10, fontSize: 13, color: BIGBOARD.inkBody, lineHeight: 1.6 }}>
+      <div style={{ marginTop: 10, fontSize: 13, color: FIELD.inkBody, lineHeight: 1.6 }}>
         <Mono>{doorSets}</Mono> door sets and <Mono>{phoneSets}</Mono> phone sets today.{' '}
-        <span style={{ color: noCloser ? BIGBOARD.bad : BIGBOARD.inkBody }}><Mono>{noCloser}</Mono> visits have no closer.</span>{' '}
+        <span style={{ color: noCloser ? FIELD.bad : FIELD.inkBody }}><Mono>{noCloser}</Mono> visits have no closer.</span>{' '}
         <Mono>{satSoFar}</Mono> sat so far.
       </div>
 
       {open && (
-        <BBCard
+        <FCard
           title={stripTiles.find(t => t.key === open)!.label}
           titleRight={<Muted>{stripTiles.find(t => t.key === open)!.list.length} total</Muted>}
           style={{ marginTop: 12 }}
@@ -242,14 +242,14 @@ export default function TodayView() {
                     </div>
                     <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
                       <Mono style={{ fontSize: 13 }}>{timeOf(a.start)}</Mono>
-                      <BBChip variant={APPT_STATE[a.state].chip}>{APPT_STATE[a.state].label}</BBChip>
+                      <FChip variant={APPT_STATE[a.state].chip}>{APPT_STATE[a.state].label}</FChip>
                       <Muted>{a.source === 'door' ? 'Door' : 'Phone'} set by {nameOf(a.setterId)}</Muted>
                     </div>
                   </div>
                 </ListRow>
               ))
           )}
-        </BBCard>
+        </FCard>
       )}
 
       <Divider />
@@ -275,7 +275,7 @@ export default function TodayView() {
               <input aria-label="To" type="date" value={custom.to} onChange={e => setCustom(c => ({ ...c, to: e.target.value }))} style={{ ...inputStyle, width: 160, fontSize: 14 }} />
             </div>
           )}
-          <BBCard
+          <FCard
             title={<span>Ranked by {METRICS[board].find(m => m.id === metric)?.label.toLowerCase()}</span>}
             titleRight={
               <Select ariaLabel="Metric" value={metric} onChange={setMetric} options={METRICS[board]} style={{ fontSize: 13, padding: '4px 8px' }} />
@@ -283,7 +283,7 @@ export default function TodayView() {
             bodyStyle={{ padding: 0, overflowX: 'auto' }}
             noPad
           >
-            <BBTable
+            <FTable
               compact={narrow}
               headers={[
                 { label: '#', align: 'left' },
@@ -293,20 +293,20 @@ export default function TodayView() {
               ]}
               rows={rows.map((r, i) => ({
                 cells: [
-                  <Mono key="r" style={{ color: i < 3 ? BIGBOARD.accent : BIGBOARD.inkMuted, fontWeight: 700 }}>{i + 1}</Mono>,
+                  <Mono key="r" style={{ color: i < 3 ? FIELD.accent : FIELD.inkMuted, fontWeight: 700 }}>{i + 1}</Mono>,
                   <span key="n" style={{ fontWeight: i === 0 ? 700 : 400 }}>{r.p.name}{r.p.status !== 'active' && <Muted style={{ marginLeft: 6 }}>{r.p.status}</Muted>}</span>,
                   ...(narrow ? [] : [<Muted key="t">{r.p.team}</Muted>]),
                   <Mono key="v" style={{ fontWeight: 700 }}>{fmtMetric(metric, r.v)}</Mono>,
                 ],
               }))}
             />
-          </BBCard>
+          </FCard>
         </div>
 
         <div>
           <SectionHeader label="Needs attention" sub={attentionCount ? `${attentionCount} items` : 'All clear'} />
           <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-            <BBCard title="Visits with no closer" titleRight={<Muted>next 24 hours</Muted>} noPad accentTop={unstaffed.length ? BIGBOARD.bad : undefined}>
+            <FCard title="Visits with no closer" titleRight={<Muted>next 24 hours</Muted>} noPad accentTop={unstaffed.length ? FIELD.bad : undefined}>
               {unstaffed.length === 0 ? <div style={{ padding: 12 }}><Empty>Every visit in the next day has a closer.</Empty></div> : unstaffed.slice(0, cap('u', unstaffed.length)).map(a => (
                 <ListRow key={a.id}>
                   <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
@@ -325,9 +325,9 @@ export default function TodayView() {
                 </ListRow>
               ))}
               <MoreRow n={unstaffed.length} open={!!showAll.u} onToggle={() => setShowAll(v => ({ ...v, u: !v.u }))} />
-            </BBCard>
+            </FCard>
 
-            <BBCard title="Deals with no next step" noPad accentTop={stalled.length ? BIGBOARD.warn : undefined}>
+            <FCard title="Deals with no next step" noPad accentTop={stalled.length ? FIELD.warn : undefined}>
               {stalled.length === 0 ? <div style={{ padding: 12 }}><Empty>Every open deal has a visit booked.</Empty></div> : stalled.slice(0, cap('s', stalled.length)).map(d => (
                 <ListRow key={d.id}>
                   <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
@@ -335,14 +335,14 @@ export default function TodayView() {
                       <div style={{ fontSize: 14, fontWeight: 600 }}>{d.homeowner}</div>
                       <Muted>{DEAL_STATUS[d.status].label} · closer {userById(d.closerId)?.name}</Muted>
                     </div>
-                    <BBButton small variant="ghost" onClick={() => bookReturn(d.id)}>Book return</BBButton>
+                    <FButton small variant="ghost" onClick={() => bookReturn(d.id)}>Book return</FButton>
                   </div>
                 </ListRow>
               ))}
               <MoreRow n={stalled.length} open={!!showAll.s} onToggle={() => setShowAll(v => ({ ...v, s: !v.s }))} />
-            </BBCard>
+            </FCard>
 
-            <BBCard title="Enerflo sync failed" noPad accentTop={failed.length ? BIGBOARD.bad : undefined}>
+            <FCard title="Enerflo sync failed" noPad accentTop={failed.length ? FIELD.bad : undefined}>
               {failed.length === 0 ? <div style={{ padding: 12 }}><Empty>Every deal is in Enerflo.</Empty></div> : failed.slice(0, cap('f', failed.length)).map(d => (
                 <ListRow key={d.id}>
                   <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
@@ -350,16 +350,16 @@ export default function TodayView() {
                       <div style={{ fontSize: 14, fontWeight: 600 }}>{d.homeowner}</div>
                       <Muted><Mono>{d.enerfloId}</Mono> · {money(d.contractValue)}</Muted>
                     </div>
-                    <BBButton small onClick={() => retry(d.id)} disabled={d.sync === 'sending'}>
+                    <FButton small onClick={() => retry(d.id)} disabled={d.sync === 'sending'}>
                       {d.sync === 'sending' ? 'Sending' : 'Retry'}
-                    </BBButton>
+                    </FButton>
                   </div>
                 </ListRow>
               ))}
               <MoreRow n={failed.length} open={!!showAll.f} onToggle={() => setShowAll(v => ({ ...v, f: !v.f }))} />
-            </BBCard>
-            <div style={{ fontSize: 12, color: BIGBOARD.inkSubtle }}>
-              Assigning here works the same as the <Link href="/sales-ops/field/calendar" style={{ color: BIGBOARD.accent }}>calendar</Link>.
+            </FCard>
+            <div style={{ fontSize: 12, color: FIELD.inkSubtle }}>
+              Assigning here works the same as the <Link href="/sales-ops/field/calendar" style={{ color: FIELD.accent }}>calendar</Link>.
             </div>
           </div>
         </div>

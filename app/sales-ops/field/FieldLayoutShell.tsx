@@ -1,13 +1,13 @@
 'use client';
 
-// Field Desk inner chrome. Same pattern as the Reporting shell: Big Board paper,
-// a white header strip with the section title and sub-tabs, content below.
+// Field Desk inner chrome. Same header pattern as Scorecard: mono kicker,
+// display title, one-line subtitle, then sun-pill sub-tabs, content below.
 // Sub-tabs use next/link so the in-memory store survives tab changes.
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import type { ReactNode } from 'react';
-import { BIGBOARD } from '../../../lib/sales-ops/reporting-design';
+import { FIELD } from '../../../lib/sales-ops/reporting-design';
 import { FieldStoreProvider, useField } from '../../../components/sales-ops/field/FieldStore';
 import { useIsNarrow } from '../../../components/sales-ops/useBreakpoint';
 
@@ -29,8 +29,8 @@ function ResetButton() {
       type="button"
       onClick={() => { if (window.confirm('Reset Field Desk to fresh demo data? Your knocks, calls and edits will be cleared.')) reset(); }}
       style={{
-        padding: '4px 10px', borderRadius: BIGBOARD.radius, border: `1px solid ${BIGBOARD.lineHi}`,
-        background: 'transparent', color: BIGBOARD.inkBody, fontFamily: BIGBOARD.fontSans, fontSize: 12, cursor: 'pointer', whiteSpace: 'nowrap',
+        padding: '8px 14px', borderRadius: 999, border: `1px solid ${FIELD.lineHi}`, flexShrink: 0,
+        background: 'transparent', color: FIELD.inkBody, fontFamily: FIELD.fontMono, fontSize: 10, letterSpacing: '0.16em', textTransform: 'uppercase', cursor: 'pointer', whiteSpace: 'nowrap',
       }}
     >
       Reset demo
@@ -39,7 +39,7 @@ function ResetButton() {
 }
 
 function Loading() {
-  return <div style={{ padding: 40, textAlign: 'center', color: BIGBOARD.inkSubtle, fontSize: 13 }}>Loading Field Desk</div>;
+  return <div style={{ padding: 40, textAlign: 'center', color: FIELD.inkSubtle, fontSize: 13 }}>Loading Field Desk</div>;
 }
 
 export default function FieldLayoutShell({ children }: { children: ReactNode }) {
@@ -55,59 +55,63 @@ export default function FieldLayoutShell({ children }: { children: ReactNode }) 
 }
 
 function Shell({ narrow, active, right, children }: { narrow: boolean; active: string; right: ReactNode; children: ReactNode }) {
+  const side = narrow ? 12 : 32;
   return (
-    <div style={{ background: BIGBOARD.paper, color: BIGBOARD.ink, fontFamily: BIGBOARD.fontSans, minHeight: 'calc(100vh - 55px)' }}>
-      <div
-        style={{
-          background: BIGBOARD.surface,
-          borderBottom: `1px solid ${BIGBOARD.line}`,
-          padding: narrow ? '10px 12px' : '0 32px',
-          display: 'flex',
-          flexDirection: narrow ? 'column' : 'row',
-          alignItems: narrow ? 'stretch' : 'center',
-          justifyContent: 'space-between',
-          gap: narrow ? 8 : 16,
-          minHeight: 52,
-        }}
-      >
-        <div style={{ display: 'flex', alignItems: narrow ? 'stretch' : 'center', flexDirection: narrow ? 'column' : 'row', gap: narrow ? 8 : 24, minWidth: 0 }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-            <span style={{ fontSize: 13, fontWeight: 700, color: BIGBOARD.inkBody, letterSpacing: '0.08em', textTransform: 'uppercase', whiteSpace: 'nowrap' }}>
+    <div style={{ background: FIELD.paper, color: FIELD.ink, fontFamily: FIELD.fontSans, minHeight: 'calc(100vh - 55px)', colorScheme: 'dark', accentColor: FIELD.accent }}>
+      <div style={{ padding: `${narrow ? 22 : 28}px ${side}px 0` }}>
+        <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 16 }}>
+          <div style={{ minWidth: 0 }}>
+            <div style={{ fontFamily: FIELD.fontMono, fontSize: 11, letterSpacing: '0.28em', textTransform: 'uppercase', color: FIELD.inkMuted }}>
+              Sales Ops
+            </div>
+            <h1 style={{ fontFamily: FIELD.fontDisplay, fontSize: narrow ? 28 : 32, letterSpacing: '0.02em', margin: '6px 0 2px', fontWeight: 400 }}>
               Field Desk
-            </span>
-            {narrow && right}
-          </div>
-          <div style={{ overflowX: 'auto', WebkitOverflowScrolling: 'touch', maxWidth: '100%' }}>
-            <div style={{ display: 'inline-flex', border: `1px solid ${BIGBOARD.lineHi}`, borderRadius: BIGBOARD.radiusMini, overflow: 'hidden' }}>
-              {TABS.map((tab, i) => {
-                const on = tab.id === active;
-                return (
-                  <Link
-                    key={tab.id}
-                    href={tab.href}
-                    style={{
-                      display: 'block',
-                      borderLeft: i > 0 ? `1px solid ${BIGBOARD.lineHi}` : 'none',
-                      background: BIGBOARD.surface,
-                      color: on ? BIGBOARD.accent : BIGBOARD.inkBody,
-                      boxShadow: on ? `inset 0 -3px 0 ${BIGBOARD.accent}` : 'none',
-                      fontSize: narrow ? 13 : 14,
-                      fontWeight: on ? 700 : 400,
-                      padding: narrow ? '7px 12px' : '7px 16px',
-                      textDecoration: 'none',
-                      whiteSpace: 'nowrap',
-                    }}
-                  >
-                    {tab.label}
-                  </Link>
-                );
-              })}
+            </h1>
+            <div style={{ fontSize: 13, color: FIELD.inkBody }}>
+              Doors, calls, visits and deals for the whole field team in one place.
             </div>
           </div>
+          {right}
         </div>
-        {!narrow && right}
+        <div
+          style={{
+            overflowX: 'auto',
+            WebkitOverflowScrolling: 'touch',
+            margin: `${narrow ? 16 : 20}px -${side}px 0`,
+            padding: `0 ${side}px ${narrow ? 14 : 18}px`,
+            borderBottom: `1px solid ${FIELD.line}`,
+          }}
+        >
+          <div style={{ display: 'inline-flex', background: FIELD.surface, border: `1px solid ${FIELD.lineHi}`, borderRadius: 999, overflow: 'hidden' }}>
+            {TABS.map(tab => {
+              const on = tab.id === active;
+              return (
+                <Link
+                  key={tab.id}
+                  href={tab.href}
+                  aria-current={on ? 'page' : undefined}
+                  style={{
+                    display: 'block',
+                    background: on ? FIELD.accent : 'transparent',
+                    color: on ? FIELD.accentInk : FIELD.inkBody,
+                    fontFamily: FIELD.fontMono,
+                    fontSize: 11,
+                    fontWeight: on ? 700 : 400,
+                    letterSpacing: '0.2em',
+                    textTransform: 'uppercase',
+                    padding: narrow ? '9px 14px' : '9px 18px',
+                    textDecoration: 'none',
+                    whiteSpace: 'nowrap',
+                  }}
+                >
+                  {tab.label}
+                </Link>
+              );
+            })}
+          </div>
+        </div>
       </div>
-      <div style={{ maxWidth: BIGBOARD.contentMaxW, margin: '0 auto', padding: narrow ? '16px 12px 72px' : '28px 32px 64px' }}>
+      <div style={{ maxWidth: FIELD.contentMaxW, margin: '0 auto', padding: narrow ? '18px 12px 72px' : '28px 32px 64px' }}>
         {children}
       </div>
     </div>

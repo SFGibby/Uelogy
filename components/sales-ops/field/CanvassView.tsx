@@ -6,12 +6,12 @@
 // from the door. Undo removes your last knock. Door results are editable by admins.
 
 import { useMemo, useState } from 'react';
-import { BIGBOARD } from '../../../lib/sales-ops/reporting-design';
-import { BBButton, BBCard, BBChip, BBTable } from '../reporting/primitives';
+import { FIELD } from '../../../lib/sales-ops/reporting-design';
+import { FButton, FCard, FChip, FTable } from './primitives';
 import { newId, useField } from './FieldStore';
 import BookVisitForm from './BookVisitForm';
 import { Drawer, Empty, Label, Muted, Mono, SectionHeader, Segmented, Select, Toast, inputStyle, useToast } from './ui';
-import { CANVASS_STREETS, DOOR_SETTERS, HOMES, dayKey, nameOf } from '../../../lib/sales-ops/field/mock-data';
+import { CANVASS_STREETS, DOOR_COLORS, DOOR_SETTERS, HOMES, dayKey, nameOf } from '../../../lib/sales-ops/field/mock-data';
 import { timeOf } from '../../../lib/sales-ops/field/labels';
 import type { DoorAction, DoorStatus, Home, Knock } from '../../../lib/sales-ops/field/types';
 import { useIsNarrow } from '../useBreakpoint';
@@ -24,7 +24,13 @@ const BAND_H = LOT_H * 2 + STREET_H + 22;
 const MAP_W = PAD_X * 2 + LOT_W * 9;
 const MAP_H = BAND_H * CANVASS_STREETS.length;
 
-const PALETTE = ['#8A94A6', '#E8A317', '#C62828', '#2e9bd6', '#2E7D32', '#6D7F99', '#B45309', '#0B1220', '#00897B', '#C2185B', '#0056B8', '#7B4F00'];
+const PALETTE = DOOR_COLORS;
+
+// Dark schematic map surfaces.
+const MAP_GROUND = '#11152D';
+const MAP_STREET = '#262C5A';
+const MAP_LOT = '#1C2146';
+const MAP_DASH = 'rgba(255,255,255,0.22)';
 
 const ACTION_LABEL: Record<DoorAction, string> = {
   none: 'Just log it',
@@ -57,7 +63,7 @@ export default function CanvassView() {
 
   function pinFor(h: Home) {
     const k = latest.m.get(h.id);
-    return { color: k ? statusById.get(k.statusId)?.color ?? '#FFFFFF' : null, count: latest.n.get(h.id) ?? 0 };
+    return { color: k ? statusById.get(k.statusId)?.color ?? FIELD.inkMuted : null, count: latest.n.get(h.id) ?? 0 };
   }
 
   const tKey = dayKey(today);
@@ -97,15 +103,15 @@ export default function CanvassView() {
           <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
             <Muted>Knocking as</Muted>
             <Select ariaLabel="Knocking as" value={rep} onChange={setRep} options={DOOR_SETTERS.filter(u => u.status === 'active').map(u => ({ id: u.id, label: u.name }))} />
-            <BBButton variant="ghost" small onClick={undo} disabled={!myLast}>Undo last knock</BBButton>
+            <FButton variant="ghost" small onClick={undo} disabled={!myLast}>Undo last knock</FButton>
           </div>
         }
       />
 
       <div style={{ display: 'grid', gridTemplateColumns: narrow ? '1fr' : 'minmax(0, 1fr) 300px', gap: 16, alignItems: 'start' }}>
-        <BBCard title="Map" titleRight={<Muted>Tap a home</Muted>} noPad>
+        <FCard title="Map" titleRight={<Muted>Tap a home</Muted>} noPad>
           {narrow ? (
-            <div style={{ background: '#EEF1EA' }}>
+            <div style={{ background: MAP_GROUND }}>
               <div style={{ padding: '8px 10px 0' }}>
                 <Segmented<string>
                   options={CANVASS_STREETS.map((st, i) => ({ id: String(i), label: st.replace(/ (Dr|Ln|Way|Ct)$/, '') }))}
@@ -116,16 +122,16 @@ export default function CanvassView() {
               <StreetStrip row={street} pin={pinFor} selected={homeId} onPick={setHomeId} />
             </div>
           ) : (
-          <div style={{ background: '#EEF1EA', overflowX: 'auto' }}>
+          <div style={{ background: MAP_GROUND, overflowX: 'auto' }}>
             <svg viewBox={`0 0 ${MAP_W} ${MAP_H}`} style={{ display: 'block', width: '100%', height: 'auto' }} role="img" aria-label="Neighborhood map">
               {CANVASS_STREETS.map((street, row) => {
                 const y0 = row * BAND_H + 10;
                 const sy = y0 + LOT_H;
                 return (
                   <g key={street}>
-                    <rect x={0} y={sy} width={MAP_W} height={STREET_H} fill="#D9DEE7" />
-                    <line x1={0} x2={MAP_W} y1={sy + STREET_H / 2} y2={sy + STREET_H / 2} stroke="#FFFFFF" strokeWidth={1.5} strokeDasharray="10 8" />
-                    <text x={10} y={sy + STREET_H / 2 + 4} fontSize={11} fontFamily={BIGBOARD.fontSans} fill={BIGBOARD.inkBody} fontWeight={700}>{street}</text>
+                    <rect x={0} y={sy} width={MAP_W} height={STREET_H} fill={MAP_STREET} />
+                    <line x1={0} x2={MAP_W} y1={sy + STREET_H / 2} y2={sy + STREET_H / 2} stroke={MAP_DASH} strokeWidth={1.5} strokeDasharray="10 8" />
+                    <text x={10} y={sy + STREET_H / 2 + 4} fontSize={11} fontFamily={FIELD.fontSans} fill={FIELD.inkBody} fontWeight={700}>{street}</text>
                   </g>
                 );
               })}
@@ -135,38 +141,38 @@ export default function CanvassView() {
                 const y = h.side === 0 ? y0 : y0 + LOT_H + STREET_H;
                 const k = latest.m.get(h.id);
                 const st = k ? statusById.get(k.statusId) : undefined;
-                const color = st?.color ?? '#FFFFFF';
+                const color = k ? st?.color ?? FIELD.inkMuted : 'transparent';
                 const sel = h.id === homeId;
                 const count = latest.n.get(h.id) ?? 0;
                 const cx = x + LOT_W / 2;
                 const cy = h.side === 0 ? y + LOT_H / 2 - 2 : y + LOT_H / 2 + 2;
                 return (
                   <g key={h.id} onClick={() => setHomeId(h.id)} style={{ cursor: 'pointer' }}>
-                    <rect x={x + 4} y={y + 4} width={LOT_W - 8} height={LOT_H - 8} rx={4} fill="#FFFFFF" stroke={sel ? BIGBOARD.accent : BIGBOARD.lineHi} strokeWidth={sel ? 2.5 : 1} />
-                    <circle cx={cx} cy={cy} r={12} fill={color} stroke={k ? 'rgba(0,0,0,0.15)' : BIGBOARD.inkMuted} strokeWidth={k ? 1 : 1.5} strokeDasharray={k ? undefined : '3 3'} />
-                    {count > 1 && <text x={cx} y={cy + 4} textAnchor="middle" fontSize={11} fontFamily={BIGBOARD.fontMono} fontWeight={700} fill="#FFFFFF">{count}</text>}
-                    <text x={x + 10} y={h.side === 0 ? y + 16 : y + LOT_H - 9} fontSize={10} fontFamily={BIGBOARD.fontMono} fill={BIGBOARD.inkSubtle}>{h.number}</text>
+                    <rect x={x + 4} y={y + 4} width={LOT_W - 8} height={LOT_H - 8} rx={4} fill={MAP_LOT} stroke={sel ? FIELD.accent : FIELD.lineHi} strokeWidth={sel ? 2.5 : 1} />
+                    <circle cx={cx} cy={cy} r={12} fill={color} stroke={k ? 'rgba(0,0,0,0.35)' : FIELD.inkMuted} strokeWidth={k ? 1 : 1.5} strokeDasharray={k ? undefined : '3 3'} />
+                    {count > 1 && <text x={cx} y={cy + 4} textAnchor="middle" fontSize={11} fontFamily={FIELD.fontMono} fontWeight={700} fill={FIELD.accentInk}>{count}</text>}
+                    <text x={x + 10} y={h.side === 0 ? y + 16 : y + LOT_H - 9} fontSize={10} fontFamily={FIELD.fontMono} fill={FIELD.inkSubtle}>{h.number}</text>
                   </g>
                 );
               })}
             </svg>
           </div>
           )}
-          <div style={{ padding: '10px 14px', display: 'flex', gap: 12, flexWrap: 'wrap', borderTop: `1px solid ${BIGBOARD.line}` }}>
-            <span style={{ display: 'inline-flex', gap: 6, alignItems: 'center', fontSize: 12, color: BIGBOARD.inkBody }}>
-              <span style={{ width: 11, height: 11, borderRadius: 999, border: `1.5px dashed ${BIGBOARD.inkMuted}` }} />Not knocked
+          <div style={{ padding: '10px 14px', display: 'flex', gap: 12, flexWrap: 'wrap', borderTop: `1px solid ${FIELD.line}` }}>
+            <span style={{ display: 'inline-flex', gap: 6, alignItems: 'center', fontSize: 12, color: FIELD.inkBody }}>
+              <span style={{ width: 11, height: 11, borderRadius: 999, border: `1.5px dashed ${FIELD.inkMuted}` }} />Not knocked
             </span>
             {state.doorStatuses.filter(s => s.visible).map(s => (
-              <span key={s.id} style={{ display: 'inline-flex', gap: 6, alignItems: 'center', fontSize: 12, color: BIGBOARD.inkBody }}>
+              <span key={s.id} style={{ display: 'inline-flex', gap: 6, alignItems: 'center', fontSize: 12, color: FIELD.inkBody }}>
                 <span style={{ width: 11, height: 11, borderRadius: 999, background: s.color }} />{s.label}
               </span>
             ))}
           </div>
-        </BBCard>
+        </FCard>
 
         <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-          <BBCard title="Knocks today" titleRight={<Mono style={{ fontSize: 13 }}>{todayKnocks.length}</Mono>} noPad>
-            <BBTable
+          <FCard title="Knocks today" titleRight={<Mono style={{ fontSize: 13 }}>{todayKnocks.length}</Mono>} noPad>
+            <FTable
               compact
               headers={[{ label: 'Rep', align: 'left' }, { label: 'Doors', mono: true }, { label: 'Talked', mono: true }, { label: 'Booked', mono: true }]}
               rows={perRep.map(r => ({
@@ -176,12 +182,12 @@ export default function CanvassView() {
                 ],
               }))}
             />
-          </BBCard>
-          <BBCard title="Door results" titleRight={<BBButton small variant="ghost" onClick={() => setEditing(true)}>Edit list</BBButton>}>
-            <div style={{ fontSize: 13, color: BIGBOARD.inkBody, lineHeight: 1.5 }}>
+          </FCard>
+          <FCard title="Door results" titleRight={<FButton small variant="ghost" onClick={() => setEditing(true)}>Edit list</FButton>}>
+            <div style={{ fontSize: 13, color: FIELD.inkBody, lineHeight: 1.5 }}>
               The buttons a rep sees at the door. Admins set the name, pin color and what each one does. Changes show up on every phone right away.
             </div>
-          </BBCard>
+          </FCard>
         </div>
       </div>
 
@@ -218,8 +224,8 @@ function StreetStrip({
   const H = LH * 9 + 16;
   return (
     <svg viewBox={`0 0 ${W} ${H}`} style={{ display: 'block', width: '100%', height: 'auto' }} role="img" aria-label={`${CANVASS_STREETS[row]} homes`}>
-      <rect x={8 + LW} y={0} width={ROAD} height={H} fill="#D9DEE7" />
-      <line x1={8 + LW + ROAD / 2} x2={8 + LW + ROAD / 2} y1={0} y2={H} stroke="#fff" strokeWidth={1.5} strokeDasharray="10 8" />
+      <rect x={8 + LW} y={0} width={ROAD} height={H} fill={MAP_STREET} />
+      <line x1={8 + LW + ROAD / 2} x2={8 + LW + ROAD / 2} y1={0} y2={H} stroke={MAP_DASH} strokeWidth={1.5} strokeDasharray="10 8" />
       {homes.map(h => {
         const x = h.side === 0 ? 8 : 8 + LW + ROAD;
         const y = 8 + h.slot * LH;
@@ -228,10 +234,10 @@ function StreetStrip({
         const cx = h.side === 0 ? x + LW - 26 : x + 26;
         return (
           <g key={h.id} onClick={() => onPick(h.id)} style={{ cursor: 'pointer' }}>
-            <rect x={x + 3} y={y + 3} width={LW - 6} height={LH - 6} rx={5} fill="#fff" stroke={sel ? BIGBOARD.accent : BIGBOARD.lineHi} strokeWidth={sel ? 2.5 : 1} />
-            <circle cx={cx} cy={y + LH / 2} r={13} fill={p.color ?? '#fff'} stroke={p.color ? 'rgba(0,0,0,0.15)' : BIGBOARD.inkMuted} strokeWidth={1.5} strokeDasharray={p.color ? undefined : '3 3'} />
-            {p.count > 1 && <text x={cx} y={y + LH / 2 + 4} textAnchor="middle" fontSize={11} fontFamily={BIGBOARD.fontMono} fontWeight={700} fill="#fff">{p.count}</text>}
-            <text x={h.side === 0 ? x + 12 : x + LW - 12} textAnchor={h.side === 0 ? 'start' : 'end'} y={y + LH / 2 + 5} fontSize={15} fontFamily={BIGBOARD.fontMono} fill={BIGBOARD.ink} fontWeight={700}>{h.number}</text>
+            <rect x={x + 3} y={y + 3} width={LW - 6} height={LH - 6} rx={5} fill={MAP_LOT} stroke={sel ? FIELD.accent : FIELD.lineHi} strokeWidth={sel ? 2.5 : 1} />
+            <circle cx={cx} cy={y + LH / 2} r={13} fill={p.color ?? 'transparent'} stroke={p.color ? 'rgba(0,0,0,0.35)' : FIELD.inkMuted} strokeWidth={1.5} strokeDasharray={p.color ? undefined : '3 3'} />
+            {p.count > 1 && <text x={cx} y={y + LH / 2 + 4} textAnchor="middle" fontSize={11} fontFamily={FIELD.fontMono} fontWeight={700} fill={FIELD.accentInk}>{p.count}</text>}
+            <text x={h.side === 0 ? x + 12 : x + LW - 12} textAnchor={h.side === 0 ? 'start' : 'end'} y={y + LH / 2 + 5} fontSize={15} fontFamily={FIELD.fontMono} fill={FIELD.ink} fontWeight={700}>{h.number}</text>
           </g>
         );
       })}
@@ -273,11 +279,11 @@ function HomeDrawer({
   return (
     <Drawer title={address} sub={`${home.city}, AZ ${home.zip} · ${knocks.length} knock${knocks.length === 1 ? '' : 's'}`} onClose={onClose}>
       {blocked && (
-        <div style={{ background: BIGBOARD.chipBg.bad, color: BIGBOARD.chipText.bad, padding: '8px 12px', borderRadius: BIGBOARD.radius, fontSize: 13, marginBottom: 12 }}>
+        <div style={{ background: FIELD.chipBg.bad, color: FIELD.chipText.bad, padding: '8px 12px', borderRadius: FIELD.radius, fontSize: 13, marginBottom: 12 }}>
           This home is marked do not knock. Leave it alone.
         </div>
       )}
-      {home.hasSolar && <div style={{ marginBottom: 10 }}><BBChip variant="warn">Panels seen on roof</BBChip></div>}
+      {home.hasSolar && <div style={{ marginBottom: 10 }}><FChip variant="warn">Panels seen on roof</FChip></div>}
 
       {!pending && (
         <>
@@ -291,8 +297,8 @@ function HomeDrawer({
                 onClick={() => tap(s)}
                 style={{
                   display: 'flex', alignItems: 'center', gap: 8, padding: '12px 10px', minHeight: 48,
-                  border: `1px solid ${BIGBOARD.lineHi}`, borderLeft: `5px solid ${s.color}`, borderRadius: BIGBOARD.radius,
-                  background: BIGBOARD.surface, color: BIGBOARD.ink, fontFamily: BIGBOARD.fontSans, fontSize: 14, fontWeight: 600,
+                  border: `1px solid ${FIELD.lineHi}`, borderLeft: `5px solid ${s.color}`, borderRadius: FIELD.radius,
+                  background: FIELD.surface, color: FIELD.ink, fontFamily: FIELD.fontSans, fontSize: 14, fontWeight: 600,
                   textAlign: 'left', cursor: blocked ? 'not-allowed' : 'pointer', opacity: blocked ? 0.5 : 1,
                 }}
               >
@@ -309,8 +315,8 @@ function HomeDrawer({
           <div><Label>Name</Label><input value={name} onChange={e => setName(e.target.value)} style={inputStyle} placeholder="Homeowner name" /></div>
           <div><Label>Phone</Label><input value={phone} onChange={e => setPhone(e.target.value)} style={inputStyle} inputMode="tel" placeholder="(480) 555-0100" /></div>
           <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end' }}>
-            <BBButton variant="ghost" onClick={() => setPending(null)}>Back</BBButton>
-            <BBButton disabled={!name.trim()} onClick={() => log(pending, { contactName: name.trim(), contactPhone: phone.trim() })}>Save</BBButton>
+            <FButton variant="ghost" onClick={() => setPending(null)}>Back</FButton>
+            <FButton disabled={!name.trim()} onClick={() => log(pending, { contactName: name.trim(), contactPhone: phone.trim() })}>Save</FButton>
           </div>
         </div>
       )}
@@ -319,8 +325,8 @@ function HomeDrawer({
         <div style={{ marginBottom: 18 }}>
           <div style={{ fontSize: 14, marginBottom: 12 }}>Mark this home so nobody on any team knocks it again?</div>
           <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end' }}>
-            <BBButton variant="ghost" onClick={() => setPending(null)}>Back</BBButton>
-            <BBButton variant="destructive" onClick={() => log(pending)}>Mark do not knock</BBButton>
+            <FButton variant="ghost" onClick={() => setPending(null)}>Back</FButton>
+            <FButton variant="destructive" onClick={() => log(pending)}>Mark do not knock</FButton>
           </div>
         </div>
       )}
@@ -367,21 +373,21 @@ function HomeDrawer({
 
       <Label>History at this home</Label>
       {knocks.length === 0 ? <Empty>No one has knocked here yet.</Empty> : (
-        <div style={{ border: `1px solid ${BIGBOARD.line}`, borderRadius: BIGBOARD.radius }}>
+        <div style={{ border: `1px solid ${FIELD.line}`, borderRadius: FIELD.radius }}>
           {knocks.map(k => {
             const st = statusById.get(k.statusId);
             return (
-              <div key={k.id} style={{ display: 'flex', gap: 10, alignItems: 'center', padding: '8px 10px', borderBottom: `1px solid ${BIGBOARD.lineLight}`, fontSize: 13 }}>
-                <span style={{ width: 10, height: 10, borderRadius: 999, background: st?.color ?? '#ccc', flexShrink: 0 }} />
+              <div key={k.id} style={{ display: 'flex', gap: 10, alignItems: 'center', padding: '8px 10px', borderBottom: `1px solid ${FIELD.lineLight}`, fontSize: 13 }}>
+                <span style={{ width: 10, height: 10, borderRadius: 999, background: st?.color ?? FIELD.inkMuted, flexShrink: 0 }} />
                 <span style={{ fontWeight: 600 }}>{st?.label ?? 'Removed result'}</span>
                 {k.contactName && <Muted>{k.contactName}</Muted>}
-                <span style={{ marginLeft: 'auto', color: BIGBOARD.inkSubtle, whiteSpace: 'nowrap' }}>{nameOf(k.repId).split(' ')[0]} · {timeOf(k.at)}</span>
+                <span style={{ marginLeft: 'auto', color: FIELD.inkSubtle, whiteSpace: 'nowrap' }}>{nameOf(k.repId).split(' ')[0]} · {timeOf(k.at)}</span>
               </div>
             );
           })}
         </div>
       )}
-      <div style={{ marginTop: 14, fontSize: 12, color: BIGBOARD.inkSubtle }}>
+      <div style={{ marginTop: 14, fontSize: 12, color: FIELD.inkSubtle }}>
         Owner on record: {home.ownerName}. {state.dnc.length} households are on the do-not-contact list company wide.
       </div>
     </Drawer>
@@ -405,23 +411,23 @@ function StatusEditor({ onClose }: { onClose: () => void }) {
     });
   }
   function add() {
-    update(s => ({ ...s, doorStatuses: [...s.doorStatuses, { id: newId('ds'), label: 'New result', color: '#00897B', action: 'none', countsAsContact: true, visible: true }] }));
+    update(s => ({ ...s, doorStatuses: [...s.doorStatuses, { id: newId('ds'), label: 'New result', color: '#2DD4BF', action: 'none', countsAsContact: true, visible: true }] }));
   }
 
   return (
-    <Drawer title="Door results" sub="Order here is the order reps see." onClose={onClose} footer={<BBButton onClick={add}>Add a result</BBButton>}>
+    <Drawer title="Door results" sub="Order here is the order reps see." onClose={onClose} footer={<FButton onClick={add}>Add a result</FButton>}>
       <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
         {list.map((d, i) => (
-          <div key={d.id} style={{ border: `1px solid ${BIGBOARD.lineHi}`, borderLeft: `5px solid ${d.color}`, borderRadius: BIGBOARD.radius, padding: 10, opacity: d.visible ? 1 : 0.6 }}>
+          <div key={d.id} style={{ border: `1px solid ${FIELD.lineHi}`, borderLeft: `5px solid ${d.color}`, borderRadius: FIELD.radius, padding: 10, opacity: d.visible ? 1 : 0.6 }}>
             <div style={{ display: 'flex', gap: 6, alignItems: 'center' }}>
               <input aria-label="Name" value={d.label} onChange={e => patch(d.id, { label: e.target.value })} style={{ ...inputStyle, fontSize: 14, padding: '6px 8px' }} />
-              <BBButton small variant="ghost" onClick={() => move(i, -1)} disabled={i === 0} aria-label="Move up">Up</BBButton>
-              <BBButton small variant="ghost" onClick={() => move(i, 1)} disabled={i === list.length - 1} aria-label="Move down">Down</BBButton>
+              <FButton small variant="ghost" onClick={() => move(i, -1)} disabled={i === 0} aria-label="Move up">Up</FButton>
+              <FButton small variant="ghost" onClick={() => move(i, 1)} disabled={i === list.length - 1} aria-label="Move down">Down</FButton>
             </div>
             <div style={{ display: 'flex', gap: 5, flexWrap: 'wrap', margin: '8px 0' }}>
               {PALETTE.map(c => (
                 <button key={c} type="button" aria-label={`Color ${c}`} onClick={() => patch(d.id, { color: c })}
-                  style={{ width: 22, height: 22, borderRadius: 999, background: c, border: d.color === c ? `2px solid ${BIGBOARD.ink}` : '2px solid transparent', outline: d.color === c ? '2px solid #fff' : 'none', outlineOffset: -4, cursor: 'pointer' }} />
+                  style={{ width: 22, height: 22, borderRadius: 999, background: c, border: d.color === c ? `2px solid ${FIELD.ink}` : '2px solid transparent', outline: d.color === c ? `2px solid ${FIELD.paper}` : 'none', outlineOffset: -4, cursor: 'pointer' }} />
               ))}
             </div>
             <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'center', fontSize: 13 }}>

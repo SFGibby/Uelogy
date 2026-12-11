@@ -122,16 +122,33 @@ function addr(r: () => number) {
 // ---------------------------------------------------------------------------
 // Door statuses (admin-editable; these are the defaults)
 
+// Pin colors are picked to read on the dark Field Desk map: every one is light
+// enough to carry ink-colored count text and to stand off the navy lots.
+export const DOOR_COLORS = ['#8B91B5', '#FFD54F', '#FF5E7A', '#5AB8FF', '#5EE493', '#B39DFF', '#FF8A4C', '#EEF0FA', '#2DD4BF', '#FF7AC6', '#7F9CFF', '#D9B98A'];
+
 export const DEFAULT_DOOR_STATUSES: DoorStatus[] = [
-  { id: 'ds-none',    label: 'No answer',       color: '#8A94A6', action: 'none',    countsAsContact: false, visible: true },
-  { id: 'ds-later',   label: 'Try again later', color: '#E8A317', action: 'none',    countsAsContact: true,  visible: true },
-  { id: 'ds-pass',    label: 'Not for them',    color: '#C62828', action: 'none',    countsAsContact: true,  visible: true },
-  { id: 'ds-info',    label: 'Got their info',  color: '#2e9bd6', action: 'capture', countsAsContact: true,  visible: true },
-  { id: 'ds-booked',  label: 'Visit booked',    color: '#2E7D32', action: 'book',    countsAsContact: true,  visible: true },
-  { id: 'ds-renter',  label: 'Renter',          color: '#6D7F99', action: 'none',    countsAsContact: true,  visible: true },
-  { id: 'ds-solar',   label: 'Already solar',   color: '#B45309', action: 'none',    countsAsContact: true,  visible: true },
-  { id: 'ds-skip',    label: 'Skip this home',  color: '#0B1220', action: 'block',   countsAsContact: true,  visible: true },
+  { id: 'ds-none',    label: 'No answer',       color: '#8B91B5', action: 'none',    countsAsContact: false, visible: true },
+  { id: 'ds-later',   label: 'Try again later', color: '#FFD54F', action: 'none',    countsAsContact: true,  visible: true },
+  { id: 'ds-pass',    label: 'Not for them',    color: '#FF5E7A', action: 'none',    countsAsContact: true,  visible: true },
+  { id: 'ds-info',    label: 'Got their info',  color: '#5AB8FF', action: 'capture', countsAsContact: true,  visible: true },
+  { id: 'ds-booked',  label: 'Visit booked',    color: '#5EE493', action: 'book',    countsAsContact: true,  visible: true },
+  { id: 'ds-renter',  label: 'Renter',          color: '#B39DFF', action: 'none',    countsAsContact: true,  visible: true },
+  { id: 'ds-solar',   label: 'Already solar',   color: '#FF8A4C', action: 'none',    countsAsContact: true,  visible: true },
+  { id: 'ds-skip',    label: 'Skip this home',  color: '#EEF0FA', action: 'block',   countsAsContact: true,  visible: true },
 ];
+
+// Old light-theme pin colors, mapped to their dark-map replacements. Applied
+// when saved state is loaded so a stored demo from before the restyle still
+// renders with readable pins.
+const LEGACY_DOOR_COLOR: Record<string, string> = {
+  '#8a94a6': '#8B91B5', '#e8a317': '#FFD54F', '#c62828': '#FF5E7A', '#2e9bd6': '#5AB8FF',
+  '#2e7d32': '#5EE493', '#6d7f99': '#B39DFF', '#b45309': '#FF8A4C', '#0b1220': '#EEF0FA',
+  '#00897b': '#2DD4BF', '#c2185b': '#FF7AC6', '#0056b8': '#7F9CFF', '#7b4f00': '#D9B98A',
+};
+
+export function migrateDoorColor(c: string): string {
+  return LEGACY_DOOR_COLOR[c.toLowerCase()] ?? c;
+}
 
 // ---------------------------------------------------------------------------
 // Canvass homes: one neighborhood, 4 streets, 2 sides, 9 lots per side.

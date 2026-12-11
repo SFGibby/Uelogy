@@ -5,8 +5,8 @@
 // filed before the next visit can start or a new one can be pulled.
 
 import { useMemo, useState } from 'react';
-import { BIGBOARD } from '../../../lib/sales-ops/reporting-design';
-import { BBButton, BBCard, BBChip, BBStatTile } from '../reporting/primitives';
+import { FIELD } from '../../../lib/sales-ops/reporting-design';
+import { FButton, FCard, FChip, FStatTile } from './primitives';
 import { newId, useField } from './FieldStore';
 import { Empty, Label, Muted, Mono, SectionHeader, Select, Toast, inputStyle, useToast } from './ui';
 import { CLOSERS, FINANCIERS, addDays, dayKey, nameOf } from '../../../lib/sales-ops/field/mock-data';
@@ -98,23 +98,23 @@ export default function MyDayView() {
       />
 
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(120px, 1fr))', gap: 10, marginBottom: 16 }}>
-        <BBStatTile label="Today" value={mine.filter(a => a.state !== 'canceled').length} accent />
-        <BBStatTile label="Sat this week" value={nums.weekSits} />
-        <BBStatTile label="Signed this week" value={nums.weekSigned} />
-        <BBStatTile label="Signed this month" value={nums.monthSigned} />
-        <BBStatTile label="kW this month" value={nums.monthKw.toFixed(1)} />
-        <BBStatTile label="Close rate" value={nums.monthSits ? `${Math.round((nums.monthSigned / nums.monthSits) * 100)}%` : '0%'} />
+        <FStatTile label="Today" value={mine.filter(a => a.state !== 'canceled').length} accent />
+        <FStatTile label="Sat this week" value={nums.weekSits} />
+        <FStatTile label="Signed this week" value={nums.weekSigned} />
+        <FStatTile label="Signed this month" value={nums.monthSigned} />
+        <FStatTile label="kW this month" value={nums.monthKw.toFixed(1)} />
+        <FStatTile label="Close rate" value={nums.monthSits ? `${Math.round((nums.monthSigned / nums.monthSits) * 100)}%` : '0%'} />
       </div>
 
       <div style={{ display: 'grid', gridTemplateColumns: narrow ? '1fr' : 'minmax(0, 1fr) minmax(0, 1fr)', gap: 16, alignItems: 'start' }}>
         <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-          <BBCard
+          <FCard
             title="Today's visits"
-            titleRight={<BBButton small onClick={getNext} disabled={!!active}>Get next visit</BBButton>}
+            titleRight={<FButton small onClick={getNext} disabled={!!active}>Get next visit</FButton>}
             noPad
           >
             {active && (
-              <div style={{ padding: '8px 12px', background: BIGBOARD.chipBg.warn, color: BIGBOARD.chipText.warn, fontSize: 13 }}>
+              <div style={{ padding: '8px 12px', background: FIELD.chipBg.warn, color: FIELD.chipText.warn, fontSize: 13 }}>
                 {needsReport ? `Finish the report for ${active.homeowner} before taking another visit.` : `You are on the way to ${active.homeowner}.`}
               </div>
             )}
@@ -122,26 +122,26 @@ export default function MyDayView() {
               const blocked = !!active && active.id !== a.id;
               const lbl = stepLabel[a.state];
               return (
-                <div key={a.id} style={{ padding: '11px 12px', borderBottom: `1px solid ${BIGBOARD.line}`, borderLeft: active?.id === a.id ? `4px solid ${BIGBOARD.accent}` : '4px solid transparent' }}>
+                <div key={a.id} style={{ padding: '11px 12px', borderBottom: `1px solid ${FIELD.line}`, borderLeft: active?.id === a.id ? `4px solid ${FIELD.accent}` : '4px solid transparent' }}>
                   <div style={{ display: 'flex', justifyContent: 'space-between', gap: 10, alignItems: 'flex-start' }}>
                     <div style={{ minWidth: 0 }}>
                       <Mono style={{ fontSize: 13, fontWeight: 700 }}>{timeOf(a.start)}</Mono>
                       <div style={{ fontSize: 15, fontWeight: 600 }}>{a.homeowner}</div>
                       <Muted>{a.address}, {a.city}</Muted>
-                      {a.notes && <div style={{ fontSize: 12, color: BIGBOARD.inkBody, marginTop: 4 }}>{a.notes}</div>}
-                      <div style={{ fontSize: 12, color: BIGBOARD.inkSubtle, marginTop: 4 }}>
+                      {a.notes && <div style={{ fontSize: 12, color: FIELD.inkBody, marginTop: 4 }}>{a.notes}</div>}
+                      <div style={{ fontSize: 12, color: FIELD.inkSubtle, marginTop: 4 }}>
                         {a.source === 'door' ? 'Door' : 'Phone'} set by {nameOf(a.setterId)}{a.monthlyBill ? ` · $${a.monthlyBill} ${a.utility} bill` : ''}
                       </div>
                     </div>
                     <div style={{ display: 'flex', flexDirection: 'column', gap: 6, alignItems: 'flex-end', flexShrink: 0 }}>
-                      <BBChip variant={APPT_STATE[a.state].chip}>{APPT_STATE[a.state].label}</BBChip>
-                      {lbl && <BBButton small variant={blocked ? 'ghost' : 'primary'} disabled={blocked} onClick={() => step(a)}>{lbl}</BBButton>}
+                      <FChip variant={APPT_STATE[a.state].chip}>{APPT_STATE[a.state].label}</FChip>
+                      {lbl && <FButton small variant={blocked ? 'ghost' : 'primary'} disabled={blocked} onClick={() => step(a)}>{lbl}</FButton>}
                     </div>
                   </div>
                 </div>
               );
             })}
-          </BBCard>
+          </FCard>
         </div>
 
         <div>
@@ -177,22 +177,22 @@ export default function MyDayView() {
               }}
             />
           ) : (
-            <BBCard title="In-home report">
+            <FCard title="In-home report">
               <Empty>When you tap I&apos;m here at a visit, the report opens here. File it before moving on.</Empty>
               {mine.filter(a => a.report).length > 0 && (
                 <div style={{ marginTop: 12 }}>
                   <Label>Filed today</Label>
                   {mine.filter(a => a.report).map(a => (
-                    <div key={a.id} style={{ display: 'flex', justifyContent: 'space-between', fontSize: 13, padding: '6px 0', borderBottom: `1px solid ${BIGBOARD.lineLight}` }}>
+                    <div key={a.id} style={{ display: 'flex', justifyContent: 'space-between', fontSize: 13, padding: '6px 0', borderBottom: `1px solid ${FIELD.lineLight}` }}>
                       <span>{a.homeowner}</span>
-                      <span style={{ color: BIGBOARD.inkSubtle }}>
+                      <span style={{ color: FIELD.inkSubtle }}>
                         {OUTCOMES.find(o => o.id === a.report!.outcome)?.label}{a.report!.contractValue ? ` · ${money(a.report!.contractValue)}` : ''}
                       </span>
                     </div>
                   ))}
                 </div>
               )}
-            </BBCard>
+            </FCard>
           )}
         </div>
       </div>
@@ -214,7 +214,7 @@ function ReportForm({ appt, onFiled }: { appt: Appointment; onFiled: (r: VisitRe
   const ok = outcome !== '' && rating > 0 && (!signed || (Number(value) > 0 && Number(kw) > 0));
 
   return (
-    <BBCard title={`Report for ${appt.homeowner}`} titleRight={<Muted>{timeOf(appt.start)} visit</Muted>} accentTop={BIGBOARD.warn}>
+    <FCard title={`Report for ${appt.homeowner}`} titleRight={<Muted>{timeOf(appt.start)} visit</Muted>} accentTop={FIELD.warn}>
       <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
         <div>
           <Label>Got there at</Label>
@@ -229,10 +229,10 @@ function ReportForm({ appt, onFiled }: { appt: Appointment; onFiled: (r: VisitRe
                 type="button"
                 onClick={() => setOutcome(o.id)}
                 style={{
-                  padding: '10px 8px', minHeight: 44, borderRadius: BIGBOARD.radius, cursor: 'pointer', fontFamily: BIGBOARD.fontSans, fontSize: 14,
-                  border: `1px solid ${outcome === o.id ? BIGBOARD.accent : BIGBOARD.lineHi}`,
-                  background: outcome === o.id ? BIGBOARD.accentBg : BIGBOARD.surface,
-                  color: outcome === o.id ? BIGBOARD.accent : BIGBOARD.ink,
+                  padding: '10px 8px', minHeight: 44, borderRadius: FIELD.radius, cursor: 'pointer', fontFamily: FIELD.fontSans, fontSize: 14,
+                  border: `1px solid ${outcome === o.id ? FIELD.accent : FIELD.lineHi}`,
+                  background: outcome === o.id ? FIELD.accent : FIELD.surfaceSub,
+                  color: outcome === o.id ? FIELD.accentInk : FIELD.ink,
                   fontWeight: outcome === o.id ? 700 : 400,
                 }}
               >
@@ -248,7 +248,7 @@ function ReportForm({ appt, onFiled }: { appt: Appointment; onFiled: (r: VisitRe
             <div>
               <Label>Paid with</Label>
               <select value={fin} onChange={e => setFin(e.target.value)} style={{ ...inputStyle, cursor: 'pointer' }}>
-                {FINANCIERS.map(f => <option key={f} value={f}>{f}</option>)}
+                {FINANCIERS.map(f => <option key={f} value={f} style={{ background: FIELD.surface }}>{f}</option>)}
               </select>
             </div>
           </div>
@@ -263,10 +263,10 @@ function ReportForm({ appt, onFiled }: { appt: Appointment; onFiled: (r: VisitRe
                 aria-label={`${n} of 5`}
                 onClick={() => setRating(n)}
                 style={{
-                  width: 44, height: 44, borderRadius: BIGBOARD.radius, cursor: 'pointer', fontFamily: BIGBOARD.fontMono, fontSize: 16, fontWeight: 700,
-                  border: `1px solid ${n <= rating ? BIGBOARD.accent : BIGBOARD.lineHi}`,
-                  background: n <= rating ? BIGBOARD.accent : BIGBOARD.surface,
-                  color: n <= rating ? '#fff' : BIGBOARD.inkBody,
+                  width: 44, height: 44, borderRadius: FIELD.radius, cursor: 'pointer', fontFamily: FIELD.fontMono, fontSize: 16, fontWeight: 700,
+                  border: `1px solid ${n <= rating ? FIELD.accent : FIELD.lineHi}`,
+                  background: n <= rating ? FIELD.accent : FIELD.surfaceSub,
+                  color: n <= rating ? FIELD.accentInk : FIELD.inkBody,
                 }}
               >
                 {n}
@@ -279,7 +279,7 @@ function ReportForm({ appt, onFiled }: { appt: Appointment; onFiled: (r: VisitRe
           <Label optional>Notes</Label>
           <textarea rows={3} value={notes} onChange={e => setNotes(e.target.value)} style={{ ...inputStyle, resize: 'vertical' }} placeholder="What happened, what they need, when to come back" />
         </div>
-        <BBButton
+        <FButton
           disabled={!ok}
           onClick={() => onFiled({
             arrivedAt: arrived, outcome: outcome as VisitReport['outcome'], rating, notes,
@@ -289,8 +289,8 @@ function ReportForm({ appt, onFiled }: { appt: Appointment; onFiled: (r: VisitRe
           style={{ minHeight: 44 }}
         >
           File report
-        </BBButton>
+        </FButton>
       </div>
-    </BBCard>
+    </FCard>
   );
 }

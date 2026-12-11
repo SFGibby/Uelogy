@@ -5,8 +5,8 @@
 // scope: own work, their team, or everyone. Risky permissions are flagged.
 
 import { useState } from 'react';
-import { BIGBOARD } from '../../../lib/sales-ops/reporting-design';
-import { BBCard, BBChip, BBTable } from '../reporting/primitives';
+import { FIELD } from '../../../lib/sales-ops/reporting-design';
+import { FCard, FChip, FTable } from './primitives';
 import { Divider, FilterChip, ListRow, Muted, SectionHeader, Segmented } from './ui';
 import { USERS } from '../../../lib/sales-ops/field/mock-data';
 import { PERMISSION_GROUPS, ROLES } from '../../../lib/sales-ops/field/roles';
@@ -36,7 +36,7 @@ export default function TeamView() {
       </div>
 
       {narrow ? (
-        <BBCard noPad>
+        <FCard noPad>
           {people.map((u, i) => (
             <ListRow key={u.id}>
               <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8 }}>
@@ -45,16 +45,16 @@ export default function TeamView() {
                   <Muted>{ROLE_LABEL[u.role]} · {u.team}</Muted>
                 </div>
                 <div style={{ textAlign: 'right' }}>
-                  <BBChip variant={u.status === 'active' ? 'good' : u.status === 'invited' ? 'acc' : 'mute'}>{u.status === 'invited' ? 'Invite sent' : u.status === 'paused' ? 'Paused' : 'Active'}</BBChip>
+                  <FChip variant={u.status === 'active' ? 'good' : u.status === 'invited' ? 'acc' : 'mute'}>{u.status === 'invited' ? 'Invite sent' : u.status === 'paused' ? 'Paused' : 'Active'}</FChip>
                   <div><Muted>{u.status === 'invited' ? 'Never' : LAST_SEEN[i % LAST_SEEN.length]}</Muted></div>
                 </div>
               </div>
             </ListRow>
           ))}
-        </BBCard>
+        </FCard>
       ) : (
-        <BBCard noPad bodyStyle={{ overflowX: 'auto' }}>
-          <BBTable
+        <FCard noPad bodyStyle={{ overflowX: 'auto' }}>
+          <FTable
             headers={[
               { label: 'Name', align: 'left' }, { label: 'Email', align: 'left' }, { label: 'Role', align: 'left' },
               { label: 'Team', align: 'left' }, { label: 'Status', align: 'left' }, { label: 'Last seen', align: 'left' },
@@ -65,12 +65,12 @@ export default function TeamView() {
                 <Muted key="e">{u.email}</Muted>,
                 ROLE_LABEL[u.role],
                 u.team,
-                <BBChip key="s" variant={u.status === 'active' ? 'good' : u.status === 'invited' ? 'acc' : 'mute'}>{u.status === 'invited' ? 'Invite sent' : u.status === 'paused' ? 'Paused' : 'Active'}</BBChip>,
+                <FChip key="s" variant={u.status === 'active' ? 'good' : u.status === 'invited' ? 'acc' : 'mute'}>{u.status === 'invited' ? 'Invite sent' : u.status === 'paused' ? 'Paused' : 'Active'}</FChip>,
                 <Muted key="l">{u.status === 'invited' ? 'Never' : LAST_SEEN[i % LAST_SEEN.length]}</Muted>,
               ],
             }))}
           />
-        </BBCard>
+        </FCard>
       )}
 
       <Divider />
@@ -82,10 +82,10 @@ export default function TeamView() {
         onChange={setRole}
         style={{ marginBottom: 12 }}
       />
-      <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center', marginBottom: 12, fontSize: 13, color: BIGBOARD.inkBody }}>
-        <span style={{ fontWeight: 700, color: BIGBOARD.ink }}>{def.label}.</span> {def.summary}
+      <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center', marginBottom: 12, fontSize: 13, color: FIELD.inkBody }}>
+        <span style={{ fontWeight: 700, color: FIELD.ink }}>{def.label}.</span> {def.summary}
         <span style={{ marginLeft: narrow ? 0 : 'auto', display: 'flex', gap: 6 }}>
-          {(['self', 'team', 'company'] as PermScope[]).map(s => <BBChip key={s} variant={SCOPE_CHIP[s]}>{SCOPE_LABEL[s]}</BBChip>)}
+          {(['self', 'team', 'company'] as PermScope[]).map(s => <FChip key={s} variant={SCOPE_CHIP[s]}>{SCOPE_LABEL[s]}</FChip>)}
         </span>
       </div>
 
@@ -93,23 +93,23 @@ export default function TeamView() {
         {PERMISSION_GROUPS.map(g => {
           const granted = g.perms.filter(p => def.grants[p.key]).length;
           return (
-            <BBCard key={g.id} title={g.label} titleRight={<Muted>{granted} of {g.perms.length}</Muted>} noPad>
+            <FCard key={g.id} title={g.label} titleRight={<Muted>{granted} of {g.perms.length}</Muted>} noPad>
               {g.perms.map(p => {
                 const scope = def.grants[p.key];
                 return (
-                  <div key={p.key} style={{ padding: '9px 14px', borderBottom: `1px solid ${BIGBOARD.lineLight}`, opacity: scope ? 1 : 0.5 }}>
+                  <div key={p.key} style={{ padding: '9px 14px', borderBottom: `1px solid ${FIELD.lineLight}`, opacity: scope ? 1 : 0.5 }}>
                     <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8, alignItems: 'center' }}>
                       <span style={{ fontSize: 14, fontWeight: 600 }}>
                         {p.label}
-                        {p.highRisk && <span style={{ marginLeft: 6, fontSize: 11, fontWeight: 700, color: BIGBOARD.bad, textTransform: 'uppercase', letterSpacing: '0.04em' }}>High risk</span>}
+                        {p.highRisk && <span style={{ marginLeft: 6, fontSize: 11, fontWeight: 700, color: FIELD.bad, textTransform: 'uppercase', letterSpacing: '0.04em' }}>High risk</span>}
                       </span>
-                      {scope ? <BBChip variant={SCOPE_CHIP[scope]}>{SCOPE_LABEL[scope]}</BBChip> : <Muted>No access</Muted>}
+                      {scope ? <FChip variant={SCOPE_CHIP[scope]}>{SCOPE_LABEL[scope]}</FChip> : <Muted>No access</Muted>}
                     </div>
-                    <div style={{ fontSize: 12, color: BIGBOARD.inkSubtle, marginTop: 2 }}>{p.description}</div>
+                    <div style={{ fontSize: 12, color: FIELD.inkSubtle, marginTop: 2 }}>{p.description}</div>
                   </div>
                 );
               })}
-            </BBCard>
+            </FCard>
           );
         })}
       </div>

@@ -6,8 +6,8 @@
 // No real calls or texts go out; the follow-up text is a preview.
 
 import { useMemo, useState } from 'react';
-import { BIGBOARD } from '../../../lib/sales-ops/reporting-design';
-import { BBButton, BBCard, BBChip, BBStatTile } from '../reporting/primitives';
+import { FIELD } from '../../../lib/sales-ops/reporting-design';
+import { FButton, FCard, FChip, FStatTile } from './primitives';
 import { newId, useField } from './FieldStore';
 import BookVisitForm from './BookVisitForm';
 import { Divider, Empty, Label, ListRow, Muted, Mono, SectionHeader, Segmented, Select, Toast, inputStyle, useToast } from './ui';
@@ -127,18 +127,18 @@ export default function DialerView() {
       />
 
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(130px, 1fr))', gap: 10, marginBottom: 16 }}>
-        <BBStatTile label="My dials today" value={myCallsToday.length} />
-        <BBStatTile label="Callbacks waiting" value={callbacks.length} />
-        <BBStatTile label="My sets today" value={mySetsToday} />
-        <BBStatTile label="In the queue" value={queue.length} accent />
+        <FStatTile label="My dials today" value={myCallsToday.length} />
+        <FStatTile label="Callbacks waiting" value={callbacks.length} />
+        <FStatTile label="My sets today" value={mySetsToday} />
+        <FStatTile label="In the queue" value={queue.length} accent />
       </div>
 
       <div style={{ display: 'grid', gridTemplateColumns: narrow ? '1fr' : 'minmax(0, 3fr) minmax(0, 2fr)', gap: 16, alignItems: 'start' }}>
         <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-          <BBCard
+          <FCard
             title="On the line"
-            titleRight={<BBButton small onClick={nextLead} disabled={queue.length === 0}>Next lead</BBButton>}
-            accentTop={current ? BIGBOARD.accent : undefined}
+            titleRight={<FButton small onClick={nextLead} disabled={queue.length === 0}>Next lead</FButton>}
+            accentTop={current ? FIELD.accent : undefined}
           >
             {!current ? (
               <Empty>{queue.length ? 'Tap Next lead to pull the next household.' : 'The queue is empty. Nice work.'}</Empty>
@@ -147,7 +147,7 @@ export default function DialerView() {
                 <div style={{ display: 'flex', justifyContent: 'space-between', gap: 10, flexWrap: 'wrap', alignItems: 'flex-start' }}>
                   <div>
                     <div style={{ fontSize: 20, fontWeight: 700 }}>{current.name}</div>
-                    <div style={{ fontSize: 13, color: BIGBOARD.inkBody }}>{current.address}, {current.city}</div>
+                    <div style={{ fontSize: 13, color: FIELD.inkBody }}>{current.address}, {current.city}</div>
                   </div>
                   <div style={{ textAlign: narrow ? 'left' : 'right' }}>
                     <Mono style={{ fontSize: 18, fontWeight: 700 }}>{current.phone}</Mono>
@@ -155,19 +155,19 @@ export default function DialerView() {
                   </div>
                 </div>
                 <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', margin: '10px 0 14px' }}>
-                  <BBChip variant="mute">{current.utility}</BBChip>
-                  <BBChip variant="acc">${current.monthlyBill} a month</BBChip>
-                  {lastCall.get(current.id) && <BBChip variant="mute">Last: {CALL_OUTCOME[lastCall.get(current.id)!.outcome].label}</BBChip>}
+                  <FChip variant="mute">{current.utility}</FChip>
+                  <FChip variant="acc">${current.monthlyBill} a month</FChip>
+                  {lastCall.get(current.id) && <FChip variant="mute">Last: {CALL_OUTCOME[lastCall.get(current.id)!.outcome].label}</FChip>}
                 </div>
 
                 {mode === null && (
                   <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))', gap: 8 }}>
                     {(['no_answer', 'voicemail', 'bad_number', 'not_interested'] as CallOutcome[]).map(o => (
-                      <BBButton key={o} variant="ghost" onClick={() => logCall(o)} style={{ minHeight: 44 }}>{CALL_OUTCOME[o].label}</BBButton>
+                      <FButton key={o} variant="ghost" onClick={() => logCall(o)} style={{ minHeight: 44 }}>{CALL_OUTCOME[o].label}</FButton>
                     ))}
-                    <BBButton variant="ghost" onClick={() => setMode('callback')} style={{ minHeight: 44 }}>Call back later</BBButton>
-                    <BBButton onClick={() => setMode('book')} style={{ minHeight: 44 }}>Book a visit</BBButton>
-                    <BBButton variant="destructive" onClick={() => setMode('dnc')} style={{ minHeight: 44 }}>Do not contact</BBButton>
+                    <FButton variant="ghost" onClick={() => setMode('callback')} style={{ minHeight: 44 }}>Call back later</FButton>
+                    <FButton onClick={() => setMode('book')} style={{ minHeight: 44 }}>Book a visit</FButton>
+                    <FButton variant="destructive" onClick={() => setMode('dnc')} style={{ minHeight: 44 }}>Do not contact</FButton>
                   </div>
                 )}
 
@@ -176,10 +176,10 @@ export default function DialerView() {
                     <Label>When should we call back</Label>
                     <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 8 }}>
                       {callbackPresets.map(p => (
-                        <BBButton key={p.label} variant="ghost" onClick={() => logCall('callback', { callbackAt: p.at().toISOString() })}>{p.label}</BBButton>
+                        <FButton key={p.label} variant="ghost" onClick={() => logCall('callback', { callbackAt: p.at().toISOString() })}>{p.label}</FButton>
                       ))}
                     </div>
-                    <div style={{ marginTop: 8 }}><BBButton small variant="ghost" onClick={() => setMode(null)}>Back</BBButton></div>
+                    <div style={{ marginTop: 8 }}><FButton small variant="ghost" onClick={() => setMode(null)}>Back</FButton></div>
                   </div>
                 )}
 
@@ -189,8 +189,8 @@ export default function DialerView() {
                       {current.name} asked us to stop. They come off every call list today and stay off until a call desk lead lifts it.
                     </div>
                     <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end' }}>
-                      <BBButton variant="ghost" onClick={() => setMode(null)}>Back</BBButton>
-                      <BBButton variant="destructive" onClick={() => logCall('do_not_contact')}>Add to do not contact</BBButton>
+                      <FButton variant="ghost" onClick={() => setMode(null)}>Back</FButton>
+                      <FButton variant="destructive" onClick={() => logCall('do_not_contact')}>Add to do not contact</FButton>
                     </div>
                   </div>
                 )}
@@ -215,22 +215,22 @@ export default function DialerView() {
                 )}
               </div>
             )}
-          </BBCard>
+          </FCard>
 
           {followUp && (
-            <BBCard title="Follow-up text" titleRight={<Muted>preview, not sent</Muted>}>
-              <div style={{ fontSize: 13, color: BIGBOARD.inkSubtle, marginBottom: 8 }}>
+            <FCard title="Follow-up text" titleRight={<Muted>preview, not sent</Muted>}>
+              <div style={{ fontSize: 13, color: FIELD.inkSubtle, marginBottom: 8 }}>
                 Goes to {followUp.name} at <Mono>{followUp.phone}</Mono> after a missed call.
               </div>
-              <div style={{ background: BIGBOARD.chipBg.acc, color: BIGBOARD.ink, padding: '10px 12px', borderRadius: 12, fontSize: 14, lineHeight: 1.45, maxWidth: 420 }}>
+              <div style={{ background: FIELD.chipBg.acc, color: FIELD.ink, padding: '10px 12px', borderRadius: 12, fontSize: 14, lineHeight: 1.45, maxWidth: 420 }}>
                 {fillTemplate(template, followUp, meName)}
               </div>
-            </BBCard>
+            </FCard>
           )}
 
-          <BBCard title="Text template" titleRight={<BBButton small variant="ghost" onClick={() => setEditTpl(e => !e)}>{editTpl ? 'Done' : 'Edit'}</BBButton>}>
+          <FCard title="Text template" titleRight={<FButton small variant="ghost" onClick={() => setEditTpl(e => !e)}>{editTpl ? 'Done' : 'Edit'}</FButton>}>
             {!editTpl ? (
-              <div style={{ fontSize: 13, color: BIGBOARD.inkBody, lineHeight: 1.5 }}>
+              <div style={{ fontSize: 13, color: FIELD.inkBody, lineHeight: 1.5 }}>
                 {state.personalTemplates[me] ? 'Using your own text.' : 'Using the company text.'} Fill-ins: <Mono>{'{first}'}</Mono> <Mono>{'{rep}'}</Mono> <Mono>{'{utility}'}</Mono> <Mono>{'{city}'}</Mono>
               </div>
             ) : (
@@ -256,38 +256,38 @@ export default function DialerView() {
                 )}
               </div>
             )}
-          </BBCard>
+          </FCard>
         </div>
 
         <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-          <BBCard title="Callbacks" titleRight={<Mono style={{ fontSize: 13 }}>{callbacks.length}</Mono>} noPad>
+          <FCard title="Callbacks" titleRight={<Mono style={{ fontSize: 13 }}>{callbacks.length}</Mono>} noPad>
             {callbacks.length === 0 ? <div style={{ padding: 12 }}><Empty>No callbacks waiting.</Empty></div> : callbacks.map(({ l, c }) => {
               const due = new Date(c.callbackAt!).getTime() <= now;
               return (
-                <ListRow key={l.id} accent={due ? BIGBOARD.warn : undefined}>
+                <ListRow key={l.id} accent={due ? FIELD.warn : undefined}>
                   <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8, alignItems: 'center' }}>
                     <div style={{ minWidth: 0 }}>
                       <div style={{ fontSize: 14, fontWeight: 600 }}>{l.name}</div>
                       <Muted>{due ? 'Due now' : `${dayKey(new Date(c.callbackAt!)) === tKey ? 'Today' : dayLabel(c.callbackAt!)} ${timeOf(c.callbackAt!)}`} · set by {nameOf(c.dialerId).split(' ')[0]}</Muted>
                     </div>
-                    <BBButton small variant={due ? 'primary' : 'ghost'} onClick={() => { setCurrentId(l.id); setMode(null); setFollowUp(null); }}>Call</BBButton>
+                    <FButton small variant={due ? 'primary' : 'ghost'} onClick={() => { setCurrentId(l.id); setMode(null); setFollowUp(null); }}>Call</FButton>
                   </div>
                 </ListRow>
               );
             })}
-          </BBCard>
+          </FCard>
 
-          <BBCard title="Do not contact" titleRight={<Mono style={{ fontSize: 13 }}>{dncLeads.length}</Mono>} noPad>
+          <FCard title="Do not contact" titleRight={<Mono style={{ fontSize: 13 }}>{dncLeads.length}</Mono>} noPad>
             {dncLeads.length === 0 ? <div style={{ padding: 12 }}><Empty>Nobody on the list.</Empty></div> : dncLeads.map(l => (
               <ListRow key={l.id}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8 }}>
                   <span style={{ fontSize: 14 }}>{l.name}</span>
-                  <Mono style={{ fontSize: 12, color: BIGBOARD.inkSubtle }}>{l.phone}</Mono>
+                  <Mono style={{ fontSize: 12, color: FIELD.inkSubtle }}>{l.phone}</Mono>
                 </div>
               </ListRow>
             ))}
-            <div style={{ padding: '8px 12px', fontSize: 12, color: BIGBOARD.inkSubtle }}>These households never show up in anyone&apos;s queue.</div>
-          </BBCard>
+            <div style={{ padding: '8px 12px', fontSize: 12, color: FIELD.inkSubtle }}>These households never show up in anyone&apos;s queue.</div>
+          </FCard>
         </div>
       </div>
 
@@ -295,11 +295,11 @@ export default function DialerView() {
 
       <SectionHeader label="My bookings" sub={`Visits ${meName.split(' ')[0]} set by phone or door`} />
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(110px, 1fr))', gap: 10, marginBottom: 12 }}>
-        <BBStatTile label="Sets" value={mine.length} />
-        <BBStatTile label="Upcoming" value={groups.upcoming.length} />
-        <BBStatTile label="Sat" value={groups.sat.length + groups.closed.length} />
-        <BBStatTile label="Signed" value={groups.closed.length} />
-        <BBStatTile label="Fell through" value={groups.fell.length} />
+        <FStatTile label="Sets" value={mine.length} />
+        <FStatTile label="Upcoming" value={groups.upcoming.length} />
+        <FStatTile label="Sat" value={groups.sat.length + groups.closed.length} />
+        <FStatTile label="Signed" value={groups.closed.length} />
+        <FStatTile label="Fell through" value={groups.fell.length} />
       </div>
       <Segmented<BookingTab>
         options={[
@@ -312,7 +312,7 @@ export default function DialerView() {
         onChange={setTab}
         style={{ marginBottom: 10 }}
       />
-      <BBCard noPad>
+      <FCard noPad>
         {groups[tab].length === 0 ? <div style={{ padding: 12 }}><Empty>Nothing in this list.</Empty></div> : groups[tab].slice(0, 25).map(a => (
           <ListRow key={a.id}>
             <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
@@ -322,12 +322,12 @@ export default function DialerView() {
               </div>
               <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
                 <Muted>{dayLabel(a.start)} {timeOf(a.start)}</Muted>
-                <BBChip variant={APPT_STATE[a.state].chip}>{APPT_STATE[a.state].label}</BBChip>
+                <FChip variant={APPT_STATE[a.state].chip}>{APPT_STATE[a.state].label}</FChip>
               </div>
             </div>
           </ListRow>
         ))}
-      </BBCard>
+      </FCard>
       <Toast text={toast} />
     </div>
   );

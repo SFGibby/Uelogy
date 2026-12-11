@@ -4,8 +4,8 @@
 // Warns when the slot is already crowded for that campaign.
 
 import { useMemo, useState } from 'react';
-import { BIGBOARD } from '../../../lib/sales-ops/reporting-design';
-import { BBButton } from '../reporting/primitives';
+import { FIELD } from '../../../lib/sales-ops/reporting-design';
+import { FButton } from './primitives';
 import { FilterChip, Label, inputStyle } from './ui';
 import { useField } from './FieldStore';
 import { addDays, campaignById, dayKey } from '../../../lib/sales-ops/field/mock-data';
@@ -61,9 +61,9 @@ export default function BookVisitForm({
       <div>
         <Label>Time</Label>
         <select aria-label="Time" value={time} onChange={e => setTime(e.target.value)} style={{ ...inputStyle, cursor: 'pointer' }}>
-          {TIMES.map(t => <option key={t} value={t}>{label12(t)}</option>)}
+          {TIMES.map(t => <option key={t} value={t} style={{ background: FIELD.surface }}>{label12(t)}</option>)}
         </select>
-        <div style={{ fontSize: 12, marginTop: 5, color: full ? BIGBOARD.bad : BIGBOARD.inkSubtle }}>
+        <div style={{ fontSize: 12, marginTop: 5, color: full ? FIELD.bad : FIELD.inkSubtle }}>
           {full
             ? `This hour already has ${sameHour} visits for this campaign. The cap is ${cap}. Pick another time.`
             : `${sameHour} of ${cap} visits booked in this hour for this campaign.`}
@@ -74,8 +74,8 @@ export default function BookVisitForm({
         <textarea value={notes} onChange={e => setNotes(e.target.value)} rows={3} style={{ ...inputStyle, resize: 'vertical' }} placeholder="Who will be home, gate code, what they care about" />
       </div>
       <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end' }}>
-        <BBButton variant="ghost" onClick={onCancel}>Back</BBButton>
-        <BBButton disabled={full} onClick={() => onBook({ start: start.toISOString(), notes })}>{submitLabel}</BBButton>
+        <FButton variant="ghost" onClick={onCancel}>Back</FButton>
+        <FButton disabled={full} onClick={() => onBook({ start: start.toISOString(), notes })}>{submitLabel}</FButton>
       </div>
     </div>
   );

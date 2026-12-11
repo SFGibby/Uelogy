@@ -5,8 +5,8 @@
 // and the odds it reaches install. Status changes write back to Enerflo (simulated).
 
 import { useMemo, useState } from 'react';
-import { BIGBOARD } from '../../../lib/sales-ops/reporting-design';
-import { BBButton, BBCard, BBChip, BBStatTile, BBTable } from '../reporting/primitives';
+import { FIELD } from '../../../lib/sales-ops/reporting-design';
+import { FButton, FCard, FChip, FStatTile, FTable } from './primitives';
 import { useField } from './FieldStore';
 import { Drawer, Empty, FilterChip, KV, Label, ListRow, Muted, Mono, SectionHeader, Select, inputStyle } from './ui';
 import { campaignById, nameOf } from '../../../lib/sales-ops/field/mock-data';
@@ -27,9 +27,9 @@ function ppw(d: Deal) {
 }
 
 function SyncTag({ d }: { d: Deal }) {
-  if (d.sync === 'ok') return <Mono style={{ fontSize: 12, color: BIGBOARD.inkBody }}>{d.enerfloId}</Mono>;
-  if (d.sync === 'sending') return <BBChip variant="acc">Sending</BBChip>;
-  return <BBChip variant="bad">Not synced</BBChip>;
+  if (d.sync === 'ok') return <Mono style={{ fontSize: 12, color: FIELD.inkBody }}>{d.enerfloId}</Mono>;
+  if (d.sync === 'sending') return <FChip variant="acc">Sending</FChip>;
+  return <FChip variant="bad">Not synced</FChip>;
 }
 
 export default function DealsView() {
@@ -72,10 +72,10 @@ export default function DealsView() {
       <SectionHeader label="Deals" sub={`${list.length} of ${deals.length} deals`} />
 
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))', gap: 10, marginBottom: 14 }}>
-        <BBStatTile label="Signed value" value={moneyShort(signedValue)} accent />
-        <BBStatTile label="Signed kW" value={signedKw.toFixed(1)} />
-        <BBStatTile label="Avg price per watt" value={`$${avgPpw.toFixed(2)}`} />
-        <BBStatTile label="Expected to install" value={moneyShort(weighted)} delta={<Muted>value times pull-through</Muted>} />
+        <FStatTile label="Signed value" value={moneyShort(signedValue)} accent />
+        <FStatTile label="Signed kW" value={signedKw.toFixed(1)} />
+        <FStatTile label="Avg price per watt" value={`$${avgPpw.toFixed(2)}`} />
+        <FStatTile label="Expected to install" value={moneyShort(weighted)} delta={<Muted>value times pull-through</Muted>} />
       </div>
 
       <input
@@ -93,7 +93,7 @@ export default function DealsView() {
       </div>
 
       {list.length === 0 ? <Empty>No deals match. Try a different search or filter.</Empty> : narrow ? (
-        <BBCard noPad>
+        <FCard noPad>
           {list.map(d => (
             <ListRow key={d.id} onClick={() => setOpenId(d.id)}>
               <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8 }}>
@@ -107,16 +107,16 @@ export default function DealsView() {
                 </div>
               </div>
               <div style={{ display: 'flex', gap: 8, alignItems: 'center', marginTop: 6, flexWrap: 'wrap' }}>
-                <BBChip variant={DEAL_STATUS[d.status].chip}>{DEAL_STATUS[d.status].label}</BBChip>
+                <FChip variant={DEAL_STATUS[d.status].chip}>{DEAL_STATUS[d.status].label}</FChip>
                 <Muted>{nameOf(d.setterId).split(' ')[0]} set, {nameOf(d.closerId).split(' ')[0]} closed · {dateOf(d.lastVisit)}</Muted>
                 <span style={{ marginLeft: 'auto' }}><SyncTag d={d} /></span>
               </div>
             </ListRow>
           ))}
-        </BBCard>
+        </FCard>
       ) : (
-        <BBCard noPad bodyStyle={{ overflowX: 'auto' }}>
-          <BBTable
+        <FCard noPad bodyStyle={{ overflowX: 'auto' }}>
+          <FTable
             headers={[
               { label: 'Homeowner', align: 'left' },
               { label: 'Status', align: 'left' },
@@ -134,7 +134,7 @@ export default function DealsView() {
               onClick: () => setOpenId(d.id),
               cells: [
                 <div key="h"><div style={{ fontWeight: 600 }}>{d.homeowner}</div><Muted>{d.address}, {d.city}</Muted></div>,
-                <BBChip key="s" variant={DEAL_STATUS[d.status].chip}>{DEAL_STATUS[d.status].label}</BBChip>,
+                <FChip key="s" variant={DEAL_STATUS[d.status].chip}>{DEAL_STATUS[d.status].label}</FChip>,
                 money(d.contractValue),
                 d.kw.toFixed(1),
                 `$${ppw(d).toFixed(2)}`,
@@ -147,7 +147,7 @@ export default function DealsView() {
               ],
             }))}
           />
-        </BBCard>
+        </FCard>
       )}
 
       {open && (
@@ -156,13 +156,13 @@ export default function DealsView() {
           sub={`${open.address}, ${open.city}`}
           onClose={() => setOpenId(null)}
           footer={open.sync === 'failed'
-            ? <BBButton onClick={() => setStatus(open.id, open.status)}>Retry Enerflo sync</BBButton>
+            ? <FButton onClick={() => setStatus(open.id, open.status)}>Retry Enerflo sync</FButton>
             : <Muted>Enerflo {open.enerfloId}{open.sync === 'sending' ? ', sending' : ', in sync'}</Muted>}
         >
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 8, marginBottom: 16 }}>
-            <BBStatTile label="Value" value={moneyShort(open.contractValue)} style={{ minWidth: 0, padding: '10px 12px' }} />
-            <BBStatTile label="kW" value={open.kw.toFixed(1)} style={{ minWidth: 0, padding: '10px 12px' }} />
-            <BBStatTile label="$/W" value={ppw(open).toFixed(2)} style={{ minWidth: 0, padding: '10px 12px' }} />
+            <FStatTile label="Value" value={moneyShort(open.contractValue)} style={{ minWidth: 0, padding: '10px 12px' }} />
+            <FStatTile label="kW" value={open.kw.toFixed(1)} style={{ minWidth: 0, padding: '10px 12px' }} />
+            <FStatTile label="$/W" value={ppw(open).toFixed(2)} style={{ minWidth: 0, padding: '10px 12px' }} />
           </div>
           <div style={{ marginBottom: 16 }}>
             <Label>Status</Label>
