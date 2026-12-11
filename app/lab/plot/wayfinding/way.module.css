@@ -272,6 +272,19 @@
 .nextSt { grid-area: st; font-family: var(--cond); font-weight: 600; font-size: 24px; line-height: 1; }
 .nextOwner { grid-area: owner; font-size: 14px; color: var(--muted); }
 
+.upNext { display: none; }
+.upNext button {
+  width: 100%;
+  display: grid !important;
+  grid-template-columns: 72px 1fr auto;
+  align-items: baseline;
+  padding: 8px 20px !important;
+  border-bottom: 1px solid var(--line) !important;
+}
+.upNext b { font-family: var(--cond); font-weight: 800; font-size: 26px; }
+.upNext span { color: var(--subtle); }
+.upNext em { font-style: normal; color: var(--muted); }
+
 /* ---------- Dialer ---------- */
 .dialer {
   position: absolute;
@@ -545,6 +558,7 @@
     flex-direction: column;
     border-left: 2px solid var(--ink);
   }
+  .upNext { display: block; list-style: none; margin: 8px 0 0; padding: 0; overflow: auto; min-height: 0; flex: 1; }
   .canvassSide .slab,
   .canvassSide .nextSlab { margin-top: auto; }
   .slabAddr { font-size: 64px; }

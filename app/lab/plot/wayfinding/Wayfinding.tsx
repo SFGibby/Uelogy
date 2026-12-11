@@ -167,6 +167,17 @@ function Canvass({ m, desk }: { m: Mock; desk: boolean }) {
             <button key={d.id} className={s.tk} data-sel={m.selectedId === d.id ? '1' : '0'} style={{ background: d.result ? RESULT_COLOR[d.result] : undefined }} onClick={() => m.setSelectedId(d.id)} aria-label={`${d.num}`} />
           ))}
         </div>
+        <ol className={s.upNext}>
+          {m.street.filter((d) => !d.result && d.id !== m.selectedId).slice(0, 9).map((d) => (
+            <li key={d.id}>
+              <button onClick={() => m.setSelectedId(d.id)}>
+                <b>{d.num}</b>
+                <span>{d.owner}</span>
+                <em>${d.bill}</em>
+              </button>
+            </li>
+          ))}
+        </ol>
         {m.selected ? (
           <DoorSlab m={m} d={m.selected} />
         ) : (
