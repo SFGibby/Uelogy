@@ -143,7 +143,7 @@ function deriveVertical(raw: RawBooking): { primary: BookingVertical; tags: Book
   } else if (fin === 'solrite') {
     tags.push('Solrite');
   }
-  if (isBatt || mix === 'Storage Only') tags.push('Battery Only');
+  if ((isBatt || mix === 'Storage Only') && channel === 'Direct' && fin !== 'solrite') tags.push('Battery Only');
   let primary: BookingVertical = 'Direct';
   if (tags.includes('HVAC')) primary = 'HVAC';
   else if (tags.includes('Direct Solrite')) primary = 'Direct Solrite';
@@ -182,7 +182,9 @@ function mapBooking(raw: RawBooking): BookingEntry {
     rep_name: raw.rep_name,
     dealer_channel: lane,
     product_mix: mix,
-    is_battery_only: raw.is_battery_only ?? false,
+    // Battery Only is a Direct-only lane (Sam, 2026-12-14). A battery-only deal
+    // that is 3rd Party or Solrite counts in that lane instead.
+    is_battery_only: !!raw.is_battery_only && lane === 'Direct' && (raw.financier ?? '').toLowerCase() !== 'solrite',
     financier: raw.financier ?? 'Unknown',
     epc: raw.epc,
     state: raw.state ?? '',
