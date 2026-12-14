@@ -9,7 +9,7 @@ interface LeadsLayoutShellProps {
 
 export default function LeadsLayoutShell({ children }: LeadsLayoutShellProps) {
   return (
-    <BigBoardShell showWindowSelector>
+    <BigBoardShell>
       {children}
     </BigBoardShell>
   );

@@ -39,7 +39,7 @@ export default function BigBoardShell({ children, showWindowSelector }: BigBoard
 
   const tabs = [
     { id: 'bookings', label: 'Bookings',     href: '/sales-ops/reporting/bookings' },
-    { id: 'leads',    label: 'Lead Tracker', href: `/sales-ops/leads?window=${currentWindow}` },
+    { id: 'leads',    label: 'Lead Tracker', href: '/sales-ops/leads' },
     { id: 'epc',      label: 'EPC Installs', href: '/sales-ops/reporting/epc-installs' },
   ];
 
