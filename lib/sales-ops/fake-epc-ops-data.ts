@@ -1,10 +1,8 @@
 // Mock data for the EPC Installs ops tabs beyond the weekly scoreboard.
 // Pulled from Ashley's "Weekly Install by EPC" workbook on 2026-12-06:
 //   - WIP Assessment (project aging by stage, per EPC)
-//   - EPC + HVAC Remaining Quarter (stage pipeline for the quarter)
 //   - Q4 Install Plan (weekly booking/install/revenue plan)
 //   - Hold Tracker summary + raw holds list
-//   - Last 3 Weeks Bookings + Bookings Confirmed (per-EPC bookings over time)
 //
 // When the Merdeka pulls land, swap these fixed objects for live queries
 // that materialize the same shape.
@@ -141,35 +139,6 @@ export const HVAC_PIPELINE = {
   total: 13,
 };
 
-// ---------------------------------------------------------------------------
-// EPC Remaining Quarter pipeline (stages)
-// ---------------------------------------------------------------------------
-
-export interface PipelineRow {
-  epc: string;
-  updated_at?: string | null;
-  ss_scheduled: number;
-  design: number;
-  ic_approved: number;
-  permit_submitted: number;
-  permit_received: number;
-  pending_upgrade: number;
-  rts: number;
-  scheduled: number;
-  note?: string;
-}
-
-export const EPC_REMAINING_Q: PipelineRow[] = [
-  { epc: 'EMPWR',    updated_at: '2026-09-10', ss_scheduled:  5, design: 11, ic_approved:  0, permit_submitted: 22, permit_received: 17, pending_upgrade: 0, rts:  7, scheduled: 49 },
-  { epc: 'Savkat',   updated_at: '2026-09-09', ss_scheduled:  1, design: 37, ic_approved: 13, permit_submitted:  6, permit_received:  9, pending_upgrade: 5, rts:  1, scheduled:  8 },
-  { epc: 'PlugPV',   updated_at: '2026-09-15', ss_scheduled:  2, design:  5, ic_approved:  0, permit_submitted:  8, permit_received:  6, pending_upgrade: 0, rts: 16, scheduled: 17 },
-  { epc: 'GoodPWR',  updated_at: '2026-09-10', ss_scheduled:  0, design: 13, ic_approved:  0, permit_submitted: 17, permit_received:  7, pending_upgrade: 2, rts:  9, scheduled:  6 },
-  { epc: 'SunSolar', updated_at: null,          ss_scheduled:  0, design: 17, ic_approved:  5, permit_submitted:  6, permit_received:  0, pending_upgrade: 0, rts:  9, scheduled: 11, note: 'Not refreshed this week' },
-  { epc: 'Peak',     updated_at: '2026-09-10', ss_scheduled:  0, design:  0, ic_approved:  0, permit_submitted:  1, permit_received:  0, pending_upgrade: 0, rts:  1, scheduled:  1 },
-  { epc: 'SunVena',  updated_at: null,          ss_scheduled:  0, design:  2, ic_approved:  0, permit_submitted:  2, permit_received:  0, pending_upgrade: 0, rts:  0, scheduled:  1, note: 'Not refreshed this week' },
-  { epc: 'Icon',     updated_at: null,          ss_scheduled:  0, design:  1, ic_approved:  0, permit_submitted:  2, permit_received:  0, pending_upgrade: 0, rts:  0, scheduled:  2, note: 'Not refreshed this week' },
-];
-
 // Rev-per-install used in the quarter pipeline
 export const PIPELINE_REV_PER_INSTALL = { EPC: 13784, HVAC: 7000 };
 
@@ -274,80 +243,4 @@ export const HOLDS_SAMPLE: HoldRow[] = [
   { state_bucket: 'Workable', root_blocker: 'Financing',         epc: 'PlugPV',       homeowner: 'Barbara Sharrer', city: 'Roanoke',     state: 'VA', days_on_hold: 31, pending_detail: 'Loan agreement outstanding', latest_note_at: '2026-09-21', sales_rep: 'Joshua Ham',       rep_leader: null },
   { state_bucket: 'Workable', root_blocker: 'Reroof Needed',     epc: 'EMPWR',        homeowner: 'Henry Drakeford', city: 'North Augusta', state: 'SC', days_on_hold: 20, pending_detail: 'Reroof bid in progress', latest_note_at: '2026-09-18', sales_rep: 'Westin Pierce',    rep_leader: null },
   { state_bucket: 'Cancelled/Pending', root_blocker: 'HO Backing Out', epc: 'GoodPWR', homeowner: 'Caroline Yost',  city: 'Dawsonville', state: 'GA', days_on_hold: 44, pending_detail: 'HO requested cancellation 10/4', latest_note_at: '2026-10-04', sales_rep: 'Jack King',       rep_leader: null },
-];
-
-// ---------------------------------------------------------------------------
-// Bookings history (per-EPC bookings by week)
-// ---------------------------------------------------------------------------
-
-export const ASP_TABLE: Record<string, number> = {
-  '3rd Party':   13784,
-  'HVAC':         7000,
-  'Direct Only': 33769,
-  'Solrite':     38912,
-};
-
-export const PULL_THROUGH_RATE = 0.385;
-
-export interface WeeklyBookingRow {
-  epc: string;
-  bookings_by_week: Record<string, number>;   // 'Wk of 10/12' etc
-  total: number;
-  revenue: number;
-  pull_through_revenue: number;
-}
-
-export const LAST_4_WEEKS_HEADERS = ['Wk of 10/12', 'Wk of 10/19', 'Wk of 10/26', 'Wk of 11/2'];
-
-export const LAST_4_WEEKS: WeeklyBookingRow[] = [
-  { epc: 'EMPWR',    bookings_by_week: { 'Wk of 10/12': 22, 'Wk of 10/19': 28, 'Wk of 10/26': 25, 'Wk of 11/2': 20 }, total: 95, revenue: 1309480, pull_through_revenue: 504150 },
-  { epc: 'PlugPV',   bookings_by_week: { 'Wk of 10/12': 17, 'Wk of 10/19': 15, 'Wk of 10/26':  8, 'Wk of 11/2': 11 }, total: 51, revenue:  702984, pull_through_revenue: 270649 },
-  { epc: 'SunSolar', bookings_by_week: { 'Wk of 10/12':  7, 'Wk of 10/19':  7, 'Wk of 10/26':  5, 'Wk of 11/2':  7 }, total: 26, revenue:  358384, pull_through_revenue: 137978 },
-  { epc: 'GoodPWR',  bookings_by_week: { 'Wk of 10/12':  2, 'Wk of 10/19':  1, 'Wk of 10/26':  0, 'Wk of 11/2':  1 }, total:  4, revenue:   55136, pull_through_revenue:  21227 },
-  { epc: 'Icon',     bookings_by_week: { 'Wk of 10/12':  0, 'Wk of 10/19':  0, 'Wk of 10/26':  0, 'Wk of 11/2':  1 }, total:  1, revenue:   13784, pull_through_revenue:   5307 },
-];
-
-// Historical bookings-confirmed by work week (snapshot style)
-export interface BookingsConfirmedWeek {
-  work_week: string;
-  epc_rows: Array<{ epc: string; bookings: number }>;
-  epc_total_bookings: number;
-  epc_total_revenue: number;
-  direct_bookings: number;
-  direct_revenue: number;
-  hvac_bookings: number;
-  hvac_revenue: number;
-  all_total_bookings: number;
-  all_total_revenue: number;
-}
-
-export const BOOKINGS_CONFIRMED: BookingsConfirmedWeek[] = [
-  {
-    work_week: 'WW39',
-    epc_rows: [
-      { epc: 'EMPWR',    bookings: 25 },
-      { epc: 'PlugPV',   bookings: 15 },
-      { epc: 'SunSolar', bookings:  8 },
-      { epc: 'GoodPWR',  bookings:  2 },
-      { epc: 'SunVena',  bookings:  1 },
-      { epc: 'Icon',     bookings:  1 },
-    ],
-    epc_total_bookings: 52, epc_total_revenue: 716768,
-    direct_bookings: 67, direct_revenue: 2262523,
-    hvac_bookings: 19, hvac_revenue: 133000,
-    all_total_bookings: 138, all_total_revenue: 3112291,
-  },
-  {
-    work_week: 'WW40',
-    epc_rows: [
-      { epc: 'EMPWR',    bookings: 34 },
-      { epc: 'PlugPV',   bookings: 20 },
-      { epc: 'SunSolar', bookings:  9 },
-      { epc: 'GoodPWR',  bookings:  1 },
-    ],
-    epc_total_bookings: 64, epc_total_revenue: 882176,
-    direct_bookings: 72, direct_revenue: 2431368,
-    hvac_bookings: 23, hvac_revenue: 161000,
-    all_total_bookings: 159, all_total_revenue: 3474544,
-  },
 ];

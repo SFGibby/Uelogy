@@ -1,9 +1,17 @@
 // Server-side forecast store backed by Supabase region_forecasts table.
 // Do NOT import from client components; this uses the service role key.
 //
-// Key scheme matches MANUAL_FORECASTS: `${region}|${windowKey}`
-// e.g. "Movement|2026-W49" or "Movement|2026-Q4"
+// Key scheme: `${region}|${windowKey}` (see manualForecastKey below)
+// e.g. "Precision|2026-W49" or "Precision|2026-Q4"
 import { supabaseAdmin } from '../supabase-admin';
+
+// Forecast map key. With a vertical the key becomes
+// `${region}|${windowKey}:${vertical}` so product-level forecasts stay apart
+// from the region-level one. Supabase stores the part after `|` in window_key.
+export function manualForecastKey(region: string, windowKey: string, vertical?: string | null): string {
+  const base = `${region}|${windowKey}`;
+  return vertical ? `${base}:${vertical}` : base;
+}
 
 // Renamed regions. Rows saved under the old name still count for the new one;
 // a row saved under the new name wins. Sam renamed Guzman Division 2026-12-10.

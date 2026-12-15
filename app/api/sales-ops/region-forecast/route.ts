@@ -1,13 +1,14 @@
 // GET  /api/sales-ops/region-forecast  -> { [key: string]: number } current map from Supabase
 // POST /api/sales-ops/region-forecast  -> { region, window, forecast } persist to Supabase
-// Source of truth is now the Supabase region_forecasts table (not the in-memory MANUAL_FORECASTS).
-// Key scheme: region + '|' + windowKey, e.g. "Movement|2026-W49" or "Movement|2026-Q4"
-// window: the period key string from windowKey() in booking-aggregates.ts
+// Source of truth is the Supabase region_forecasts table.
+// Key scheme: region + '|' + windowKey, e.g. "Precision|2026-W49" or "Precision|2026-Q4"
+// window: the period key string from windowKey() in lib/sales-ops/windows.ts
 // forecast: positive integer or null (null deletes the row, renders as "--" in UI).
 
 import { NextRequest, NextResponse } from 'next/server';
-import { manualForecastKey } from '../../../../lib/sales-ops/fake-bookings-data';
+import { recruitGoalKey } from '../../../../lib/sales-ops/recruiting';
 import {
+  manualForecastKey,
   clearVerticalForecasts,
   fetchAllForecasts,
   saveForecast,
@@ -73,7 +74,7 @@ export async function POST(req: NextRequest) {
   }
 
   return NextResponse.json({
-    key: recruiting ? `${region}|recruit:${win}` : manualForecastKey(region, win, vertical),
+    key: recruiting ? recruitGoalKey(region, win) : manualForecastKey(region, win, vertical),
     region,
     window: win,
     vertical,
