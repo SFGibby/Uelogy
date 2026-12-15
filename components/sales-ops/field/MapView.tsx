@@ -8,7 +8,7 @@ import 'maplibre-gl/dist/maplibre-gl.css';
 import { useEffect, useRef } from 'react';
 import type { GeoJSONSource, Map as MLMap } from 'maplibre-gl';
 import {
-  GOOGLE_MAPS_KEY, MAPBOX_TOKEN, MAP_PROVIDER, ROAD_STYLE_URL, mapboxSatelliteTiles,
+  GOOGLE_MAPS_KEY, MAP_PROVIDER, ROAD_STYLE_URL, satelliteSource,
   type MapViewProps,
 } from '../../../lib/sales-ops/field/map-provider';
 import { centroid, type LngLat } from '../../../lib/sales-ops/field/geo';
@@ -97,8 +97,9 @@ function MapLibreView(props: MapViewProps) {
         if (map.getLayer('building')) map.setLayerZoomRange('building', 13, 24);
         const firstSymbol = map.getStyle().layers.find(l => l.type === 'symbol')?.id;
 
-        if (MAPBOX_TOKEN) {
-          map.addSource('sat', { type: 'raster', tiles: mapboxSatelliteTiles(), tileSize: 512, attribution: '© Mapbox © Maxar' });
+        {
+          const sat = satelliteSource();
+          map.addSource('sat', { type: 'raster', tiles: sat.tiles, tileSize: sat.tileSize, maxzoom: sat.maxzoom, attribution: sat.attribution });
           map.addLayer({ id: 'sat', type: 'raster', source: 'sat', layout: { visibility: 'none' } }, firstSymbol);
         }
 
@@ -200,6 +201,8 @@ function sync(map: MLMap, p: MapViewProps) {
   (map.getSource('draft') as GeoJSONSource | undefined)?.setData(draftGeo(p));
   (map.getSource('me') as GeoJSONSource | undefined)?.setData(meGeo(p));
   if (map.getLayer('sat')) map.setLayoutProperty('sat', 'visibility', p.basemap === 'satellite' ? 'visible' : 'none');
+  // The street style's flat building footprints would cover the imagery.
+  if (map.getLayer('building')) map.setLayoutProperty('building', 'visibility', p.basemap === 'satellite' ? 'none' : 'visible');
 }
 
 // ---------------------------------------------------------------------------

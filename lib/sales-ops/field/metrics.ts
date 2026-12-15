@@ -4,7 +4,7 @@
 import type { DailyStat, FieldState } from './types';
 import { dayKey } from './mock-data';
 
-const NO_TALK = new Set(['no_answer', 'voicemail', 'bad_number']);
+const NO_TALK = new Set(['dialed', 'no_answer', 'voicemail', 'bad_number']);
 const SAT = new Set(['sitting', 'report_due', 'signed', 'no_sale']);
 
 // One row per rep per day with activity.

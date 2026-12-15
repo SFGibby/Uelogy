@@ -14,7 +14,7 @@ import BookVisitForm from './BookVisitForm';
 import { AddressLink, Divider, Empty, Hint, Label, Muted, Mono, SectionHeader, Segmented, Select, Toast, inputStyle, useToast } from './ui';
 import { dialers, addDays, campaignById, dayKey, nameOf, userById } from '../../../lib/sales-ops/field/mock-data';
 import { APPT_STATE, CALL_OUTCOME, dayLabel, timeOf } from '../../../lib/sales-ops/field/labels';
-import { DIALER_PROVIDERS, activeProvider, smsHref, telHref, type CallHandle, type CallState } from '../../../lib/sales-ops/field/dialer';
+import { DIALER_PROVIDERS, activeProvider, smsHref, telHref, toE164, type CallHandle, type CallState } from '../../../lib/sales-ops/field/dialer';
 import { directionsUrl } from '../../../lib/sales-ops/field/directions';
 import type { Appointment, CallLog, CallOutcome, Lead } from '../../../lib/sales-ops/field/types';
 import { useIsNarrow } from '../useBreakpoint';
@@ -79,6 +79,9 @@ export default function DialerView() {
   const [started, setStarted] = useState(false); // a call was placed for the current lead
   const [tick, setTick] = useState(0);
   const handle = useRef<CallHandle | null>(null);
+  // Manual calls: the tap itself is logged as a call, so counts stay right even
+  // if the rep never picks a result. Picking one updates that same row.
+  const attemptId = useRef<string | null>(null);
 
   const provider = activeProvider(state.dialerProvider);
   const tKey = dayKey(today);
@@ -121,12 +124,13 @@ export default function DialerView() {
 
   const current = currentId ? state.leads.find(l => l.id === currentId) ?? null : null;
   const myCallsToday = state.calls.filter(c => c.dialerId === me && dayKey(new Date(c.at)) === tKey).sort((a, b) => b.at.localeCompare(a.at));
-  const myTalksToday = myCallsToday.filter(c => !['no_answer', 'voicemail', 'bad_number'].includes(c.outcome)).length;
+  const myTalksToday = myCallsToday.filter(c => !['dialed', 'no_answer', 'voicemail', 'bad_number'].includes(c.outcome)).length;
   const mySetsToday = state.appointments.filter(a => a.setterId === me && a.source === 'phone' && dayKey(new Date(a.createdAt)) === tKey).length;
   const template = state.personalTemplates[me] ?? state.companyTemplate;
 
   function resetCall() {
     handle.current = null;
+    attemptId.current = null;
     setCallState('idle');
     setCallInfo({});
     setStarted(false);
@@ -173,12 +177,21 @@ export default function DialerView() {
     handle.current?.hangUp();
   }
 
+  function logAttempt() {
+    if (!current) return;
+    const call: CallLog = { id: newId('call'), leadId: current.id, dialerId: me, outcome: 'dialed', at: new Date().toISOString(), provider: provider.id, phone: toE164(current.phone) };
+    attemptId.current = call.id;
+    update(s => ({ ...s, calls: [...s.calls, call], leads: s.leads.map(l => l.id === current.id ? { ...l, attempts: l.attempts + 1 } : l) }));
+  }
+
   function logCall(outcome: CallOutcome, extra: Partial<CallLog> = {}) {
     if (!current) return;
     if (live) handle.current?.hangUp();
     const durationSec = callInfo.durationSec ?? (callInfo.connectedAt ? Math.round((Date.now() - callInfo.connectedAt) / 1000) : undefined);
+    const reuse = attemptId.current;
+    attemptId.current = null;
     const call: CallLog = {
-      id: newId('call'), leadId: current.id, dialerId: me, outcome, at: new Date().toISOString(),
+      id: reuse ?? newId('call'), leadId: current.id, dialerId: me, outcome, at: new Date().toISOString(), phone: toE164(current.phone),
       notes: notes.trim() || undefined,
       provider: provider.id,
       providerCallId: callInfo.providerCallId,
@@ -190,10 +203,10 @@ export default function DialerView() {
     for (const k of Object.keys(call) as Array<keyof CallLog>) if (call[k] === undefined) delete call[k];
     update(s => ({
       ...s,
-      calls: [...s.calls, call],
+      calls: reuse ? s.calls.map(c => c.id === reuse ? call : c) : [...s.calls, call],
       leads: s.leads.map(l => l.id === current.id ? {
         ...l,
-        attempts: l.attempts + 1,
+        attempts: reuse ? l.attempts : l.attempts + 1,
         dnc: outcome === 'do_not_contact' ? { by: me, at: call.at, reason: notes.trim() || 'Asked us to stop calling' } : l.dnc,
       } : l),
     }));
@@ -315,7 +328,7 @@ export default function DialerView() {
                       {provider.kind === 'manual' ? (
                         <a
                           href={telHref(current.phone)}
-                          onClick={() => { if (!started) void startCall(); }}
+                          onClick={() => { logAttempt(); if (!started) void startCall(); }}
                           style={{ ...squareBtn, display: 'inline-flex', alignItems: 'center', padding: '0 22px', background: FIELD.accent, color: FIELD.accentInk, fontWeight: 700, fontSize: 15, textDecoration: 'none' }}
                         >
                           Call
@@ -329,7 +342,7 @@ export default function DialerView() {
                         Text
                       </a>
                       {provider.kind === 'api' && (
-                        <a href={telHref(current.phone)} onClick={() => setStarted(true)} style={{ fontSize: 13, color: FIELD.inkSubtle }}>Use my own phone instead</a>
+                        <a href={telHref(current.phone)} onClick={() => { logAttempt(); setStarted(true); }} style={{ fontSize: 13, color: FIELD.inkSubtle }}>Use my own phone instead</a>
                       )}
                       <span style={{ marginLeft: 'auto', fontFamily: FIELD.fontMono, fontSize: 12, letterSpacing: '0.12em', textTransform: 'uppercase', color: callState === 'connected' ? FIELD.good : callState === 'failed' ? FIELD.bad : FIELD.inkSubtle }}>
                         {provider.kind === 'manual' && started ? 'On your phone' : STATE_LABEL[callState]}

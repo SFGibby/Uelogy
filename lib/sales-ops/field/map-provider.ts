@@ -1,12 +1,16 @@
 // Which map Plot draws with. One place to swap providers.
 //
-// - NEXT_PUBLIC_GOOGLE_MAPS_KEY set: Google Maps JS (road map by default,
-//   satellite available). Sam is leaning this way.
-// - Otherwise MapLibre with OpenFreeMap's flat street style (free, no key;
-//   attribution to OpenFreeMap, OpenMapTiles and OpenStreetMap is shown on the map).
-//   If NEXT_PUBLIC_MAPBOX_TOKEN is set, Mapbox satellite imagery backs the
-//   Satellite toggle.
-// - No key at all: the Satellite toggle is hidden.
+// Sam does not want to pay for Google Maps (2026-12-15), so the default is
+// free end to end:
+// - MapLibre with OpenFreeMap's flat street style (free, no key; attribution to
+//   OpenFreeMap, OpenMapTiles and OpenStreetMap is shown on the map).
+// - Satellite, best available:
+//     NEXT_PUBLIC_MAPBOX_TOKEN  -> Mapbox satellite
+//     NEXT_PUBLIC_ARCGIS_KEY    -> Esri World Imagery (free ArcGIS Location
+//                                  Platform account, sharp to house level)
+//     neither                   -> USGS National Map imagery (public domain,
+//                                  no key, US only, sharp to about zoom 16)
+// - NEXT_PUBLIC_GOOGLE_MAPS_KEY still switches to Google Maps JS if ever set.
 //
 // NEXT_PUBLIC_ values are baked in at build time, so add the env var in
 // Vercel and redeploy.
@@ -16,15 +20,24 @@ export type Basemap = 'map' | 'satellite';
 
 export const GOOGLE_MAPS_KEY = process.env.NEXT_PUBLIC_GOOGLE_MAPS_KEY ?? '';
 export const MAPBOX_TOKEN = process.env.NEXT_PUBLIC_MAPBOX_TOKEN ?? '';
+export const ARCGIS_KEY = process.env.NEXT_PUBLIC_ARCGIS_KEY ?? '';
 
 export const MAP_PROVIDER: MapProviderId = GOOGLE_MAPS_KEY ? 'google' : 'maplibre';
-export const SATELLITE_AVAILABLE = !!GOOGLE_MAPS_KEY || !!MAPBOX_TOKEN;
+export const SATELLITE_AVAILABLE = true; // USGS needs no key
 
 // Flat road map. The 3D building layer is removed when the style loads.
 export const ROAD_STYLE_URL = 'https://tiles.openfreemap.org/styles/liberty';
 
-export function mapboxSatelliteTiles(): string[] {
-  return [`https://api.mapbox.com/v4/mapbox.satellite/{z}/{x}/{y}@2x.jpg90?access_token=${encodeURIComponent(MAPBOX_TOKEN)}`];
+export interface SatelliteSource { tiles: string[]; tileSize: number; maxzoom: number; attribution: string }
+
+export function satelliteSource(): SatelliteSource {
+  if (MAPBOX_TOKEN) {
+    return { tiles: [`https://api.mapbox.com/v4/mapbox.satellite/{z}/{x}/{y}@2x.jpg90?access_token=${encodeURIComponent(MAPBOX_TOKEN)}`], tileSize: 512, maxzoom: 22, attribution: '© Mapbox © Maxar' };
+  }
+  if (ARCGIS_KEY) {
+    return { tiles: [`https://ibasemaps-api.arcgis.com/arcgis/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}?token=${encodeURIComponent(ARCGIS_KEY)}`], tileSize: 256, maxzoom: 19, attribution: 'Powered by Esri. Imagery: Esri, Maxar, Earthstar Geographics' };
+  }
+  return { tiles: ['https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/tile/{z}/{y}/{x}'], tileSize: 256, maxzoom: 16, attribution: 'Imagery: USGS The National Map' };
 }
 
 // What a map implementation draws. Kept provider-neutral so the canvass

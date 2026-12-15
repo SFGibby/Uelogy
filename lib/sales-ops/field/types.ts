@@ -51,6 +51,7 @@ export interface Home {
   zip: string;
   campaignId: string; // territory it fell inside when added, '' if none
   ownerName: string; // '' when unknown
+  phone?: string; // best number for the household, when known
   hasSolar: boolean;
   addedBy?: string;
   addedAt?: string;
@@ -160,6 +161,7 @@ export interface Deal {
 // Dialer
 
 export type CallOutcome =
+  | 'dialed' // tapped Call on their own phone, result not picked yet
   | 'connected'
   | 'no_answer'
   | 'voicemail'
@@ -185,7 +187,9 @@ export interface Lead {
 
 export interface CallLog {
   id: string;
-  leadId: string;
+  leadId: string; // '' when the call came from a map pin with no call-list lead
+  homeId?: string; // set when the call was placed from a map pin
+  phone?: string; // number dialed (E.164), so calls match a home by number too
   dialerId: string;
   outcome: CallOutcome;
   at: string;

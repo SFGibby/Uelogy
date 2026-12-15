@@ -19,7 +19,9 @@ import { bounds, inRing, meters, type LngLat } from '../../../lib/sales-ops/fiel
 import { SATELLITE_AVAILABLE, type Basemap, type MapArea, type MapFocus, type MapPin, type MapTap } from '../../../lib/sales-ops/field/map-provider';
 import { DEMO_CENTER } from '../../../lib/sales-ops/field/demo-homes';
 import { directionsUrl } from '../../../lib/sales-ops/field/directions';
-import type { Campaign, DoorAction, DoorStatus, FieldState, Home, Knock, Lead } from '../../../lib/sales-ops/field/types';
+import type { CallLog, CallOutcome, Campaign, DoorAction, DoorStatus, FieldState, Home, Knock, Lead } from '../../../lib/sales-ops/field/types';
+import { CALL_OUTCOME } from '../../../lib/sales-ops/field/labels';
+import { smsHref, telHref, toE164 } from '../../../lib/sales-ops/field/dialer';
 import { useIsNarrow } from '../useBreakpoint';
 
 const ACTION_LABEL: Record<DoorAction, string> = {
@@ -403,6 +405,7 @@ function HomeDrawer({
   const blocked = knocks.some(k => statusById.get(k.statusId)?.action === 'block');
   const captured = knocks.find(k => k.contactName);
   const owner = home?.ownerName ?? '';
+  const homeCalls = home ? callsForHome(state, home, knocks) : [];
 
   // Make sure the home exists before anything is logged against it.
   function ensureHome(s: FieldState, at: string): { s: FieldState; h: Home } {
@@ -438,7 +441,7 @@ function HomeDrawer({
   const city = home ?? draft;
 
   return (
-    <Drawer title={title} sub={home ? `${knocks.length} knock${knocks.length === 1 ? '' : 's'}` : 'New home, saved when you log a result'} onClose={onClose}>
+    <Drawer title={title} sub={home ? `${knocks.length} knock${knocks.length === 1 ? '' : 's'}, ${homeCalls.length} call${homeCalls.length === 1 ? '' : 's'}` : 'New home, saved when you log a result'} onClose={onClose}>
       {draft && !home && (
         <div style={{ marginBottom: 14 }}>
           {draft.note && <div style={{ fontSize: 13, color: FIELD.warn, marginBottom: 8 }}>{draft.note}</div>}
@@ -463,6 +466,7 @@ function HomeDrawer({
         </div>
       )}
       {home?.hasSolar && <div style={{ marginBottom: 10 }}><FChip variant="warn">Panels seen on roof</FChip></div>}
+      {home && !pending && <HomePhone home={home} rep={rep} knocks={knocks} onLogged={onLogged} />}
 
       {!pending && (
         <>
@@ -562,16 +566,22 @@ function HomeDrawer({
       {home && (
         <>
           <Label>History at this home</Label>
-          {knocks.length === 0 ? <Empty>No one has knocked here yet.</Empty> : (
+          {knocks.length === 0 && homeCalls.length === 0 ? <Empty>No one has knocked or called here yet.</Empty> : (
             <div style={{ border: `1px solid ${FIELD.line}`, borderRadius: FIELD.radius }}>
-              {knocks.map(k => {
-                const st = statusById.get(k.statusId);
+              {[
+                ...knocks.map(k => ({ at: k.at, key: k.id, kind: 'knock' as const, k })),
+                ...homeCalls.map(c => ({ at: c.at, key: c.id, kind: 'call' as const, c })),
+              ].sort((x, y) => y.at.localeCompare(x.at)).map(row => {
+                const st = row.kind === 'knock' ? statusById.get(row.k.statusId) : null;
+                const who = row.kind === 'knock' ? row.k.repId : row.c.dialerId;
                 return (
-                  <div key={k.id} style={{ display: 'flex', gap: 10, alignItems: 'center', padding: '8px 10px', borderBottom: `1px solid ${FIELD.lineLight}`, fontSize: 13 }}>
-                    <span style={{ width: 10, height: 10, borderRadius: 999, background: st?.color ?? FIELD.inkMuted, flexShrink: 0 }} />
-                    <span style={{ fontWeight: 600 }}>{st?.label ?? 'Removed result'}</span>
-                    {k.contactName && <Muted>{k.contactName}</Muted>}
-                    <span style={{ marginLeft: 'auto', color: FIELD.inkSubtle, whiteSpace: 'nowrap' }}>{nameOf(k.repId).split(' ')[0]} · {new Date(k.at).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })} {timeOf(k.at)}</span>
+                  <div key={row.key} style={{ display: 'flex', gap: 10, alignItems: 'center', padding: '8px 10px', borderBottom: `1px solid ${FIELD.lineLight}`, fontSize: 13 }}>
+                    {row.kind === 'knock'
+                      ? <span style={{ width: 10, height: 10, borderRadius: 999, background: st?.color ?? FIELD.inkMuted, flexShrink: 0 }} />
+                      : <span aria-hidden style={{ width: 10, height: 10, borderRadius: 2, border: `2px solid ${FIELD.inkSubtle}`, flexShrink: 0 }} />}
+                    <span style={{ fontWeight: 600 }}>{row.kind === 'knock' ? (st?.label ?? 'Removed result') : `Call: ${CALL_OUTCOME[row.c.outcome].label}`}</span>
+                    {row.kind === 'knock' && row.k.contactName && <Muted>{row.k.contactName}</Muted>}
+                    <span style={{ marginLeft: 'auto', color: FIELD.inkSubtle, whiteSpace: 'nowrap' }}>{nameOf(who).split(' ')[0]}, {new Date(row.at).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })} {timeOf(row.at)}</span>
                   </div>
                 );
               })}
@@ -581,6 +591,118 @@ function HomeDrawer({
         </>
       )}
     </Drawer>
+  );
+}
+
+// ---------------------------------------------------------------------------
+// Phone on a pin: tap to call from your own phone (iPhone, or a Mac through
+// the iPhone). The tap is logged as a call right away, so the pin's call count
+// is right even if nobody picks a result; picking one updates that same row.
+
+const norm = (p: string | undefined) => (p ? toE164(p) : '');
+
+// Leads on the call list that belong to this home (same address, or a number seen here).
+function leadsForHome(state: FieldState, home: Home, knocks: Knock[]): Lead[] {
+  const phones = new Set([home.phone, ...knocks.map(k => k.contactPhone)].map(norm).filter(Boolean));
+  const addr = homeAddress(home).toLowerCase();
+  return state.leads.filter(l => (l.address.toLowerCase() === addr && (!l.city || !home.city || l.city === home.city)) || phones.has(norm(l.phone)));
+}
+
+function phonesForHome(state: FieldState, home: Home, knocks: Knock[]): string[] {
+  const addr = homeAddress(home).toLowerCase();
+  const all = [
+    home.phone,
+    ...[...knocks].reverse().map(k => k.contactPhone),
+    ...leadsForHome(state, home, knocks).map(l => l.phone),
+    ...state.appointments.filter(a => a.address.toLowerCase() === addr).map(a => a.phone),
+  ].filter((p): p is string => !!p && p.trim().length > 0);
+  const seen = new Set<string>();
+  return all.filter(p => { const n = norm(p); if (seen.has(n)) return false; seen.add(n); return true; });
+}
+
+export function callsForHome(state: FieldState, home: Home, knocks: Knock[]): CallLog[] {
+  const leadIds = new Set(leadsForHome(state, home, knocks).map(l => l.id));
+  const phones = new Set(phonesForHome(state, home, knocks).map(norm));
+  return state.calls.filter(c => c.homeId === home.id || (c.leadId && leadIds.has(c.leadId)) || (c.phone && phones.has(c.phone)));
+}
+
+const PIN_RESULTS: CallOutcome[] = ['connected', 'no_answer', 'voicemail', 'not_interested', 'bad_number', 'do_not_contact'];
+
+function HomePhone({ home, rep, knocks, onLogged }: { home: Home; rep: string; knocks: Knock[]; onLogged: (msg: string) => void }) {
+  const { state, update } = useField();
+  const phones = phonesForHome(state, home, knocks);
+  const calls = callsForHome(state, home, knocks).sort((a, b) => b.at.localeCompare(a.at));
+  const lead = leadsForHome(state, home, knocks)[0];
+  const dnc = !!lead?.dnc;
+  const [pendingId, setPendingId] = useState<string | null>(null);
+  const [editing, setEditing] = useState(false);
+  const [val, setVal] = useState('');
+  const phone = phones[0];
+
+  function dialed(p: string) {
+    const call: CallLog = { id: newId('call'), leadId: lead?.id ?? '', homeId: home.id, phone: toE164(p), dialerId: rep, outcome: 'dialed', at: new Date().toISOString(), provider: 'manual' };
+    setPendingId(call.id);
+    update(s => ({ ...s, calls: [...s.calls, call], leads: s.leads.map(l => l.id === lead?.id ? { ...l, attempts: l.attempts + 1 } : l) }));
+  }
+  function result(o: CallOutcome) {
+    const id = pendingId;
+    if (!id) return;
+    setPendingId(null);
+    const at = new Date().toISOString();
+    update(s => ({
+      ...s,
+      calls: s.calls.map(c => c.id === id ? { ...c, outcome: o } : c),
+      leads: o === 'do_not_contact' ? s.leads.map(l => l.id === lead?.id ? { ...l, dnc: { by: rep, at, reason: 'Asked us to stop calling' } } : l) : s.leads,
+    }));
+    onLogged(`${CALL_OUTCOME[o].label} logged at ${homeAddress(home)}`);
+  }
+  function savePhone() {
+    const p = val.trim();
+    if (!p) return;
+    update(s => ({ ...s, homes: s.homes.map(h => h.id === home.id ? { ...h, phone: p } : h) }));
+    setEditing(false);
+    setVal('');
+  }
+
+  const last = calls[0];
+  const linkBtn = { display: 'inline-flex', alignItems: 'center', justifyContent: 'center', minHeight: 44, padding: '0 18px', borderRadius: FIELD.radius, fontSize: 15, fontWeight: 700, textDecoration: 'none' } as const;
+
+  return (
+    <div style={{ marginBottom: 16 }}>
+      <Label>Phone</Label>
+      {phone && !editing ? (
+        <>
+          {dnc ? (
+            <div style={{ background: FIELD.chipBg.bad, color: FIELD.chipText.bad, padding: '8px 12px', borderRadius: FIELD.radius, fontSize: 13 }}>Do not call. Calling and texting are off for this household.</div>
+          ) : (
+            <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
+              <a href={telHref(phone)} onClick={() => dialed(phone)} style={{ ...linkBtn, background: FIELD.accent, color: FIELD.accentInk }}>Call {phone}</a>
+              <a href={smsHref(phone, '')} style={{ ...linkBtn, border: `1px solid ${FIELD.lineHi}`, color: FIELD.ink, fontWeight: 600 }}>Text</a>
+              <button type="button" onClick={() => { setVal(phone); setEditing(true); }} style={{ background: 'none', border: 'none', color: FIELD.inkSubtle, fontSize: 13, cursor: 'pointer', textDecoration: 'underline' }}>Change</button>
+            </div>
+          )}
+          {phones.length > 1 && <Muted>Other numbers seen here: {phones.slice(1).join(', ')}</Muted>}
+          <div style={{ marginTop: 8, fontSize: 13, color: FIELD.inkBody }}>
+            {calls.length === 0 ? 'Not called yet.' : `Called ${calls.length} time${calls.length === 1 ? '' : 's'}. Last: ${new Date(last.at).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}, ${CALL_OUTCOME[last.outcome].label.toLowerCase()}, by ${nameOf(last.dialerId).split(' ')[0]}.`}
+          </div>
+          {pendingId && (
+            <div style={{ marginTop: 10, padding: 10, border: `1px solid ${FIELD.lineHi}`, borderRadius: FIELD.radius }}>
+              <div style={{ fontSize: 13, fontWeight: 700, marginBottom: 8 }}>How did the call go?</div>
+              <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+                {PIN_RESULTS.map(o => <FButton key={o} small variant={o === 'do_not_contact' ? 'destructive' : 'ghost'} onClick={() => result(o)}>{CALL_OUTCOME[o].label}</FButton>)}
+              </div>
+              <Muted>The call is already counted. Pick a result or close this.</Muted>
+            </div>
+          )}
+        </>
+      ) : (
+        <div style={{ display: 'flex', gap: 8 }}>
+          <input aria-label="Phone number" value={val} onChange={e => setVal(e.target.value)} onKeyDown={e => { if (e.key === 'Enter') savePhone(); }} style={inputStyle} inputMode="tel" placeholder="(480) 555-0100" maxLength={20} />
+          <FButton disabled={!val.trim()} onClick={savePhone}>Save</FButton>
+          {editing && <FButton variant="ghost" onClick={() => setEditing(false)}>Cancel</FButton>}
+        </div>
+      )}
+    </div>
   );
 }
 
