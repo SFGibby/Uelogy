@@ -22,5 +22,5 @@ printf '%s' "$pw" | npx -y vercel env add SITE_PASSWORD production >/dev/null
 unset pw pw2
 echo "Saved in Vercel. Redeploying so it takes effect (about a minute)..."
 latest=$(npx -y vercel ls --prod 2>/dev/null | grep -o 'https://[^ ]*vercel.app' | head -1)
-npx -y vercel redeploy "$latest" --target production >/dev/null
+npx -y vercel redeploy "$latest" --environment production >/dev/null
 echo "Done. Log in with the new password."
