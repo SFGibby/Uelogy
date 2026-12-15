@@ -149,7 +149,9 @@ export function BBTable({ headers, rows, style, compact }: BBTableProps) {
   const pad = compact ? '5px 8px' : '7px 10px';
   const fontSize = compact ? 13 : 14;
 
+  // Wide tables scroll sideways inside their card on phones.
   return (
+    <div style={{ overflowX: 'auto', maxWidth: '100%' }}>
     <table
       style={{
         width: '100%',
@@ -214,6 +216,7 @@ export function BBTable({ headers, rows, style, compact }: BBTableProps) {
         ))}
       </tbody>
     </table>
+    </div>
   );
 }
 

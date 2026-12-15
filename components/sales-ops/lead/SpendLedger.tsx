@@ -107,7 +107,7 @@ export default function SpendLedger({ sourceId, initialPage = 1 }: SpendLedgerPr
     { key: 'quantity',  label: 'Qty',    align: 'right' },
     { key: 'rep',       label: 'Rep',    align: 'left' },
     { key: 'team',      label: 'Team',   align: 'left' },
-    { key: 'region',    label: 'Region', align: 'left' },
+    { key: 'region',    label: 'Division', align: 'left' },
   ];
 
   const sortArrow = (key: SortKey) => {

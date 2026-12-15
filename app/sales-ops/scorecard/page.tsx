@@ -18,7 +18,7 @@ export default async function ScorecardPage() {
           Scorecard
         </h1>
         <div style={{ fontFamily: 'var(--font-gibson-sans), system-ui, sans-serif', fontSize: 13, color: '#CED3E8' }}>
-          Rep, team, and region performance by cadence. Pick a scope to drill in.
+          Rep, team, and division performance by cadence. Pick a scope to drill in.
         </div>
       </div>
       <HubGibson />

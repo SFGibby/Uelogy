@@ -42,10 +42,11 @@ function fmtVariance(n: number): string {
 // Inline-editable forecast cell. Saves to /api/sales-ops/region-forecast on Enter.
 // v15: accepts optional `vertical` scope. When set, the forecast persists under
 // composite key `${region}|${windowKey}:${vertical}`.
-function ForecastCell({
+export function ForecastCell({
   region,
   windowKey,
   vertical,
+  scope,
   currentValue,
   canEdit,
   onSaved,
@@ -55,6 +56,8 @@ function ForecastCell({
   region: string;
   windowKey: string;
   vertical?: string | null;
+  // 'recruiting' stores a weekly recruiting goal instead of a bookings forecast.
+  scope?: 'recruiting';
   currentValue: number | null;
   canEdit: boolean;
   onSaved: (region: string, windowKey: string, vertical: string | null, newForecast: number | null) => void;
@@ -102,7 +105,7 @@ function ForecastCell({
       const res = await fetch('/api/sales-ops/region-forecast', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ region, window: windowKey, vertical: vertical ?? undefined, forecast: newForecast }),
+        body: JSON.stringify({ region, window: windowKey, vertical: vertical ?? undefined, scope, forecast: newForecast }),
       });
       if (!res.ok) {
         const data = await res.json().catch(() => ({}));
@@ -195,7 +198,7 @@ function ForecastCell({
   return (
     <span
       onClick={canEdit ? startEdit : undefined}
-      title={canEdit ? `Click to set forecast${vertical ? ' for ' + vertical : ''}` : undefined}
+      title={canEdit ? `Click to set ${scope === 'recruiting' ? 'goal' : 'forecast'}${vertical ? ' for ' + vertical : ''}` : undefined}
       style={{
         fontFamily: BIGBOARD.fontMono,
         fontSize: compact ? 13 : 14,
@@ -302,7 +305,7 @@ export default function ForecastTable({ data, onForecastUpdate, readOnly = false
     : null;
 
   return (
-    <BBCard title="Bookings and Forecast by Region" noPad>
+    <BBCard title="Bookings and Forecast by Division" noPad>
       {/* Header strip: grain + edit toggle */}
       <div
         style={{
@@ -327,7 +330,7 @@ export default function ForecastTable({ data, onForecastUpdate, readOnly = false
           Booking count. Variance = Actual minus Forecast.
           {editMode && (
             <span style={{ marginLeft: 8, fontFamily: BIGBOARD.fontSans, fontSize: 11, color: BIGBOARD.accentAlt }}>
-              Editing: all regions visible. Fill in forecasts and press Save.
+              Editing: all divisions visible. Fill in forecasts and press Save.
             </span>
           )}
         </div>
@@ -344,7 +347,7 @@ export default function ForecastTable({ data, onForecastUpdate, readOnly = false
         <thead>
           <tr>
             <th style={{ ...TH, width: 28 }} aria-hidden />
-            <th style={{ ...TH, textAlign: 'left' }}>Region</th>
+            <th style={{ ...TH, textAlign: 'left' }}>Division</th>
             <th style={TH}>Bookings</th>
             <th style={{ ...TH, color: BIGBOARD.inkBody, opacity: 0.8 }}>Forecast</th>
             <th style={TH}>Variance</th>

@@ -75,7 +75,7 @@ function buildIndex(): Result[] {
     items.push({ key: `team-${t.team}`, kind: 'team', label: t.team, context: `${t.region} \u00b7 team`, href: `/sales-ops/scorecard?view=regional&region=${encodeURIComponent(t.region)}&q=${encodeURIComponent(t.team)}` });
   }
   for (const reg of REGIONS) {
-    items.push({ key: `region-${reg}`, kind: 'region', label: reg, context: 'Region', href: `/sales-ops/scorecard?view=regional&region=${encodeURIComponent(reg)}` });
+    items.push({ key: `region-${reg}`, kind: 'region', label: reg, context: 'Division', href: `/sales-ops/scorecard?view=regional&region=${encodeURIComponent(reg)}` });
   }
   for (const r of RESOURCES) {
     items.push({ key: `res-${r.tab}`, kind: 'resource', label: r.label, context: 'Resource guide', href: `/sales-ops/resources?tab=${r.tab}` });

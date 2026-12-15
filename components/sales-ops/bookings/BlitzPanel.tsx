@@ -358,7 +358,7 @@ export default function BlitzPanel() {
           <table style={{ width: '100%', borderCollapse: 'collapse' }}>
             <thead>
               <tr style={{ background: BIGBOARD.surfaceSub }}>
-                {['', 'Region', 'State', 'Date Range', 'Focus', 'Status', 'Forecast', ''].map((h, i) => (
+                {['', 'Division', 'State', 'Date Range', 'Focus', 'Status', 'Forecast', ''].map((h, i) => (
                   <th
                     key={i}
                     style={{

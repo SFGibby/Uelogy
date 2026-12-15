@@ -12,7 +12,7 @@
 //   clear no daily goal applies that day.
 //
 // Week view (month/quarter window):
-//   Goal = sum of all-region weekly forecasts for each week bucket.
+//   Goal = sum of all-division weekly forecasts for each week bucket.
 //
 // Enhancement 1: Per-segment hover tooltip on stacked bars.
 //   Each rect has onMouseEnter/Leave. Hovered segment opacity = 1 with white stroke.
@@ -403,7 +403,7 @@ export default function BookingComboChart({ data, viewLabel, regionGoals, availa
     `Bars = stacked by booking type (Direct, 3rd Party, HVAC, Battery Only).`,
     `Actual line = total bookings per ${isDayView ? 'day' : 'week'}.`,
     `Goal line = pro-rated booking target.`,
-    isDayView ? 'Goal = weekly forecast / 6 workdays (Mon-Sat). No goal on Sunday.' : 'Goal = sum of all-region weekly forecasts per bucket.',
+    isDayView ? 'Goal = weekly forecast / 6 workdays (Mon-Sat). No goal on Sunday.' : 'Goal = sum of all-division weekly forecasts per bucket.',
   ].join(' ');
 
   // Legend rows: when region filter active, show selected regions with palette colors.
@@ -668,7 +668,7 @@ export default function BookingComboChart({ data, viewLabel, regionGoals, availa
             </g>
           )}
           {/* Lane legend -- same whether or not a region filter is active.
-              The region filter only scopes which bookings count toward each
+              The division filter only scopes which bookings count toward each
               lane; the colors / categories stay consistent. */}
           {legendLanes.map((key, li) => {
             const color = key === 'solrite' ? SOLRITE_COLOR : LANE_COLORS[key];

@@ -282,7 +282,7 @@ export default function BlitzEntryDrawer({ mode, initial, onClose, onSaved }: Bl
         {/* Form body */}
         <div style={{ padding: '20px', display: 'flex', flexDirection: 'column', gap: 18, flex: 1 }}>
           <div>
-            <FieldLabel>Region</FieldLabel>
+            <FieldLabel>Division</FieldLabel>
             <select value={region} onChange={e => setRegion(e.target.value)} style={selectStyle()} disabled={mode === 'edit'}>
               {BOOKING_REGIONS.map(r => <option key={r} value={r}>{r}</option>)}
             </select>

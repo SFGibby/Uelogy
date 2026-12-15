@@ -460,7 +460,7 @@ export default function SpendEntryDrawer({
 
           {/* Region */}
           <div>
-            <FieldLabel>Region (optional)</FieldLabel>
+            <FieldLabel>Division (optional)</FieldLabel>
             <select
               value={form.region}
               onChange={(e) => setRegion(e.target.value)}
@@ -489,7 +489,7 @@ export default function SpendEntryDrawer({
             </select>
             {teamsForRegion.length === 0 && (
               <div style={{ fontFamily: MONO, fontSize: 10, color: MUTED, marginTop: 5, letterSpacing: '0.1em' }}>
-                Select a region first.
+                Select a division first.
               </div>
             )}
           </div>

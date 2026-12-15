@@ -62,7 +62,7 @@ export const ROLES: RoleDef[] = [
     grants: Object.fromEntries(PERMISSION_GROUPS.flatMap(g => g.perms.map(p => [p.key, 'company' as const]))),
   },
   {
-    id: 'area_manager', label: 'Area manager', summary: 'Runs a region. Sees money, can fix reports.',
+    id: 'area_manager', label: 'Area manager', summary: 'Runs a division. Sees money, can fix reports.',
     grants: {
       'doors.knock': 'team', 'doors.book': 'team', 'doors.statuses': 'company', 'doors.areas': 'team',
       'phones.queue': 'team', 'phones.reassign': 'team',

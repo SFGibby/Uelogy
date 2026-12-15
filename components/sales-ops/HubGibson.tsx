@@ -414,7 +414,7 @@ function ScopePicker({
               textTransform: 'uppercase',
             }}
           >
-            {s === 'company' ? 'Company' : s === 'region' ? 'Region' : s === 'team' ? 'Team' : 'Rep'}
+            {s === 'company' ? 'Company' : s === 'region' ? 'Division' : s === 'team' ? 'Team' : 'Rep'}
           </button>
         ))}
       </div>
@@ -426,9 +426,9 @@ function ScopePicker({
             else onRegion(e.target.value);
           }}
           style={pillSelect}
-          aria-label="Region"
+          aria-label="Division"
         >
-          {scope === 'rep' && <option value="" style={{ background: SURFACE }}>All regions</option>}
+          {scope === 'rep' && <option value="" style={{ background: SURFACE }}>All divisions</option>}
           {REGIONS.map(r => <option key={r} value={r} style={{ background: SURFACE }}>{r}</option>)}
         </select>
       )}
@@ -527,7 +527,7 @@ function ScopeRowTile({
   const value = bucket.format(row);
   const scoreColor = row.overall >= 85 ? GOOD : row.overall >= 70 ? WATCH : BEHIND;
   const isRep = row.kind === 'rep';
-  const bodyActionLabel = isRep ? 'Open account view' : row.kind === 'region' ? 'Open region · see teams' : 'Open team · see reps';
+  const bodyActionLabel = isRep ? 'Open account view' : row.kind === 'region' ? 'Open division · see teams' : 'Open team · see reps';
 
   return (
     <div style={{ background: SURFACE, border: `1px solid ${LINE}`, borderRadius: 12, overflow: 'hidden' }}>

@@ -1122,8 +1122,8 @@ export function buildForecastTable(
 
   const windowLabel = WINDOW_LABEL_MAP[view];
   const forecastGrain = isRollupView
-    ? `manual entry per region, aggregated across ${weekKeysInRange.length} week${weekKeysInRange.length === 1 ? '' : 's'} (${wKey})`
-    : `manual entry per region, ${windowLabel.toLowerCase()} (${wKey})`;
+    ? `manual entry per division, aggregated across ${weekKeysInRange.length} week${weekKeysInRange.length === 1 ? '' : 's'} (${wKey})`
+    : `manual entry per division, ${windowLabel.toLowerCase()} (${wKey})`;
 
   return {
     windowKey: wKey,

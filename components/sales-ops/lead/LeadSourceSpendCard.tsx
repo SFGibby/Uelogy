@@ -94,7 +94,7 @@ function DimBreakdown({ ledger }: { ledger: LeadSpendEntry[] }) {
       title={
         <BBTabStrip
           tabs={[
-            { id: 'region', label: 'Region' },
+            { id: 'region', label: 'Division' },
             { id: 'team',   label: 'Team' },
             { id: 'rep',    label: 'Rep' },
           ]}
@@ -191,7 +191,7 @@ export default function LeadSourceSpendCard({ data, sourceName }: LeadSourceSpen
           <table style={{ width: '100%', borderCollapse: 'collapse', fontFamily: BIGBOARD.fontMono, fontSize: 13 }}>
             <thead>
               <tr>
-                {['Date', 'Amount', 'Qty', 'Note', 'Rep', 'Region'].map(h => (
+                {['Date', 'Amount', 'Qty', 'Note', 'Rep', 'Division'].map(h => (
                   <th
                     key={h}
                     style={{

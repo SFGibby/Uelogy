@@ -496,7 +496,7 @@ export default function BookingReportCard({ data, comboChart, windowLabel = 'Thi
         <div>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 12, alignItems: 'stretch' }}>
             <CompactBreakdown
-              title="Region"
+              title="Division"
               rows={regionRows}
               totalLabel={data.totalBookings}
               expanded={breakdownExpanded}

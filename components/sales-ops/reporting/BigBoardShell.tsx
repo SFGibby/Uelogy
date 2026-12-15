@@ -34,12 +34,14 @@ export default function BigBoardShell({ children, showWindowSelector }: BigBoard
 
   const isLeads = pathname.startsWith('/sales-ops/reporting/leads');
   const isEpc = pathname.startsWith('/sales-ops/reporting/epc-installs');
-  const activeTab = isEpc ? 'epc' : isLeads ? 'leads' : 'bookings';
+  const isRecruiting = pathname.startsWith('/sales-ops/reporting/recruiting');
+  const activeTab = isEpc ? 'epc' : isLeads ? 'leads' : isRecruiting ? 'recruiting' : 'bookings';
   const currentWindow = (searchParams.get('window') as WindowOption) || 'all';
 
   const tabs = [
     { id: 'bookings', label: 'Bookings',     href: '/sales-ops/reporting/bookings' },
     { id: 'leads',    label: 'Lead Tracker', href: '/sales-ops/reporting/leads' },
+    { id: 'recruiting', label: 'Recruiting', href: '/sales-ops/reporting/recruiting' },
     { id: 'epc',      label: 'EPC Installs', href: '/sales-ops/reporting/epc-installs' },
   ];
 
@@ -71,8 +73,8 @@ export default function BigBoardShell({ children, showWindowSelector }: BigBoard
           minHeight: 52,
         }}
       >
-        {/* Left: title + sub-tabs */}
-        <div style={{ display: 'flex', alignItems: 'center', gap: 24 }}>
+        {/* Left: title + sub-tabs. Scrolls sideways on phones instead of spilling off the page. */}
+        <div style={{ display: 'flex', alignItems: 'center', gap: 24, minWidth: 0, overflowX: 'auto' }}>
           <span
             style={{
               fontFamily: BIGBOARD.fontSans,

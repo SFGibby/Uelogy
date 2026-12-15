@@ -72,11 +72,14 @@ export async function POST(req: NextRequest) {
   const win = String(b.window);
   // v15: optional vertical scope. Composite window_key = `${win}:${vertical}`.
   const vertical = (typeof b.vertical === 'string' && b.vertical) ? b.vertical : null;
-  const compositeWin = vertical ? `${win}:${vertical}` : win;
+  // Recruiting goals share the table under `recruit:${win}` so they never mix
+  // with bookings forecasts (or get cleared by a region-level forecast edit).
+  const recruiting = b.scope === 'recruiting';
+  const compositeWin = recruiting ? `recruit:${win}` : vertical ? `${win}:${vertical}` : win;
   const forecast = b.forecast === null ? null : Number(b.forecast);
 
   // A region-level edit replaces any product-level forecasts for that week.
-  if (!vertical) {
+  if (!vertical && !recruiting) {
     const cleared = await clearVerticalForecasts(region, win);
     if (!cleared.ok) return NextResponse.json({ error: cleared.error ?? 'Supabase write failed' }, { status: 500 });
   }
@@ -86,7 +89,7 @@ export async function POST(req: NextRequest) {
   }
 
   return NextResponse.json({
-    key: manualForecastKey(region, win, vertical),
+    key: recruiting ? `${region}|recruit:${win}` : manualForecastKey(region, win, vertical),
     region,
     window: win,
     vertical,
