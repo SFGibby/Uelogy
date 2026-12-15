@@ -1,11 +1,9 @@
 // GET  /api/sales-ops/spend/ledger?source=src-a  -> LeadSpendEntry[]
 // POST /api/sales-ops/spend/ledger               -> create new entry (in-memory)
-// Both require: sales_ops_auth=1 AND sales_ops_role=salesops.
+// Open, no login (see lib/sales-ops/config.ts).
 // Writes are in-memory only (Phase 1 / mock). No DB persistence until WIN port.
 
-import { cookies } from 'next/headers';
 import { NextRequest, NextResponse } from 'next/server';
-import { getRole } from '../../../../../lib/sales-ops/auth';
 import { MOCK_SPEND_LEDGER, getWriteBuffer, pushToWriteBuffer } from '../../../../../lib/sales-ops/fake-spend-data';
 import type { LeadSpendEntry } from '../../../../../lib/sales-ops/types';
 
@@ -15,14 +13,7 @@ function allEntries(): LeadSpendEntry[] {
   return [...MOCK_SPEND_LEDGER, ...getWriteBuffer()];
 }
 
-function authed(store: Awaited<ReturnType<typeof cookies>>) {
-  return store.get('sales_ops_auth')?.value === '1';
-}
-
 export async function GET(req: NextRequest) {
-  const role = await getRole();
-  if (role !== 'salesops') return NextResponse.json({ error: 'Forbidden: Sales Ops role required' }, { status: 403 });
-
   const source = req.nextUrl.searchParams.get('source');
   const page = Math.max(1, parseInt(req.nextUrl.searchParams.get('page') ?? '1', 10));
   const perPage = 25;
@@ -39,11 +30,6 @@ export async function GET(req: NextRequest) {
 }
 
 export async function POST(req: NextRequest) {
-  const store = await cookies();
-  if (!authed(store)) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
-  const role = await getRole();
-  if (role !== 'salesops') return NextResponse.json({ error: 'Forbidden: Sales Ops role required' }, { status: 403 });
-
   let body: unknown;
   try {
     body = await req.json();

@@ -6,7 +6,6 @@
 
 import { useState, useRef, useEffect } from 'react';
 import type { LeadRecord } from '../../../lib/sales-ops/types';
-import { useRole } from '../../../lib/sales-ops/auth';
 import { MOCK_MODE } from '../../../lib/sales-ops/config';
 import { BIGBOARD } from '../../../lib/sales-ops/reporting-design';
 
@@ -21,8 +20,7 @@ export interface RevenueCellProps {
 }
 
 export default function RevenueCell({ lead, onRevenueChange }: RevenueCellProps) {
-  const role = useRole();
-  const canEdit = role === 'salesops' && MOCK_MODE;
+  const canEdit = MOCK_MODE;
 
   const [editing, setEditing] = useState(false);
   const [inputVal, setInputVal] = useState('');

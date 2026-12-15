@@ -1,5 +1,4 @@
 import { notFound } from 'next/navigation';
-import { getRole } from '../../../../../lib/sales-ops/auth';
 import {
   MOCK_SOURCES,
   MOCK_LEADS,
@@ -8,7 +7,6 @@ import {
 import { buildLeadSourceSpend } from '../../../../../lib/sales-ops/aggregates';
 import type { LeadSpendOverview } from '../../../../../lib/sales-ops/types';
 import LeadSourceSpendCard from '../../../../../components/sales-ops/lead/LeadSourceSpendCard';
-import SalesOpsLockedPlaceholder from '../../../../../components/sales-ops/lead/SalesOpsLockedPlaceholder';
 import SpendLedger from '../../../../../components/sales-ops/lead/SpendLedger';
 import LeadTable from '../../../../../components/sales-ops/lead/LeadTable';
 
@@ -28,14 +26,6 @@ interface PageProps {
 }
 
 export default async function LeadSourceDetailPage({ params, searchParams }: PageProps) {
-  // Auth gate
-
-  // Role gate per Ruling 9
-  const role = await getRole();
-  if (role !== 'salesops') {
-    return <SalesOpsLockedPlaceholder />;
-  }
-
   const { sourceId } = await params;
   const sp = await searchParams;
   const window = parseWindow(sp.window);

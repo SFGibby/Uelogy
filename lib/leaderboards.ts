@@ -18,7 +18,6 @@ export async function fetchAllTopScores(
   const empty: Record<LeaderboardGame, TopScore[]> = {
     grid: [],
     tetris: [],
-    learning: [],
   };
   try {
     const { data, error } = await supabase
@@ -27,7 +26,7 @@ export async function fetchAllTopScores(
       .order('score', { ascending: false })
       .limit(200);
     if (error || !data) return empty;
-    const groups: Record<LeaderboardGame, TopScore[]> = { grid: [], tetris: [], learning: [] };
+    const groups: Record<LeaderboardGame, TopScore[]> = { grid: [], tetris: [] };
     for (const row of data) {
       const g = row.game as LeaderboardGame;
       if (!groups[g]) continue;

@@ -9,7 +9,6 @@
 
 import React, { useRef, useState, useEffect, useCallback } from 'react';
 import type { ForecastTableData, RegionForecastRow } from '../../../lib/sales-ops/booking-aggregates';
-import { useRole } from '../../../lib/sales-ops/auth';
 import { BIGBOARD } from '../../../lib/sales-ops/reporting-design';
 import { BBCard, BBButton } from '../reporting/primitives';
 
@@ -233,8 +232,7 @@ interface ForecastTableProps {
 const overrideKey = (region: string, vertical: string | null) => `${region}|${vertical ?? ''}`;
 
 export default function ForecastTable({ data, onForecastUpdate, readOnly = false }: ForecastTableProps) {
-  const role = useRole();
-  const canEdit = role === 'salesops' && !readOnly;
+  const canEdit = !readOnly;
 
   const [editMode, setEditMode] = useState(false);
   const [expandedRegion, setExpandedRegion] = useState<string | null>(null);

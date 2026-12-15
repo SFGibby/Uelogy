@@ -4,9 +4,8 @@ import ReportingLayoutShell from './ReportingLayoutShell';
 
 export const dynamic = 'force-dynamic';
 
-// Reporting is intentionally public: anyone with the link can view the Big Board.
-// Edit controls (Add Blitz, inline forecast editing, etc.) still require the
-// salesops role via useRole(), so read-only is the default without a login.
+// Sales Ops is open: no login, anyone with the link can view and edit.
+// See lib/sales-ops/config.ts.
 export default function ReportingLayout({ children }: { children: ReactNode }) {
   return (
     <>

@@ -53,11 +53,3 @@ export function clientKey(req: Request): string {
   const cf = h('cf-connecting-ip');
   return fwd || real || cf || 'unknown';
 }
-
-export function clientKeyFromCookie(req: Request): string | null {
-  const cookie = req.headers.get('cookie') || '';
-  // Any stable cookie we set; sales_ops_auth is just the on/off flag so
-  // treat it as a visitor cookie for scoping. Combined with IP in the key.
-  if (cookie.includes('sales_ops_auth=1')) return 'authed';
-  return null;
-}

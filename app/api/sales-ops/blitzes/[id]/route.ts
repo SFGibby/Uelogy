@@ -1,12 +1,9 @@
 // PATCH  /api/sales-ops/blitzes/[id]  -> edit blitz in Supabase
 // DELETE /api/sales-ops/blitzes/[id]  -> delete blitz from Supabase
 // Source of truth is now the Supabase blitzes table (not the in-memory write buffer).
-// Both require salesops role.
-// BYPASS_ROLE_GATE is respected from lib/sales-ops/config.ts.
+// Open, no login (see lib/sales-ops/config.ts).
 
-import { cookies } from 'next/headers';
 import { NextRequest, NextResponse } from 'next/server';
-import { getRole } from '../../../../../lib/sales-ops/auth';
 import {
   updateBlitz,
   deleteBlitz,
@@ -23,20 +20,10 @@ const VALID_STATES = new Set([
   'VT','VA','WA','WV','WI','WY',
 ]);
 
-function authed(store: Awaited<ReturnType<typeof cookies>>): boolean {
-  return store.get('sales_ops_auth')?.value === '1';
-}
-
 export async function PATCH(
   req: NextRequest,
   { params }: { params: Promise<{ id: string }> }
 ) {
-  const store = await cookies();
-  if (!authed(store)) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
-
-  const role = await getRole();
-  if (role !== 'salesops') return NextResponse.json({ error: 'Forbidden: Sales Ops role required' }, { status: 403 });
-
   const { id } = await params;
 
   let body: unknown;
@@ -98,12 +85,6 @@ export async function DELETE(
   _req: NextRequest,
   { params }: { params: Promise<{ id: string }> }
 ) {
-  const store = await cookies();
-  if (!authed(store)) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
-
-  const role = await getRole();
-  if (role !== 'salesops') return NextResponse.json({ error: 'Forbidden: Sales Ops role required' }, { status: 403 });
-
   const { id } = await params;
   const result = await deleteBlitz(id);
   if (!result.ok) {

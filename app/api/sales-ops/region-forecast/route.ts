@@ -1,14 +1,11 @@
 // GET  /api/sales-ops/region-forecast  -> { [key: string]: number } current map from Supabase
 // POST /api/sales-ops/region-forecast  -> { region, window, forecast } persist to Supabase
-// BYPASS_ROLE_GATE is respected from lib/sales-ops/config.ts.
 // Source of truth is now the Supabase region_forecasts table (not the in-memory MANUAL_FORECASTS).
 // Key scheme: region + '|' + windowKey, e.g. "Movement|2026-W49" or "Movement|2026-Q4"
 // window: the period key string from windowKey() in booking-aggregates.ts
 // forecast: positive integer or null (null deletes the row, renders as "--" in UI).
 
-import { cookies } from 'next/headers';
 import { NextRequest, NextResponse } from 'next/server';
-import { getRole } from '../../../../lib/sales-ops/auth';
 import { manualForecastKey } from '../../../../lib/sales-ops/fake-bookings-data';
 import {
   clearVerticalForecasts,
@@ -18,14 +15,7 @@ import {
 
 export const dynamic = 'force-dynamic';
 
-function authed(store: Awaited<ReturnType<typeof cookies>>): boolean {
-  return store.get('sales_ops_auth')?.value === '1';
-}
-
 export async function GET() {
-  const store = await cookies();
-  if (!authed(store)) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
-
   const forecastMap = await fetchAllForecasts();
   const out: Record<string, number> = {};
   forecastMap.forEach((val, key) => { out[key] = val; });
@@ -33,12 +23,6 @@ export async function GET() {
 }
 
 export async function POST(req: NextRequest) {
-  const store = await cookies();
-  if (!authed(store)) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
-
-  const role = await getRole();
-  if (role !== 'salesops') return NextResponse.json({ error: 'Forbidden: Sales Ops role required' }, { status: 403 });
-
   let body: unknown;
   try {
     body = await req.json();

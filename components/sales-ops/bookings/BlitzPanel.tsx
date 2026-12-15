@@ -8,7 +8,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import BlitzEntryDrawer from './BlitzEntryDrawer';
 import type { BlitzEntry, BlitzFocus } from '../../../lib/sales-ops/types';
-import { useRole } from '../../../lib/sales-ops/auth';
 import { BIGBOARD } from '../../../lib/sales-ops/reporting-design';
 import { BBCard, BBChip, BBButton, BBStatTile } from '../reporting/primitives';
 import type { BigBoardChipVariant } from '../../../lib/sales-ops/reporting-design';
@@ -242,8 +241,7 @@ function BlitzRow({
 }
 
 export default function BlitzPanel() {
-  const role = useRole();
-  const canEdit = role === 'salesops';
+  const canEdit = true; // Sales Ops is open, no login
 
   const [blitzes, setBlitzes] = useState<BlitzEntry[]>([]);
   const [loading, setLoading] = useState(true);

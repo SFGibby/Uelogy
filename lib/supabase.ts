@@ -175,7 +175,9 @@ export interface CollectionItem {
   created_at: string;
 }
 
-export type LeaderboardGame = 'grid' | 'tetris' | 'learning';
+// Old 'learning' rows stay in the table; the Learning cabinet is gone, so
+// nothing reads or writes them anymore.
+export type LeaderboardGame = 'grid' | 'tetris';
 
 export interface Leaderboard {
   id: string;

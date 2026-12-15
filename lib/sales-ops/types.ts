@@ -1,8 +1,6 @@
 // Sales Ops spend and revenue type contract.
 // Phase 1: mock shapes only. Phase 2 port to WIN wires real data sources.
 
-export type SalesOpsRole = 'salesops' | 'leader' | 'rep' | null;
-
 export interface LeadRecord {
   id: string;
   source: string;         // FK to LeadSource.id

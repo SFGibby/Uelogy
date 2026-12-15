@@ -2,7 +2,7 @@ import { createClient } from '@supabase/supabase-js';
 
 // Public endpoint -- returns only the count of open tasks.
 // No auth required because the count alone reveals nothing sensitive.
-// All private data stays behind /api/tasks (requires grid_auth cookie).
+// All private data stays behind /api/tasks (requires the site login).
 
 export const dynamic = 'force-dynamic';
 

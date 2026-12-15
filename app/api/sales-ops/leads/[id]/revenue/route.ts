@@ -1,12 +1,10 @@
 // PATCH /api/sales-ops/leads/[id]/revenue
-// Inline edit of lead.revenue. Sales Ops only.
+// Inline edit of lead.revenue. Open, no login (see lib/sales-ops/config.ts).
 // Only writes if MOCK_MODE is true. Returns 400 otherwise.
 // In-memory only (Phase 1). Phase 2 / WIN port wires real persistence.
 
-import { cookies } from 'next/headers';
 import { NextRequest, NextResponse } from 'next/server';
 import { MOCK_MODE } from '../../../../../../lib/sales-ops/config';
-import { getRole } from '../../../../../../lib/sales-ops/auth';
 import { MOCK_LEADS } from '../../../../../../lib/sales-ops/fake-spend-data';
 
 export const dynamic = 'force-dynamic';
@@ -23,15 +21,6 @@ export async function PATCH(
       { error: 'Revenue is server-computed in production. Set MOCK_MODE=true to enable inline edit.' },
       { status: 400 },
     );
-  }
-
-  const store = await cookies();
-  if (store.get('sales_ops_auth')?.value !== '1') {
-    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
-  }
-  const role = await getRole();
-  if (role !== 'salesops') {
-    return NextResponse.json({ error: 'Forbidden: Sales Ops role required' }, { status: 403 });
   }
 
   const { id } = await params;

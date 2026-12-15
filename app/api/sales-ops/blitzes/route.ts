@@ -1,11 +1,8 @@
 // GET  /api/sales-ops/blitzes       -> BlitzEntry[] (filtered by ?region= and/or ?status=)
 // POST /api/sales-ops/blitzes       -> create new blitz, persisted to Supabase
 // Source of truth is now the Supabase blitzes table (not the in-memory write buffer).
-// BYPASS_ROLE_GATE is respected from lib/sales-ops/config.ts.
 
-import { cookies } from 'next/headers';
 import { NextRequest, NextResponse } from 'next/server';
-import { getRole } from '../../../../lib/sales-ops/auth';
 import {
   fetchAllBlitzes,
   createBlitz,
@@ -28,10 +25,6 @@ const VALID_STATES = new Set([
   'VT','VA','WA','WV','WI','WY',
 ]);
 
-function authed(store: Awaited<ReturnType<typeof cookies>>): boolean {
-  return store.get('sales_ops_auth')?.value === '1';
-}
-
 function blitzStatus(b: BlitzEntry, today: string): 'current' | 'upcoming' | 'past' {
   // Past only if endDate is set AND strictly before today.
   if (b.endDate && b.endDate < today) return 'past';
@@ -42,8 +35,7 @@ function blitzStatus(b: BlitzEntry, today: string): 'current' | 'upcoming' | 'pa
 }
 
 export async function GET(req: NextRequest) {
-  // Public read: reporting Big Board is link-shareable. Writes (POST/PATCH/DELETE)
-  // still require sales_ops_auth + salesops role.
+  // Public read and write: Sales Ops has no login for now (see lib/sales-ops/config.ts).
   const region = req.nextUrl.searchParams.get('region');
   const status = req.nextUrl.searchParams.get('status'); // 'current' | 'upcoming'
 
@@ -59,12 +51,6 @@ export async function GET(req: NextRequest) {
 }
 
 export async function POST(req: NextRequest) {
-  const store = await cookies();
-  if (!authed(store)) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
-
-  const role = await getRole();
-  if (role !== 'salesops') return NextResponse.json({ error: 'Forbidden: Sales Ops role required' }, { status: 403 });
-
   let body: unknown;
   try {
     body = await req.json();

@@ -8,7 +8,6 @@ import { useState } from 'react';
 import { BBCard, BBTable, BBHelpIcon } from '../reporting/primitives';
 import { ForecastCell } from '../bookings/ForecastTable';
 import { BIGBOARD } from '../../../lib/sales-ops/reporting-design';
-import { useRole } from '../../../lib/sales-ops/auth';
 import type { DivisionRow } from '../../../lib/sales-ops/recruiting';
 
 const signed = (v: number) => (v > 0 ? `+${v}` : `${v}`);
@@ -23,8 +22,7 @@ export default function RecruitingDivisionTable({
   weekKey: string | null; // set only when the view is exactly one week
   rangeLabel: string;
 }) {
-  const role = useRole();
-  const canEdit = role === 'salesops' && !!weekKey;
+  const canEdit = !!weekKey;
   const [goals, setGoals] = useState<Map<string, number | null>>(new Map());
 
   const merged = rows.map(r => {

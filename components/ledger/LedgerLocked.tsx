@@ -1,4 +1,4 @@
-// Themed locked screen for /ledger. Shown when no ledger_auth cookie.
+// Themed locked screen for /ledger. Shown when the site login cookie is missing.
 // Replaces the old silent redirect to /.
 
 import Link from 'next/link';

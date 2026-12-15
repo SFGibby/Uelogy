@@ -1,10 +1,8 @@
 // PATCH  /api/sales-ops/spend/ledger/[id] - edit an entry (in-memory, Phase 1)
 // DELETE /api/sales-ops/spend/ledger/[id] - remove an entry (in-memory, Phase 1)
-// Both require: sales_ops_auth=1 AND sales_ops_role=salesops.
+// Open, no login (see lib/sales-ops/config.ts).
 
-import { cookies } from 'next/headers';
 import { NextRequest, NextResponse } from 'next/server';
-import { getRole } from '../../../../../../lib/sales-ops/auth';
 import { MOCK_SPEND_LEDGER, getWriteBuffer, removeFromWriteBuffer } from '../../../../../../lib/sales-ops/fake-spend-data';
 import type { LeadSpendEntry } from '../../../../../../lib/sales-ops/types';
 
@@ -27,22 +25,10 @@ function findEntry(id: string): LeadSpendEntry | null {
   return written ?? null;
 }
 
-async function checkAuth() {
-  const store = await cookies();
-  if (store.get('sales_ops_auth')?.value !== '1') return 'unauthed';
-  const role = await getRole();
-  if (role !== 'salesops') return 'forbidden';
-  return 'ok';
-}
-
 export async function PATCH(
   req: NextRequest,
   { params }: { params: Promise<{ id: string }> },
 ) {
-  const auth = await checkAuth();
-  if (auth === 'unauthed') return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
-  if (auth === 'forbidden') return NextResponse.json({ error: 'Forbidden: Sales Ops role required' }, { status: 403 });
-
   const { id } = await params;
   const entry = findEntry(id);
   if (!entry) {
@@ -97,10 +83,6 @@ export async function DELETE(
   _req: NextRequest,
   { params }: { params: Promise<{ id: string }> },
 ) {
-  const auth = await checkAuth();
-  if (auth === 'unauthed') return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
-  if (auth === 'forbidden') return NextResponse.json({ error: 'Forbidden: Sales Ops role required' }, { status: 403 });
-
   const { id } = await params;
   const entry = findEntry(id);
   if (!entry) {

@@ -6,7 +6,6 @@ import { usePathname } from 'next/navigation';
 import SunPowerMark from './SunPowerMark';
 import UniversalSearch from './UniversalSearch';
 import { useIsNarrow, useIsTight } from './useBreakpoint';
-import { useRole } from '../../lib/sales-ops/auth';
 
 import { GIBSON } from '../../lib/sales-ops/reporting-design';
 const INK = GIBSON.ink;
@@ -20,11 +19,11 @@ const DISPLAY = GIBSON.fontDisplay;
 const MONO = GIBSON.fontMono;
 
 const NAV = [
-  { key: 'map',        label: 'Map',        href: '/sales-ops/map',                salesOpsOnly: false },
-  { key: 'scorecard',  label: 'Scorecard',  href: '/sales-ops/scorecard',          salesOpsOnly: false },
-  { key: 'resources',  label: 'Resources',  href: '/sales-ops/resources',          salesOpsOnly: false },
-  { key: 'reporting',  label: 'Reporting',  href: '/sales-ops/reporting/bookings', salesOpsOnly: false },
-  { key: 'field',      label: 'Plot',       href: '/sales-ops/plot',              salesOpsOnly: false },
+  { key: 'map',        label: 'Map',        href: '/sales-ops/map' },
+  { key: 'scorecard',  label: 'Scorecard',  href: '/sales-ops/scorecard' },
+  { key: 'resources',  label: 'Resources',  href: '/sales-ops/resources' },
+  { key: 'reporting',  label: 'Reporting',  href: '/sales-ops/reporting/bookings' },
+  { key: 'field',      label: 'Plot',       href: '/sales-ops/plot' },
 ];
 
 export default function PrimaryNav() {
@@ -37,13 +36,7 @@ export default function PrimaryNav() {
     if (!narrow) return;
     navRef.current?.querySelector<HTMLElement>('[data-active="true"]')?.scrollIntoView({ inline: 'center', block: 'nearest' });
   }, [narrow, path]);
-  const role = useRole();
-  const visibleNav = NAV.filter(item => !item.salesOpsOnly || role === 'salesops');
-
-  async function lock() {
-    await fetch('/api/grid/lock', { method: 'POST' });
-    window.location.href = '/';
-  }
+  const visibleNav = NAV;
 
   return (
     <header
@@ -129,23 +122,6 @@ export default function PrimaryNav() {
         >
           &larr; Sam&apos;s
         </Link>}
-        <button
-          onClick={lock}
-          style={{
-            background: 'transparent',
-            border: `1px solid ${LINE_HI}`,
-            borderRadius: 999,
-            color: SUBTLE,
-            padding: narrow ? '8px 12px' : '9px 18px',
-            fontFamily: MONO,
-            fontSize: 11,
-            letterSpacing: '0.2em',
-            textTransform: 'uppercase',
-            cursor: 'pointer',
-          }}
-        >
-          Lock
-        </button>
       </div>
     </header>
   );

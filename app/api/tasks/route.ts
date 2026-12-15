@@ -1,4 +1,4 @@
-import { cookies } from 'next/headers';
+import { isSiteAuthed } from '../../../lib/site-auth';
 import { NextRequest } from 'next/server';
 import {
   fetchAllTasks,
@@ -13,12 +13,11 @@ import type { CreateTaskInput, UpdateStatusInput, TaskStatus, TaskLane, TaskPrio
 export const dynamic = 'force-dynamic';
 
 async function checkAuth() {
-  const store = await cookies();
-  return store.get('grid_auth')?.value === '1';
+  return isSiteAuthed();
 }
 
 // GET /api/tasks
-// Returns all non-done tasks. Requires grid_auth cookie.
+// Returns all non-done tasks. Requires the site login (lib/site-auth.ts).
 export async function GET() {
   if (!(await checkAuth())) {
     return Response.json({ error: 'unauthorized' }, { status: 401 });

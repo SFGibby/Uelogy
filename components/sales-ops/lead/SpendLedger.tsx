@@ -5,7 +5,6 @@
 
 import { useState, useEffect, useCallback } from 'react';
 import type { LeadSpendEntry } from '../../../lib/sales-ops/types';
-import { useRole } from '../../../lib/sales-ops/auth';
 import SpendEntryDrawer from './SpendEntryDrawer';
 import { BIGBOARD } from '../../../lib/sales-ops/reporting-design';
 import { BBCard, BBButton } from '../reporting/primitives';
@@ -38,8 +37,7 @@ export interface SpendLedgerProps {
 }
 
 export default function SpendLedger({ sourceId, initialPage = 1 }: SpendLedgerProps) {
-  const role = useRole();
-  const isSalesOps = role === 'salesops';
+  const canEdit = true; // Sales Ops is open, no login
 
   const [page, setPage] = useState(initialPage);
   const [entries, setEntries] = useState<LeadSpendEntry[]>([]);
@@ -129,7 +127,7 @@ export default function SpendLedger({ sourceId, initialPage = 1 }: SpendLedgerPr
               </span>
             )}
           </div>
-          {isSalesOps && (
+          {canEdit && (
             <BBButton variant="primary" small onClick={openCreate}>
               + Add entry
             </BBButton>
@@ -152,7 +150,7 @@ export default function SpendLedger({ sourceId, initialPage = 1 }: SpendLedgerPr
 
       {!loading && !fetchError && sorted.length === 0 && (
         <div style={{ fontFamily: BIGBOARD.fontSans, fontSize: 13, color: BIGBOARD.inkBody, padding: '32px 16px', textAlign: 'center' }}>
-          {isSalesOps ? 'No entries yet. Add one to get started.' : 'No entries.'}
+          {canEdit ? 'No entries yet. Add one to get started.' : 'No entries.'}
         </div>
       )}
 
@@ -183,7 +181,7 @@ export default function SpendLedger({ sourceId, initialPage = 1 }: SpendLedgerPr
                 ))}
                 <th style={{ padding: '7px 12px', textAlign: 'left', borderBottom: `1.5px solid ${BIGBOARD.ink}`, fontFamily: BIGBOARD.fontSans, fontSize: 13, fontWeight: 700, color: BIGBOARD.inkBody }}>Note</th>
                 <th style={{ padding: '7px 12px', textAlign: 'left', borderBottom: `1.5px solid ${BIGBOARD.ink}`, fontFamily: BIGBOARD.fontSans, fontSize: 13, fontWeight: 700, color: BIGBOARD.inkBody }}>By</th>
-                {isSalesOps && <th style={{ padding: '7px 12px', borderBottom: `1.5px solid ${BIGBOARD.ink}` }} />}
+                {canEdit && <th style={{ padding: '7px 12px', borderBottom: `1.5px solid ${BIGBOARD.ink}` }} />}
               </tr>
             </thead>
             <tbody>
@@ -202,7 +200,7 @@ export default function SpendLedger({ sourceId, initialPage = 1 }: SpendLedgerPr
                   <td style={{ padding: '7px 12px', borderBottom: `1px solid ${BIGBOARD.line}`, color: BIGBOARD.inkBody, whiteSpace: 'nowrap' }}>{entry.region ?? '-'}</td>
                   <td style={{ padding: '7px 12px', borderBottom: `1px solid ${BIGBOARD.line}`, color: BIGBOARD.inkBody, maxWidth: 200, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{entry.note || '-'}</td>
                   <td style={{ padding: '7px 12px', borderBottom: `1px solid ${BIGBOARD.line}`, color: BIGBOARD.inkBody, whiteSpace: 'nowrap' }}>{entry.enteredBy}</td>
-                  {isSalesOps && (
+                  {canEdit && (
                     <td style={{ padding: '7px 12px', borderBottom: `1px solid ${BIGBOARD.line}`, textAlign: 'right' }}>
                       <BBButton variant="ghost" small onClick={() => openEdit(entry)}>Edit</BBButton>
                     </td>

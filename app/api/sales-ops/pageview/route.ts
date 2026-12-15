@@ -1,6 +1,6 @@
 // Pageview sink. Writes {name, path, ip, user_agent, viewed_at} to Supabase
-// when wired, else logs to the server console. Keyed by the sales_ops_auth
-// cookie so unauthed clients can't flood the log.
+// when wired, else logs to the server console. Sales Ops has no login, so the
+// name comes from the optional sales_ops_identity cookie or is "(anonymous)".
 
 import { cookies } from 'next/headers';
 import { NextRequest } from 'next/server';

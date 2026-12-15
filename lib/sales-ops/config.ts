@@ -4,8 +4,7 @@
 // persistence. That path lives in WIN / Big Board. Do not set false here until that port is done.
 export const MOCK_MODE = true;
 
-// Role gate bypass.
-// BYPASS_ROLE_GATE = true: everyone sees Sales Ops surfaces and controls, no cookie needed.
-// Flip to false to re-enable the sales_ops_role cookie gate on reads, writes, and UI affordances.
-// Intended for demo and dev. Do not ship to production with this true.
-export const BYPASS_ROLE_GATE = true;
+// Access: Sales Ops (/sales-ops and /api/sales-ops) has no login and no
+// barrier for now. Reads and writes are open; only the per-IP rate limits in
+// rate-limit.ts apply. When Sales Ops moves into the company's single system,
+// an access barrier must be built in there.

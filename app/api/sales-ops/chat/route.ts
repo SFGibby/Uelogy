@@ -6,7 +6,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import Groq from 'groq-sdk';
 import { readFileSync, readdirSync } from 'fs';
 import { join, relative } from 'path';
-import { hit, clientKey, clientKeyFromCookie } from '../../../../lib/sales-ops/rate-limit';
+import { hit, clientKey } from '../../../../lib/sales-ops/rate-limit';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -21,7 +21,7 @@ const MAX_INPUT_CHARS = 60_000;
 const KB_TTL_MS = 10 * 60 * 1000;
 
 // Rate limits — tune when we move off in-memory to Upstash.
-const COOKIE_MAX = 10;         // 10 chat questions per minute per authed cookie
+const COOKIE_MAX = 10;         // 10 chat questions per minute per IP (burst cap)
 const COOKIE_WINDOW_MS = 60_000;
 const IP_MAX = 60;             // 60 per minute per IP across all sessions
 const IP_WINDOW_MS = 60_000;
@@ -85,11 +85,10 @@ interface ChatRequestBody {
 
 export async function POST(req: NextRequest) {
   // Open to link visitors (no password). Rate limits below cap Groq spend.
-  // Dual rate limit: per-cookie (keeps a single tab from spamming) + per-IP
-  // (covers unauthed probes once we loosen the cookie gate).
+  // Dual rate limit, both keyed per IP: a tight burst cap plus a looser
+  // per-minute ceiling.
   const ip = clientKey(req);
-  const cookieKey = clientKeyFromCookie(req) ?? 'anon';
-  const perCookie = hit(`chat:cookie:${ip}:${cookieKey}`, COOKIE_MAX, COOKIE_WINDOW_MS);
+  const perCookie = hit(`chat:burst:${ip}`, COOKIE_MAX, COOKIE_WINDOW_MS);
   if (!perCookie.ok) {
     return NextResponse.json(
       { error: 'too many requests' },

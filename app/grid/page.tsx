@@ -1,12 +1,11 @@
-import { cookies } from 'next/headers';
+import { isSiteAuthed } from '../../lib/site-auth';
 import { redirect } from 'next/navigation';
 import GridEntry from '../../components/grid/GridEntry';
 
 export const dynamic = 'force-dynamic';
 
 export default async function GridPage() {
-  const store = await cookies();
-  const ok = store.get('grid_auth')?.value === '1';
+  const ok = await isSiteAuthed();
   if (!ok) redirect('/');
   return <GridEntry />;
 }

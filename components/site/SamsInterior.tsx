@@ -90,7 +90,7 @@ export default function SamsInterior() {
   const [tronOpen, setTronOpen] = useState(false);
   const [ledgerOpen, setLedgerOpen] = useState(false);
   const [tetrisOpen, setTetrisOpen] = useState(false);
-  const [scores, setScores] = useState<Record<Exclude<LeaderboardGame, 'learning'>, Score[]>>({
+  const [scores, setScores] = useState<Record<LeaderboardGame, Score[]>>({
     grid: [],
     tetris: [],
   });
