@@ -8,10 +8,11 @@ import { Head, Pill, Tile, SectionLabel, Empty, grid, dateInput, applyBtn } from
 import { BIGBOARD } from '../../../../lib/sales-ops/reporting-design';
 import type { BigBoardChipVariant } from '../../../../lib/sales-ops/reporting-design';
 import {
-  LEAD_SOURCES, LEAD_WINDOWS, LEAD_DATA_NOTE, IS_MOCK,
+  LEAD_SOURCES, LEAD_WINDOWS, LEAD_DATA_NOTE, IS_MOCK, LEAD_STATES,
   buildLeadReport, leadWindowRange, fmtRange, fmtHours, stageOf,
 } from '../../../../lib/sales-ops/lead-tracker';
-import type { LeadWindow, Stage } from '../../../../lib/sales-ops/lead-tracker';
+import type { LeadWindow, Stage, CountBy } from '../../../../lib/sales-ops/lead-tracker';
+import DispositionsCard from '../../../../components/sales-ops/reporting/DispositionsCard';
 
 export const dynamic = 'force-dynamic';
 
@@ -19,7 +20,7 @@ const ISO = /^\d{4}-\d{2}-\d{2}$/;
 const VALID = new Set(['week', 'last_week', 'month', 'quarter', 'all', 'custom']);
 
 interface PageProps {
-  searchParams: Promise<{ window?: string; source?: string; start?: string; end?: string; rows?: string }>;
+  searchParams: Promise<{ window?: string; source?: string; start?: string; end?: string; rows?: string; state?: string; by?: string }>;
 }
 
 const pctFmt = (v: number | null) => (v == null ? '–' : `${Math.round(v * 100)}%`);
@@ -42,14 +43,19 @@ export default async function LeadTrackerPage({ searchParams }: PageProps) {
   const custom = { start: p.start, end: p.end };
   if (win === 'custom' && !(custom.start && custom.end && ISO.test(custom.start) && ISO.test(custom.end))) win = 'week';
   const source = LEAD_SOURCES.some(s => s.id === p.source) ? p.source! : 'all';
+  const state = LEAD_STATES.includes(p.state ?? '') ? p.state! : 'all';
+  const by: CountBy = p.by === 'updated' ? 'updated' : 'received';
   const range = leadWindowRange(win, custom);
-  const r = buildLeadReport(range, source);
+  const r = buildLeadReport(range, source, { state, by });
   const showAll = p.rows === 'all';
 
   const href = (over: Record<string, string | undefined>) => {
     const q = new URLSearchParams();
-    const merged = { window: win, source, start: win === 'custom' ? range.start : undefined, end: win === 'custom' ? range.end : undefined, ...over };
-    for (const [k, v] of Object.entries(merged)) if (v && !(k === 'source' && v === 'all') && !(k === 'window' && v === 'week')) q.set(k, v);
+    const merged = { window: win, source, state, by, start: win === 'custom' ? range.start : undefined, end: win === 'custom' ? range.end : undefined, ...over };
+    for (const [k, v] of Object.entries(merged)) {
+      if (!v || ((k === 'source' || k === 'state') && v === 'all') || (k === 'window' && v === 'week') || (k === 'by' && v === 'received')) continue;
+      q.set(k, v);
+    }
     const s = q.toString();
     return `/sales-ops/reporting/leads${s ? `?${s}` : ''}`;
   };
@@ -78,22 +84,35 @@ export default async function LeadTrackerPage({ searchParams }: PageProps) {
         {LEAD_WINDOWS.map(w => (
           <Pill key={w.id} href={href({ window: w.id, start: undefined, end: undefined, rows: undefined })} active={win === w.id}>{w.label}</Pill>
         ))}
-        <form method="get" action="/sales-ops/reporting/leads" style={{ display: 'flex', alignItems: 'center', gap: 6, marginLeft: 6 }}>
+        <form method="get" action="/sales-ops/reporting/leads" style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 6, marginLeft: 6 }}>
           <input type="hidden" name="window" value="custom" />
           {source !== 'all' && <input type="hidden" name="source" value={source} />}
+          {state !== 'all' && <input type="hidden" name="state" value={state} />}
+          {by !== 'received' && <input type="hidden" name="by" value={by} />}
           <input type="date" name="start" defaultValue={range.start === '2000-01-01' ? '' : range.start} aria-label="Start date" style={dateInput} />
           <span style={{ fontSize: 12, color: BIGBOARD.inkSubtle }}>to</span>
           <input type="date" name="end" defaultValue={range.start === '2000-01-01' ? '' : range.end} aria-label="End date" style={dateInput} />
           <button type="submit" style={applyBtn}>Apply</button>
         </form>
         <span style={{ flex: 1 }} />
-        <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+        <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8 }}>
           <span style={{ fontFamily: BIGBOARD.fontMono, fontSize: 12, color: BIGBOARD.inkSubtle, letterSpacing: '0.12em', marginRight: 6 }}>SOURCE</span>
           <Pill href={href({ source: 'all', rows: undefined })} active={source === 'all'}>All</Pill>
           {LEAD_SOURCES.map(s => (
             <Pill key={s.id} href={href({ source: s.id, rows: undefined })} active={source === s.id}>{s.name}</Pill>
           ))}
         </div>
+      </div>
+
+      {/* Second row: state + count-by */}
+      <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8, marginTop: -16 }}>
+        <span style={{ fontFamily: BIGBOARD.fontMono, fontSize: 12, color: BIGBOARD.inkSubtle, letterSpacing: '0.12em', marginRight: 6 }}>STATE</span>
+        <Pill href={href({ state: 'all', rows: undefined })} active={state === 'all'}>All</Pill>
+        {LEAD_STATES.map(st => <Pill key={st} href={href({ state: st, rows: undefined })} active={state === st}>{st}</Pill>)}
+        <span style={{ flex: 1 }} />
+        <span style={{ fontFamily: BIGBOARD.fontMono, fontSize: 12, color: BIGBOARD.inkSubtle, letterSpacing: '0.12em', marginRight: 6 }}>COUNT BY</span>
+        <Pill href={href({ by: 'received', rows: undefined })} active={by === 'received'}>Date in</Pill>
+        <Pill href={href({ by: 'updated', rows: undefined })} active={by === 'updated'}>Last update</Pill>
       </div>
 
       {/* Title */}
@@ -103,7 +122,7 @@ export default async function LeadTrackerPage({ searchParams }: PageProps) {
             Lead Program
           </div>
           <div style={{ fontSize: 13, color: BIGBOARD.inkSubtle, marginTop: 4 }}>
-            {fmtRange(range.start, range.end)}. Counted by the day the lead or appointment came in.
+            {fmtRange(range.start, range.end)}{state !== 'all' ? `, ${state}` : ''}. Counted by {by === 'updated' ? 'the last time anything happened to the lead' : 'the day the lead or appointment came in'}.
           </div>
         </div>
         {IS_MOCK && <BBChip variant="warn">Mock data</BBChip>}
@@ -118,6 +137,8 @@ export default async function LeadTrackerPage({ searchParams }: PageProps) {
         <Tile label="Close rate" value={pctFmt(t.closeRate)} help="Closed divided by ran." />
         <Tile label="Speed to lead" value={fmtHours(t.speedToLead)} help="Website leads: median time from assigned to the setter's first call." />
       </div>
+
+      <DispositionsCard view={r.dispositions.view} qtd={r.dispositions.qtd} countBy={by} />
 
       {/* Needs attention: current state, not the window */}
       <div>
@@ -179,7 +200,7 @@ export default async function LeadTrackerPage({ searchParams }: PageProps) {
       )}
 
       {/* People */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(460px, 1fr))', gap: 16 }}>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(460px, 100%), 1fr))', gap: 16 }}>
         <BBCard title={<Head label="Setters" help="Website leads assigned to each setter in this window." />} noPad>
           {r.setters.length ? (
             <BBTable

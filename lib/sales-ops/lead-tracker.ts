@@ -186,13 +186,85 @@ export interface LeadReport {
     pilot: Array<{ source: string; state: string; used: number; cap: number }>;
   };
   rows: ProgramLead[];
+  dispositions: { view: DispositionSet; qtd: DispositionSet };
 }
 
 const pct = (a: number, b: number) => (b ? a / b : null);
 
-export function buildLeadReport(range: { start: string; end: string }, source: string): LeadReport {
-  const all = DATA.leads.filter(l => source === 'all' || l.source === source);
-  const inWin = all.filter(l => { const d = l.received_at.slice(0, 10); return d >= range.start && d <= range.end; });
+export type CountBy = 'received' | 'updated';
+export const LEAD_STATES: string[] = [...new Set(DATA.leads.map(l => l.state).filter(Boolean))].sort();
+
+// Latest thing that happened to a lead (any timestamp), for "count by last update".
+export function lastUpdate(l: ProgramLead): string {
+  const ts = [l.received_at, l.scrubbed_at, l.assigned_at, l.first_call_at, l.approved_at, l.appt_set_at, l.appt_at, l.booked_at]
+    .filter((x): x is string => !!x && new Date(x).getTime() <= Date.now()); // an upcoming appointment isn't an update yet
+  return ts.reduce((m, x) => (x > m ? x : m), l.received_at);
+}
+const dayOf = (l: ProgramLead, by: CountBy) => (by === 'updated' ? lastUpdate(l) : l.received_at).slice(0, 10);
+const scoped = (source: string, state: string) =>
+  DATA.leads.filter(l => (source === 'all' || l.source === source) && (state === 'all' || l.state === state));
+
+// ---------------------------------------------------------------------------
+// Dispositions: where each lead ended up, for the view and quarter to date
+// ---------------------------------------------------------------------------
+
+export type Disposition = 'Scheduled' | 'Booked' | 'Interested' | 'Not interested' | 'Unqualified' | 'Other';
+export const DISPOSITIONS: Array<{ id: Disposition; help: string }> = [
+  { id: 'Booked', help: 'Closed: a deal was booked.' },
+  { id: 'Scheduled', help: 'Appointment set and not run yet.' },
+  { id: 'Interested', help: 'Ran and wants a follow up.' },
+  { id: 'Not interested', help: 'Ran, said no.' },
+  { id: 'Unqualified', help: 'Ran, but the closer marked them not qualified.' },
+  { id: 'Other', help: 'Everything else: still being worked, no shows, cancels, scrub rejects and denied appointments.' },
+];
+export function dispositionOf(l: ProgramLead): Disposition {
+  if (l.outcome === 'closed') return 'Booked';
+  if (l.outcome === 'follow_up') return 'Interested';
+  if (l.outcome === 'not_interested') return 'Not interested';
+  if (l.outcome === 'not_qualified') return 'Unqualified';
+  if (l.outcome === 'open' && l.appt_set_at) return 'Scheduled';
+  return 'Other';
+}
+
+export interface DispositionSet {
+  range: { start: string; end: string };
+  total: number;
+  counts: Record<Disposition, number>;
+  apptRatio: number | null;  // leads with an appointment set / all leads
+  closeRatio: number | null; // booked / ran
+}
+
+function dispositionSet(leads: ProgramLead[], range: { start: string; end: string }): DispositionSet {
+  const counts = Object.fromEntries(DISPOSITIONS.map(d => [d.id, 0])) as Record<Disposition, number>;
+  for (const l of leads) counts[dispositionOf(l)]++;
+  const ranN = leads.filter(ran).length;
+  return {
+    range, total: leads.length, counts,
+    apptRatio: pct(leads.filter(isSet).length, leads.length),
+    closeRatio: pct(counts.Booked, ranN),
+  };
+}
+
+export function buildLeadReport(
+  range: { start: string; end: string },
+  source: string,
+  opts: { state?: string; by?: CountBy } = {},
+): LeadReport {
+  const state = opts.state ?? 'all';
+  const by = opts.by ?? 'received';
+  const all = scoped(source, state);
+  const inRange = (l: ProgramLead, r: { start: string; end: string }) => { const d = dayOf(l, by); return d >= r.start && d <= r.end; };
+  const inWin = all.filter(l => inRange(l, range));
+
+  // Quarter to date: start of the quarter the view ends in, through the view's end (or today).
+  const endDay = range.end > todayMT() ? todayMT() : range.end;
+  const [qy, qm] = endDay.split('-').map(Number);
+  const qStart = `${qy}-${String(Math.floor((qm - 1) / 3) * 3 + 1).padStart(2, '0')}-01`;
+  const qtdRange = { start: qStart, end: endDay };
+  const dispositions = {
+    view: dispositionSet(inWin, range),
+    qtd: dispositionSet(all.filter(l => inRange(l, qtdRange)), qtdRange),
+  };
   const nowMs = Date.now();
   const late = (from: string | null, target: number) => !!from && (nowMs - new Date(from).getTime()) / 3_600_000 > target;
 
@@ -273,5 +345,6 @@ export function buildLeadReport(range: { start: string; end: string }, source: s
       pilot,
     },
     rows: [...inWin].sort((a, b) => b.received_at.localeCompare(a.received_at)),
+    dispositions,
   };
 }

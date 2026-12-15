@@ -75,7 +75,7 @@ export function Empty({ children }: { children: ReactNode }) {
   return <div style={{ padding: '18px 16px', fontSize: 13, color: BIGBOARD.inkSubtle }}>{children}</div>;
 }
 
-export const grid = (min: number): CSSProperties => ({ display: 'grid', gridTemplateColumns: `repeat(auto-fit, minmax(${min}px, 1fr))`, gap: 12 });
+export const grid = (min: number): CSSProperties => ({ display: 'grid', gridTemplateColumns: `repeat(auto-fit, minmax(min(${min}px, 100%), 1fr))`, gap: 12 });
 
 export const dateInput: CSSProperties = {
   fontFamily: BIGBOARD.fontMono, fontSize: 13, padding: '5px 8px',
