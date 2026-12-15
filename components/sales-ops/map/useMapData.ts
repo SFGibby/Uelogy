@@ -1,72 +1,94 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import type { MapData, UtilityRates, FinanciersFile, BlitzFile } from './types';
+import type { MapData, UtilityRates, FinanciersFile } from './types';
+import type { BlitzEntry } from '../../../lib/sales-ops/types';
 import { buildEpcIndexes } from './types';
 import { deriveFinanciers } from '../../../lib/sales-ops/derive-financiers';
 
-// Single-flight loader for /sales-ops/data/map-data.json. Cached at the module
-// level so navigating away and back doesn't re-fetch. Index building happens
-// once right after parse so TopCycles can lookup "fastest EPC in state" in
-// O(1) instead of scanning the full AGG per row.
+// One single-flight, module-cached loader for every map data file. Navigating
+// away and back doesn't re-fetch, and two components asking at once share one
+// request. A failed fetch resolves to `fallback` (null unless given) and is
+// cached only when a fallback is given, so a transient error can retry.
 
-let cached: MapData | null = null;
-let inFlight: Promise<MapData> | null = null;
-
-async function load(): Promise<MapData> {
-  if (cached) return cached;
-  if (inFlight) return inFlight;
-  inFlight = fetch('/sales-ops/data/map-data.json', { cache: 'force-cache' })
-    .then(r => {
-      if (!r.ok) throw new Error(`map-data.json ${r.status}`);
-      return r.json();
-    })
-    .then((raw: Omit<MapData, 'esIndex' | 'ezIndex'>) => {
-      const { esIndex, ezIndex } = buildEpcIndexes(raw.AGG);
-      const d: MapData = { ...raw, esIndex, ezIndex };
-      cached = d;
-      inFlight = null;
-      return d;
-    });
-  return inFlight;
+interface Loader<T> {
+  cached: T | null;
+  inFlight: Promise<T | null> | null;
+  load: () => Promise<T | null>;
 }
 
-export function useMapData() {
-  const [data, setData] = useState<MapData | null>(cached);
-  const [err, setErr] = useState<string | null>(null);
+function cachedJson<T>(
+  url: string,
+  opts: { cache?: RequestCache; parse?: (raw: unknown) => T; fallback?: T } = {},
+): Loader<T> {
+  const l: Loader<T> = {
+    cached: null,
+    inFlight: null,
+    load() {
+      if (l.cached) return Promise.resolve(l.cached);
+      if (!l.inFlight) {
+        l.inFlight = fetch(url, { cache: opts.cache ?? 'force-cache' })
+          .then(r => {
+            if (!r.ok) throw new Error(`${url} ${r.status}`);
+            return r.json();
+          })
+          .then(raw => {
+            l.cached = opts.parse ? opts.parse(raw) : (raw as T);
+            return l.cached;
+          })
+          .catch(() => {
+            if (opts.fallback !== undefined) l.cached = opts.fallback;
+            return opts.fallback ?? null;
+          })
+          .finally(() => { l.inFlight = null; });
+      }
+      return l.inFlight;
+    },
+  };
+  return l;
+}
 
+/** Subscribe to a loader. `enabled: false` skips the fetch (lazy files). */
+function useLoader<T>(loader: Loader<T> | null, enabled = true): T | null {
+  const [data, setData] = useState<T | null>(loader?.cached ?? null);
   useEffect(() => {
-    if (cached) { setData(cached); return; }
+    if (!loader || !enabled) { setData(loader?.cached ?? null); return; }
+    if (loader.cached) { setData(loader.cached); return; }
     let alive = true;
-    load().then(d => { if (alive) setData(d); }).catch(e => { if (alive) setErr(String(e)); });
+    loader.load().then(d => { if (alive) setData(d); });
+    return () => { alive = false; };
+  }, [loader, enabled]);
+  return data;
+}
+
+// Install-speed data. Index building happens once right after parse so
+// TopCycles can look up "fastest EPC in state" in O(1).
+const mapDataLoader = cachedJson<MapData>('/sales-ops/data/map-data.json', {
+  parse: raw => {
+    const r = raw as Omit<MapData, 'esIndex' | 'ezIndex'>;
+    return { ...r, ...buildEpcIndexes(r.AGG) };
+  },
+});
+
+export function useMapData() {
+  const [data, setData] = useState<MapData | null>(mapDataLoader.cached);
+  const [err, setErr] = useState<string | null>(null);
+  useEffect(() => {
+    if (mapDataLoader.cached) { setData(mapDataLoader.cached); return; }
+    let alive = true;
+    mapDataLoader.load().then(d => {
+      if (!alive) return;
+      if (d) setData(d); else setErr('map-data.json failed to load');
+    });
     return () => { alive = false; };
   }, []);
-
   return { data, loading: !data && !err, error: err };
 }
 
-// Same single-flight pattern for the US topology.
-let topoCached: unknown = null;
-let topoInFlight: Promise<unknown> | null = null;
-
-export async function loadUsTopo(): Promise<unknown> {
-  if (topoCached) return topoCached;
-  if (topoInFlight) return topoInFlight;
-  topoInFlight = fetch('/sales-ops/data/us-topo.json', { cache: 'force-cache' })
-    .then(r => r.json())
-    .then(d => { topoCached = d; topoInFlight = null; return d; });
-  return topoInFlight;
-}
-
+// US state topology.
+const usTopoLoader = cachedJson<unknown>('/sales-ops/data/us-topo.json');
 export function useUsTopo() {
-  const [topo, setTopo] = useState<unknown>(topoCached);
-  useEffect(() => {
-    if (topoCached) { setTopo(topoCached); return; }
-    let alive = true;
-    loadUsTopo().then(t => { if (alive) setTopo(t); });
-    return () => { alive = false; };
-  }, []);
-  return topo;
+  return useLoader(usTopoLoader);
 }
 
 // Enerflo installer markets — Sam's live Direct open-area set. Each market is
@@ -90,41 +112,24 @@ export interface EnerfloCoverage {
   markets: EnerfloMarkets;
 }
 
-let enerfloCached: EnerfloCoverage | null = null;
-let enerfloInFlight: Promise<EnerfloCoverage> | null = null;
+function toCoverage(d: EnerfloMarkets): EnerfloCoverage {
+  const states = new Set(Object.keys(d.byState ?? {}));
+  const zipLookup = new Map<string, { state: string; metro: string; zone: number }>();
+  for (const [state, markets] of Object.entries(d.byState ?? {})) {
+    for (const m of markets) {
+      for (const z of m.zips) zipLookup.set(z, { state, metro: m.metro, zone: m.zone });
+    }
+  }
+  return { states, zipLookup, markets: d };
+}
+
+const enerfloLoader = cachedJson<EnerfloCoverage>('/sales-ops/data/enerflo-markets.json', {
+  parse: raw => toCoverage(raw as EnerfloMarkets),
+  fallback: toCoverage({ updatedAt: '', totalMarkets: 0, totalZips: 0, byState: {} }),
+});
 
 export function useEnerfloCoverage(): EnerfloCoverage | null {
-  const [cov, setCov] = useState<EnerfloCoverage | null>(enerfloCached);
-  useEffect(() => {
-    if (enerfloCached) { setCov(enerfloCached); return; }
-    if (!enerfloInFlight) {
-      enerfloInFlight = fetch('/sales-ops/data/enerflo-markets.json', { cache: 'force-cache' })
-        .then(r => r.ok ? r.json() : { byState: {} })
-        .then((d: EnerfloMarkets) => {
-          const states = new Set(Object.keys(d.byState ?? {}));
-          const zipLookup = new Map<string, { state: string; metro: string; zone: number }>();
-          for (const [state, markets] of Object.entries(d.byState ?? {})) {
-            for (const m of markets) {
-              for (const z of m.zips) zipLookup.set(z, { state, metro: m.metro, zone: m.zone });
-            }
-          }
-          const c = { states, zipLookup, markets: d };
-          enerfloCached = c;
-          enerfloInFlight = null;
-          return c;
-        })
-        .catch(() => {
-          const c = { states: new Set<string>(), zipLookup: new Map(), markets: { updatedAt: '', totalMarkets: 0, totalZips: 0, byState: {} } };
-          enerfloCached = c;
-          enerfloInFlight = null;
-          return c;
-        });
-    }
-    let alive = true;
-    enerfloInFlight.then(c => { if (alive) setCov(c); });
-    return () => { alive = false; };
-  }, []);
-  return cov;
+  return useLoader(enerfloLoader);
 }
 
 // Serviceable states — union of all financier Active States columns.
@@ -134,25 +139,10 @@ export function useServiceableStates(): Set<string> | null {
   return deriveFinanciers().serviceable;
 }
 
-// Utility rates by state. Small (~1 KB) so we load eagerly and cache.
-let utilityCached: UtilityRates | null = null;
-let utilityInFlight: Promise<UtilityRates | null> | null = null;
-
+// Utility rates by state. Small (~1 KB).
+const utilityLoader = cachedJson<UtilityRates>('/sales-ops/data/utility-rates.json');
 export function useUtilityRates(): UtilityRates | null {
-  const [data, setData] = useState<UtilityRates | null>(utilityCached);
-  useEffect(() => {
-    if (utilityCached) { setData(utilityCached); return; }
-    if (!utilityInFlight) {
-      utilityInFlight = fetch('/sales-ops/data/utility-rates.json', { cache: 'force-cache' })
-        .then(r => r.ok ? r.json() : null)
-        .then((d: UtilityRates | null) => { utilityCached = d; utilityInFlight = null; return d; })
-        .catch(() => { utilityInFlight = null; return null; });
-    }
-    let alive = true;
-    utilityInFlight.then(d => { if (alive) setData(d); });
-    return () => { alive = false; };
-  }, []);
-  return data;
+  return useLoader(utilityLoader);
 }
 
 // Financiers — derived at runtime from the bundled resources content. Edits to
@@ -162,22 +152,17 @@ export function useFinanciers(): FinanciersFile | null {
   return deriveFinanciers().file;
 }
 
-// Blitz entries — seed data for now, Colten's writes will replace once wired.
-let blitzCached: BlitzFile | null = null;
-let blitzInFlight: Promise<BlitzFile | null> | null = null;
-
-export function useBlitzes(): BlitzFile | null {
-  const [data, setData] = useState<BlitzFile | null>(blitzCached);
+// Blitzes: the same Supabase list every blitz input writes to and the Bookings
+// page shows (lib/sales-ops/blitz-store.ts via /api/sales-ops/blitzes).
+// Fetched fresh on every mount, so a blitz added anywhere shows next visit.
+export function useBlitzes(): BlitzEntry[] | null {
+  const [data, setData] = useState<BlitzEntry[] | null>(null);
   useEffect(() => {
-    if (blitzCached) { setData(blitzCached); return; }
-    if (!blitzInFlight) {
-      blitzInFlight = fetch('/sales-ops/data/blitzes.json', { cache: 'no-cache' })
-        .then(r => r.ok ? r.json() : null)
-        .then((d: BlitzFile | null) => { blitzCached = d; blitzInFlight = null; return d; })
-        .catch(() => { blitzInFlight = null; return null; });
-    }
     let alive = true;
-    blitzInFlight.then(d => { if (alive) setData(d); });
+    fetch('/api/sales-ops/blitzes', { cache: 'no-store' })
+      .then(r => (r.ok ? r.json() : []))
+      .then((d: BlitzEntry[]) => { if (alive) setData(Array.isArray(d) ? d : []); })
+      .catch(() => { if (alive) setData([]); });
     return () => { alive = false; };
   }, []);
   return data;
@@ -186,52 +171,22 @@ export function useBlitzes(): BlitzFile | null {
 // Real state outlines in lon/lat, used to clip ZIP3 polygons to the drilled
 // state. Some ZIP3 prefixes (per US Census ZCTA data) extend past state lines;
 // without this clip, those polygons bleed into neighbor states. ~114 KB.
-let statesLonLatCached: unknown = null;
-let statesLonLatInFlight: Promise<unknown> | null = null;
-
+const statesLonLatLoader = cachedJson<unknown>('/sales-ops/data/us-states-lonlat.json');
 export function useUsStatesLonLat(enabled: boolean): unknown {
-  const [topo, setTopo] = useState<unknown>(statesLonLatCached);
-  useEffect(() => {
-    if (!enabled) return;
-    if (statesLonLatCached) { setTopo(statesLonLatCached); return; }
-    if (!statesLonLatInFlight) {
-      statesLonLatInFlight = fetch('/sales-ops/data/us-states-lonlat.json', { cache: 'force-cache' })
-        .then(r => r.ok ? r.json() : null)
-        .then(d => { statesLonLatCached = d; statesLonLatInFlight = null; return d; })
-        .catch(() => { statesLonLatInFlight = null; return null; });
-    }
-    let alive = true;
-    statesLonLatInFlight.then(t => { if (alive) setTopo(t); });
-    return () => { alive = false; };
-  }, [enabled]);
-  return topo;
+  return useLoader(statesLonLatLoader, enabled);
 }
 
 // ZIP3 topology — lazy loaded the first time a state is drilled.
-let zip3TopoCached: unknown = null;
-let zip3TopoInFlight: Promise<unknown> | null = null;
-
+const zip3TopoLoader = cachedJson<unknown>('/sales-ops/data/zip3-topo.json');
 export function useZip3Topo(enabled: boolean) {
-  const [topo, setTopo] = useState<unknown>(zip3TopoCached);
-  useEffect(() => {
-    if (!enabled) return;
-    if (zip3TopoCached) { setTopo(zip3TopoCached); return; }
-    if (!zip3TopoInFlight) {
-      zip3TopoInFlight = fetch('/sales-ops/data/zip3-topo.json', { cache: 'force-cache' })
-        .then(r => r.json())
-        .then(d => { zip3TopoCached = d; zip3TopoInFlight = null; return d; });
-    }
-    let alive = true;
-    zip3TopoInFlight.then(t => { if (alive) setTopo(t); });
-    return () => { alive = false; };
-  }, [enabled]);
-  return topo;
+  return useLoader(zip3TopoLoader, enabled);
 }
 
 // ZIP5 (ZCTA) topology — split into 5 regional files by first digit pair.
 // Only load the file that matches the drilled ZIP3's first digit.
-const zcta5Cache: Record<string, unknown> = {};
-const zcta5InFlight: Record<string, Promise<unknown> | undefined> = {};
+const zcta5Loaders: Record<string, Loader<unknown>> = {};
+const zcta5Loader = (file: string) =>
+  (zcta5Loaders[file] ??= cachedJson<unknown>(`/sales-ops/data/zcta/${file}.json`));
 
 export function zcta5FileFor(zip3: string | null | undefined): string | null {
   if (!zip3) return null;
@@ -246,18 +201,5 @@ export function zcta5FileFor(zip3: string | null | undefined): string | null {
 
 export function useZip5Topo(zip3: string | null): unknown {
   const file = zcta5FileFor(zip3);
-  const [topo, setTopo] = useState<unknown>(file ? (zcta5Cache[file] ?? null) : null);
-  useEffect(() => {
-    if (!file) { setTopo(null); return; }
-    if (zcta5Cache[file]) { setTopo(zcta5Cache[file]); return; }
-    if (!zcta5InFlight[file]) {
-      zcta5InFlight[file] = fetch(`/sales-ops/data/zcta/${file}.json`, { cache: 'force-cache' })
-        .then(r => r.json())
-        .then(d => { zcta5Cache[file] = d; zcta5InFlight[file] = undefined; return d; });
-    }
-    let alive = true;
-    zcta5InFlight[file]!.then(t => { if (alive) setTopo(t); });
-    return () => { alive = false; };
-  }, [file]);
-  return topo;
+  return useLoader(file ? zcta5Loader(file) : null);
 }

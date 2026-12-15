@@ -8,7 +8,9 @@ import type { Topology, GeometryCollection as TopoGC } from 'topojson-specificat
 import GlowLayer, { type GlowTransform } from './GlowLayer';
 import type { Agg, DqEntry, FilterState, Financier, UtilityRates, Zip3Meta } from './types';
 import { getAgg, installCount, pickMetric, speedColor } from './heat';
-import { useUsTopo, useZip3Topo, useZip5Topo, useServiceableStates, useEnerfloCoverage, useUtilityRates, useFinanciers, useUsStatesLonLat } from './useMapData';
+import { useUsTopo, useZip3Topo, useZip5Topo, useServiceableStates, useEnerfloCoverage, useUtilityRates, useFinanciers, useUsStatesLonLat, useBlitzes } from './useMapData';
+import { todayMT } from '../../../lib/sales-ops/windows';
+import type { BlitzEntry } from '../../../lib/sales-ops/types';
 import { MAJOR_CITIES } from './cities';
 import { stateShadingFill } from './StateShading';
 import { buildDqByPrefix, computeVerdict } from './Verdict';
@@ -25,6 +27,9 @@ const OUTLINE_INACTIVE = 'rgba(205,215,235,0.11)';   // non-service states at US
 const OUTLINE_DRILLED_OTHER = 'rgba(205,215,235,0.06)'; // every other state while drilled
 const OUTLINE_HOVER = 'rgba(250,214,70,0.9)';
 const OUTLINE_EPC_HIT = 'rgba(94,228,147,0.8)';
+// Blitz outlines; same colors as the Layers panel swatches.
+const BLITZ_CURRENT = 'rgba(255, 140, 70, 0.9)';
+const BLITZ_PLANNED = 'rgba(110, 170, 255, 0.9)';
 const LABEL = '#f5f0d6';
 const LABEL_STROKE = 'rgba(13,16,35,0.65)';
 const ZIP_OUTER = 'rgba(205,215,235,0.55)';
@@ -97,6 +102,7 @@ export default function MapCanvas({ zip3, agg, dq, filter, onSelectState, onHove
   const utility = useUtilityRates();
   const financiersFile = useFinanciers();
   const financiers = financiersFile?.financiers ?? null;
+  const blitzes = useBlitzes();
   const containerRef = useRef<HTMLDivElement | null>(null);
   const [size, setSize] = useState({ w: VIEW_W, h: VIEW_H });
   const [hover, setHover] = useState<string | null>(null);
@@ -138,6 +144,23 @@ export default function MapCanvas({ zip3, agg, dq, filter, onSelectState, onHove
     const fc = feature(t, obj) as unknown as FeatureCollection<Geometry, { abbr: string; name: string }>;
     return fc.features.filter(f => !NEVER_RENDER.has(f.properties.abbr));
   }, [topo]);
+
+  // Blitzes by state (US level). Current = today inside its dates; planned =
+  // starts later or has no start date yet. Past blitzes and blitzes with no state aren't drawn.
+  const blitzByState = useMemo(() => {
+    const out = new Map<string, { phase: 'current' | 'planned'; list: BlitzEntry[] }>();
+    const today = todayMT();
+    for (const b of blitzes ?? []) {
+      if (!b.state) continue;
+      if (b.endDate && b.endDate < today) continue;
+      // Same rule as the Bookings blitz list: no start date yet counts as upcoming.
+      const phase = !b.startDate || b.startDate > today ? 'planned' : 'current';
+      const cur = out.get(b.state);
+      if (cur) { cur.list.push(b); if (phase === 'current') cur.phase = 'current'; }
+      else out.set(b.state, { phase, list: [b] });
+    }
+    return out;
+  }, [blitzes]);
 
   // EPC uses the set of states that have had any EPC install in the last
   // 6 months — the Merdeka footprint reference until we build a tighter one.
@@ -543,6 +566,14 @@ export default function MapCanvas({ zip3, agg, dq, filter, onSelectState, onHove
       label: `Lenders (${stateLenders.length})`,
       value: stateLenders.length > 0 ? stateLenders.map(f => f.name).join(', ') : 'none on file',
     });
+    const blitz = blitzByState.get(abbr);
+    if (blitz) {
+      const fmt = (d?: string) => (d ? new Date(d + 'T12:00:00Z').toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' }) : 'TBD');
+      lines.push({
+        label: `Blitz${blitz.list.length > 1 ? `es (${blitz.list.length})` : ''}`,
+        value: blitz.list.map(b => `${b.region}, ${fmt(b.startDate)} to ${fmt(b.endDate)}`).join('; '),
+      });
+    }
     const financierMiss = !!(filter.financierFilter && financiers && !financiers
       .find(f => f.key === filter.financierFilter)?.states.includes(abbr));
     const footnote = financierMiss
@@ -748,6 +779,28 @@ export default function MapCanvas({ zip3, agg, dq, filter, onSelectState, onHove
             );
           })}
         </g>
+
+        {/* Blitz outlines, US level. Toggled from the Layers panel. */}
+        {!drilled && blitzByState.size > 0 && (
+          <g transform={svgTransform} pointerEvents="none">
+            {states.map(f => {
+              const b = blitzByState.get(f.properties.abbr);
+              if (!b) return null;
+              if (b.phase === 'current' ? !filter.layers.blitzCurrent : !filter.layers.blitzPlanned) return null;
+              return (
+                <path
+                  key={`blitz-${f.properties.abbr}`}
+                  d={path(f) ?? undefined}
+                  fill="none"
+                  stroke={b.phase === 'current' ? BLITZ_CURRENT : BLITZ_PLANNED}
+                  strokeWidth={2.2}
+                  strokeDasharray={b.phase === 'planned' ? '5 3' : undefined}
+                  strokeLinejoin="round"
+                />
+              );
+            })}
+          </g>
+        )}
 
         {/* ZIP3 chunks + hover-sync */}
         {drilled && !zip3Drilled && (

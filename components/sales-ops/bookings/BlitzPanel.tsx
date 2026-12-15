@@ -12,15 +12,15 @@ import { BIGBOARD } from '../../../lib/sales-ops/reporting-design';
 import { BBCard, BBChip, BBButton, BBStatTile } from '../reporting/primitives';
 import type { BigBoardChipVariant } from '../../../lib/sales-ops/reporting-design';
 import { MOCK_BOOKINGS } from '../../../lib/sales-ops/fake-bookings-data';
+import { todayMT, reportingToday, isoDateStr } from '../../../lib/sales-ops/windows';
 
-// Local-date (not UTC) YYYY-MM-DD. UTC flips ahead of local evening.
-const _now = new Date();
-const TODAY = `${_now.getFullYear()}-${String(_now.getMonth() + 1).padStart(2, '0')}-${String(_now.getDate()).padStart(2, '0')}`;
+// Today in Mountain time, same as every Reporting window.
+const TODAY = todayMT();
 
 // v15: blitzes auto-hide 7 days after end_date; "Show past" toggle brings them back.
-const _hideCut = new Date(_now);
+const _hideCut = reportingToday();
 _hideCut.setDate(_hideCut.getDate() - 7);
-const HIDE_CUTOFF = `${_hideCut.getFullYear()}-${String(_hideCut.getMonth() + 1).padStart(2, '0')}-${String(_hideCut.getDate()).padStart(2, '0')}`;
+const HIDE_CUTOFF = isoDateStr(_hideCut);
 
 // Map blitz focus to chip variant
 const FOCUS_CHIP: Record<BlitzFocus, BigBoardChipVariant> = {
