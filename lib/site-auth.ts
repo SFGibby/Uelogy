@@ -2,8 +2,9 @@
 // the Ledger (/ledger) and RT Management (/rt-management). Unlocking once
 // opens all of them.
 //
-//   - The password comes from SITE_PASSWORD. Until that env var is set the
-//     old fallback ('clue') keeps working so nothing locks out.
+//   - The password comes from SITE_PASSWORD (set in Vercel; change it with
+//     scripts/change-site-password.sh). No fallback: if it is missing,
+//     nothing unlocks. For local dev put SITE_PASSWORD in .env.local.
 //   - Passwords are compared case-insensitively.
 //   - The cookie holds an HMAC derived from the password, not '1', so it can't
 //     be forged by hand. Changing SITE_PASSWORD signs everyone out.
@@ -15,14 +16,12 @@ import { cookies } from 'next/headers';
 export const SITE_COOKIE = 'site_session';
 export const SITE_COOKIE_MAX_AGE = 60 * 60 * 24 * 365; // 1 year
 
-const FALLBACK_PASSWORD = 'clue';
-
 function normalize(pw: string): string {
   return pw.trim().toLowerCase();
 }
 
 function expectedPassword(): string {
-  return normalize(process.env.SITE_PASSWORD || FALLBACK_PASSWORD);
+  return normalize(process.env.SITE_PASSWORD ?? '');
 }
 
 export function siteSessionToken(): string {
@@ -38,6 +37,7 @@ function safeEqual(a: string, b: string): boolean {
 
 // Hash both sides first so the constant-time compare always sees equal lengths.
 export function sitePasswordMatches(input: string): boolean {
+  if (!expectedPassword() || !normalize(input)) return false;
   const a = createHash('sha256').update(normalize(input)).digest();
   const b = createHash('sha256').update(expectedPassword()).digest();
   return timingSafeEqual(a, b);
@@ -46,7 +46,7 @@ export function sitePasswordMatches(input: string): boolean {
 export async function isSiteAuthed(): Promise<boolean> {
   const store = await cookies();
   const got = store.get(SITE_COOKIE)?.value;
-  return !!got && safeEqual(got, siteSessionToken());
+  return !!expectedPassword() && !!got && safeEqual(got, siteSessionToken());
 }
 
 export async function setSiteSession(): Promise<void> {
