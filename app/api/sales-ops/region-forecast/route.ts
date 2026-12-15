@@ -11,6 +11,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { getRole } from '../../../../lib/sales-ops/auth';
 import { manualForecastKey } from '../../../../lib/sales-ops/fake-bookings-data';
 import {
+  clearVerticalForecasts,
   fetchAllForecasts,
   saveForecast,
 } from '../../../../lib/sales-ops/region-forecast-store';
@@ -74,6 +75,11 @@ export async function POST(req: NextRequest) {
   const compositeWin = vertical ? `${win}:${vertical}` : win;
   const forecast = b.forecast === null ? null : Number(b.forecast);
 
+  // A region-level edit replaces any product-level forecasts for that week.
+  if (!vertical) {
+    const cleared = await clearVerticalForecasts(region, win);
+    if (!cleared.ok) return NextResponse.json({ error: cleared.error ?? 'Supabase write failed' }, { status: 500 });
+  }
   const result = await saveForecast(region, compositeWin, forecast);
   if (!result.ok) {
     return NextResponse.json({ error: result.error ?? 'Supabase write failed' }, { status: 500 });

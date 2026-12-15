@@ -253,11 +253,16 @@ export default function ForecastTable({ data, onForecastUpdate, readOnly = false
   const handleForecastSaved = useCallback((region: string, wKey: string, vertical: string | null, newForecast: number | null) => {
     setLocalForecasts(prev => {
       const next = new Map(prev);
+      if (vertical === null) {
+        // Region-level edit replaces product forecasts (server deletes them too).
+        const vr = data.rows.find(r => r.region === region)?.verticalRows ?? [];
+        for (const v of vr) next.set(overrideKey(region, v.vertical), null);
+      }
       next.set(overrideKey(region, vertical), newForecast);
       return next;
     });
     onForecastUpdate?.(region, wKey, vertical, newForecast);
-  }, [onForecastUpdate]);
+  }, [onForecastUpdate, data.rows]);
 
   // Merge local optimistic overrides into rows. Overrides apply at either the
   // region level (vertical='') or per-vertical. Region-level forecast is the

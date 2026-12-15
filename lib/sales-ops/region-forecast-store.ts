@@ -64,3 +64,20 @@ export async function saveForecast(
   if (error) return { ok: false, error: error.message };
   return { ok: true };
 }
+
+// Remove every product-level forecast (`${windowKey}:${vertical}`) for a region.
+// Used when the region-level number is edited: the region total is the sum of
+// product forecasts whenever any exist, so a region edit has to replace them or
+// the old sum keeps showing (Sam could not zero Bouknight / Revo for W51).
+export async function clearVerticalForecasts(
+  region: string,
+  windowKey: string,
+): Promise<{ ok: boolean; error?: string }> {
+  const { error } = await supabaseAdmin
+    .from('region_forecasts')
+    .delete()
+    .eq('region', region)
+    .like('window_key', `${windowKey}:%`);
+  if (error) return { ok: false, error: error.message };
+  return { ok: true };
+}
