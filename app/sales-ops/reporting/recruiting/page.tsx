@@ -1,13 +1,14 @@
 // /sales-ops/reporting/recruiting -- new recruits per division against each
 // Divisional's weekly goal, plus headcount movement. Weekly data from Enzy.
-// Server-rendered; the view bar is plain links so a screenshot or PDF matches the URL.
+// Server-rendered from the URL, so a screenshot or PDF matches it. Dates come
+// from the shared Reporting windows (lib/sales-ops/windows.ts, Mountain time).
 
 import { BBCard, BBTable, BBChip } from '../../../../components/sales-ops/reporting/primitives';
-import { Head, Pill, Tile, Empty, grid, dateInput, applyBtn } from '../../../../components/sales-ops/reporting/page-bits';
+import { Head, Tile, Empty, grid } from '../../../../components/sales-ops/reporting/page-bits';
+import WindowBar from '../../../../components/sales-ops/reporting/WindowBar';
 import RecruitingDivisionTable from '../../../../components/sales-ops/recruiting/RecruitingDivisionTable';
 import { BIGBOARD } from '../../../../lib/sales-ops/reporting-design';
-import { leadWindowRange, fmtRange } from '../../../../lib/sales-ops/lead-tracker';
-import type { LeadWindow } from '../../../../lib/sales-ops/lead-tracker';
+import { parseWindowParams, windowRange, fmtRange, WINDOW_LABELS } from '../../../../lib/sales-ops/windows';
 import {
   buildRecruitingReport, RECRUITING_DATA_NOTE, RECRUITING_IS_MOCK, RECRUITING_SOURCE, RECRUITING_EXCLUDED,
 } from '../../../../lib/sales-ops/recruiting';
@@ -15,14 +16,6 @@ import { fetchAllForecasts } from '../../../../lib/sales-ops/region-forecast-sto
 
 export const dynamic = 'force-dynamic';
 
-const ISO = /^\d{4}-\d{2}-\d{2}$/;
-const WINDOWS: Array<{ id: LeadWindow; label: string }> = [
-  { id: 'week', label: 'This Week' },
-  { id: 'last_week', label: 'Last Week' },
-  { id: 'month', label: 'This Month' },
-  { id: 'quarter', label: 'This Quarter' },
-];
-const VALID = new Set(['week', 'last_week', 'month', 'quarter', 'custom']);
 const signed = (v: number | null) => (v === null ? '--' : v > 0 ? `+${v}` : `${v}`);
 const shortDay = (s: string) => new Date(s + 'T12:00:00Z').toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' });
 
@@ -32,37 +25,23 @@ interface PageProps {
 
 export default async function RecruitingPage({ searchParams }: PageProps) {
   const p = await searchParams;
-  let win = (VALID.has(p.window ?? '') ? p.window : 'week') as LeadWindow;
-  const custom = { start: p.start, end: p.end };
-  if (win === 'custom' && !(custom.start && custom.end && ISO.test(custom.start) && ISO.test(custom.end) && custom.start <= custom.end)) win = 'week';
-  const range = leadWindowRange(win, custom);
+  const { window: win, custom } = parseWindowParams(p);
+  const range = windowRange(win, undefined, custom);
   const r = buildRecruitingReport(range, await fetchAllForecasts());
   const rangeLabel = fmtRange(range.start, range.end);
-  const href = (w: string) => `/sales-ops/reporting/recruiting${w === 'week' ? '' : `?window=${w}`}`;
   const t = r.totals;
   const weeksNote = r.weekKeys.length > 1 ? ` Weekly data, so it counts the ${r.weekKeys.length} whole weeks this view touches.` : '';
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 28, fontFamily: BIGBOARD.fontSans }}>
-      {/* View bar */}
-      <div style={{ background: BIGBOARD.surface, border: `1px solid ${BIGBOARD.line}`, padding: '12px 16px', display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8 }}>
-        <span style={{ fontFamily: BIGBOARD.fontMono, fontSize: 12, color: BIGBOARD.inkSubtle, letterSpacing: '0.12em', marginRight: 6 }}>VIEW</span>
-        {WINDOWS.map(w => <Pill key={w.id} href={href(w.id)} active={win === w.id}>{w.label}</Pill>)}
-        <form method="get" action="/sales-ops/reporting/recruiting" style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 6, marginLeft: 6 }}>
-          <input type="hidden" name="window" value="custom" />
-          <input type="date" name="start" defaultValue={range.start} aria-label="Start date" style={dateInput} />
-          <span style={{ fontSize: 12, color: BIGBOARD.inkSubtle }}>to</span>
-          <input type="date" name="end" defaultValue={range.end} aria-label="End date" style={dateInput} />
-          <button type="submit" style={applyBtn}>Apply</button>
-        </form>
-      </div>
+      <WindowBar />
 
       {/* Title */}
       <div style={{ display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between', gap: 16, flexWrap: 'wrap' }}>
         <div>
           <div style={{ fontSize: 17, fontWeight: 700, letterSpacing: '0.04em', textTransform: 'uppercase', color: BIGBOARD.ink }}>Recruiting</div>
           <div style={{ fontSize: 13, color: BIGBOARD.inkSubtle, marginTop: 4 }}>
-            {rangeLabel}.{weeksNote}
+            {WINDOW_LABELS[win]}, {rangeLabel}.{weeksNote}
           </div>
         </div>
         {RECRUITING_IS_MOCK && <BBChip variant="warn">Mock data</BBChip>}

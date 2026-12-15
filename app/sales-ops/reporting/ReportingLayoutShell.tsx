@@ -9,7 +9,7 @@ interface ReportingLayoutShellProps {
 
 export default function ReportingLayoutShell({ children }: ReportingLayoutShellProps) {
   return (
-    <BigBoardShell showWindowSelector={false}>
+    <BigBoardShell>
       {children}
     </BigBoardShell>
   );

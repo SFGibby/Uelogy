@@ -4,7 +4,8 @@
 import type { ReactNode } from 'react';
 import { BBCard, BBHelpIcon } from './primitives';
 import { BIGBOARD } from '../../../lib/sales-ops/reporting-design';
-import { DISPOSITIONS, fmtRange } from '../../../lib/sales-ops/lead-tracker';
+import { DISPOSITIONS } from '../../../lib/sales-ops/lead-tracker';
+import { fmtRange } from '../../../lib/sales-ops/windows';
 import type { Disposition, DispositionSet } from '../../../lib/sales-ops/lead-tracker';
 
 const COLOR: Record<Disposition, string> = {

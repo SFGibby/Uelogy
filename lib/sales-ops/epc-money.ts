@@ -8,6 +8,7 @@
 
 import { MOCK_EPC_INSTALL_WEEKS, totalsFor, type EpcWeek } from './fake-epc-installs-data';
 import { PIPELINE_REV_PER_INSTALL, HOLD_TRACKER_SUMMARY } from './fake-epc-ops-data';
+import { isoWeekKey, reportingToday } from './windows';
 
 // Run Rate: the overarching weekly install revenue target ($615k/wk on
 // Ashley's sheet). We won't hit it, but every number is measured against it.
@@ -16,18 +17,9 @@ export const RUN_RATE_WEEKLY = 615_000;
 // Company install goal per week. Not set yet; changes only by request.
 export const COMPANY_INSTALL_GOAL_WEEKLY: number | null = null;
 
-export function isoWeekKey(d: Date): string {
-  const t = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()));
-  const day = t.getUTCDay() || 7;
-  t.setUTCDate(t.getUTCDate() + 4 - day);
-  const yearStart = new Date(Date.UTC(t.getUTCFullYear(), 0, 1));
-  const wk = Math.ceil(((t.getTime() - yearStart.getTime()) / 86400000 + 1) / 7);
-  return `${t.getUTCFullYear()}-W${String(wk).padStart(2, '0')}`;
-}
-
 // Current week by calendar; if we have no data for it, fall back to the
 // latest week that has any installs recorded.
-export function currentEpcWeek(today = new Date()): EpcWeek {
+export function currentEpcWeek(today = reportingToday()): EpcWeek {
   const key = isoWeekKey(today);
   const hit = MOCK_EPC_INSTALL_WEEKS.find(w => w.iso_week === key);
   if (hit) return hit;
@@ -47,7 +39,7 @@ export interface EpcMoneySnapshot {
   holds: { workableJobs: number; workableValue: number };
 }
 
-export function epcMoneySnapshot(today = new Date()): EpcMoneySnapshot {
+export function epcMoneySnapshot(today = reportingToday()): EpcMoneySnapshot {
   const cur = currentEpcWeek(today);
   const idx = MOCK_EPC_INSTALL_WEEKS.indexOf(cur);
   const curT = totalsFor(cur);

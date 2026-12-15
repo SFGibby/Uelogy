@@ -6,40 +6,32 @@ import type {
   BookingEntry,
   BookingLane,
   RegionForecast,
-  BlitzEntry,
 } from './types';
 import {
   MOCK_BOOKINGS,
-  MOCK_REGION_FORECASTS,
-  BOOKING_QUARTERS,
-  BOOKING_REGIONS,
   FORECAST_REGIONS,
-  isoWeekKey,
-  mondayOfIsoWeek,
 } from './fake-bookings-data';
+import {
+  isoWeekKey,
+  mondayOf,
+  isoDateStr,
+  windowRange,
+  windowKey,
+  windowRangeLabel,
+  wwLabel,
+  reportingToday,
+  parseISODate,
+  WINDOW_LABELS,
+} from './windows';
+import type { ReportWindow, CustomRange } from './windows';
 import { companyForecastForRange, companyWeeklyTotal } from './company-forecast-data';
 
-// ---------------------------------------------------------------------------
-// Quarter helpers
-// ---------------------------------------------------------------------------
-
-export function quarterOf(date: string): string {
-  const [year, month] = date.split('-').map(Number);
-  return `${year}-Q${Math.ceil(month / 3)}`;
-}
-
-function isInQuarter(date: string, quarter: string): boolean {
-  return quarterOf(date) === quarter;
-}
+// Window math lives in ./windows (one set, Mountain time, for every Reporting tab).
+export type ComboWindow = ReportWindow;
 
 // ---------------------------------------------------------------------------
-// Week helpers (re-exported from fake-bookings-data for external callers)
+// Goal helpers
 // ---------------------------------------------------------------------------
-
-// Returns ISO week key "YYYY-Www" for any Date.
-export function getWeekKey(date: Date): string {
-  return isoWeekKey(date);
-}
 
 // Returns weekly_forecast / 6: flat workday pace for a given week total.
 // Workdays = Mon-Sat (6 days). Sunday has no daily goal.
@@ -58,107 +50,6 @@ function weeklyForecastTotal(weekKey: string, forecastMap: Map<string, number>):
     if (v != null) total += v;
   }
   return total;
-}
-
-// ---------------------------------------------------------------------------
-// Window helpers (This Week / This Month / This Quarter)
-// ---------------------------------------------------------------------------
-
-// Monday-start ISO week: returns YYYY-MM-DD of the Monday for this date
-export function mondayOf(date: Date): Date {
-  const d = new Date(date);
-  const dow = d.getDay(); // 0 = Sunday
-  const diff = dow === 0 ? -6 : 1 - dow; // shift to Monday
-  d.setDate(d.getDate() + diff);
-  return d;
-}
-
-export function isoDateStr(d: Date): string {
-  return d.toISOString().slice(0, 10);
-}
-
-// Returns [start, end] YYYY-MM-DD inclusive for a given window.
-// For 'custom', pass the range explicitly; omit for other windows.
-export function windowRange(
-  window: ComboWindow,
-  today: Date = new Date('2026-11-26'),
-  custom?: CustomRange,
-): { start: string; end: string } {
-  if (window === 'custom' && custom?.start && custom?.end) {
-    return { start: custom.start, end: custom.end };
-  }
-  const y = today.getFullYear();
-  const m = today.getMonth(); // 0-based
-
-  if (window === 'week') {
-    const mon = mondayOf(today);
-    const sun = new Date(mon);
-    sun.setDate(sun.getDate() + 6);
-    return { start: isoDateStr(mon), end: isoDateStr(sun) };
-  }
-
-  if (window === 'last_week') {
-    const mon = mondayOf(today);
-    mon.setDate(mon.getDate() - 7);
-    const sun = new Date(mon);
-    sun.setDate(sun.getDate() + 6);
-    return { start: isoDateStr(mon), end: isoDateStr(sun) };
-  }
-
-  if (window === 'month') {
-    const start = new Date(y, m, 1);
-    const end = new Date(y, m + 1, 0);
-    return { start: isoDateStr(start), end: isoDateStr(end) };
-  }
-
-  if (window === 'quarter') {
-    const q = Math.ceil((m + 1) / 3);
-    const qStartMonth = (q - 1) * 3;
-    const start = new Date(y, qStartMonth, 1);
-    const end = new Date(y, qStartMonth + 3, 0);
-    return { start: isoDateStr(start), end: isoDateStr(end) };
-  }
-
-  // year
-  const start = new Date(y, 0, 1);
-  const end = new Date(y, 11, 31);
-  return { start: isoDateStr(start), end: isoDateStr(end) };
-}
-
-// Returns the period key for a given window + today, used as the second part of
-// the MANUAL_FORECASTS key. Examples:
-//   week      -> "2026-W49"
-//   last_week -> "2026-W48"
-//   month     -> "2026-11"
-//   quarter   -> "2026-Q4"
-export function windowKey(
-  window: ComboWindow,
-  today: Date = new Date('2026-11-26'),
-  custom?: CustomRange,
-): string {
-  if (window === 'custom' && custom?.start && custom?.end) {
-    return `${custom.start}_${custom.end}`;
-  }
-  const y = today.getFullYear();
-  const m = today.getMonth(); // 0-based
-
-  if (window === 'week') {
-    return isoWeekKey(today);
-  }
-  if (window === 'last_week') {
-    const lastWeekDate = new Date(today);
-    lastWeekDate.setDate(lastWeekDate.getDate() - 7);
-    return isoWeekKey(lastWeekDate);
-  }
-  if (window === 'month') {
-    return `${y}-${String(m + 1).padStart(2, '0')}`;
-  }
-  if (window === 'quarter') {
-    const q = Math.ceil((m + 1) / 3);
-    return `${y}-Q${q}`;
-  }
-  // year
-  return `${y}`;
 }
 
 // ---------------------------------------------------------------------------
@@ -183,19 +74,14 @@ export interface BookingReportSummary {
   weeklyTrend: Array<{ week: string; direct: number; thirdParty: number; hvac: number; batteryOnly: number; total: number }>;
 }
 
+// Monday (YYYY-MM-DD) of the week a date falls in.
 function isoWeek(date: string): string {
-  const d = new Date(date + 'T00:00:00');
-  // Get Monday of the week
-  const day = d.getDay();
-  const diff = d.getDate() - day + (day === 0 ? -6 : 1);
-  const mon = new Date(d);
-  mon.setDate(diff);
-  return mon.toISOString().slice(0, 10);
+  return isoDateStr(mondayOf(parseISODate(date)));
 }
 
 export function buildBookingReport(
   window: ComboWindow = 'week',
-  today: Date = new Date('2026-11-26'),
+  today: Date = reportingToday(),
   custom?: CustomRange,
 ): BookingReportSummary {
   const range = windowRange(window, today, custom);
@@ -364,16 +250,6 @@ export function buildBookingReport(
 // ---------------------------------------------------------------------------
 // Combo chart data: actual vs goal by time block
 // ---------------------------------------------------------------------------
-
-export type ComboWindow = 'week' | 'last_week' | 'month' | 'quarter' | 'year' | 'custom';
-
-// For 'custom' window: optional explicit range + mapped grain. Pages pass this
-// through to windowRange / buildComboChart / buildBookingReport / buildForecastTable.
-// If not passed, custom falls back to the current week.
-export interface CustomRange {
-  start: string; // YYYY-MM-DD
-  end: string;   // YYYY-MM-DD
-}
 
 export interface ComboChartBucket {
   label: string;           // "Mon", "Tue" / "W1" / "W1" (week number) / "Jan" ... "Dec"
@@ -682,8 +558,7 @@ function assignGoals(
 // goal values will all be 0 and the goal line will be hidden by the chart.
 export function buildComboChart(
   view: ComboWindow,
-  today: Date = new Date('2026-11-26'),
-  blitzes: BlitzEntry[] = [],
+  today: Date = reportingToday(),
   forecastMap: Map<string, number> = new Map(),
   custom?: CustomRange,
 ): ComboChartBucket[] {
@@ -863,105 +738,11 @@ export interface ForecastTableData {
   };
 }
 
-// Collect the ISO week keys that fall inside a quarter.
-// A week belongs to a quarter if its Monday is in that quarter's date range.
-function weeksInQuarter(quarter: string): string[] {
-  const [yearStr, qPart] = quarter.split('-Q');
-  const year = Number(yearStr);
-  const q = Number(qPart);
-  const qStartMonth = (q - 1) * 3; // 0-based
-  const qStart = new Date(Date.UTC(year, qStartMonth, 1));
-  const qEnd = new Date(Date.UTC(year, qStartMonth + 3, 0));
-
-  const keys: string[] = [];
-  const seen = new Set<string>();
-  let cur = new Date(qStart);
-  while (cur <= qEnd) {
-    const key = isoWeekKey(cur);
-    if (!seen.has(key)) {
-      // Only include if the Monday of this week is within the quarter
-      const mon = mondayOfIsoWeek(key);
-      if (mon >= qStart && mon <= qEnd) {
-        seen.add(key);
-        keys.push(key);
-      } else {
-        seen.add(key); // skip but mark seen so we don't retry
-      }
-    }
-    cur.setUTCDate(cur.getUTCDate() + 7);
-  }
-  return keys;
-}
-
-const WINDOW_LABEL_MAP: Record<ComboWindow, string> = {
-  week:      'This Week',
-  last_week: 'Last Week',
-  month:     'This Month',
-  quarter:   'This Quarter',
-  year:      'This Year',
-  custom:    'Custom Range',
-};
-
-// Returns a human-readable date range label like "Mon Nov 23 -- Sun Nov 29"
-// using two hyphens as separator per hard rule (no em dashes).
-// v15: weekly windows get the "WW49" tag appended, e.g. "Mon Nov 30 -- Sun Dec 6 -- WW49".
-export function windowRangeLabel(window: ComboWindow, today: Date, custom?: CustomRange): string {
-  const range = windowRange(window, today, custom);
-  const fmt = (d: string) =>
-    new Date(d + 'T00:00:00').toLocaleDateString('en-US', {
-      weekday: 'short', month: 'short', day: 'numeric',
-    });
-  const base = `${fmt(range.start)} -- ${fmt(range.end)}`;
-  if (window === 'week' || window === 'last_week') {
-    const wk = isoWeekKey(new Date(range.start + 'T00:00:00'));
-    return `${base} -- ${wwLabel(wk)}`;
-  }
-  return base;
-}
-
-// "2026-W49" -> "WW49"
-export function wwLabel(isoWeek: string): string {
-  const m = isoWeek.match(/W(\d+)$/);
-  return m ? `WW${m[1]}` : isoWeek;
-}
-
-// Prorated forecast across any date range (inclusive YYYY-MM-DD).
-// For each ISO week touched, add weekly_forecast * (overlap_days / 7).
-// Returns { total, isPartial } where isPartial = true when any week has < 7 overlap days.
-// weeklyLookup: (regionOrNull, isoWeek) => number | null  — null means "no forecast entered"
-export function prorateForecast(
-  start: string,
-  end: string,
-  weeklyLookup: (isoWeek: string) => number | null,
-): { total: number; isPartial: boolean; weeksTouched: number } {
-  const startD = new Date(start + 'T00:00:00Z');
-  const endD = new Date(end + 'T00:00:00Z');
-  let total = 0;
-  let isPartial = false;
-  const seen = new Set<string>();
-  // iterate days, group by ISO week
-  const weekOverlap = new Map<string, number>();
-  const cur = new Date(startD);
-  while (cur <= endD) {
-    const wk = isoWeekKey(cur);
-    weekOverlap.set(wk, (weekOverlap.get(wk) ?? 0) + 1);
-    seen.add(wk);
-    cur.setUTCDate(cur.getUTCDate() + 1);
-  }
-  for (const [wk, days] of weekOverlap) {
-    if (days < 7) isPartial = true;
-    const weekly = weeklyLookup(wk);
-    if (weekly == null) continue;
-    total += weekly * (days / 7);
-  }
-  return { total, isPartial, weeksTouched: seen.size };
-}
-
 // forecastMap: pre-fetched from Supabase region_forecasts (keyed as `region|windowKey`).
 // If not supplied, all forecast cells show "--" (not yet entered).
 export function buildForecastTable(
   view: ComboWindow = 'week',
-  today: Date = new Date('2026-11-26'),
+  today: Date = reportingToday(),
   forecastMap: Map<string, number> = new Map(),
   custom?: CustomRange,
 ): ForecastTableData {
@@ -1120,7 +901,7 @@ export function buildForecastTable(
     ? Math.round((totalActual - totalForecast) / totalForecast * 1000) / 10
     : null;
 
-  const windowLabel = WINDOW_LABEL_MAP[view];
+  const windowLabel = WINDOW_LABELS[view];
   const forecastGrain = isRollupView
     ? `manual entry per division, aggregated across ${weekKeysInRange.length} week${weekKeysInRange.length === 1 ? '' : 's'} (${wKey})`
     : `manual entry per division, ${windowLabel.toLowerCase()} (${wKey})`;
@@ -1137,59 +918,4 @@ export function buildForecastTable(
       variancePct: totalVariancePct,
     },
   };
-}
-
-// All quarters forecast comparison (for multi-quarter chart).
-// Passes 'quarter' view with synthetic dates anchored to Q1-Q4 of the current year.
-// Judgment call: this function is not currently wired to any UI surface, but
-// kept for future use. Passes today as the last day of each quarter so the key
-// resolves to the right quarter string.
-export function buildAllQuartersForecast(year: number = 2026): ForecastTableData[] {
-  return BOOKING_QUARTERS
-    .filter(q => q.startsWith(String(year)))
-    .map(q => {
-      const qNum = Number(q.split('-Q')[1]);
-      // Last day of that quarter
-      const lastMonthOfQ = qNum * 3 - 1; // 0-based
-      const lastDay = new Date(year, lastMonthOfQ + 1, 0);
-      return buildForecastTable('quarter', lastDay);
-    });
-}
-
-// ---------------------------------------------------------------------------
-// Section C: Blitz grouping helpers (kept for compat; BlitzPanel no longer uses grouping)
-// ---------------------------------------------------------------------------
-
-export type BlitzStatus = 'active' | 'upcoming' | 'past';
-
-export interface BlitzGroup {
-  region: string;
-  current: BlitzEntry[];
-  upcoming: BlitzEntry[];
-}
-
-export function groupBlitzesByRegion(blitzes: BlitzEntry[], today: string = '2026-11-26'): BlitzGroup[] {
-  // Use all unique regions from the blitzes array rather than the static BOOKING_REGIONS list,
-  // so blitz regions not present in bookings_fact still appear.
-  const allRegions = [...new Set(blitzes.map(b => b.region))].sort();
-  return allRegions.map(region => {
-    const regionBlitzes = blitzes.filter(b => b.region === region);
-    const current = regionBlitzes.filter(b => (b.startDate ?? '') <= today && (b.endDate ?? '') >= today);
-    const upcoming = regionBlitzes.filter(b => (b.startDate ?? '') > today);
-    return { region, current, upcoming };
-  }).filter(g => g.current.length > 0 || g.upcoming.length > 0);
-}
-
-export function getBlitzStatus(b: BlitzEntry, today: string = '2026-11-26'): BlitzStatus {
-  if (!b.endDate || b.endDate < today) return 'past';
-  if (!b.startDate || b.startDate > today) return 'upcoming';
-  return 'active';
-}
-
-// ---------------------------------------------------------------------------
-// Quarter selector helpers
-// ---------------------------------------------------------------------------
-
-export function availableQuarters(): string[] {
-  return [...BOOKING_QUARTERS].reverse(); // newest first
 }

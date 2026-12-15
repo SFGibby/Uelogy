@@ -1,23 +1,23 @@
 // /sales-ops/reporting/leads -- Lead Tracker for the Lead and Digital Appointment Program
 // (Memo GCS-76A). Sources: Website (lead), Ashborn, Arbor, Enzy (appointment).
-// Server-rendered; filters are plain links so a screenshot or PDF matches the URL.
+// Server-rendered from the URL, so a screenshot or PDF matches it. Dates come
+// from the shared Reporting windows (lib/sales-ops/windows.ts, Mountain time).
 
 import Link from 'next/link';
 import { BBCard, BBTable, BBChip } from '../../../../components/sales-ops/reporting/primitives';
-import { Head, Pill, Tile, SectionLabel, Empty, grid, dateInput, applyBtn } from '../../../../components/sales-ops/reporting/page-bits';
+import { Head, Tile, SectionLabel, Empty, grid } from '../../../../components/sales-ops/reporting/page-bits';
+import WindowBar, { FilterRow, ParamButton } from '../../../../components/sales-ops/reporting/WindowBar';
 import { BIGBOARD } from '../../../../lib/sales-ops/reporting-design';
 import type { BigBoardChipVariant } from '../../../../lib/sales-ops/reporting-design';
 import {
-  LEAD_SOURCES, LEAD_WINDOWS, LEAD_DATA_NOTE, IS_MOCK, LEAD_STATES,
-  buildLeadReport, leadWindowRange, fmtRange, fmtHours, stageOf,
+  LEAD_SOURCES, LEAD_DATA_NOTE, IS_MOCK, LEAD_STATES,
+  buildLeadReport, fmtHours, stageOf,
 } from '../../../../lib/sales-ops/lead-tracker';
-import type { LeadWindow, Stage, CountBy } from '../../../../lib/sales-ops/lead-tracker';
+import type { Stage, CountBy } from '../../../../lib/sales-ops/lead-tracker';
+import { parseWindowParams, windowRange, fmtRange, WINDOW_LABELS } from '../../../../lib/sales-ops/windows';
 import DispositionsCard from '../../../../components/sales-ops/reporting/DispositionsCard';
 
 export const dynamic = 'force-dynamic';
-
-const ISO = /^\d{4}-\d{2}-\d{2}$/;
-const VALID = new Set(['week', 'last_week', 'month', 'quarter', 'all', 'custom']);
 
 interface PageProps {
   searchParams: Promise<{ window?: string; source?: string; start?: string; end?: string; rows?: string; state?: string; by?: string }>;
@@ -39,13 +39,11 @@ const shortDate = (iso: string | null) =>
 
 export default async function LeadTrackerPage({ searchParams }: PageProps) {
   const p = await searchParams;
-  let win = (VALID.has(p.window ?? '') ? p.window : 'week') as LeadWindow;
-  const custom = { start: p.start, end: p.end };
-  if (win === 'custom' && !(custom.start && custom.end && ISO.test(custom.start) && ISO.test(custom.end))) win = 'week';
+  const { window: win, custom } = parseWindowParams(p);
   const source = LEAD_SOURCES.some(s => s.id === p.source) ? p.source! : 'all';
   const state = LEAD_STATES.includes(p.state ?? '') ? p.state! : 'all';
   const by: CountBy = p.by === 'updated' ? 'updated' : 'received';
-  const range = leadWindowRange(win, custom);
+  const range = windowRange(win, undefined, custom);
   const r = buildLeadReport(range, source, { state, by });
   const showAll = p.rows === 'all';
 
@@ -68,52 +66,22 @@ export default async function LeadTrackerPage({ searchParams }: PageProps) {
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 28, fontFamily: BIGBOARD.fontSans }}>
-      {/* View bar */}
-      <div
-        style={{
-          background: BIGBOARD.surface,
-          border: `1px solid ${BIGBOARD.line}`,
-          padding: '12px 16px',
-          display: 'flex',
-          flexWrap: 'wrap',
-          alignItems: 'center',
-          gap: 8,
-        }}
-      >
-        <span style={{ fontFamily: BIGBOARD.fontMono, fontSize: 12, color: BIGBOARD.inkSubtle, letterSpacing: '0.12em', marginRight: 6 }}>VIEW</span>
-        {LEAD_WINDOWS.map(w => (
-          <Pill key={w.id} href={href({ window: w.id, start: undefined, end: undefined, rows: undefined })} active={win === w.id}>{w.label}</Pill>
-        ))}
-        <form method="get" action="/sales-ops/reporting/leads" style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 6, marginLeft: 6 }}>
-          <input type="hidden" name="window" value="custom" />
-          {source !== 'all' && <input type="hidden" name="source" value={source} />}
-          {state !== 'all' && <input type="hidden" name="state" value={state} />}
-          {by !== 'received' && <input type="hidden" name="by" value={by} />}
-          <input type="date" name="start" defaultValue={range.start === '2000-01-01' ? '' : range.start} aria-label="Start date" style={dateInput} />
-          <span style={{ fontSize: 12, color: BIGBOARD.inkSubtle }}>to</span>
-          <input type="date" name="end" defaultValue={range.start === '2000-01-01' ? '' : range.end} aria-label="End date" style={dateInput} />
-          <button type="submit" style={applyBtn}>Apply</button>
-        </form>
-        <span style={{ flex: 1 }} />
-        <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8 }}>
-          <span style={{ fontFamily: BIGBOARD.fontMono, fontSize: 12, color: BIGBOARD.inkSubtle, letterSpacing: '0.12em', marginRight: 6 }}>SOURCE</span>
-          <Pill href={href({ source: 'all', rows: undefined })} active={source === 'all'}>All</Pill>
+      <WindowBar>
+        <FilterRow title="Source">
+          <ParamButton param="source" value={null} active={source === 'all'}>All</ParamButton>
           {LEAD_SOURCES.map(s => (
-            <Pill key={s.id} href={href({ source: s.id, rows: undefined })} active={source === s.id}>{s.name}</Pill>
+            <ParamButton key={s.id} param="source" value={s.id} active={source === s.id}>{s.name}</ParamButton>
           ))}
-        </div>
-      </div>
-
-      {/* Second row: state + count-by */}
-      <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8, marginTop: -16 }}>
-        <span style={{ fontFamily: BIGBOARD.fontMono, fontSize: 12, color: BIGBOARD.inkSubtle, letterSpacing: '0.12em', marginRight: 6 }}>STATE</span>
-        <Pill href={href({ state: 'all', rows: undefined })} active={state === 'all'}>All</Pill>
-        {LEAD_STATES.map(st => <Pill key={st} href={href({ state: st, rows: undefined })} active={state === st}>{st}</Pill>)}
-        <span style={{ flex: 1 }} />
-        <span style={{ fontFamily: BIGBOARD.fontMono, fontSize: 12, color: BIGBOARD.inkSubtle, letterSpacing: '0.12em', marginRight: 6 }}>COUNT BY</span>
-        <Pill href={href({ by: 'received', rows: undefined })} active={by === 'received'}>Date in</Pill>
-        <Pill href={href({ by: 'updated', rows: undefined })} active={by === 'updated'}>Last update</Pill>
-      </div>
+        </FilterRow>
+        <FilterRow title="State">
+          <ParamButton param="state" value={null} active={state === 'all'}>All</ParamButton>
+          {LEAD_STATES.map(st => <ParamButton key={st} param="state" value={st} active={state === st}>{st}</ParamButton>)}
+        </FilterRow>
+        <FilterRow title="Count by">
+          <ParamButton param="by" value={null} active={by === 'received'}>Date in</ParamButton>
+          <ParamButton param="by" value="updated" active={by === 'updated'}>Last update</ParamButton>
+        </FilterRow>
+      </WindowBar>
 
       {/* Title */}
       <div style={{ display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between', gap: 16, flexWrap: 'wrap' }}>
@@ -122,7 +90,7 @@ export default async function LeadTrackerPage({ searchParams }: PageProps) {
             Lead Program
           </div>
           <div style={{ fontSize: 13, color: BIGBOARD.inkSubtle, marginTop: 4 }}>
-            {fmtRange(range.start, range.end)}{state !== 'all' ? `, ${state}` : ''}. Counted by {by === 'updated' ? 'the last time anything happened to the lead' : 'the day the lead or appointment came in'}.
+            {WINDOW_LABELS[win]}, {fmtRange(range.start, range.end)}{state !== 'all' ? `, ${state}` : ''}. Counted by {by === 'updated' ? 'the last time anything happened to the lead' : 'the day the lead or appointment came in'}.
           </div>
         </div>
         {IS_MOCK && <BBChip variant="warn">Mock data</BBChip>}

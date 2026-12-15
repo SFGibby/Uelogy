@@ -5,8 +5,10 @@
 // off on purpose for now.
 
 import RAW from './recruiting-data.json';
-import { FORECAST_REGIONS } from './fake-bookings-data';
-import { isoWeekKey } from './epc-money';
+import { weeksInRange } from './windows';
+import { isMock } from './is-mock';
+// Divisions come from the master roster (same set as the Bookings forecast table, Dealer included).
+import { DIVISIONS } from './roster';
 
 export interface RecruitWeek {
   iso_week: string;
@@ -27,27 +29,9 @@ const DATA = RAW as RecruitingData;
 export const RECRUITING_DATA_NOTE = DATA.generated;
 export const RECRUITING_SOURCE = DATA.source;
 export const RECRUITING_EXCLUDED = DATA.excluded;
-export const RECRUITING_IS_MOCK = DATA.generated.toLowerCase().includes('mock');
-
-// Same division list as the Bookings forecast table, Dealer included.
-export const DIVISIONS: string[] = FORECAST_REGIONS.filter(r => r !== 'Unassigned' && r !== 'Company');
+export const RECRUITING_IS_MOCK = isMock(DATA.generated);
 
 export const recruitGoalKey = (division: string, week: string) => `${division}|recruit:${week}`;
-
-// ISO weeks (2026-W51) that touch a date range. The data is weekly, so a
-// month or custom view counts every whole week it touches.
-export function weeksInRange(r: { start: string; end: string }): string[] {
-  const out: string[] = [];
-  const d = new Date(r.start + 'T12:00:00Z');
-  const end = new Date(r.end + 'T12:00:00Z');
-  let guard = 0;
-  while (d <= end && guard++ < 800) {
-    const k = isoWeekKey(new Date(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate()));
-    if (!out.includes(k)) out.push(k);
-    d.setUTCDate(d.getUTCDate() + 1);
-  }
-  return out;
-}
 
 export interface RecruitCounts {
   newRecruits: number;

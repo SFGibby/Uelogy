@@ -3,12 +3,13 @@
 //   A. Booking Report (BookingReportCard + BookingComboChart)
 //   B. Bookings vs Forecast per Region (ForecastTable -- booking counts)
 //   C. Blitzes flat list (BlitzPanel)
-// Window selected via ?window= param (default: week = This Week).
+// Window selected via ?window= (default week), shared with every Reporting tab:
+// see lib/sales-ops/windows.ts (Mountain time) and the WindowBar component.
 // Server component: data built from aggregates, passed to client components.
 // BlitzPanel is fully client-side (fetches API route).
 
 import { Suspense } from 'react';
-import BookingsLayoutShell from './BookingsLayoutShell';
+import WindowBar from '../../../../components/sales-ops/reporting/WindowBar';
 import BookingReportCard from '../../../../components/sales-ops/bookings/BookingReportCard';
 import BookingComboChart from '../../../../components/sales-ops/bookings/BookingComboChart';
 import ForecastTable from '../../../../components/sales-ops/bookings/ForecastTable';
@@ -19,23 +20,10 @@ import {
   buildComboChart,
   fetchRegionGoals,
   availableRegionsForWindow,
-  windowRangeLabel,
 } from '../../../../lib/sales-ops/booking-aggregates';
-import type { ComboWindow, CustomRange } from '../../../../lib/sales-ops/booking-aggregates';
+import { parseWindowParams, windowRangeLabel, reportingToday, WINDOW_LABELS } from '../../../../lib/sales-ops/windows';
 import { fetchAllForecasts } from '../../../../lib/sales-ops/region-forecast-store';
 import { BIGBOARD } from '../../../../lib/sales-ops/reporting-design';
-
-const VALID_WINDOWS = new Set<string>(['week', 'last_week', 'month', 'quarter', 'year', 'custom']);
-const ISO_DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
-
-const WINDOW_LABELS: Record<ComboWindow, string> = {
-  week:      'This Week',
-  last_week: 'Last Week',
-  month:     'This Month',
-  quarter:   'This Quarter',
-  year:      'This Year',
-  custom:    'Custom Range',
-};
 
 function SectionHeader({ label, sub }: { label: string; sub?: string }) {
   return (
@@ -73,30 +61,15 @@ interface BookingsPageProps {
 }
 
 export default async function BookingsPage({ searchParams }: BookingsPageProps) {
-  const sp = await searchParams;
-  const rawWindow = sp.window ?? 'week';
-  let view: ComboWindow = VALID_WINDOWS.has(rawWindow) ? (rawWindow as ComboWindow) : 'week';
-
-  // Custom-range plumbing. If 'custom' view has a valid start+end (and start <= end),
-  // we pass CustomRange through to every aggregate builder. Bad input silently
-  // falls back to 'week' so the dashboard never crashes on URL typos.
-  let custom: CustomRange | undefined;
-  if (view === 'custom') {
-    const s = sp.start ?? '';
-    const e = sp.end ?? '';
-    if (ISO_DATE_RE.test(s) && ISO_DATE_RE.test(e) && s <= e) {
-      custom = { start: s, end: e };
-    } else {
-      view = 'week';
-    }
-  }
+  // Bad or missing ?window falls back to week so a URL typo never breaks the page.
+  const { window: view, custom } = parseWindowParams(await searchParams);
 
   // Fetch persisted forecasts from Supabase once; pass to both buildForecastTable
   // and buildComboChart so the goal line and table row values share the same source.
   // Falls back to an empty map if Supabase is unreachable (build still succeeds).
-  const TODAY = new Date();
+  const TODAY = reportingToday();
   const forecastMap = await fetchAllForecasts();
-  const comboData = buildComboChart(view, TODAY, [], forecastMap, custom);
+  const comboData = buildComboChart(view, TODAY, forecastMap, custom);
   const regionGoals = fetchRegionGoals(view, TODAY, forecastMap);
   const availableRegions = availableRegionsForWindow(comboData, regionGoals);
   const viewLabel = WINDOW_LABELS[view];
@@ -105,15 +78,17 @@ export default async function BookingsPage({ searchParams }: BookingsPageProps) 
   const dateRangeLabel = windowRangeLabel(view, TODAY, custom);
 
   return (
-    <Suspense>
-      <BookingsLayoutShell>
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 28 }}>
+      <Suspense>
+        <WindowBar />
+      </Suspense>
         <div style={{ display: 'flex', flexDirection: 'column' }}>
 
           {/* Section A: Booking Report */}
           <div>
             <SectionHeader
               label="Booking Report"
-              sub={`${viewLabel} -- ${dateRangeLabel}.`}
+              sub={`${viewLabel}, ${dateRangeLabel}.`}
             />
             <BookingReportCard
               data={bookingReport}
@@ -149,13 +124,12 @@ export default async function BookingsPage({ searchParams }: BookingsPageProps) 
           <div>
             <SectionHeader
               label="Blitzes"
-              sub="Active and upcoming blitzes sorted by start date. Past blitzes not shown. Writes are in-memory."
+              sub="Active and upcoming blitzes sorted by start date. Saved to the shared blitz list, so they also show on the map."
             />
             <BlitzPanel />
           </div>
 
         </div>
-      </BookingsLayoutShell>
-    </Suspense>
+    </div>
   );
 }

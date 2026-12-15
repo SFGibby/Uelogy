@@ -4,6 +4,8 @@
 // are stored: the page is open to anyone with the link.
 
 import RAW from './lead-tracker-data.json';
+import { todayMT } from './windows';
+import { isMock } from './is-mock';
 
 export type SourceType = 'lead' | 'appointment';
 export type SourceStatus = 'live' | 'pilot' | 'setup' | 'paused';
@@ -62,49 +64,7 @@ const DATA = RAW as unknown as LeadData;
 export const LEAD_SOURCES = DATA.sources;
 export const SLA = DATA.sla_targets_hours;
 export const LEAD_DATA_NOTE = DATA.generated;
-export const IS_MOCK = /mock/i.test(DATA.generated);
-
-// ---------------------------------------------------------------------------
-// Windows (dates are Mountain time; received date = first 10 chars of the ISO)
-// ---------------------------------------------------------------------------
-
-export type LeadWindow = 'week' | 'last_week' | 'month' | 'quarter' | 'all' | 'custom';
-export const LEAD_WINDOWS: Array<{ id: LeadWindow; label: string }> = [
-  { id: 'week', label: 'This Week' },
-  { id: 'last_week', label: 'Last Week' },
-  { id: 'month', label: 'This Month' },
-  { id: 'quarter', label: 'This Quarter' },
-  { id: 'all', label: 'All' },
-];
-
-function todayMT(): string {
-  return new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Denver' }).format(new Date());
-}
-const d2s = (d: Date) => d.toISOString().slice(0, 10);
-const s2d = (s: string) => new Date(s + 'T00:00:00Z');
-function addDays(s: string, n: number) { const d = s2d(s); d.setUTCDate(d.getUTCDate() + n); return d2s(d); }
-
-export function leadWindowRange(w: LeadWindow, custom?: { start?: string; end?: string }): { start: string; end: string } {
-  const t = todayMT();
-  const dow = (s2d(t).getUTCDay() + 6) % 7; // 0 = Mon
-  const mon = addDays(t, -dow);
-  if (w === 'custom' && custom?.start && custom?.end) return { start: custom.start, end: custom.end };
-  if (w === 'week') return { start: mon, end: addDays(mon, 6) };
-  if (w === 'last_week') return { start: addDays(mon, -7), end: addDays(mon, -1) };
-  const [y, m] = t.split('-').map(Number);
-  if (w === 'month') return { start: `${y}-${String(m).padStart(2, '0')}-01`, end: d2s(new Date(Date.UTC(y, m, 0))) };
-  if (w === 'quarter') {
-    const q0 = Math.floor((m - 1) / 3) * 3;
-    return { start: d2s(new Date(Date.UTC(y, q0, 1))), end: d2s(new Date(Date.UTC(y, q0 + 3, 0))) };
-  }
-  return { start: '2000-01-01', end: '2999-12-31' };
-}
-
-export function fmtRange(start: string, end: string): string {
-  if (start === '2000-01-01') return 'All dates';
-  const f = (s: string) => s2d(s).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', timeZone: 'UTC' });
-  return `${f(start)} to ${f(end)}`;
-}
+export const IS_MOCK = isMock(DATA.generated);
 
 // ---------------------------------------------------------------------------
 // Stage of a lead right now

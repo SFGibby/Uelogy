@@ -22,7 +22,8 @@ import {
   type EpcWeek,
   type EpcProductType,
 } from '../../../lib/sales-ops/fake-epc-installs-data';
-import { RUN_RATE_WEEKLY, isoWeekKey } from '../../../lib/sales-ops/epc-money';
+import { RUN_RATE_WEEKLY } from '../../../lib/sales-ops/epc-money';
+import { isoWeekKey, reportingToday } from '../../../lib/sales-ops/windows';
 
 // Edits persist on this device until the save endpoint exists.
 const STORE_KEY = (iso: string) => `epc-week-edits:${iso}`;
@@ -88,7 +89,7 @@ export default function EpcInstallsPanel({ initialWeek }: Props) {
   const [savedLocal, setSavedLocal] = useState(false);
   const router = useRouter();
   const pathname = usePathname();
-  const thisIso = isoWeekKey(new Date());
+  const thisIso = isoWeekKey(reportingToday());
 
   // Local draft so edits can be previewed before commit.
   const [draftRows, setDraftRows] = useState(week.rows);
