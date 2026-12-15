@@ -4,7 +4,7 @@
 // Aesthetic: illuminated manuscript on parchment, vine borders, brass key, secret-garden palette.
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { supabase } from '../../lib/supabase';
+import { gridDb as supabase } from '../../lib/grid-db';
 import type {
   BudgetCategory,
   BudgetPayer,

@@ -1,12 +1,12 @@
-// Browser-side data access for The Grid.
+// Browser-side data access for The Grid and the Ledger.
 //
-// The grid_* tables are locked to the service role (see
+// The grid_* and budget_* tables are locked to the service role (see
 // supabase/private-tables-lockdown.sql), so the anon client sees nothing.
 // This module mimics the small slice of the supabase-js query builder the
-// Grid components use, but every query is shipped to /api/grid/db, which
+// Grid and Ledger components use, but every query is shipped to /api/grid/db, which
 // checks the site login and replays it with the service role.
 //
-// Supported: select / insert / update / delete, eq, is, not(col,'is',null),
+// Supported: select / insert / update / delete, eq, gte, lte, is, not(col,'is',null),
 // order, limit, single. Storage (attachments) still uses the public bucket
 // through the anon client.
 
@@ -16,7 +16,9 @@ export type GridOp = 'select' | 'insert' | 'update' | 'delete';
 export type GridFilter =
   | { kind: 'eq'; col: string; value: string | number | boolean | null }
   | { kind: 'is'; col: string; value: null }
-  | { kind: 'not_is'; col: string; value: null };
+  | { kind: 'not_is'; col: string; value: null }
+  | { kind: 'gte'; col: string; value: string | number }
+  | { kind: 'lte'; col: string; value: string | number };
 
 export interface GridQuery {
   table: string;
@@ -102,6 +104,14 @@ class GridQueryBuilder<T = any> implements PromiseLike<GridResult<T>> {
   }
   is(col: string, value: null) {
     this.q.filters.push({ kind: 'is', col, value });
+    return this;
+  }
+  gte(col: string, value: string | number) {
+    this.q.filters.push({ kind: 'gte', col, value });
+    return this;
+  }
+  lte(col: string, value: string | number) {
+    this.q.filters.push({ kind: 'lte', col, value });
     return this;
   }
   not(col: string, operator: 'is', value: null) {

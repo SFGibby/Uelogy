@@ -1,6 +1,6 @@
 'use client';
 
-// Small settings gear that opens a menu of admin actions.
+// Small settings gear that opens a menu of board actions.
 // Replaces the "Manage Stages / Manage Owners" strip.
 
 import { useState, useEffect, useRef } from 'react';
@@ -9,6 +9,8 @@ interface Props {
   onManageStages: () => void;
   onManageOwners: () => void;
   onOpenBin: () => void;
+  /** Lets the header lift itself above the board while the menu is open. */
+  onOpenChange?: (open: boolean) => void;
 }
 
 const CYAN = '#00f0ff';
@@ -16,8 +18,12 @@ const CYAN_DIM = 'rgba(0,240,255,0.55)';
 const CYAN_FAINT = 'rgba(0,240,255,0.22)';
 const MONO = 'ui-monospace, "SF Mono", Menlo, Consolas, monospace';
 
-export default function SettingsMenu({ onManageStages, onManageOwners, onOpenBin }: Props) {
+export default function SettingsMenu({ onManageStages, onManageOwners, onOpenBin, onOpenChange }: Props) {
   const [open, setOpen] = useState(false);
+
+  useEffect(() => {
+    onOpenChange?.(open);
+  }, [open, onOpenChange]);
   const rootRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {

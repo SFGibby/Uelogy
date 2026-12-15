@@ -18,7 +18,7 @@ Stages and types are config, not hardcoded in JSX. Adding a stage = adding to th
 ## Interactions
 - Drag to move between stages — but drag alone excludes keyboard and touch users. Always pair it with left/right move controls on each card so the board is operable without a mouse. Hard requirement.
 - Reordering within a stage updates order; persist the change (see board-data skill).
-- Cards are editable only in admin/edit mode (see edit-gating skill); visitors get a read-only board.
+- The board is only reachable when logged in, and logged in means editable (see edit-gating skill). No separate edit mode.
 
 ## States the board MUST render explicitly
 A board that can only show "loaded" is broken. Handle all four:

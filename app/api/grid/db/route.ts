@@ -1,11 +1,11 @@
 import { isSiteAuthed } from '../../../../lib/site-auth';
 import { NextRequest } from 'next/server';
-import { createClient } from '@supabase/supabase-js';
+import { supabaseAdmin, hasSupabaseAdmin } from '../../../../lib/supabase-admin';
 import type { GridQuery } from '../../../../lib/grid-db';
 
-// Server side of lib/grid-db.ts. The Grid tables deny anon, so the browser
+// Server side of lib/grid-db.ts. The Grid and Ledger tables deny anon, so the browser
 // sends a small structured query here and we replay it with the service role.
-// Only the Grid's own tables, a fixed set of operations, and plain column
+// Only the Grid and Ledger tables, a fixed set of operations, and plain column
 // names are accepted.
 
 export const dynamic = 'force-dynamic';
@@ -18,6 +18,11 @@ const TABLES = new Set([
   'grid_activity',
   'grid_notebook',
   'grid_task_savings',
+  // The Ledger (components/ledger) shares this route.
+  'budget_categories',
+  'budget_payers',
+  'budget_transactions',
+  'budget_recurring',
 ]);
 // grid_task_savings is a view: read only.
 const READ_ONLY = new Set(['grid_task_savings']);
@@ -41,9 +46,7 @@ function isPlainObject(v: unknown): v is Record<string, unknown> {
 export async function POST(request: NextRequest) {
   if (!(await checkAuth())) return fail('unauthorized', 401);
 
-  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
-  if (!url || !key) return fail('server missing Supabase service credentials', 500);
+  if (!hasSupabaseAdmin()) return fail('server missing Supabase service credentials', 500);
 
   let q: GridQuery;
   try {
@@ -63,6 +66,8 @@ export async function POST(request: NextRequest) {
       if (f.value !== null && !['string', 'number', 'boolean'].includes(typeof f.value)) {
         return fail('bad filter value');
       }
+    } else if (f.kind === 'gte' || f.kind === 'lte') {
+      if (!['string', 'number'].includes(typeof f.value)) return fail('bad filter value');
     } else if (f.kind === 'is' || f.kind === 'not_is') {
       if (f.value !== null) return fail('only null is supported with is');
     } else {
@@ -89,8 +94,7 @@ export async function POST(request: NextRequest) {
     : [];
   if (!payloadKeys.every((k) => IDENT.test(k))) return fail('bad payload column');
 
-  const sb = createClient(url, key, { auth: { persistSession: false } });
-  const table = sb.from(q.table);
+  const table = supabaseAdmin.from(q.table);
 
   // Build with a loose type: the supabase-js builder generics do not follow a
   // dynamic table name, and every input has been checked above.
@@ -112,6 +116,8 @@ export async function POST(request: NextRequest) {
   }
   for (const f of q.filters) {
     if (f.kind === 'eq') b = b.eq(f.col, f.value);
+    else if (f.kind === 'gte') b = b.gte(f.col, f.value);
+    else if (f.kind === 'lte') b = b.lte(f.col, f.value);
     else if (f.kind === 'is') b = b.is(f.col, null);
     else b = b.not(f.col, 'is', null);
   }

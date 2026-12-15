@@ -1,7 +1,7 @@
 // Field Desk shared store, server side. Talks to Supabase `field_records`
 // with the service role key. Do NOT import from client components.
 
-import { supabaseAdmin } from '../supabase-admin';
+import { supabaseAdmin, hasSupabaseAdmin } from '../../supabase-admin';
 import type { FieldRow } from './sync';
 
 const TABLE = 'field_records';
@@ -24,7 +24,7 @@ function memNow(): string {
 }
 
 function configured(): boolean {
-  return !!process.env.NEXT_PUBLIC_SUPABASE_URL && !!process.env.SUPABASE_SERVICE_ROLE_KEY;
+  return hasSupabaseAdmin();
 }
 
 // All rows (live only) or rows changed after `since` (including deletes).

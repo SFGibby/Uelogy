@@ -1,4 +1,4 @@
-import { createClient } from '@supabase/supabase-js';
+import { supabaseAdmin, hasSupabaseAdmin } from '../../../../lib/supabase-admin';
 
 // Public endpoint -- returns only the count of open tasks on The Grid.
 // No auth required because the count alone reveals nothing sensitive.
@@ -8,17 +8,13 @@ import { createClient } from '@supabase/supabase-js';
 export const dynamic = 'force-dynamic';
 
 export async function GET() {
-  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
-
-  if (!url || !key) {
+  if (!hasSupabaseAdmin()) {
     return Response.json({ open: 0 });
   }
 
   try {
-    const sb = createClient(url, key, { auth: { persistSession: false } });
     // "Open" = on the board, not in the Bin.
-    const { count, error } = await sb
+    const { count, error } = await supabaseAdmin
       .from('grid_tasks')
       .select('id', { count: 'exact', head: true })
       .is('archived_at', null);

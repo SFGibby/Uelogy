@@ -1,6 +1,6 @@
 // Server-only blitz store backed by Supabase blitzes table.
 // Do NOT import from client components.
-import { supabaseAdmin } from './supabase-admin';
+import { supabaseAdmin } from '../supabase-admin';
 import type { BlitzEntry, BlitzFocus } from './types';
 
 // Convert a Supabase row shape (snake_case, nullable) into a BlitzEntry.

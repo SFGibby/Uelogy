@@ -1,6 +1,12 @@
 import { createClient } from '@supabase/supabase-js';
 
-// These are public-facing keys (safe to hardcode — anon key has no write access beyond RLS)
+// Browser (anon) client. Public-facing key, safe to hardcode: it can only do
+// what row level security allows. Kept for exactly two uses:
+//   1. leaderboards (lib/leaderboards.ts, components/games/*), which RLS leaves
+//      open for public read + append (supabase/rls.sql);
+//   2. Grid attachment uploads to the public `grid-attachments` storage bucket
+//      (gridDb.storage in lib/grid-db.ts).
+// Every private table goes through a server route and lib/supabase-admin.ts.
 const SUPABASE_URL = 'https://zusoxekerqrvdlctbkcc.supabase.co';
 const SUPABASE_ANON_KEY = 'sb_publishable_rsJEEE17xhg45mkpVDithw_mCwwlDFh';
 

@@ -6,6 +6,7 @@
 import { cookies } from 'next/headers';
 import { NextRequest } from 'next/server';
 import { hit, clientKey } from '../../../../lib/sales-ops/rate-limit';
+import { supabaseAdmin, hasSupabaseAdmin } from '../../../../lib/supabase-admin';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -62,33 +63,22 @@ export async function POST(req: NextRequest) {
 
   const userAgent = req.headers.get('user-agent') ?? '';
 
-  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
-  if (!url || !key) {
+  if (!hasSupabaseAdmin()) {
     console.log('[sales-ops signal]', JSON.stringify({ name, path, signalType, ip, meta: metaString }));
     return Response.json({ ok: true, mode: 'console' });
   }
 
   try {
-    const res = await fetch(`${url}/rest/v1/sales_ops_screenshot_signals`, {
-      method: 'POST',
-      headers: {
-        apikey: key,
-        authorization: `Bearer ${key}`,
-        'content-type': 'application/json',
-        prefer: 'return=minimal',
-      },
-      body: JSON.stringify({
-        name,
-        path,
-        signal_type: signalType,
-        meta: metaString,
-        ip,
-        user_agent: userAgent.slice(0, 500),
-      }),
+    const { error } = await supabaseAdmin.from('sales_ops_screenshot_signals').insert({
+      name,
+      path,
+      signal_type: signalType,
+      meta: metaString,
+      ip,
+      user_agent: userAgent.slice(0, 500),
     });
-    if (!res.ok) {
-      console.warn('[sales-ops signal] supabase insert failed', res.status);
+    if (error) {
+      console.warn('[sales-ops signal] supabase insert failed', error.message);
       return Response.json({ ok: true, mode: 'console-fallback' });
     }
     return Response.json({ ok: true, mode: 'supabase' });

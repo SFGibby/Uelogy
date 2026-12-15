@@ -1,5 +1,6 @@
 import { NextRequest } from 'next/server';
 import { hit, clientKey } from '../../../../lib/sales-ops/rate-limit';
+import { supabaseAdmin, hasSupabaseAdmin } from '../../../../lib/supabase-admin';
 
 export const dynamic = 'force-dynamic';
 
@@ -34,27 +35,16 @@ export async function POST(req: NextRequest) {
     return Response.json({ ok: false, error: 'too long' }, { status: 413 });
   }
 
-  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
-  if (!url || !key) {
+  if (!hasSupabaseAdmin()) {
     // No Supabase wired yet \u2014 log to server and accept.
     console.log('[sales-ops feedback]', text);
     return Response.json({ ok: true, mode: 'console' });
   }
 
   try {
-    const res = await fetch(`${url}/rest/v1/sales_ops_feedback`, {
-      method: 'POST',
-      headers: {
-        apikey: key,
-        authorization: `Bearer ${key}`,
-        'content-type': 'application/json',
-        prefer: 'return=minimal',
-      },
-      body: JSON.stringify({ user_text: text, intent: null, status: 'new' }),
-    });
-    if (!res.ok) {
-      console.warn('[sales-ops feedback] supabase insert failed', res.status);
+    const { error } = await supabaseAdmin.from('sales_ops_feedback').insert({ user_text: text, intent: null, status: 'new' });
+    if (error) {
+      console.warn('[sales-ops feedback] supabase insert failed', error.message);
       return Response.json({ ok: true, mode: 'console-fallback' });
     }
     return Response.json({ ok: true, mode: 'supabase' });

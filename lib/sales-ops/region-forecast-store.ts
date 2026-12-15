@@ -3,7 +3,7 @@
 //
 // Key scheme matches MANUAL_FORECASTS: `${region}|${windowKey}`
 // e.g. "Movement|2026-W49" or "Movement|2026-Q4"
-import { supabaseAdmin } from './supabase-admin';
+import { supabaseAdmin } from '../supabase-admin';
 
 // Renamed regions. Rows saved under the old name still count for the new one;
 // a row saved under the new name wins. Sam renamed Guzman Division 2026-12-10.

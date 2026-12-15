@@ -22,7 +22,6 @@ interface Props {
   task: GridTask;
   type?: GridType;
   laneColor?: string;
-  adminMode: boolean;
   saved?: number;
   subtaskTotal?: number;
   subtaskDone?: number;
@@ -42,7 +41,6 @@ export default function TaskCard({
   task,
   type,
   laneColor,
-  adminMode,
   subtaskTotal = 0,
   subtaskDone = 0,
   subtaskWorstPriority = null,
@@ -56,7 +54,7 @@ export default function TaskCard({
 
   const sortable = useSortable({
     id: preview ? `preview-${task.id}` : task.id,
-    disabled: !adminMode || preview,
+    disabled: preview,
   });
 
   const ref = preview ? undefined : sortable.setNodeRef;
@@ -67,7 +65,7 @@ export default function TaskCard({
   const accent = laneColor ?? type?.color ?? '#00f0ff';
 
   const draggableHandlers =
-    adminMode && !preview ? { ...sortable.attributes, ...sortable.listeners } : {};
+    !preview ? { ...sortable.attributes, ...sortable.listeners } : {};
 
   // Difficulty = worst subtask priority + total blocker count on the whole project
   const totalBlockers = subtaskBlockerCount + (blocked ? 1 : 0);
@@ -86,7 +84,7 @@ export default function TaskCard({
         borderLeft: `4px solid ${accent}`,
         padding: '12px 14px 11px',
         marginBottom: 8,
-        cursor: adminMode && !preview ? 'grab' : onClick ? 'pointer' : 'default',
+        cursor: !preview ? 'grab' : onClick ? 'pointer' : 'default',
         clipPath: 'polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 0 100%)',
         boxShadow: preview
           ? `0 0 24px ${accent}, 0 0 0 1px ${accent}`

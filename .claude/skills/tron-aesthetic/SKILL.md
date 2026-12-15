@@ -11,10 +11,10 @@ This site is Tron Legacy on a near-black field, not generic neon. Hold the line 
 
     --bg:#05070a; --bg-2:#0a0f16;
     --cyan:#38e1ff;  --cyan-dim:#1b6e82;  --cyan-glow:#aef4ff;     /* Programs / visitor view */
-    --orange:#ff8a3c; --orange-dim:#9c4d1d; --orange-glow:#ffd2a8; /* the Grid / admin / edit mode */
+    --orange:#ff8a3c; --orange-dim:#9c4d1d; --orange-glow:#ffd2a8; /* the Grid / logged-in areas */
     --ink:#cfeefa; --danger:#ff4d4d;
 
-Cyan is the default/visitor accent. Flip the accent to orange in admin/edit mode (?admin=1) so the mode is visible at a glance — do it with one body.admin class that re-points an --accent variable, not by rewriting components.
+Cyan is the default accent. There is no separate admin or edit mode (one site login, see edit-gating). If a page needs a second accent, re-point one --accent variable with a single class, not by rewriting components.
 
 ## Typography
 - Headings/labels: Press Start 2P. Small sizes only (9-14px). Never set body copy or numbers in it — unreadable in bulk.

@@ -11,7 +11,6 @@ interface Props {
   stage: GridStage;
   tasks: GridTask[];
   types: GridType[];
-  adminMode: boolean;
   savedById?: Record<string, number>;
   subtaskCounts?: Record<string, { total: number; done: number }>;
   subtaskWorstPriority?: Record<string, number | null>;
@@ -32,7 +31,6 @@ export default function StageColumn({
   stage,
   tasks,
   types,
-  adminMode,
   savedById,
   subtaskCounts,
   subtaskWorstPriority,
@@ -154,7 +152,6 @@ export default function StageColumn({
               task={task}
               type={task.type_id ? typesById[task.type_id] : undefined}
               laneColor={stage.color}
-              adminMode={adminMode}
               saved={savedById?.[task.id]}
               subtaskTotal={counts?.total ?? 0}
               subtaskDone={counts?.done ?? 0}
@@ -182,7 +179,7 @@ export default function StageColumn({
         </div>
       )}
 
-      {adminMode && !adding && (
+      {!adding && (
         <button
           onClick={() => setAdding(true)}
           style={{
@@ -210,7 +207,7 @@ export default function StageColumn({
         </button>
       )}
 
-      {adminMode && adding && (
+      {adding && (
         <div style={{ marginTop: 6, display: 'flex', flexDirection: 'column', gap: 6 }}>
           <input
             autoFocus

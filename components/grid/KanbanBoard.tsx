@@ -24,7 +24,6 @@ import BinPanel from './BinPanel';
 import CommandPalette from './CommandPalette';
 
 interface Props {
-  adminMode: boolean;
   openStageManager?: boolean;
   openTypeManager?: boolean;
   openBin?: boolean;
@@ -37,7 +36,6 @@ const CYAN_DIM = 'rgba(0,240,255,0.55)';
 const MONO = 'ui-monospace, "SF Mono", Menlo, Consolas, monospace';
 
 export default function KanbanBoard({
-  adminMode,
   openStageManager,
   openTypeManager,
   openBin,
@@ -149,7 +147,6 @@ export default function KanbanBoard({
   };
 
   const openEditModal = (task: GridTask) => {
-    if (!adminMode) return;
     // In-place expansion instead of modal
     setExpandedTaskId(task.id);
   };
@@ -381,7 +378,6 @@ export default function KanbanBoard({
               stage={stage}
               tasks={tasksByStage[stage.id] ?? []}
               types={types}
-              adminMode={adminMode}
               savedById={savedById}
               subtaskCounts={subtaskCounts}
               subtaskWorstPriority={subtaskWorstPriority}
@@ -399,12 +395,8 @@ export default function KanbanBoard({
                   return [...others, ...rows];
                 });
               }}
-              onQuickAdd={adminMode ? (title) => handleQuickAdd(stage.id, title) : undefined}
-              onDetailsClick={
-                adminMode
-                  ? (draftTitle) => createAndExpand(stage.id, draftTitle)
-                  : undefined
-              }
+              onQuickAdd={(title) => handleQuickAdd(stage.id, title)}
+              onDetailsClick={(draftTitle) => createAndExpand(stage.id, draftTitle)}
             />
           ))}
         </div>
@@ -415,7 +407,6 @@ export default function KanbanBoard({
               task={activeTask}
               type={types.find((t) => t.id === activeTask.type_id)}
               laneColor={stages.find((s) => s.id === activeTask.stage_id)?.color}
-              adminMode={true}
               preview
             />
           )}

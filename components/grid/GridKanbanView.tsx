@@ -3,7 +3,7 @@
 // The Grid — Tron-themed project tracker.
 // Rendered inside GridEntry after Digitize + Lightcycle run.
 
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import GridBackground from './GridBackground';
 import GridMusic from './GridMusic';
 import KanbanBoard from './KanbanBoard';
@@ -14,25 +14,13 @@ const CYAN_DIM = 'rgba(0,240,255,0.55)';
 const MONO = 'ui-monospace, "SF Mono", Menlo, Consolas, monospace';
 
 export default function GridKanbanView() {
-  const [adminMode, setAdminMode] = useState(false);
   const [openStageManager, setOpenStageManager] = useState(false);
   const [openTypeManager, setOpenTypeManager] = useState(false);
   const [openBin, setOpenBin] = useState(false);
-
-  useEffect(() => {
-    if (typeof window === 'undefined') return;
-    const params = new URLSearchParams(window.location.search);
-    const a = params.get('admin');
-    if (a === '1') {
-      localStorage.setItem('grid_admin', '1');
-      setAdminMode(true);
-    } else if (a === '0') {
-      localStorage.removeItem('grid_admin');
-      setAdminMode(false);
-    } else {
-      setAdminMode(localStorage.getItem('grid_admin') === '1');
-    }
-  }, []);
+  // The header and the board are sibling stacking contexts; the board comes
+  // later in the DOM, so it would paint over the settings dropdown. Lift the
+  // header only while the menu is open, so board modals still cover it.
+  const [menuOpen, setMenuOpen] = useState(false);
 
   async function exitToHome() {
     await fetch('/api/grid/lock', { method: 'POST' });
@@ -55,7 +43,7 @@ export default function GridKanbanView() {
       <section
         style={{
           position: 'relative',
-          zIndex: 2,
+          zIndex: menuOpen ? 3 : 2,
           width: '100%',
           maxWidth: 1800,
           margin: '0 auto',
@@ -76,15 +64,14 @@ export default function GridKanbanView() {
           }}
         >
           <div style={{ display: 'flex', alignItems: 'baseline', gap: 12 }}>
-            {adminMode && (
-              <SettingsMenu
-                onManageStages={() => setOpenStageManager(true)}
-                onManageOwners={() => setOpenTypeManager(true)}
-                onOpenBin={() => setOpenBin(true)}
-              />
-            )}
+            <SettingsMenu
+              onManageStages={() => setOpenStageManager(true)}
+              onManageOwners={() => setOpenTypeManager(true)}
+              onOpenBin={() => setOpenBin(true)}
+              onOpenChange={setMenuOpen}
+            />
             <span style={{ lineHeight: 1 }}>
-              User Program &middot; {adminMode ? 'Admin' : 'Visitor'}
+              User Program
             </span>
           </div>
           <button
@@ -122,7 +109,6 @@ export default function GridKanbanView() {
         }}
       >
         <KanbanBoard
-          adminMode={adminMode}
           openStageManager={openStageManager}
           openTypeManager={openTypeManager}
           openBin={openBin}
