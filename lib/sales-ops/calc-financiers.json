@@ -1,0 +1,122 @@
+{
+  "financiers": [
+    {
+      "id": "cfin_xv1omvu",
+      "name": "Concert Solar Loan",
+      "type": "loan",
+      "structure": "standard",
+      "termOptions": [
+        25
+      ],
+      "dealerFee": 0,
+      "escalator": 0,
+      "notes": ""
+    },
+    {
+      "id": "cfin_oxo6q5l",
+      "name": "Concert Propel (Prepaid ESA + Loan)",
+      "type": "loan",
+      "structure": "prepaid-esa",
+      "termOptions": [
+        25
+      ],
+      "dealerFee": 0,
+      "escalator": 0,
+      "buyoutYearOptions": [
+        5,
+        6.5,
+        8
+      ],
+      "defaultBuyoutYear": 5,
+      "notes": "Homeowner prepays 25 yrs of energy services + Early Buyout Fee via a Concert loan; SolSource (TPO) owns the system until bought out. Funds in escrow auto-apply to purchase the system at yr 5 unless the homeowner opts out (buyout still available at 6.5 or 8 yrs). Insurance responsibility shifts to the homeowner starting yr 6 regardless of buyout status."
+    },
+    {
+      "id": "cfin_5f5mhef",
+      "name": "GoodLeap PPA",
+      "type": "ppa",
+      "structure": "standard",
+      "termOptions": [
+        25
+      ],
+      "dealerFee": 0,
+      "escalator": 0,
+      "notes": ""
+    },
+    {
+      "id": "cfin_d0lvh51",
+      "name": "LightReach Lease/PPA",
+      "type": "lease",
+      "structure": "standard",
+      "termOptions": [
+        25
+      ],
+      "dealerFee": 0,
+      "escalator": 0,
+      "notes": "Monthly payment capped around $500 — confirm before quoting."
+    },
+    {
+      "id": "cfin_1ahzfid",
+      "name": "EnFin PPA/Lease",
+      "type": "ppa",
+      "structure": "standard",
+      "termOptions": [
+        25
+      ],
+      "dealerFee": 0,
+      "escalator": 0,
+      "notes": "Levelized PPA: bill based on estimated production, not actual."
+    },
+    {
+      "id": "cfin_6g4nvi4",
+      "name": "Sungage Sunrise",
+      "type": "loan",
+      "structure": "escalator",
+      "termOptions": [
+        20,
+        25
+      ],
+      "dealerFee": 0,
+      "escalator": 2.9,
+      "rateHint": "3.99%–5.99% typical range",
+      "notes": "Escalator loan: payment designed to increase over the whole term, below typical utility inflation. Free unlimited re-amortizations on payments of $2,500+ after the first 12 months."
+    },
+    {
+      "id": "cfin_ha7zcau",
+      "name": "Sungage LevelPay",
+      "type": "loan",
+      "structure": "flat",
+      "termOptions": [
+        5,
+        10,
+        15,
+        20,
+        25
+      ],
+      "dealerFee": 0,
+      "escalator": 0,
+      "notes": "Flat payment for the whole term, no escalation — lowest total cost of Sungage products. 25-yr term available for Solar/Solar+ only, not Battery-only systems."
+    },
+    {
+      "id": "cfin_hgtidwg",
+      "name": "Sungage BrightStart",
+      "type": "loan",
+      "structure": "deferred",
+      "termOptions": [
+        5,
+        10,
+        15,
+        20,
+        25
+      ],
+      "dealerFee": 0,
+      "escalator": 0,
+      "deferralMonths": 36,
+      "deferralPct": 25,
+      "notes": "Deferred payment for the first 36 months: the rep enters the actual lower payment quoted, assumed not to pay down any principal during that window. After month 36, the loan re-amortizes over the remaining term on whatever’s left after the paydown entered below (e.g. from a rolled-in tax credit). 25-yr term available for Solar/Solar+ only, not Battery-only systems."
+    }
+  ],
+  "settings": {
+    "utilityEscalator": 3.5,
+    "utilityEscalatorMax": 5
+  }
+}

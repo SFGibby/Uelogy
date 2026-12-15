@@ -676,8 +676,8 @@
           "title": "Comparison calculator",
           "cards": [
             {
-              "title": "Open the full calculator",
-              "body": "<p>The interactive financing comparison lives in the legacy guide — <a href=\"/sales-ops/resources.html#page-calc\">open it in a new tab</a>. A native version is on the roadmap once the inputs stabilize.</p>",
+              "title": "Compare cash, loan, lease and PPA",
+              "body": "<p>Enter the system price and the homeowner's utility bill, pick the financiers to compare, and see the starting payment, 25-year total and savings against staying on the utility for each one. Loans use the approved rate, term and dealer fee. Lease and PPA use the starting payment from the proposal. Estimates only, not a financing offer.</p>",
               "highlight": true
             }
           ]

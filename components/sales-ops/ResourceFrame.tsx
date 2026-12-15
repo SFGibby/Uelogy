@@ -3,6 +3,8 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import resourcesContent from '../../lib/sales-ops/resources-content.json';
+import Calculator from './Calculator';
+import { useIsNarrow } from './useBreakpoint';
 
 import { GIBSON } from '../../lib/sales-ops/reporting-design';
 const SANS = GIBSON.fontSans;
@@ -43,6 +45,8 @@ export default function ResourceFrame() {
   const [tabKey, setTabKey] = useState<string>(initialTab);
   const [query, setQuery] = useState('');
   const focusFinancier = params?.get('financier') ?? null;
+  // Tighter side padding on phones so the calculator inputs get the width.
+  const padX = useIsNarrow() ? 16 : 32;
 
   useEffect(() => {
     const t = params?.get('tab');
@@ -64,12 +68,12 @@ export default function ResourceFrame() {
   return (
     <Shell>
       <style>{resourceStyles}</style>
-      <Hero tabLabel={tab.label} />
+      <Hero tabLabel={tab.label} padX={padX} />
 
       <nav
         style={{
           display: 'flex', flexWrap: 'wrap', gap: 8,
-          padding: '18px 32px', borderBottom: `1px solid ${LINE_HI}`,
+          padding: `18px ${padX}px`, borderBottom: `1px solid ${LINE_HI}`,
           background: INK, position: 'sticky', top: 55, zIndex: 20,
         }}
       >
@@ -99,7 +103,8 @@ export default function ResourceFrame() {
         })}
       </nav>
 
-      <section style={{ padding: '20px 32px 12px', display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
+      {tab.key !== 'calc' && (
+      <section style={{ padding: `20px ${padX}px 12px`, display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
         <input
           type="search"
           value={query}
@@ -121,10 +126,11 @@ export default function ResourceFrame() {
           Updated {new Date(data.updatedAt).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}
         </div>
       </section>
+      )}
 
-      <main style={{ padding: '12px 32px 64px', display: 'flex', flexDirection: 'column', gap: 28 }}>
+      <main style={{ padding: `${tab.key === 'calc' ? 20 : 12}px ${padX}px 64px`, display: 'flex', flexDirection: 'column', gap: 28 }}>
         {tab.key === 'calc' ? (
-          <CalculatorEmbed />
+          <Calculator />
         ) : (
           tab.sections.map((s, idx) => (
             <SectionBlock key={(s as { id?: string }).id ?? `${s.kind}-${idx}`} section={s} query={q} focusFinancier={focusFinancier} />
@@ -132,39 +138,6 @@ export default function ResourceFrame() {
         )}
       </main>
     </Shell>
-  );
-}
-
-function CalculatorEmbed() {
-  return (
-    <section>
-      <h2 style={{ margin: '0 0 10px', fontFamily: DISPLAY, fontSize: 20, letterSpacing: '-0.01em', textTransform: 'uppercase' }}>
-        Comparison calculator
-      </h2>
-      <p style={{ margin: '0 0 14px', color: SUBTLE, fontSize: 13, lineHeight: 1.5 }}>
-        Loan, lease/PPA, and cash side by side over 25 years. Inputs save to this browser only — nothing hits the server.
-      </p>
-      <div style={{
-        background: SURFACE,
-        border: `1px solid ${LINE_HI}`,
-        borderRadius: GIBSON.radiusPanel,
-        overflow: 'hidden',
-      }}>
-        <iframe
-          src="/sales-ops/resources.html?tab=calc&embed=1"
-          title="Financing comparison calculator"
-          loading="lazy"
-          style={{
-            display: 'block',
-            width: '100%',
-            height: 'calc(100vh - 220px)',
-            minHeight: 720,
-            border: 0,
-            background: '#ffffff',
-          }}
-        />
-      </div>
-    </section>
   );
 }
 
@@ -176,9 +149,9 @@ function Shell({ children }: { children: React.ReactNode }) {
   );
 }
 
-function Hero({ tabLabel }: { tabLabel: string }) {
+function Hero({ tabLabel, padX }: { tabLabel: string; padX: number }) {
   return (
-    <section style={{ padding: '32px 32px 10px' }}>
+    <section style={{ padding: `32px ${padX}px 10px` }}>
       <div style={{ fontFamily: MONO, fontSize: 11, letterSpacing: '0.3em', color: SUN, textTransform: 'uppercase', marginBottom: 10 }}>
         Resource guide
       </div>
@@ -477,14 +450,14 @@ const cardGrid: React.CSSProperties = {
 };
 
 const resourceStyles = `
-.resource-card-body a { color: #FAD646; text-decoration: underline; text-underline-offset: 2px; }
-.resource-card-body a:hover { color: #ffffff; }
+.resource-card-body a { color: ${SUN}; text-decoration: underline; text-underline-offset: 2px; }
+.resource-card-body a:hover { color: ${TEXT}; }
 .resource-card-body ul, .resource-card-body ol { margin: 8px 0; padding-left: 20px; }
 .resource-card-body li { margin: 4px 0; }
-.resource-card-body b, .resource-card-body strong { color: #FFFFFF; }
-.resource-card-body i, .resource-card-body em { color: #CED3E8; }
-.resource-card-body u { text-decoration-color: rgba(250,214,70,0.6); text-underline-offset: 3px; }
-.resource-card-body code { background: rgba(255,255,255,0.08); padding: 1px 6px; border-radius: 4px; font-size: 12px; }
+.resource-card-body b, .resource-card-body strong { color: ${TEXT}; }
+.resource-card-body i, .resource-card-body em { color: ${SUBTLE}; }
+.resource-card-body u { text-decoration-color: ${SUN}; text-underline-offset: 3px; }
+.resource-card-body code { background: ${LINE}; padding: 1px 6px; border-radius: 4px; font-size: 12px; }
 .resource-card-body br + br { display: block; content: ''; margin-top: 6px; }
 .resource-card-body p { margin: 0 0 8px; }
 .resource-card-body p:last-child { margin-bottom: 0; }

@@ -1,18 +1,32 @@
 #!/usr/bin/env node
-// Pull the full Finance Resource Guide out of /public/sales-ops/resources.html
-// and write it as structured JSON. Rerun whenever Colten updates the source
-// HTML.
+// Pull the Finance Resource Guide out of Colten's legacy HTML export
+// (scripts/source/resources.html, no longer served publicly) and fold it into
+// the authored Resources content the app reads.
 //
-//   node scripts/extract-resources.mjs
+//   node scripts/extract-resources.mjs          # dry run: report what would change
+//   node scripts/extract-resources.mjs --write  # merge into the files below
+//   node scripts/extract-resources.mjs --calc   # only refresh calc-financiers.json
 //
-// Output: public/sales-ops/data/resources.json
+// Outputs (only with --write):
+//   lib/sales-ops/resources-content.json  Resources tabs (ResourceFrame, search, chat)
+//   lib/sales-ops/calc-financiers.json    financier table for the native calculator
+//   public/sales-ops/data/serviceable-states.json
+//
+// resources-content.json is hand-edited too (Solrite, Current cycle, tab
+// labels), so --write merges instead of overwriting: sections that came from
+// the HTML are replaced by id (or title), authored-only sections and tabs are
+// kept where they are, and tab labels + heroes stay as authored. The schema
+// is fixed; other code reads it.
 
-import { readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 const ROOT = process.cwd();
-const SRC = join(ROOT, 'public', 'sales-ops', 'resources.html');
-const OUT = join(ROOT, 'public', 'sales-ops', 'data', 'resources.json');
+const SRC = join(ROOT, 'scripts', 'source', 'resources.html');
+const OUT = join(ROOT, 'lib', 'sales-ops', 'resources-content.json');
+const CALC_OUT = join(ROOT, 'lib', 'sales-ops', 'calc-financiers.json');
+const WRITE = process.argv.includes('--write');
+const CALC_ONLY = process.argv.includes('--calc');
 
 const html = readFileSync(SRC, 'utf8');
 
@@ -293,9 +307,8 @@ function extractFaqsPage() {
 }
 
 function extractCalcPage() {
-  // Calc is an interactive widget. For the ported view we surface a brief
-  // explainer card + a direct link back to the original HTML tool so leaders
-  // can still open it in a side tab until a native calculator ships.
+  // The calculator is a native React component now (components/sales-ops/
+  // Calculator.tsx). This card only exists so search and chat can find it.
   const page = pageSlice('calc');
   const hero = extractHero(page, 'calc');
   return {
@@ -308,8 +321,8 @@ function extractCalcPage() {
         title: 'Comparison calculator',
         cards: [
           {
-            title: 'Open the full calculator',
-            body: '<p>The interactive financing comparison lives in the legacy guide — <a href="/sales-ops/resources.html#page-calc">open it in a new tab</a>. A native version is on the roadmap once the inputs stabilize.</p>',
+            title: 'Compare cash, loan, lease and PPA',
+            body: CALC_CARD_BODY,
             highlight: true,
           },
         ],
@@ -318,25 +331,62 @@ function extractCalcPage() {
   };
 }
 
+const CALC_CARD_BODY = "<p>Enter the system price and the homeowner's utility bill, pick the financiers to compare, and see the starting payment, 25-year total and savings against staying on the utility for each one. Loans use the approved rate, term and dealer fee. Lease and PPA use the starting payment from the proposal. Estimates only, not a financing offer.</p>";
+
+// Calculator financier table, straight from the legacy page's embedded data.
+function extractCalcGuide() {
+  const m = html.match(/<script type="application\/json" id="embedded-data">([\s\S]*?)<\/script>/);
+  if (!m) return null;
+  const guide = JSON.parse(m[1]).calcGuide;
+  if (!guide) return null;
+  return { financiers: guide.financiers ?? [], settings: guide.settings ?? {} };
+}
+
+// Pair an authored section with its extracted twin: same id first, then same
+// title (finance ids were re-slugged for ?financier= deep links, so
+// "fin-concert" in the HTML is "concert-finance-propel" in the app).
+function findTwin(section, candidates) {
+  return (section.id && candidates.find(c => c.id === section.id))
+    || candidates.find(c => c.title === section.title)
+    || null;
+}
+
+// Merge freshly extracted tabs into the authored file. See header comment.
+// Matched sections keep the authored id so existing deep links still land.
+function mergeTabs(authored, extracted) {
+  const tabs = authored.tabs.map(at => {
+    const et = extracted.find(t => t.key === at.key);
+    if (!et) return at;
+    const used = new Set();
+    const sections = at.sections.map(s => {
+      const twin = findTwin(s, et.sections.filter(c => !used.has(c)));
+      if (!twin) return s;
+      used.add(twin);
+      return s.id ? { ...twin, id: s.id } : twin;
+    });
+    for (const s of et.sections) if (!used.has(s)) sections.push(s);
+    return { ...at, pills: et.pills ?? at.pills, sections };
+  });
+  for (const et of extracted) if (!tabs.some(t => t.key === et.key)) tabs.push(et);
+  return tabs;
+}
+
 // --- run ------------------------------------------------------------------
 
-const out = {
-  updatedAt: new Date().toISOString(),
-  tabs: [
-    extractSalesPage(),
-    extractFinancePage(),
-    extractCalcPage(),
-    extractCollapsiblePage('adders'),
-    extractCollapsiblePage('equipment'),
-    extractFaqsPage(),
-  ],
-};
+const extractedTabs = [
+  extractSalesPage(),
+  extractFinancePage(),
+  extractCalcPage(),
+  extractCollapsiblePage('adders'),
+  extractCollapsiblePage('equipment'),
+  extractFaqsPage(),
+];
 
-writeFileSync(OUT, JSON.stringify(out, null, 2));
+const authored = existsSync(OUT) ? JSON.parse(readFileSync(OUT, 'utf8')) : { tabs: [] };
+const out = { updatedAt: new Date().toISOString(), tabs: mergeTabs(authored, extractedTabs) };
 
-// Also emit the union of states covered by any active financier. The map
-// uses this as the "we actually service here" set: a state without a
-// financier is greyed out even if there's an historical install there.
+// Union of states covered by any active financier. The map uses this as the
+// "we actually service here" set.
 const financeTab = out.tabs.find(t => t.key === 'finance');
 const compareTable = financeTab?.sections.find(s => s.title === 'Quick comparison');
 const activeRow = compareTable?.content.rows.find(row => row[0]?.toLowerCase().includes('active state'));
@@ -349,11 +399,35 @@ if (activeRow) {
   }
 }
 const serviceableOut = join(ROOT, 'public', 'sales-ops', 'data', 'serviceable-states.json');
-writeFileSync(serviceableOut, JSON.stringify({
-  updatedAt: new Date().toISOString(),
-  states: [...serviceable].sort(),
-}, null, 2));
+const calcGuide = extractCalcGuide();
 
-const summary = out.tabs.map(t => `${t.key}: ${t.sections.length} sections`).join(', ');
-console.log(`Wrote ${OUT} — ${summary}`);
-console.log(`Wrote ${serviceableOut} — ${serviceable.size} serviceable states`);
+// Change report, so a dry run shows what --write would do.
+for (const t of out.tabs) {
+  const before = authored.tabs.find(a => a.key === t.key);
+  const prior = before?.sections ?? [];
+  const changed = t.sections.filter(s => { const p = findTwin(s, prior); return p && JSON.stringify(p) !== JSON.stringify(s); }).map(s => s.title);
+  const added = t.sections.filter(s => !findTwin(s, prior)).map(s => s.title);
+  console.log(`${t.key}: ${t.sections.length} sections` +
+    (changed.length ? `, changed: ${changed.join(' | ')}` : '') +
+    (added.length ? `, new: ${added.join(' | ')}` : ''));
+}
+console.log(`calculator: ${calcGuide ? calcGuide.financiers.length + ' financiers' : 'no calcGuide found'}`);
+console.log(`serviceable states: ${serviceable.size}`);
+
+if (CALC_ONLY) {
+  if (calcGuide) {
+    writeFileSync(CALC_OUT, JSON.stringify(calcGuide, null, 2) + '\n');
+    console.log(`Wrote ${CALC_OUT}`);
+  }
+} else if (!WRITE) {
+  console.log('Dry run. Nothing written. "changed" sections would be replaced by the HTML version,');
+  console.log('dropping any hand edits made to them in resources-content.json. Re-run with --write to apply,');
+  console.log('or --calc to refresh only the calculator financier table.');
+} else {
+  writeFileSync(OUT, JSON.stringify(out, null, 2) + '\n');
+  if (calcGuide) writeFileSync(CALC_OUT, JSON.stringify(calcGuide, null, 2) + '\n');
+  writeFileSync(serviceableOut, JSON.stringify({ updatedAt: new Date().toISOString(), states: [...serviceable].sort() }, null, 2));
+  console.log(`Wrote ${OUT}`);
+  if (calcGuide) console.log(`Wrote ${CALC_OUT}`);
+  console.log(`Wrote ${serviceableOut}`);
+}

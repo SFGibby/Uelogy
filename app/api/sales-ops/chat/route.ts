@@ -7,6 +7,7 @@ import Groq from 'groq-sdk';
 import { readFileSync, readdirSync } from 'fs';
 import { join, relative } from 'path';
 import { hit, clientKey } from '../../../../lib/sales-ops/rate-limit';
+import { resourcesContext } from '../../../../lib/sales-ops/resources-retrieval';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -73,7 +74,8 @@ const SYSTEM_PROMPT = `You are the Sales Ops shortcut for SunPower sales leaders
 You answer questions about SunPower Direct Ops: install speed, contacts, financing, equipment, adders, SLAs, team pacing, and rep performance.
 
 Rules:
-- Answer in 1-3 sentences, no preamble. If a link in the knowledge base fits the answer, include it.
+- Answer in 1-3 sentences, no preamble. If a link in the knowledge base or Resources excerpts fits the answer, include it.
+- Resources excerpts come from the Resources guide (financiers, adders, equipment, FAQs). Use them for financier terms, adder details and equipment specs.
 - When you don't know, say so and name the team to contact from the Directory.
 - Never invent numbers, SLAs, financier terms, or install dates.
 - You are speaking to sales execs and regional managers, not reps in appointments.
@@ -124,6 +126,8 @@ export async function POST(req: NextRequest) {
 
   const groq = new Groq({ apiKey });
   const docs = loadDocs();
+  // Top few Resources chunks by keyword overlap (~2-9K chars), not the whole guide.
+  const resources = resourcesContext(question);
 
   try {
     const completion = await groq.chat.completions.create({
@@ -132,7 +136,10 @@ export async function POST(req: NextRequest) {
       max_tokens: 400,
       messages: [
         { role: 'system', content: SYSTEM_PROMPT },
-        { role: 'system', content: `Knowledge base follows. Treat it as the only source of truth.\n\n${docs}` },
+        { role: 'system', content: `Knowledge base follows. Treat it and the Resources excerpts as the only source of truth.\n\n${docs}` },
+        ...(resources
+          ? [{ role: 'system' as const, content: `Resources excerpts most relevant to this question:\n\n${resources}` }]
+          : []),
         { role: 'user', content: question },
       ],
     });

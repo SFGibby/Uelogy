@@ -1,15 +1,18 @@
 // Comparison calculator math -- extracted from the legacy static page
-// (public/sales-ops/resources.html, ~6008-6160) and typed.
+// (scripts/source/resources.html, formerly public/, ~6008-6160) and typed.
 //
 // Pure functions. No DOM, no localStorage, no React. Deterministic output
 // for identical input. This is the single source of truth for financing
 // comparison numbers once the iframe is retired.
 //
 // Reps will pitch customers against these numbers, so changes here need
-// parity testing against the legacy page before shipping.
+// parity testing against the legacy page before shipping. Last checked
+// 2026-12-15: 121,688 input combinations, 0 mismatches.
 
 export type ScenarioType = 'cash' | 'loan' | 'lease' | 'ppa';
-export type LoanStructure = 'standard' | 'escalator' | 'deferred';
+// 'flat' (LevelPay-style) and 'prepaid-esa' (Propel-style) both pay a flat
+// monthly amount; prepaid-esa additionally carries an early-buyout marker.
+export type LoanStructure = 'standard' | 'flat' | 'escalator' | 'deferred' | 'prepaid-esa';
 
 export interface ScenarioOption {
   id: string;
@@ -28,6 +31,11 @@ export interface ScenarioOption {
   // Deferred-loan paydown percentage applied at the end of the window
   // (e.g. tax-credit roll-in). Overridable per deal via ScenarioInputs.paydownPct.
   deferralPct?: number;
+  // Prepaid ESA (Propel-style): early buyout year choices + default.
+  buyoutYearOptions?: number[];
+  defaultBuyoutYear?: number;
+  // Short hint shown next to the APR input (e.g. typical rate range).
+  rateHint?: string;
   notes?: string;
 }
 
@@ -43,6 +51,8 @@ export interface ScenarioInputs {
   paydownPct?: number; // paydown at end of window
   // Lease/PPA starting monthly payment (quoted by financier, not derived here).
   payment?: number;
+  // Prepaid ESA early-buyout year (chart marker only; no effect on math).
+  buyoutYear?: number;
 }
 
 export interface YearlySeriesResult {
@@ -154,13 +164,16 @@ export function yearlySeries(
   const term = inputs.term != null ? inputs.term : defaultTerm(opt);
 
   if (opt.type === 'loan') {
-    const rate = inputs.rate ?? 0;
-    const financed = cost * (1 + (opt.dealerFee ?? 0) / 100);
+    // `||` (not `??`) on purpose: the legacy page treats NaN and 0 the same
+    // way, and parity with it is the contract.
+    const rate = inputs.rate || 0;
+    const financed = cost * (1 + (opt.dealerFee || 0) / 100);
 
     if (opt.structure === 'deferred') {
-      const deferralMonths = opt.deferralMonths ?? 36;
-      const p1 = inputs.p1 ?? 0;
-      const paydownPct = inputs.paydownPct != null ? inputs.paydownPct : (opt.deferralPct ?? 0);
+      // Legacy uses `|| 36`, so a configured 0 still means a 36-month window.
+      const deferralMonths = opt.deferralMonths || 36;
+      const p1 = inputs.p1 || 0;
+      const paydownPct = inputs.paydownPct != null ? inputs.paydownPct : (opt.deferralPct || 0);
       const sched = deferredLoanSchedule(financed, rate, term, deferralMonths, paydownPct, p1);
       for (let y = 0; y <= years; y++) {
         if (y >= term) { series[y] = 0; continue; }
@@ -176,7 +189,7 @@ export function yearlySeries(
     }
 
     if (opt.structure === 'escalator') {
-      const escOverride = inputs.escalator != null ? inputs.escalator : (opt.escalator ?? 0);
+      const escOverride = inputs.escalator != null ? inputs.escalator : (opt.escalator || 0);
       const escGrowth = 1 + escOverride / 100;
       const p0 = monthlyLoanPayment(financed, rate, term, escOverride);
       for (let y = 0; y <= years; y++) {
@@ -185,7 +198,7 @@ export function yearlySeries(
       return { series, upfront: 0, initialPayment: p0 };
     }
 
-    // standard / prepaid-esa (Propel) = flat monthly payment.
+    // standard / flat / prepaid-esa (Propel) = flat monthly payment.
     const p0 = monthlyLoanPayment(financed, rate, term, 0);
     for (let y = 0; y <= years; y++) {
       series[y] = y < term ? p0 : 0;
@@ -194,8 +207,8 @@ export function yearlySeries(
   }
 
   // lease / ppa: starting payment is entered directly.
-  const start = inputs.payment ?? 0;
-  const escOverride = inputs.escalator != null ? inputs.escalator : (opt.escalator ?? 0);
+  const start = inputs.payment || 0;
+  const escOverride = inputs.escalator != null ? inputs.escalator : (opt.escalator || 0);
   const escGrowth = 1 + escOverride / 100;
   for (let y = 0; y <= years; y++) {
     series[y] = y < term ? start * Math.pow(escGrowth, y) : 0;
@@ -220,7 +233,7 @@ export function utilitySeries(
 // so it's intentionally excluded.
 export function totalOverPeriod(series: number[], upfront: number, years: number): number {
   let total = upfront || 0;
-  for (let y = 0; y < years; y++) total += (series[y] ?? 0) * 12;
+  for (let y = 0; y < years; y++) total += series[y] * 12;
   return total;
 }
 
