@@ -25,7 +25,6 @@ const LedgerVineDemo = dynamic(() => import('./demos/LedgerVineDemo'), { ssr: fa
 const FieldDemo = dynamic(() => import('./demos/FieldDemo'), { ssr: false });
 const HomesDemo = dynamic(() => import('./demos/HomesDemo'), { ssr: false });
 const OfficeChatDemo = dynamic(() => import('./demos/OfficeChatDemo'), { ssr: false });
-const HustleTickerDemo = dynamic(() => import('./demos/HustleTickerDemo'), { ssr: false });
 
 const SOCIALS = [
   { label: 'LinkedIn', href: 'https://www.linkedin.com/in/samuelfgibson/' },
@@ -77,11 +76,6 @@ const FALLBACKS: Record<string, Score[]> = {
     { rank: 1, initials: 'P0', score: 999999 },
     { rank: 2, initials: 'P1', score: 512000 },
     { rank: 3, initials: 'P2', score: 240000 },
-  ],
-  hustle: [
-    { rank: 1, initials: 'SAM', score: 480000 },
-    { rank: 2, initials: 'CAM', score: 310000 },
-    { rank: 3, initials: 'RSU', score: 200000 },
   ],
 };
 
@@ -200,7 +194,6 @@ export default function SamsInterior() {
           >
             ARCADE · EVERYTHING IS A GAME
           </div>
-          {/* Sprite lives as ambient decoration walking the arcade — see SamAmbient below */}
         </header>
 
         {/* Front row */}
@@ -236,24 +229,24 @@ export default function SamsInterior() {
             ariaLabel="Ledger — locked cabinet, opens password"
           />
           <ArcadeCabinet
-            marquee="FIELD"
+            marquee="RSU"
             accent="#c4622d"
-            href="/field"
+            href="/rsu"
             demo={<FieldDemo />}
             fallbackScores={FALLBACKS.field}
             startOffsetMs={3000}
             stateDurationMs={7800}
-            ariaLabel="Field — Ride Southern Utah race ops"
+            ariaLabel="RSU — Ride Southern Utah race ops"
           />
           <ArcadeCabinet
-            marquee="HOMES"
+            marquee="WH"
             accent="#b07a8a"
-            href="/homes"
+            href="/wh"
             demo={<HomesDemo />}
             fallbackScores={FALLBACKS.homes}
             startOffsetMs={4500}
             stateDurationMs={10400}
-            ariaLabel="Homes — Cameron's assisted living site portfolio"
+            ariaLabel="WH — Welcome Home Utah, Cameron's assisted living site portfolio"
           />
           <ArcadeCabinet
             marquee="OFFICE"
@@ -306,16 +299,6 @@ export default function SamsInterior() {
               startOffsetMs={750}
               stateDurationMs={8600}
               ariaLabel="Tetris — playable"
-            />
-            <ArcadeCabinet
-              marquee="HUSTLE"
-              accent="#ffd700"
-              href="/hustle"
-              demo={<HustleTickerDemo />}
-              fallbackScores={FALLBACKS.hustle}
-              startOffsetMs={2250}
-              stateDurationMs={7300}
-              ariaLabel="Hustle — client roster (coming soon)"
             />
           </div>
         </section>

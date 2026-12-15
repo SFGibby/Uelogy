@@ -1,7 +1,6 @@
 'use client';
 
 // Glowing green EXIT sign. Click opens a small panel with social links + email.
-// Replaces the standalone SocialNeons section.
 
 import { useEffect, useRef, useState } from 'react';
 

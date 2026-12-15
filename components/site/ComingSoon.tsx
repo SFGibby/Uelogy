@@ -1,19 +1,18 @@
-// Stub "coming soon" screen for HOMES cabinet. Mirrors /hustle style.
+// Shared "coming soon" screen for arcade cabinets that link to sites still
+// being built (RSU, WH). One component, a palette per cabinet.
 
 import Link from 'next/link';
 
-export const metadata = {
-  title: 'HOMES · Coming Soon',
-};
+export interface ComingSoonPalette { accent: string; bright: string; muted: string; glow: string; deep: string; panel: string; edge: string }
 
-export default function HomesPage() {
+export default function ComingSoon({ name, tagline, palette: p }: { name: string; tagline: string; palette: ComingSoonPalette }) {
   return (
     <main
       style={{
         minHeight: '100vh',
         background:
-          'radial-gradient(120% 80% at 50% 0%, #0e0808 0%, #060405 60%, #000 100%)',
-        color: '#b07a8a',
+          `radial-gradient(120% 80% at 50% 0%, ${p.glow} 0%, ${p.deep} 60%, #000 100%)`,
+        color: p.accent,
         fontFamily: 'var(--font-vt323), ui-monospace, monospace',
         display: 'flex',
         flexDirection: 'column',
@@ -27,10 +26,10 @@ export default function HomesPage() {
           maxWidth: 520,
           width: '100%',
           padding: '32px 28px',
-          background: '#0a0608',
-          border: '1px solid #4a2030',
+          background: p.panel,
+          border: `1px solid ${p.edge}`,
           borderRadius: 6,
-          boxShadow: `inset 0 0 22px rgba(0,0,0,0.7), 0 0 40px rgba(176,122,138,0.08)`,
+          boxShadow: `inset 0 0 22px rgba(0,0,0,0.7), 0 0 40px ${p.accent}14`,
           textAlign: 'center',
         }}
       >
@@ -39,18 +38,18 @@ export default function HomesPage() {
             fontFamily: 'var(--font-press-start), monospace',
             fontSize: 18,
             letterSpacing: '0.16em',
-            color: '#c08098',
-            textShadow: '0 0 6px #b07a8a, 0 0 18px #b07a8a88',
+            color: p.bright,
+            textShadow: `0 0 6px ${p.accent}, 0 0 18px ${p.accent}88`,
           }}
         >
-          HOMES
+          {name}
         </div>
         <div
           style={{
             marginTop: 18,
             fontSize: 22,
             letterSpacing: '0.24em',
-            color: '#b07a8a',
+            color: p.accent,
             animation: 'blink 1.2s steps(2) infinite',
           }}
         >
@@ -60,14 +59,14 @@ export default function HomesPage() {
           style={{
             marginTop: 24,
             fontSize: 15,
-            color: '#886070',
+            color: p.muted,
             lineHeight: 1.5,
             letterSpacing: '0.03em',
           }}
         >
-          Cameron&apos;s assisted living portfolio.
+          {tagline}
           <br />
-          Six sites. Insert coin later.
+          Insert coin later.
         </div>
         <div style={{ marginTop: 28 }}>
           <Link
@@ -75,9 +74,9 @@ export default function HomesPage() {
             style={{
               display: 'inline-block',
               padding: '8px 16px',
-              border: '1px solid #b07a8a55',
+              border: `1px solid ${p.accent}55`,
               borderRadius: 3,
-              color: '#b07a8a',
+              color: p.accent,
               textDecoration: 'none',
               fontSize: 14,
               letterSpacing: '0.14em',

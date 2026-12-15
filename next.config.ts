@@ -12,6 +12,9 @@ const nextConfig: NextConfig = {
   async redirects() {
     return [
       // Field Desk was renamed Plot (2026-12-11). Old links keep working.
+      { source: '/field', destination: '/rsu', permanent: true },
+      { source: '/homes', destination: '/wh', permanent: true },
+      { source: '/hustle', destination: '/', permanent: true },
       { source: '/sales-ops/field', destination: '/sales-ops/plot', permanent: true },
       { source: '/sales-ops/field/:path*', destination: '/sales-ops/plot/:path*', permanent: true },
       // Lead Tracker lives under Reporting (2026-12-14).
