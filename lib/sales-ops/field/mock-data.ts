@@ -101,7 +101,6 @@ export const dialers = () => regUsers.filter(u => u.role === 'phone_setter');
 export const userById = (id: string | null | undefined) => regUsers.find(u => u.id === id);
 export const nameOf = (id: string | null | undefined) => userById(id)?.name ?? 'Nobody yet';
 export const firstName = (id: string | null | undefined) => (userById(id)?.name ?? 'Nobody').split(' ')[0];
-export const allCampaigns = () => regCampaigns;
 export const campaignById = (id: string) => regCampaigns.find(c => c.id === id);
 
 // ---------------------------------------------------------------------------

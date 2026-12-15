@@ -12,10 +12,11 @@ import { FButton, FChip, FStatTile } from './primitives';
 import { newId, useField } from './FieldStore';
 import BookVisitForm from './BookVisitForm';
 import { AddressLink, Divider, Empty, Hint, Label, Muted, Mono, SectionHeader, Segmented, Select, Toast, inputStyle, useToast } from './ui';
-import { dialers, addDays, campaignById, dayKey, nameOf, userById } from '../../../lib/sales-ops/field/mock-data';
+import { dialers, addDays, campaignById, dayKey, firstName, nameOf, userById } from '../../../lib/sales-ops/field/mock-data';
 import { APPT_STATE, CALL_OUTCOME, dayLabel, timeOf } from '../../../lib/sales-ops/field/labels';
-import { DIALER_PROVIDERS, activeProvider, smsHref, telHref, toE164, type CallHandle, type CallState } from '../../../lib/sales-ops/field/dialer';
-import { directionsUrl } from '../../../lib/sales-ops/field/directions';
+import { DIALER_PROVIDERS, activeProvider, smsHref, telHref, type CallHandle, type CallState } from '../../../lib/sales-ops/field/dialer';
+import { directionsUrl, homeAddress, placeOf } from '../../../lib/sales-ops/field/directions';
+import { callsForLead, finishCall, leadForCall, startCall as logDial } from '../../../lib/sales-ops/field/calls';
 import type { Appointment, CallLog, CallOutcome, Lead } from '../../../lib/sales-ops/field/types';
 import { useIsNarrow } from '../useBreakpoint';
 
@@ -29,10 +30,10 @@ const STATE_LABEL: Record<CallState, string> = {
   idle: 'Ready', dialing: 'Dialing', ringing: 'Ringing', connected: 'Connected', ended: 'Call ended', failed: 'Call failed',
 };
 
-function fillTemplate(tpl: string, lead: Lead, rep: string): string {
+function fillTemplate(tpl: string, lead: Lead, repId: string): string {
   return tpl
     .replaceAll('{first}', lead.name.split(' ')[0])
-    .replaceAll('{rep}', rep.split(' ')[0])
+    .replaceAll('{rep}', firstName(repId))
     .replaceAll('{utility}', lead.utility || 'power')
     .replaceAll('{city}', lead.city);
 }
@@ -86,13 +87,16 @@ export default function DialerView() {
   const provider = activeProvider(state.dialerProvider);
   const tKey = dayKey(today);
   const meUser = userById(me);
-  const meName = nameOf(me);
 
+  // Latest call per lead, counting calls placed from a map pin to the lead's number.
   const lastCall = useMemo(() => {
     const m = new Map<string, CallLog>();
-    for (const c of [...state.calls].sort((a, b) => a.at.localeCompare(b.at))) m.set(c.leadId, c);
+    for (const c of [...state.calls].sort((a, b) => a.at.localeCompare(b.at))) {
+      const id = leadForCall(state, c)?.id;
+      if (id) m.set(id, c);
+    }
     return m;
-  }, [state.calls]);
+  }, [state]);
 
   const live = callState === 'dialing' || callState === 'ringing' || callState === 'connected';
   useEffect(() => {
@@ -179,37 +183,26 @@ export default function DialerView() {
 
   function logAttempt() {
     if (!current) return;
-    const call: CallLog = { id: newId('call'), leadId: current.id, dialerId: me, outcome: 'dialed', at: new Date().toISOString(), provider: provider.id, phone: toE164(current.phone) };
-    attemptId.current = call.id;
-    update(s => ({ ...s, calls: [...s.calls, call], leads: s.leads.map(l => l.id === current.id ? { ...l, attempts: l.attempts + 1 } : l) }));
+    const id = newId('call');
+    attemptId.current = id;
+    update(s => logDial(s, { id, leadId: current.id, phone: current.phone, rep: me, provider: provider.id }).state);
   }
 
-  function logCall(outcome: CallOutcome, extra: Partial<CallLog> = {}) {
+  function logCall(outcome: CallOutcome, extra: { callbackAt?: string } = {}) {
     if (!current) return;
     if (live) handle.current?.hangUp();
     const durationSec = callInfo.durationSec ?? (callInfo.connectedAt ? Math.round((Date.now() - callInfo.connectedAt) / 1000) : undefined);
-    const reuse = attemptId.current;
+    // Phone-system calls never went through logAttempt, so log the dial now.
+    const id = attemptId.current ?? newId('call');
+    const fresh = !attemptId.current;
     attemptId.current = null;
-    const call: CallLog = {
-      id: reuse ?? newId('call'), leadId: current.id, dialerId: me, outcome, at: new Date().toISOString(), phone: toE164(current.phone),
-      notes: notes.trim() || undefined,
-      provider: provider.id,
-      providerCallId: callInfo.providerCallId,
-      durationSec,
-      recordingUrl: callInfo.recordingUrl,
-      ...extra,
-    };
-    // Drop undefined keys so the row stays clean.
-    for (const k of Object.keys(call) as Array<keyof CallLog>) if (call[k] === undefined) delete call[k];
-    update(s => ({
-      ...s,
-      calls: reuse ? s.calls.map(c => c.id === reuse ? call : c) : [...s.calls, call],
-      leads: s.leads.map(l => l.id === current.id ? {
-        ...l,
-        attempts: reuse ? l.attempts : l.attempts + 1,
-        dnc: outcome === 'do_not_contact' ? { by: me, at: call.at, reason: notes.trim() || 'Asked us to stop calling' } : l.dnc,
-      } : l),
-    }));
+    const note = notes.trim();
+    update(s => {
+      const started = fresh ? logDial(s, { id, leadId: current.id, phone: current.phone, rep: me, provider: provider.id }).state : s;
+      return finishCall(started, id, me, outcome, {
+        notes: note, durationSec, providerCallId: callInfo.providerCallId, recordingUrl: callInfo.recordingUrl, dncReason: note, ...extra,
+      });
+    });
     showToast(`${CALL_OUTCOME[outcome].label} logged for ${current.name}`);
     if (power) {
       const n = queue.find(l => l.id !== current.id);
@@ -239,6 +232,7 @@ export default function DialerView() {
   void tick;
   const talkSec = callState === 'connected' && callInfo.connectedAt ? Math.round((Date.now() - callInfo.connectedAt) / 1000) : callInfo.durationSec ?? 0;
   const lastForCurrent = current ? lastCall.get(current.id) : undefined;
+  const historyForCurrent = current ? callsForLead(state, current).sort((a, b) => b.at.localeCompare(a.at)) : [];
 
   return (
     <div>
@@ -301,7 +295,7 @@ export default function DialerView() {
                   <div>
                     <div style={{ fontSize: 22, fontWeight: 700 }}>{current.name}</div>
                     <div style={{ fontSize: 13, color: FIELD.inkBody }}>
-                      <AddressLink href={directionsUrl({ address: `${current.address}, ${current.city}, AZ` })}>{`${current.address}, ${current.city}`}</AddressLink>
+                      <AddressLink href={directionsUrl(placeOf(current))}>{`${current.address}, ${current.city}`}</AddressLink>
                     </div>
                   </div>
                   <div style={{ textAlign: narrow ? 'left' : 'right' }}>
@@ -315,6 +309,18 @@ export default function DialerView() {
                   {lastForCurrent && <FChip variant="mute">Last: {CALL_OUTCOME[lastForCurrent.outcome].label}{lastForCurrent.notes ? `, "${lastForCurrent.notes.slice(0, 60)}"` : ''}</FChip>}
                   {dueIds.has(current.id) && <FChip variant="warn">Callback due</FChip>}
                 </div>
+                {historyForCurrent.length > 0 && (
+                  <div data-testid="lead-call-history" style={{ marginBottom: 14 }}>
+                    <Label>Called {historyForCurrent.length} time{historyForCurrent.length === 1 ? '' : 's'}</Label>
+                    {historyForCurrent.slice(0, 5).map(c => (
+                      <div key={c.id} style={{ display: 'flex', gap: 8, alignItems: 'baseline', flexWrap: 'wrap', fontSize: 13, padding: '4px 0', borderBottom: `1px solid ${FIELD.line}` }}>
+                        <Mono style={{ fontSize: 12, color: FIELD.inkSubtle }}>{dayLabel(c.at)} {timeOf(c.at)}</Mono>
+                        <span style={{ fontWeight: 600 }}>{CALL_OUTCOME[c.outcome].label}</span>
+                        <Muted>{firstName(c.dialerId)}{c.homeId ? ', from the map' : ''}</Muted>
+                      </div>
+                    ))}
+                  </div>
+                )}
 
                 {current.dnc ? (
                   <div style={{ background: FIELD.chipBg.bad, color: FIELD.chipText.bad, padding: '10px 12px', fontSize: 14 }}>
@@ -338,7 +344,7 @@ export default function DialerView() {
                       ) : (
                         <FButton onClick={() => void startCall()} style={squareBtn}>{started ? 'Call again' : 'Call'}</FButton>
                       )}
-                      <a href={smsHref(current.phone, fillTemplate(template, current, meName))} style={{ ...squareBtn, display: 'inline-flex', alignItems: 'center', padding: '0 16px', border: `1px solid ${FIELD.lineHi}`, color: FIELD.ink, fontSize: 14, textDecoration: 'none' }}>
+                      <a href={smsHref(current.phone, fillTemplate(template, current, me))} style={{ ...squareBtn, display: 'inline-flex', alignItems: 'center', padding: '0 16px', border: `1px solid ${FIELD.lineHi}`, color: FIELD.ink, fontSize: 14, textDecoration: 'none' }}>
                         Text
                       </a>
                       {provider.kind === 'api' && (
@@ -436,11 +442,13 @@ export default function DialerView() {
 
           <Panel title="My calls today" right={<Mono style={{ fontSize: 13 }}>{myCallsToday.length}</Mono>}>
             {myCallsToday.length === 0 ? <Muted>None yet</Muted> : myCallsToday.slice(0, 12).map(c => {
-              const l = state.leads.find(x => x.id === c.leadId);
+              const l = leadForCall(state, c);
+              const h = c.homeId ? state.homes.find(x => x.id === c.homeId) : undefined;
               return (
                 <div key={c.id} style={{ ...rowStyle, display: 'flex', gap: 10, alignItems: 'baseline', flexWrap: 'wrap' }}>
                   <Mono style={{ fontSize: 12, color: FIELD.inkSubtle, width: 64 }}>{timeOf(c.at)}</Mono>
-                  <span style={{ fontWeight: 600, fontSize: 14 }}>{l?.name ?? 'Removed lead'}</span>
+                  <span style={{ fontWeight: 600, fontSize: 14 }}>{l?.name ?? (h ? homeAddress(h) : c.phone ?? 'Removed lead')}</span>
+                  {c.homeId && <Muted>from the map</Muted>}
                   <FChip variant={CALL_OUTCOME[c.outcome].chip}>{CALL_OUTCOME[c.outcome].label}</FChip>
                   {c.durationSec ? <Muted>{clock(c.durationSec)}</Muted> : null}
                   {c.callbackAt && <Muted>back {dayLabel(c.callbackAt)} {timeOf(c.callbackAt)}</Muted>}
@@ -494,7 +502,7 @@ export default function DialerView() {
                 <div key={l.id} style={{ ...rowStyle, display: 'flex', justifyContent: 'space-between', gap: 8, alignItems: 'center', borderLeft: due ? `3px solid ${FIELD.warn}` : '3px solid transparent', paddingLeft: 8 }}>
                   <div style={{ minWidth: 0 }}>
                     <div style={{ fontSize: 14, fontWeight: 600 }}>{l.name}</div>
-                    <Muted>{due ? 'Due now' : `${dayKey(new Date(c.callbackAt!)) === tKey ? 'Today' : dayLabel(c.callbackAt!)} ${timeOf(c.callbackAt!)}`} · set by {nameOf(c.dialerId).split(' ')[0]}{c.notes ? ` · ${c.notes.slice(0, 50)}` : ''}</Muted>
+                    <Muted>{due ? 'Due now' : `${dayKey(new Date(c.callbackAt!)) === tKey ? 'Today' : dayLabel(c.callbackAt!)} ${timeOf(c.callbackAt!)}`} · set by {firstName(c.dialerId)}{c.notes ? ` · ${c.notes.slice(0, 50)}` : ''}</Muted>
                   </div>
                   <FButton small variant={due ? 'primary' : 'ghost'} style={{ borderRadius: 2 }} onClick={() => load(l.id)}>Open</FButton>
                 </div>

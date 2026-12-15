@@ -1,7 +1,4 @@
-// Which map Plot draws with. One place to swap providers.
-//
-// Sam does not want to pay for Google Maps (2026-12-15), so the default is
-// free end to end:
+// Map sources for Plot. Free end to end, no Google Maps (Sam, 2026-12-15):
 // - MapLibre with OpenFreeMap's flat street style (free, no key; attribution to
 //   OpenFreeMap, OpenMapTiles and OpenStreetMap is shown on the map).
 // - Satellite, best available:
@@ -10,20 +7,14 @@
 //                                  Platform account, sharp to house level)
 //     neither                   -> USGS National Map imagery (public domain,
 //                                  no key, US only, sharp to about zoom 16)
-// - NEXT_PUBLIC_GOOGLE_MAPS_KEY still switches to Google Maps JS if ever set.
 //
 // NEXT_PUBLIC_ values are baked in at build time, so add the env var in
 // Vercel and redeploy.
 
-export type MapProviderId = 'google' | 'maplibre';
 export type Basemap = 'map' | 'satellite';
 
-export const GOOGLE_MAPS_KEY = process.env.NEXT_PUBLIC_GOOGLE_MAPS_KEY ?? '';
 export const MAPBOX_TOKEN = process.env.NEXT_PUBLIC_MAPBOX_TOKEN ?? '';
 export const ARCGIS_KEY = process.env.NEXT_PUBLIC_ARCGIS_KEY ?? '';
-
-export const MAP_PROVIDER: MapProviderId = GOOGLE_MAPS_KEY ? 'google' : 'maplibre';
-export const SATELLITE_AVAILABLE = true; // USGS needs no key
 
 // Flat road map. The 3D building layer is removed when the style loads.
 export const ROAD_STYLE_URL = 'https://tiles.openfreemap.org/styles/liberty';
@@ -41,7 +32,7 @@ export function satelliteSource(): SatelliteSource {
 }
 
 // What a map implementation draws. Kept provider-neutral so the canvass
-// screen never touches MapLibre or Google types.
+// screen never touches MapLibre types.
 export interface MapPin {
   id: string;
   lng: number;

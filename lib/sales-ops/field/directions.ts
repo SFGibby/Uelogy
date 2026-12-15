@@ -4,6 +4,16 @@
 
 export type Place = { lat?: number; lng?: number; address?: string };
 
+// Street line of a mapped home: "123 Main St".
+export function homeAddress(h: { number: string; street: string }): string {
+  return `${h.number} ${h.street}`.trim() || 'Address not set';
+}
+
+// A lead or visit as a directions destination. Plot only works Arizona today.
+export function placeOf(x: { address: string; city: string; state?: string }): Place {
+  return { address: `${x.address}, ${x.city}, ${x.state ?? 'AZ'}` };
+}
+
 function where(p: Place): string {
   if (typeof p.lat === 'number' && typeof p.lng === 'number') return `${p.lat.toFixed(6)},${p.lng.toFixed(6)}`;
   return p.address ?? '';

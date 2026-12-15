@@ -10,7 +10,7 @@ import { FIELD } from '../../../lib/sales-ops/reporting-design';
 import { FCard, FChip, FStatTile, FTable } from './primitives';
 import { useField } from './FieldStore';
 import { Drawer, Empty, FilterChip, Hint, KV, Label, ListRow, Muted, Mono, SectionHeader, Select, inputStyle } from './ui';
-import { campaignById, nameOf } from '../../../lib/sales-ops/field/mock-data';
+import { campaignById, firstName, nameOf } from '../../../lib/sales-ops/field/mock-data';
 import { DEAL_STATUS, dateOf, money, moneyShort } from '../../../lib/sales-ops/field/labels';
 import type { Deal, DealStatus } from '../../../lib/sales-ops/field/types';
 import { useIsNarrow } from '../useBreakpoint';
@@ -106,7 +106,7 @@ export default function DealsView() {
               </div>
               <div style={{ display: 'flex', gap: 8, alignItems: 'center', marginTop: 6, flexWrap: 'wrap' }}>
                 <FChip variant={DEAL_STATUS[d.status].chip}>{DEAL_STATUS[d.status].label}</FChip>
-                <Muted>{nameOf(d.setterId).split(' ')[0]} set, {nameOf(d.closerId).split(' ')[0]} closed · {dateOf(d.lastVisit)}</Muted>
+                <Muted>{firstName(d.setterId)} set, {firstName(d.closerId)} closed · {dateOf(d.lastVisit)}</Muted>
                 <span style={{ marginLeft: 'auto' }}><SyncTag d={d} /></span>
               </div>
             </ListRow>

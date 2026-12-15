@@ -9,13 +9,13 @@ import { FIELD } from '../../../lib/sales-ops/reporting-design';
 import { FButton, FCard, FChip } from './primitives';
 import { useField } from './FieldStore';
 import { AddressLink, Divider, Drawer, Empty, FilterChip, KV, Label, Muted, Mono, RouteLinks, SectionHeader, Segmented, Select } from './ui';
-import { directionsUrl, routeUrls } from '../../../lib/sales-ops/field/directions';
-
-const routeFor = (list: Appointment[]) => routeUrls(list.filter(a => !['canceled', 'moved'].includes(a.state)).map(a => ({ address: `${a.address}, ${a.city}, AZ` })));
-import { closers, addDays, campaignById, dayKey, nameOf, userById } from '../../../lib/sales-ops/field/mock-data';
+import { directionsUrl, placeOf, routeUrls } from '../../../lib/sales-ops/field/directions';
+import { closers, addDays, campaignById, dayKey, firstName, nameOf, userById } from '../../../lib/sales-ops/field/mock-data';
 import { APPT_STATE, dayLabel, timeOf } from '../../../lib/sales-ops/field/labels';
 import type { Appointment, ApptState, DispatchDraft } from '../../../lib/sales-ops/field/types';
 import { useIsNarrow } from '../useBreakpoint';
+
+const routeFor = (list: Appointment[]) => routeUrls(list.filter(a => !['canceled', 'moved'].includes(a.state)).map(placeOf));
 
 const LEGEND: ApptState[] = ['open', 'booked', 'confirmed', 'sitting', 'signed', 'no_sale'];
 
@@ -66,7 +66,7 @@ export default function CalendarView() {
             </FCard>
           ))}
           {columns.filter(c => c.id !== null && c.list.length === 0).length > 0 && (
-            <Muted>No visits for {columns.filter(c => c.id !== null && c.list.length === 0).map(c => c.title.split(' ')[0]).join(', ')}.</Muted>
+            <Muted>No visits for {columns.filter(c => c.id !== null && c.list.length === 0).map(c => firstName(c.id)).join(', ')}.</Muted>
           )}
         </div>
       ) : (
@@ -145,7 +145,7 @@ function ApptDrawer({ appt, onClose, update }: { appt: Appointment; onClose: () 
     >
       <div style={{ marginBottom: 14 }}><FChip variant={APPT_STATE[appt.state].chip}>{APPT_STATE[appt.state].label}</FChip></div>
       <KV rows={[
-        ['Address', <AddressLink key="a" href={directionsUrl({ address: `${appt.address}, ${appt.city}, AZ` })}>{`${appt.address}, ${appt.city}`}</AddressLink>],
+        ['Address', <AddressLink key="a" href={directionsUrl(placeOf(appt))}>{`${appt.address}, ${appt.city}`}</AddressLink>],
         ['Phone', <Mono key="p">{appt.phone || 'Not captured'}</Mono>],
         ['Set by', `${nameOf(appt.setterId)}, ${appt.source === 'door' ? 'at the door' : 'by phone'}`],
         ['Campaign', campaignById(appt.campaignId)?.name ?? ''],

@@ -1,24 +1,18 @@
 'use client';
 
-// Plot map. Picks the provider from lib/sales-ops/field/map-provider.ts and
-// draws pins, territories, a territory being drawn and the rep's own dot.
-// The canvass screen only talks to MapViewProps, never to a map library.
+// Plot map. MapLibre with OpenFreeMap streets and a free satellite layer
+// (sources in lib/sales-ops/field/map-provider.ts). Draws pins, territories,
+// a territory being drawn and the rep's own dot. The canvass screen only talks
+// to MapViewProps, never to MapLibre.
 
 import 'maplibre-gl/dist/maplibre-gl.css';
 import { useEffect, useRef } from 'react';
 import type { GeoJSONSource, Map as MLMap } from 'maplibre-gl';
-import {
-  GOOGLE_MAPS_KEY, MAP_PROVIDER, ROAD_STYLE_URL, satelliteSource,
-  type MapViewProps,
-} from '../../../lib/sales-ops/field/map-provider';
+import { ROAD_STYLE_URL, satelliteSource, type MapViewProps } from '../../../lib/sales-ops/field/map-provider';
 import { centroid, type LngLat } from '../../../lib/sales-ops/field/geo';
 
-export default function MapView(props: MapViewProps) {
-  return MAP_PROVIDER === 'google' ? <GoogleMapView {...props} /> : <MapLibreView {...props} />;
-}
-
 // ---------------------------------------------------------------------------
-// GeoJSON builders shared by the MapLibre path
+// GeoJSON builders
 
 function pinsGeo(p: MapViewProps): GeoJSON.FeatureCollection {
   return {
@@ -58,9 +52,9 @@ function meGeo(p: MapViewProps): GeoJSON.FeatureCollection {
 }
 
 // ---------------------------------------------------------------------------
-// MapLibre + OpenFreeMap (default, no key)
+// MapLibre + OpenFreeMap (no key)
 
-function MapLibreView(props: MapViewProps) {
+export default function MapView(props: MapViewProps) {
   const el = useRef<HTMLDivElement>(null);
   const mapRef = useRef<MLMap | null>(null);
   const readyRef = useRef(false);
@@ -97,11 +91,10 @@ function MapLibreView(props: MapViewProps) {
         if (map.getLayer('building')) map.setLayerZoomRange('building', 13, 24);
         const firstSymbol = map.getStyle().layers.find(l => l.type === 'symbol')?.id;
 
-        {
-          const sat = satelliteSource();
-          map.addSource('sat', { type: 'raster', tiles: sat.tiles, tileSize: sat.tileSize, maxzoom: sat.maxzoom, attribution: sat.attribution });
-          map.addLayer({ id: 'sat', type: 'raster', source: 'sat', layout: { visibility: 'none' } }, firstSymbol);
-        }
+        // Satellite sits under the labels, hidden until the toggle turns it on.
+        const sat = satelliteSource();
+        map.addSource('sat', { type: 'raster', tiles: sat.tiles, tileSize: sat.tileSize, maxzoom: sat.maxzoom, attribution: sat.attribution });
+        map.addLayer({ id: 'sat', type: 'raster', source: 'sat', layout: { visibility: 'none' } }, firstSymbol);
 
         const q = propsRef.current;
         map.addSource('areas', { type: 'geojson', data: areasGeo(q) });
@@ -203,120 +196,4 @@ function sync(map: MLMap, p: MapViewProps) {
   if (map.getLayer('sat')) map.setLayoutProperty('sat', 'visibility', p.basemap === 'satellite' ? 'visible' : 'none');
   // The street style's flat building footprints would cover the imagery.
   if (map.getLayer('building')) map.setLayoutProperty('building', 'visibility', p.basemap === 'satellite' ? 'none' : 'visible');
-}
-
-// ---------------------------------------------------------------------------
-// Google Maps JS (used when NEXT_PUBLIC_GOOGLE_MAPS_KEY is set).
-// Kept deliberately small. Only the handful of Maps JS calls used here are
-// typed, so no @types package is needed.
-
-interface GLatLng { lat(): number; lng(): number }
-interface GMapsEvent { latLng?: GLatLng }
-interface GOverlay { setMap(m: unknown): void; addListener(ev: string, fn: (e: GMapsEvent) => void): void }
-interface GMap {
-  setMapTypeId(t: string): void;
-  panTo(p: { lat: number; lng: number }): void;
-  setZoom(z: number): void;
-  getZoom(): number;
-  fitBounds(b: { north: number; south: number; east: number; west: number }, pad?: number): void;
-  addListener(ev: string, fn: (e: GMapsEvent) => void): void;
-}
-interface GMapsNS {
-  Map: new (el: HTMLElement, o: Record<string, unknown>) => GMap;
-  Marker: new (o: Record<string, unknown>) => GOverlay;
-  Polygon: new (o: Record<string, unknown>) => GOverlay;
-  Polyline: new (o: Record<string, unknown>) => GOverlay;
-  Circle: new (o: Record<string, unknown>) => GOverlay;
-  SymbolPath: { CIRCLE: number };
-}
-
-let googleLoad: Promise<GMapsNS> | null = null;
-function loadGoogle(): Promise<GMapsNS> {
-  const w = window as unknown as { google?: { maps: GMapsNS } };
-  if (w.google?.maps) return Promise.resolve(w.google.maps);
-  if (!googleLoad) {
-    googleLoad = new Promise((resolve, reject) => {
-      const s = document.createElement('script');
-      s.src = `https://maps.googleapis.com/maps/api/js?key=${encodeURIComponent(GOOGLE_MAPS_KEY)}&v=weekly`;
-      s.async = true;
-      s.onload = () => (w.google?.maps ? resolve(w.google.maps) : reject(new Error('Google Maps did not load')));
-      s.onerror = () => reject(new Error('Google Maps did not load'));
-      document.head.appendChild(s);
-    });
-  }
-  return googleLoad;
-}
-
-function GoogleMapView(props: MapViewProps) {
-  const el = useRef<HTMLDivElement>(null);
-  const g = useRef<{ ns: GMapsNS; map: GMap; overlays: GOverlay[] } | null>(null);
-  const propsRef = useRef(props);
-  useEffect(() => { propsRef.current = props; });
-
-  function redraw() {
-    const cur = g.current;
-    if (!cur) return;
-    const p = propsRef.current;
-    for (const o of cur.overlays) o.setMap(null);
-    cur.overlays = [];
-    const { ns, map } = cur;
-    cur.map.setMapTypeId(p.basemap === 'satellite' ? 'hybrid' : 'roadmap');
-    for (const a of p.areas) {
-      if (a.ring.length < 3) continue;
-      cur.overlays.push(new ns.Polygon({ map, paths: a.ring.map(([lng, lat]) => ({ lat, lng })), strokeColor: a.color, strokeWeight: 2, fillColor: a.color, fillOpacity: 0.12, clickable: false }));
-    }
-    if (p.draft && p.draft.length) {
-      cur.overlays.push(new ns.Polyline({ map, path: [...p.draft, ...(p.draft.length >= 3 ? [p.draft[0]] : [])].map(([lng, lat]) => ({ lat, lng })), strokeColor: '#1a73e8', strokeWeight: 2, clickable: false }));
-    }
-    for (const pin of p.pins) {
-      const m = new ns.Marker({
-        map,
-        position: { lat: pin.lat, lng: pin.lng },
-        label: pin.count > 1 ? { text: String(pin.count), fontSize: '10px', fontWeight: '700' } : undefined,
-        icon: {
-          path: ns.SymbolPath.CIRCLE, scale: pin.selected ? 10 : 8,
-          fillColor: pin.color ?? '#ffffff', fillOpacity: pin.color ? 1 : 0.6,
-          strokeColor: pin.selected ? '#1a73e8' : '#202124', strokeWeight: pin.selected ? 3 : 1,
-        },
-      });
-      m.addListener('click', () => propsRef.current.onPinTap(pin.id));
-      cur.overlays.push(m);
-    }
-    if (p.me) {
-      cur.overlays.push(new ns.Marker({ map, position: { lat: p.me.lat, lng: p.me.lng }, clickable: false, icon: { path: ns.SymbolPath.CIRCLE, scale: 7, fillColor: '#1a73e8', fillOpacity: 1, strokeColor: '#ffffff', strokeWeight: 2 } }));
-    }
-  }
-
-  useEffect(() => {
-    let dead = false;
-    loadGoogle().then(ns => {
-      if (dead || !el.current) return;
-      const p = propsRef.current;
-      const map = new ns.Map(el.current, {
-        center: { lat: p.initialCenter[1], lng: p.initialCenter[0] }, zoom: p.initialZoom,
-        mapTypeId: 'roadmap', tilt: 0, rotateControl: false, streetViewControl: false, mapTypeControl: false, fullscreenControl: false,
-        clickableIcons: false, gestureHandling: 'greedy',
-      });
-      map.addListener('click', e => {
-        if (!e.latLng) return;
-        propsRef.current.onMapTap({ lng: e.latLng.lng(), lat: e.latLng.lat() });
-      });
-      g.current = { ns, map, overlays: [] };
-      redraw();
-    }).catch(() => { /* the page still works without the map */ });
-    return () => { dead = true; g.current = null; };
-  }, []);
-
-  useEffect(() => { redraw(); }, [props]);
-
-  const focusKey = props.focus?.key;
-  useEffect(() => {
-    const cur = g.current;
-    const f = propsRef.current.focus;
-    if (!cur || !f) return;
-    if (f.bounds) cur.map.fitBounds({ west: f.bounds[0][0], south: f.bounds[0][1], east: f.bounds[1][0], north: f.bounds[1][1] }, 48);
-    else { cur.map.panTo({ lat: f.lat, lng: f.lng }); cur.map.setZoom(f.zoom ?? Math.max(cur.map.getZoom(), 17)); }
-  }, [focusKey]);
-
-  return <div ref={el} style={{ width: '100%', height: props.height }} />;
 }

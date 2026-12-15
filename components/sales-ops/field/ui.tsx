@@ -98,14 +98,6 @@ export function FilterChip({ active, onClick, children, count }: { active: boole
   );
 }
 
-export function TileGrid({ children, min = 150 }: { children: ReactNode; min?: number }) {
-  return (
-    <div style={{ display: 'grid', gridTemplateColumns: `repeat(auto-fit, minmax(${min}px, 1fr))`, gap: 10 }}>
-      {children}
-    </div>
-  );
-}
-
 export function Label({ children, optional }: { children: ReactNode; optional?: boolean }) {
   return (
     <div style={{ fontFamily: FIELD.fontSans, fontSize: 12, color: FIELD.inkMuted, marginBottom: 6, display: 'flex', gap: 8, alignItems: 'baseline' }}>

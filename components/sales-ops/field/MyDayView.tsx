@@ -9,9 +9,9 @@ import { FIELD } from '../../../lib/sales-ops/reporting-design';
 import { FButton, FCard, FChip, FStatTile } from './primitives';
 import { newId, useField } from './FieldStore';
 import { AddressLink, Empty, Hint, Label, Muted, Mono, RouteLinks, SectionHeader, Select, Toast, inputStyle, useToast } from './ui';
-import { directionsUrl, routeUrls } from '../../../lib/sales-ops/field/directions';
+import { directionsUrl, placeOf, routeUrls } from '../../../lib/sales-ops/field/directions';
 import { closers, FINANCIERS, addDays, dayKey, nameOf } from '../../../lib/sales-ops/field/mock-data';
-import { APPT_STATE, money, timeOf } from '../../../lib/sales-ops/field/labels';
+import { APPT_STATE, DONE_APPT, money, timeOf } from '../../../lib/sales-ops/field/labels';
 import type { Appointment, ApptState, Deal, VisitReport } from '../../../lib/sales-ops/field/types';
 import { useIsNarrow } from '../useBreakpoint';
 
@@ -54,7 +54,7 @@ export default function MyDayView() {
     }
     return acc;
   }, [stats, me, today]);
-  const stops = mine.filter(a => !['canceled', 'moved', 'signed', 'no_sale', 'not_home'].includes(a.state)).map(a => ({ address: `${a.address}, ${a.city}, AZ` }));
+  const stops = mine.filter(a => !DONE_APPT.includes(a.state)).map(placeOf);
 
   function patch(id: string, p: Partial<Appointment>) {
     update(s => ({ ...s, appointments: s.appointments.map(a => a.id === id ? { ...a, ...p } : a) }));
@@ -125,7 +125,7 @@ export default function MyDayView() {
                     <div style={{ minWidth: 0 }}>
                       <Mono style={{ fontSize: 13, fontWeight: 700 }}>{timeOf(a.start)}</Mono>
                       <div style={{ fontSize: 15, fontWeight: 600 }}>{a.homeowner}</div>
-                      <Muted><AddressLink href={directionsUrl({ address: `${a.address}, ${a.city}, AZ` })}>{`${a.address}, ${a.city}`}</AddressLink></Muted>
+                      <Muted><AddressLink href={directionsUrl(placeOf(a))}>{`${a.address}, ${a.city}`}</AddressLink></Muted>
                       {a.notes && <div style={{ fontSize: 12, color: FIELD.inkBody, marginTop: 4 }}>{a.notes}</div>}
                       <div style={{ fontSize: 12, color: FIELD.inkSubtle, marginTop: 4 }}>
                         {a.source === 'door' ? 'Door' : 'Phone'} set by {nameOf(a.setterId)}{a.monthlyBill ? ` · $${a.monthlyBill} ${a.utility} bill` : ''}
