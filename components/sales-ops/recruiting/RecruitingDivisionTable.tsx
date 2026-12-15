@@ -1,6 +1,6 @@
 'use client';
 
-// Recruiting by division. The Goal column is the weekly recruiting goal each
+// Recruiting by division. The Goal column is the weekly new-recruit goal each
 // Divisional sets, saved per ISO week. It is editable on a single-week view
 // (This Week / Last Week); longer views add the weekly goals up.
 
@@ -11,8 +11,8 @@ import { BIGBOARD } from '../../../lib/sales-ops/reporting-design';
 import { useRole } from '../../../lib/sales-ops/auth';
 import type { DivisionRow } from '../../../lib/sales-ops/recruiting';
 
-const round1 = (n: number) => Math.round(n * 10) / 10;
-const fmtVar = (v: number) => (v > 0 ? `+${v}` : `${v}`);
+const signed = (v: number) => (v > 0 ? `+${v}` : `${v}`);
+const dash = <span style={{ color: BIGBOARD.inkMuted }}>--</span>;
 
 export default function RecruitingDivisionTable({
   rows,
@@ -29,31 +29,34 @@ export default function RecruitingDivisionTable({
 
   const merged = rows.map(r => {
     const goal = goals.has(r.division) ? goals.get(r.division) ?? null : r.goal;
-    return { ...r, goal, variance: goal === null ? null : round1(r.signed - goal) };
+    return { ...r, goal, variance: goal === null ? null : r.newRecruits - goal };
   });
-  const sum = (k: 'newRecruits' | 'signed' | 'onboarded' | 'inOnboarding') => merged.reduce((s, r) => s + r[k], 0);
+  const sum = (k: 'newRecruits' | 'stillActive') => merged.reduce((s, r) => s + r[k], 0);
+  const sumN = (k: 'deactivated' | 'reactivated' | 'netChange' | 'headcount') => {
+    const v = merged.map(r => r[k]).filter((x): x is number => x !== null);
+    return v.length ? v.reduce((s, x) => s + x, 0) : null;
+  };
   const withGoal = merged.filter(r => r.goal !== null);
-  const totalGoal = withGoal.length ? round1(withGoal.reduce((s, r) => s + (r.goal as number), 0)) : null;
-  const totalVar = totalGoal === null ? null : round1(sum('signed') - totalGoal);
+  const totalGoal = withGoal.length ? withGoal.reduce((s, r) => s + (r.goal as number), 0) : null;
+  const totalVar = totalGoal === null ? null : sum('newRecruits') - totalGoal;
 
-  const varCell = (v: number | null) =>
-    v === null
-      ? <span style={{ color: BIGBOARD.inkMuted }}>--</span>
-      : <span style={{ color: v >= 0 ? BIGBOARD.good : BIGBOARD.bad, fontWeight: 700 }}>{fmtVar(v)}</span>;
+  const tone = (v: number | null) =>
+    v === null ? dash : <span style={{ color: v >= 0 ? BIGBOARD.good : BIGBOARD.bad, fontWeight: 700 }}>{signed(v)}</span>;
+  const num = (v: number | null) => (v === null ? dash : v);
 
   return (
     <BBCard
       title={
         <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
           Recruiting by Division
-          <BBHelpIcon tooltip="New recruits = docs sent in this view. Signed and Onboarded count by the day it happened. Goal is the weekly signed goal each Divisional sets. In onboarding is live right now: signed, not onboarded yet." />
+          <BBHelpIcon tooltip="New recruits = Enzy accounts created in the view. Still active = how many of those are active today. Goal is the weekly new-recruit goal each Divisional sets. Deactivated, Reactivated and Net change cover everyone in the division, not just new recruits. Active headcount is at the end of the last week in the view." />
         </span>
       }
       titleRight={rangeLabel}
       noPad
     >
       <div style={{ padding: '8px 16px 6px', borderBottom: `1px solid ${BIGBOARD.line}`, fontFamily: BIGBOARD.fontMono, fontSize: 11, color: BIGBOARD.inkBody, opacity: 0.8 }}>
-        Variance = Signed minus Goal.
+        Variance = New recruits minus Goal.
         {weekKey
           ? (canEdit ? ' Click a goal to set it for this week.' : '')
           : ' Goals add up the weekly goals in this view. Pick This Week or Last Week to edit one.'}
@@ -62,19 +65,20 @@ export default function RecruitingDivisionTable({
         headers={[
           { label: 'Division' },
           { label: 'New recruits' },
-          { label: 'Signed' },
-          { label: 'Onboarded' },
+          { label: 'Still active' },
           { label: 'Goal' },
           { label: 'Variance' },
-          { label: 'In onboarding' },
+          { label: 'Deactivated' },
+          { label: 'Reactivated' },
+          { label: 'Net change' },
+          { label: 'Active headcount' },
         ]}
         rows={[
           ...merged.map(r => ({
             cells: [
               <span key="d" style={{ fontWeight: 500, color: BIGBOARD.ink }}>{r.division}</span>,
-              r.newRecruits,
-              <span key="s" style={{ fontWeight: 600 }}>{r.signed}</span>,
-              r.onboarded,
+              <span key="n" style={{ fontWeight: 700 }}>{r.newRecruits}</span>,
+              r.stillActive,
               weekKey ? (
                 <ForecastCell
                   key="g"
@@ -86,17 +90,19 @@ export default function RecruitingDivisionTable({
                   onSaved={(division, _w, _v, value) => setGoals(prev => new Map(prev).set(division, value))}
                 />
               ) : (
-                <span key="g" style={{ fontFamily: BIGBOARD.fontMono, color: r.goal === null ? BIGBOARD.inkMuted : BIGBOARD.inkBody }}>
-                  {r.goal ?? '--'}
-                </span>
+                <span key="g" style={{ fontFamily: BIGBOARD.fontMono }}>{num(r.goal)}</span>
               ),
-              varCell(r.variance),
-              r.inOnboarding,
+              tone(r.variance),
+              num(r.deactivated),
+              num(r.reactivated),
+              tone(r.netChange),
+              num(r.headcount),
             ],
           })),
           {
             isTotal: true,
-            cells: ['Total', sum('newRecruits'), sum('signed'), sum('onboarded'), totalGoal ?? '--', varCell(totalVar), sum('inOnboarding')],
+            cells: ['Total', sum('newRecruits'), sum('stillActive'), totalGoal ?? '--', tone(totalVar),
+              num(sumN('deactivated')), num(sumN('reactivated')), tone(sumN('netChange')), num(sumN('headcount'))],
           },
         ]}
       />
