@@ -14,6 +14,9 @@ const nextConfig: NextConfig = {
       // Field Desk was renamed Plot (2026-12-11). Old links keep working.
       { source: '/sales-ops/field', destination: '/sales-ops/plot', permanent: true },
       { source: '/sales-ops/field/:path*', destination: '/sales-ops/plot/:path*', permanent: true },
+      // Lead Tracker lives under Reporting (2026-12-14).
+      { source: '/sales-ops/leads', destination: '/sales-ops/reporting/leads', permanent: true },
+      { source: '/sales-ops/leads/:path*', destination: '/sales-ops/reporting/leads/:path*', permanent: true },
     ];
   },
   async headers() {

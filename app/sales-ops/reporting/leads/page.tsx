@@ -1,17 +1,17 @@
-// /sales-ops/leads -- Lead Tracker for the Lead and Digital Appointment Program
+// /sales-ops/reporting/leads -- Lead Tracker for the Lead and Digital Appointment Program
 // (Memo GCS-76A). Sources: Website (lead), Ashborn, Arbor, Enzy (appointment).
 // Server-rendered; filters are plain links so a screenshot or PDF matches the URL.
 
 import Link from 'next/link';
 import type { CSSProperties, ReactNode } from 'react';
-import { BBCard, BBTable, BBChip, BBHelpIcon } from '../../../components/sales-ops/reporting/primitives';
-import { BIGBOARD } from '../../../lib/sales-ops/reporting-design';
-import type { BigBoardChipVariant } from '../../../lib/sales-ops/reporting-design';
+import { BBCard, BBTable, BBChip, BBHelpIcon } from '../../../../components/sales-ops/reporting/primitives';
+import { BIGBOARD } from '../../../../lib/sales-ops/reporting-design';
+import type { BigBoardChipVariant } from '../../../../lib/sales-ops/reporting-design';
 import {
   LEAD_SOURCES, LEAD_WINDOWS, LEAD_DATA_NOTE, IS_MOCK,
   buildLeadReport, leadWindowRange, fmtRange, fmtHours, stageOf,
-} from '../../../lib/sales-ops/lead-tracker';
-import type { LeadWindow, Stage } from '../../../lib/sales-ops/lead-tracker';
+} from '../../../../lib/sales-ops/lead-tracker';
+import type { LeadWindow, Stage } from '../../../../lib/sales-ops/lead-tracker';
 
 export const dynamic = 'force-dynamic';
 
@@ -109,7 +109,7 @@ export default async function LeadTrackerPage({ searchParams }: PageProps) {
     const merged = { window: win, source, start: win === 'custom' ? range.start : undefined, end: win === 'custom' ? range.end : undefined, ...over };
     for (const [k, v] of Object.entries(merged)) if (v && !(k === 'source' && v === 'all') && !(k === 'window' && v === 'week')) q.set(k, v);
     const s = q.toString();
-    return `/sales-ops/leads${s ? `?${s}` : ''}`;
+    return `/sales-ops/reporting/leads${s ? `?${s}` : ''}`;
   };
 
   const a = r.attention;
@@ -136,7 +136,7 @@ export default async function LeadTrackerPage({ searchParams }: PageProps) {
         {LEAD_WINDOWS.map(w => (
           <Pill key={w.id} href={href({ window: w.id, start: undefined, end: undefined, rows: undefined })} active={win === w.id}>{w.label}</Pill>
         ))}
-        <form method="get" action="/sales-ops/leads" style={{ display: 'flex', alignItems: 'center', gap: 6, marginLeft: 6 }}>
+        <form method="get" action="/sales-ops/reporting/leads" style={{ display: 'flex', alignItems: 'center', gap: 6, marginLeft: 6 }}>
           <input type="hidden" name="window" value="custom" />
           {source !== 'all' && <input type="hidden" name="source" value={source} />}
           <input type="date" name="start" defaultValue={range.start === '2000-01-01' ? '' : range.start} aria-label="Start date" style={dateInput} />

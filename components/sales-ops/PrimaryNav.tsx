@@ -25,7 +25,6 @@ const NAV = [
   { key: 'resources',  label: 'Resources',  href: '/sales-ops/resources',          salesOpsOnly: false },
   { key: 'reporting',  label: 'Reporting',  href: '/sales-ops/reporting/bookings', salesOpsOnly: false },
   { key: 'field',      label: 'Plot',       href: '/sales-ops/plot',              salesOpsOnly: false },
-  { key: 'leads',      label: 'Leads',      href: '/sales-ops/leads',              salesOpsOnly: true  },
 ];
 
 export default function PrimaryNav() {

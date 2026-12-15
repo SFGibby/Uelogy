@@ -169,7 +169,7 @@ export default function LeadSpendOverviewCard({ data }: LeadSpendOverviewCardPro
             cells: [
               <Link
                 key="link"
-                href={`/sales-ops/leads/${s.sourceId}`}
+                href={`/sales-ops/reporting/leads/${s.sourceId}`}
                 style={{ color: BIGBOARD.accent, textDecoration: 'none', fontFamily: BIGBOARD.fontSans, fontSize: 14 }}
               >
                 {s.sourceName}
