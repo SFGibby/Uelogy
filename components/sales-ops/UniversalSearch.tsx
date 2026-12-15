@@ -2,7 +2,8 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { REGIONS } from '../../lib/sales-ops/fake-ops-data';
+import { DIVISIONS, TEAMS, REPS, divisionHref, teamHref, repHref } from '../../lib/sales-ops/roster';
+import resourcesContent from '../../lib/sales-ops/resources-content.json';
 
 const SANS = 'var(--font-gibson-sans), -apple-system, system-ui, sans-serif';
 const DISPLAY = 'var(--font-gibson-display), "Archivo Black", Impact, sans-serif';
@@ -18,39 +19,9 @@ const SUBTLE = '#CED3E8';
 const MUTED = '#8B91B5';
 const SUN = '#FAD646';
 
-const REPS: string[] = [
-  'Jules Lyusya', 'Jay Farrell', 'Blayne Meyer', 'Nate Battles', 'Julian Maytorena',
-  'Jordan Roberts', 'Tarrie French', 'Cage Matthews', 'Adam Larue', 'Justin Clayton',
-  'Nicolas Knight', 'Omar Soliman', 'Omar Ahmed', 'Kellen Rose', 'Caleb Bacon',
-  'Izz Issa', 'Lukas Yagi', 'Megan Thomason', 'Kyle Thomson', 'Michael Barrett',
-  'Timothy Chung', 'James Arthur', 'Trent Dawson', 'Marco Vellis', 'Hunter Zeaman',
-  'Daniel Parsons', 'Teak Barbour', 'Preston Vale', 'Carter Hall', 'Noah Shin',
-];
-
-const TEAMS: { team: string; region: string }[] = [
-  { team: 'The Sunny D (MI)', region: 'Blue Raven' },
-  { team: 'Shockwave (Wilmington)', region: 'Blue Raven' },
-  { team: 'Raleighwood (NC)', region: 'Blue Raven' },
-  { team: 'AbsoluT (CO)', region: 'Blue Raven' },
-  { team: 'EXODUS (NV/OR)', region: 'Movement' },
-  { team: 'X Pros', region: 'Movement' },
-  { team: 'Philly', region: 'Movement' },
-  { team: 'Bend (OR)', region: 'Movement' },
-  { team: 'Summit (OR)', region: 'Movement' },
-  { team: 'RTL (OR)', region: 'Movement' },
-  { team: 'CTRL', region: 'Solar\u2019s Dead' },
-  { team: 'AEROTYNE', region: 'Solar\u2019s Dead' },
-  { team: 'Gldn', region: 'Precision' },
-];
-
-const RESOURCES: { label: string; tab: string }[] = [
-  { label: 'Contact Guide', tab: 'sales' },
-  { label: 'Finance Resource Guide', tab: 'finance' },
-  { label: 'Financing Calculator', tab: 'calc' },
-  { label: 'Adders Guide', tab: 'adders' },
-  { label: 'Equipment Guide', tab: 'equipment' },
-  { label: 'FAQs', tab: 'faqs' },
-];
+// Resource guide tabs, straight from the Resources content (key + label only).
+const RESOURCES: { label: string; tab: string }[] =
+  (resourcesContent as { tabs: Array<{ key: string; label: string }> }).tabs.map(t => ({ label: t.label, tab: t.key }));
 
 interface Result {
   key: string;
@@ -66,16 +37,19 @@ const SURFACES: Result[] = [
   { key: 'surface-resources', kind: 'surface', label: 'Resource guide', href: '/sales-ops/resources' },
 ];
 
+// Reps, teams and divisions all come from the master roster (lib/sales-ops/roster.ts).
+// Each result lands on the matching Scorecard view: a division opens that
+// division, a team opens the team, a rep opens their team with the account view up.
 function buildIndex(): Result[] {
   const items: Result[] = [...SURFACES];
   for (const r of REPS) {
-    items.push({ key: `rep-${r}`, kind: 'rep', label: r, context: 'Rep scorecard', href: `/sales-ops/scorecard?view=regional&q=${encodeURIComponent(r)}` });
+    items.push({ key: `rep-${r.name}`, kind: 'rep', label: r.name, context: r.team ? `${r.team} \u00b7 ${r.division}` : r.division, href: repHref(r.name) });
   }
   for (const t of TEAMS) {
-    items.push({ key: `team-${t.team}`, kind: 'team', label: t.team, context: `${t.region} \u00b7 team`, href: `/sales-ops/scorecard?view=regional&region=${encodeURIComponent(t.region)}&q=${encodeURIComponent(t.team)}` });
+    items.push({ key: `team-${t.name}`, kind: 'team', label: t.name, context: `${t.division} \u00b7 team`, href: teamHref(t.name) });
   }
-  for (const reg of REGIONS) {
-    items.push({ key: `region-${reg}`, kind: 'region', label: reg, context: 'Division', href: `/sales-ops/scorecard?view=regional&region=${encodeURIComponent(reg)}` });
+  for (const d of DIVISIONS) {
+    items.push({ key: `region-${d}`, kind: 'region', label: d, context: 'Division', href: divisionHref(d) });
   }
   for (const r of RESOURCES) {
     items.push({ key: `res-${r.tab}`, kind: 'resource', label: r.label, context: 'Resource guide', href: `/sales-ops/resources?tab=${r.tab}` });
@@ -213,7 +187,7 @@ export default function UniversalSearch() {
                 }}
               >
                 <span style={{ fontFamily: MONO, fontSize: 10, letterSpacing: '0.22em', color: SUN, textTransform: 'uppercase' }}>
-                  {r.kind}
+                  {r.kind === 'region' ? 'division' : r.kind}
                 </span>
                 <span style={{ fontFamily: DISPLAY, fontSize: 14, color: TEXT, letterSpacing: '0.02em', textTransform: 'uppercase' }}>{r.label}</span>
                 {r.context && (

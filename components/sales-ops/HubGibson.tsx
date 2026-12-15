@@ -14,6 +14,7 @@ import {
   type RepDealsPayload,
   type RepDeal,
 } from '../../lib/sales-ops/fake-ops-data';
+import { divisionOfTeam, findRep } from '../../lib/sales-ops/roster';
 
 // Gibson design tokens -- single source of truth in reporting-design.ts.
 // Aliased here so the component body keeps its existing names.
@@ -72,13 +73,23 @@ export default function HubGibson() {
 
   useEffect(() => {
     // Prefer URL params, then localStorage, else default to company view.
+    // ?rep= (from search) opens that rep's team with their account view open;
+    // ?team= opens a team; ?region= opens a division.
+    const qRep = params.get('rep');
     const qRegion = params.get('region');
     const qTeam = params.get('team');
     const qQuery = params.get('q') ?? '';
     const stored = (typeof window !== 'undefined' && (localStorage.getItem('sales_ops_scope') as Scope | null)) ?? null;
     const storedRegion = typeof window !== 'undefined' ? localStorage.getItem('sales_ops_region') : null;
     const storedTeam = typeof window !== 'undefined' ? localStorage.getItem('sales_ops_team') : null;
-    if (qTeam) { setScope('team'); setRegion(qRegion ?? regionForTeam(qTeam)); setTeam(qTeam); }
+    const who = qRep ? findRep(qRep) : null;
+    if (qRep) {
+      if (who?.team) { setScope('team'); setRegion(who.division); setTeam(who.team); }
+      else { setScope('rep'); setRegion(who?.division ?? null); setTeam(null); }
+      setQuery(qRep);
+      setRepOpen(qRep);
+    }
+    else if (qTeam) { setScope('team'); setRegion(qRegion ?? divisionOfTeam(qTeam)); setTeam(qTeam); }
     else if (qRegion) { setScope('region'); setRegion(qRegion); setTeam(null); }
     else if (stored) {
       setScope(stored);
@@ -226,7 +237,7 @@ export default function HubGibson() {
           type="search"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          placeholder={`Search ${scope === 'team' || scope === 'rep' ? 'reps' : scope === 'region' ? 'teams' : 'regions'}`}
+          placeholder={`Search ${scope === 'team' || scope === 'rep' ? 'reps' : scope === 'region' ? 'teams' : 'divisions'}`}
           style={{
             flex: 1,
             maxWidth: 360,
@@ -274,15 +285,8 @@ export default function HubGibson() {
   );
 }
 
-function regionForTeam(teamName: string): string | null {
-  for (const [region, teams] of Object.entries(TEAMS_BY_REGION)) {
-    if (teams.includes(teamName)) return region;
-  }
-  return null;
-}
-
 function rowNoun(scope: Scope, n: number): string {
-  if (scope === 'company') return n === 1 ? 'region' : 'regions';
+  if (scope === 'company') return n === 1 ? 'division' : 'divisions';
   if (scope === 'region') return n === 1 ? 'team' : 'teams';
   return n === 1 ? 'rep' : 'reps';
 }

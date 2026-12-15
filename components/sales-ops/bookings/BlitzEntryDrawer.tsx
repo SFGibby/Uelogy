@@ -8,7 +8,7 @@
 import { useEffect, useState } from 'react';
 import ConfirmModal from '../ConfirmModal';
 import type { BlitzEntry, BlitzFocus } from '../../../lib/sales-ops/types';
-import { BOOKING_REGIONS } from '../../../lib/sales-ops/fake-bookings-data';
+import { DIVISIONS } from '../../../lib/sales-ops/roster';
 import { BIGBOARD } from '../../../lib/sales-ops/reporting-design';
 import { BBButton } from '../reporting/primitives';
 
@@ -108,7 +108,7 @@ function selectStyle(): React.CSSProperties {
 }
 
 export default function BlitzEntryDrawer({ mode, initial, onClose, onSaved }: BlitzEntryDrawerProps) {
-  const [region, setRegion] = useState(initial?.region ?? BOOKING_REGIONS[0]);
+  const [region, setRegion] = useState(initial?.region ?? DIVISIONS[0]);
   const [startDate, setStartDate] = useState(initial?.startDate ?? '');
   const [endDate, setEndDate] = useState(initial?.endDate ?? '');
   const [state, setState] = useState(initial?.state ?? '');
@@ -284,11 +284,11 @@ export default function BlitzEntryDrawer({ mode, initial, onClose, onSaved }: Bl
           <div>
             <FieldLabel>Division</FieldLabel>
             <select value={region} onChange={e => setRegion(e.target.value)} style={selectStyle()} disabled={mode === 'edit'}>
-              {BOOKING_REGIONS.map(r => <option key={r} value={r}>{r}</option>)}
+              {DIVISIONS.map(r => <option key={r} value={r}>{r}</option>)}
             </select>
             {mode === 'edit' && (
               <div style={{ fontFamily: BIGBOARD.fontSans, fontSize: 11, color: BIGBOARD.inkBody, marginTop: 4 }}>
-                Region cannot be changed in edit mode.
+                Division cannot be changed in edit mode.
               </div>
             )}
           </div>

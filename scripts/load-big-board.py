@@ -8,8 +8,9 @@ Applies the standing rules Sam has set, in order:
   3. Gutschmidt is not a region (removed 2026-12-08): drop its rules and forecast,
      roll its weekly history into Guzman Division.
   4. Manual booking fixes in MANUAL_FIXES below, re-applied on every load.
+Then rebuilds lib/sales-ops/roster.json (scripts/build-roster.py).
 """
-import json, sys, datetime as dt
+import json, subprocess, sys, datetime as dt
 
 OUT = 'lib/sales-ops/big-board-mock-data.json'
 
@@ -105,6 +106,8 @@ def main(src):
     new = rename(new)
     json.dump(new, open(OUT, 'w'), indent=2)
     print('loaded', src, '| manual fixes applied:', applied or 'none')
+    # The master roster (search, Scorecard, Reporting) comes from this load.
+    subprocess.run([sys.executable, '-I', 'scripts/build-roster.py'], check=True)
 
 
 if __name__ == '__main__':
