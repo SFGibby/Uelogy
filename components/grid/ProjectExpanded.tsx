@@ -4,7 +4,7 @@
 // All fields autosave on blur / change.
 
 import { useState, useEffect, useRef } from 'react';
-import { supabase } from '../../lib/supabase';
+import { gridDb as supabase } from '../../lib/grid-db';
 import type { GridTask, GridType, GridAttachment, GridSubtask } from '../../lib/supabase';
 import SubtaskList from './SubtaskList';
 import OwnerCombobox from './OwnerCombobox';

@@ -6,7 +6,7 @@
 // if nothing matches exactly. Esc closes.
 
 import { useState, useRef, useEffect } from 'react';
-import { supabase } from '../../lib/supabase';
+import { gridDb as supabase } from '../../lib/grid-db';
 import type { GridType } from '../../lib/supabase';
 
 interface Props {

@@ -4,7 +4,7 @@
 // "+ Add task" flow and also opens when admin clicks a card.
 
 import { useState, useEffect, useRef } from 'react';
-import { supabase } from '../../lib/supabase';
+import { gridDb as supabase } from '../../lib/grid-db';
 import type { GridTask, GridStage, GridType, GridTaskLink, GridPriority } from '../../lib/supabase';
 import SubtaskList from './SubtaskList';
 
@@ -101,7 +101,7 @@ export default function TaskEditModal({
           .from('grid_tasks')
           .select('position')
           .eq('stage_id', stageId);
-        const maxPos = (existing ?? []).reduce(
+        const maxPos = ((existing ?? []) as { position: number }[]).reduce(
           (m, t) => Math.max(m, t.position),
           -1
         );

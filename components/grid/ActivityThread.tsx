@@ -4,7 +4,7 @@
 // + Enter (Shift+Enter for newline). Autosaves on submit.
 
 import { useEffect, useRef, useState } from 'react';
-import { supabase } from '../../lib/supabase';
+import { gridDb as supabase } from '../../lib/grid-db';
 import type { GridActivity } from '../../lib/supabase';
 
 interface Props {

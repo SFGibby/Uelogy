@@ -5,9 +5,9 @@
 // avoid a rename churn, but the UI copy is "Tasks".)
 
 import { useState, useEffect } from 'react';
-import { supabase } from '../../lib/supabase';
+import { gridDb as supabase } from '../../lib/grid-db';
 import type { GridSubtask, GridType, GridPriority, GridAttachment } from '../../lib/supabase';
-import { supabase as sb } from '../../lib/supabase';
+import { gridDb as sb } from '../../lib/grid-db';
 import OwnerCombobox from './OwnerCombobox';
 
 interface Props {

@@ -3,7 +3,7 @@
 // Bin — soft-archived projects. Restore or hard-delete.
 
 import { useEffect, useState } from 'react';
-import { supabase } from '../../lib/supabase';
+import { gridDb as supabase } from '../../lib/grid-db';
 import type { GridTask } from '../../lib/supabase';
 
 interface Props {

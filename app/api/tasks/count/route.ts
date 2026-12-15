@@ -1,13 +1,11 @@
 import { createClient } from '@supabase/supabase-js';
 
-// Public endpoint -- returns only the count of open tasks.
+// Public endpoint -- returns only the count of open tasks on The Grid.
 // No auth required because the count alone reveals nothing sensitive.
-// All private data stays behind /api/tasks (requires the site login).
+// Feeds the Grid cabinet badge on the home page (components/site/SamsInterior.tsx).
+// All task data stays behind /api/grid/db (requires the site login).
 
 export const dynamic = 'force-dynamic';
-
-// "Open" = actionable, not backlog and not done.
-const OPEN_STATUSES = ['today', 'this_week', 'in_progress', 'blocked'];
 
 export async function GET() {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
@@ -19,10 +17,11 @@ export async function GET() {
 
   try {
     const sb = createClient(url, key, { auth: { persistSession: false } });
+    // "Open" = on the board, not in the Bin.
     const { count, error } = await sb
-      .from('tasks')
+      .from('grid_tasks')
       .select('id', { count: 'exact', head: true })
-      .in('status', OPEN_STATUSES);
+      .is('archived_at', null);
 
     if (error) return Response.json({ open: 0 });
     return Response.json({ open: count ?? 0 });

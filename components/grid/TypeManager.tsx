@@ -5,7 +5,7 @@
 // its tasks with type_id = null (untagged) per "on delete set null".
 
 import { useState, useEffect } from 'react';
-import { supabase } from '../../lib/supabase';
+import { gridDb as supabase } from '../../lib/grid-db';
 import type { GridType } from '../../lib/supabase';
 
 interface Props {

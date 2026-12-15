@@ -6,7 +6,7 @@
 // with stage_id = null (orphaned) per the schema's "on delete set null".
 
 import { useState, useEffect } from 'react';
-import { supabase } from '../../lib/supabase';
+import { gridDb as supabase } from '../../lib/grid-db';
 import type { GridStage } from '../../lib/supabase';
 
 interface Props {

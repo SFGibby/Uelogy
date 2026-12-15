@@ -17,6 +17,9 @@ const nextConfig: NextConfig = {
       // Lead Tracker lives under Reporting (2026-12-14).
       { source: '/sales-ops/leads', destination: '/sales-ops/reporting/leads', permanent: true },
       { source: '/sales-ops/leads/:path*', destination: '/sales-ops/reporting/leads/:path*', permanent: true },
+      // The HQ task board was merged into The Grid (2026-12-15).
+      { source: '/grid/tasks', destination: '/grid', permanent: true },
+      { source: '/grid/tasks/:path*', destination: '/grid', permanent: true },
     ];
   },
   async headers() {

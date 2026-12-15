@@ -11,7 +11,7 @@ import {
   useSensors,
   closestCorners,
 } from '@dnd-kit/core';
-import { supabase } from '../../lib/supabase';
+import { gridDb as supabase } from '../../lib/grid-db';
 import type { GridStage, GridType, GridTask, GridTaskSavings, GridSubtask } from '../../lib/supabase';
 import StageColumn from './StageColumn';
 import TaskCard from './TaskCard';
