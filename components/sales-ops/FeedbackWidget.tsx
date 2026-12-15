@@ -96,7 +96,7 @@ export default function FeedbackWidget() {
           aria-label="Open Sales Ops chat"
           style={{
             position: 'fixed',
-            bottom: 24, right: 24,
+            bottom: 'var(--chat-lift, 24px)', right: 24,
             width: 60, height: 60,
             borderRadius: '50%',
             background: SUN,

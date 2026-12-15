@@ -162,14 +162,17 @@ export const FIELD = {
     acc:  '#A8CBFF',
   },
 
-  fontSans:    GIBSON.fontSans,
-  fontDisplay: GIBSON.fontDisplay,
-  fontMono:    GIBSON.fontMono,
+  // Plot (Theodolite): IBM Plex Sans Condensed for words, Plex Mono for
+  // numbers, hard edges. The Plot layout sets the --plot-* variables; anywhere
+  // else these fall back to the Gibson faces.
+  fontSans:    `var(--plot-sans, ${GIBSON.fontSans})`,
+  fontDisplay: `var(--plot-sans, ${GIBSON.fontDisplay})`,
+  fontMono:    `var(--plot-mono, ${GIBSON.fontMono})`,
 
-  radius:       GIBSON.radiusInline,
-  radiusCard:   GIBSON.radiusPanel,
-  radiusMini:   GIBSON.radiusInline,
-  radiusDrawer: GIBSON.radiusModal,
+  radius:       2,
+  radiusCard:   0,
+  radiusMini:   2,
+  radiusDrawer: 0,
 
   shadowCard:   'none',
   shadowDrawer: '0 12px 48px rgba(0,0,0,0.55)',

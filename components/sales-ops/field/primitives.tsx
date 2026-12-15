@@ -8,11 +8,10 @@ import type { ReactNode, CSSProperties, MouseEventHandler } from 'react';
 import { FIELD } from '../../../lib/sales-ops/reporting-design';
 import type { BigBoardChipVariant, BigBoardButtonVariant } from '../../../lib/sales-ops/reporting-design';
 
+// Labels are plain condensed Plex now; mono is kept for numbers.
 const MONO_LABEL: CSSProperties = {
-  fontFamily: FIELD.fontMono,
-  fontSize: 11,
-  letterSpacing: '0.16em',
-  textTransform: 'uppercase',
+  fontFamily: FIELD.fontSans,
+  fontSize: 12,
 };
 
 export interface FCardProps {
@@ -48,7 +47,7 @@ export function FCard({ title, titleRight, accentTop, children, style, bodyStyle
             gap: 12,
           }}
         >
-          <div style={{ ...MONO_LABEL, fontWeight: 700, color: FIELD.ink }}>{title}</div>
+          <div style={{ fontFamily: FIELD.fontSans, fontSize: 15, fontWeight: 600, color: FIELD.ink }}>{title}</div>
           {titleRight != null && (
             <div style={{ fontFamily: FIELD.fontSans, fontSize: 13, color: FIELD.inkBody }}>{titleRight}</div>
           )}
@@ -82,10 +81,11 @@ export function FStatTile({ label, value, delta, accent, style }: FStatTileProps
         ...style,
       }}
     >
-      <span style={{ ...MONO_LABEL, fontSize: 10, color: FIELD.inkMuted }}>{label}</span>
+      <span style={{ ...MONO_LABEL, color: FIELD.inkMuted }}>{label}</span>
       <span
         style={{
-          fontFamily: FIELD.fontDisplay,
+          fontFamily: FIELD.fontMono,
+          fontVariantNumeric: 'tabular-nums',
           fontSize: 28,
           color: accent ? FIELD.accent : FIELD.ink,
           lineHeight: 1,
@@ -122,11 +122,10 @@ export function FTable({ headers, rows, style, compact }: FTableProps) {
               key={i}
               style={{
                 ...MONO_LABEL,
-                fontSize: 10,
                 textAlign: h.align ?? (i === 0 ? 'left' : 'right'),
                 padding: compact ? '8px 10px' : '10px 12px',
                 borderBottom: `1px solid ${FIELD.lineHi}`,
-                fontWeight: 700,
+                fontWeight: 400,
                 color: FIELD.inkMuted,
                 whiteSpace: 'nowrap',
                 verticalAlign: 'bottom',
@@ -153,6 +152,7 @@ export function FTable({ headers, rows, style, compact }: FTableProps) {
                   borderBottom: row.isTotal ? 'none' : `1px solid ${FIELD.line}`,
                   borderTop: row.isTotal ? `1px solid ${FIELD.lineHi}` : undefined,
                   fontFamily: headers[ci]?.mono ? FIELD.fontMono : FIELD.fontSans,
+                  fontVariantNumeric: headers[ci]?.mono ? 'tabular-nums' : undefined,
                   fontWeight: row.isTotal ? 700 : undefined,
                   color: FIELD.ink,
                   whiteSpace: 'nowrap',
@@ -182,8 +182,8 @@ export function FChip({ variant, children, style }: FChipProps) {
         fontFamily: FIELD.fontSans,
         fontSize: 12,
         fontWeight: 600,
-        padding: '2px 9px',
-        borderRadius: 999,
+        padding: '2px 8px',
+        borderRadius: FIELD.radius,
         background: FIELD.chipBg[variant],
         color: FIELD.chipText[variant],
         whiteSpace: 'nowrap',
@@ -210,8 +210,8 @@ export function FButton({
   variant = 'primary', children, onClick, disabled, type = 'button', style, small, 'aria-label': ariaLabel,
 }: FButtonProps) {
   const base: CSSProperties = {
-    padding: small ? '6px 14px' : '9px 20px',
-    borderRadius: 999,
+    padding: small ? '6px 12px' : '10px 18px',
+    borderRadius: FIELD.radius,
     fontFamily: FIELD.fontSans,
     fontSize: small ? 12 : 14,
     fontWeight: 600,

@@ -6,13 +6,14 @@
 // looked up automatically). Filter pins by result or rep, find yourself, and
 // outline campaign territories right on the map.
 
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
+import type { ReactNode, TouchEvent } from 'react';
 import { FIELD } from '../../../lib/sales-ops/reporting-design';
 import { FButton, FCard, FChip, FTable } from './primitives';
 import { newId, useField } from './FieldStore';
 import BookVisitForm from './BookVisitForm';
 import MapView from './MapView';
-import { AddressLink, Drawer, Empty, FilterChip, Hint, Label, Muted, Mono, SectionHeader, Segmented, Select, Toast, inputStyle, useToast } from './ui';
+import { AddressLink, CloseX, Drawer, Empty, Hint, Label, Muted, Mono, Segmented, Select, Toast, inputStyle, useToast } from './ui';
 import { DOOR_COLORS, dayKey, doorSetters, nameOf } from '../../../lib/sales-ops/field/mock-data';
 import { timeOf } from '../../../lib/sales-ops/field/labels';
 import { bounds, inRing, meters, type LngLat } from '../../../lib/sales-ops/field/geo';
@@ -62,6 +63,9 @@ export default function CanvassView() {
   const [focus, setFocus] = useState<MapFocus | null>(null);
   const [drawing, setDrawing] = useState<LngLat[] | null>(null);
   const [savingArea, setSavingArea] = useState(false);
+  const [streetName, setStreetName] = useState<string | null>(null);
+  const [phoneView, setPhoneView] = useState<'street' | 'map'>('street');
+  const swipeX = useRef<number | null>(null);
 
   const homes = state.homes;
   const statusById = useMemo(() => new Map(state.doorStatuses.map(s => [s.id, s])), [state.doorStatuses]);
@@ -191,121 +195,142 @@ export default function CanvassView() {
 
   const knocked = homes.filter(h => byHome.last.has(h.id)).length;
   const home = homeId ? homes.find(h => h.id === homeId) ?? null : null;
-  const mapH = narrow ? 'calc(100svh - 230px)' : 600;
   const allPoints: LngLat[] = homes.map(h => [h.lng, h.lat]);
+  const lastStatus = (h: Home) => { const k = byHome.last.get(h.id); return k ? statusById.get(k.statusId) : undefined; };
 
-  return (
-    <div>
-      <SectionHeader
-        label="Canvass"
-        sub={<><Mono>{knocked}/{homes.length}</Mono> knocked<Hint>Tap a pin to log a knock. Tap any building or spot to add a home there; the address fills in by itself. Hollow pins are not knocked yet.</Hint></>}
-        right={
-          <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
-            <Muted>Knocking as</Muted>
-            <Select ariaLabel="Knocking as" value={rep} onChange={setRep} options={setters.map(u => ({ id: u.id, label: u.name }))} />
-            <FButton variant="ghost" small onClick={undo} disabled={!myLast}>Undo last knock</FButton>
-          </div>
-        }
-      />
+  // Streets in walking order: odd side and even side by house number.
+  const streets = useMemo(() => {
+    const m = new Map<string, Home[]>();
+    for (const h of homes) {
+      const k = h.street.trim() || 'No street';
+      if (!m.has(k)) m.set(k, []);
+      m.get(k)!.push(h);
+    }
+    return [...m.entries()]
+      .map(([name, hs]) => ({ name, homes: [...hs].sort((a, b) => houseNum(a) - houseNum(b)), done: hs.filter(h => byHome.last.has(h.id)).length }))
+      .sort((a, b) => a.name.localeCompare(b.name));
+  }, [homes, byHome]);
+  const shortName = useMemo(() => {
+    const counts = new Map<string, number>();
+    for (const s of streets) counts.set(shortStreet(s.name), (counts.get(shortStreet(s.name)) ?? 0) + 1);
+    return (name: string) => (counts.get(shortStreet(name)) ?? 0) > 1 ? name.replace(/^(North|South|East|West|N|S|E|W)\.?\s+/i, '') : shortStreet(name);
+  }, [streets]);
+  const street = streets.find(s => s.name === streetName) ?? streets.find(s => s.done < s.homes.length) ?? streets[0];
+  const nextHome = street?.homes.find(h => !byHome.last.has(h.id));
 
-      <div style={{ display: 'grid', gridTemplateColumns: narrow ? '1fr' : 'minmax(0, 1fr) 320px', gap: 16, alignItems: 'start' }}>
-        <FCard noPad>
-          {/* Toolbar */}
-          <div style={{ display: 'flex', gap: 8, alignItems: 'center', padding: '10px 12px', borderBottom: `1px solid ${FIELD.line}`, overflowX: 'auto', WebkitOverflowScrolling: 'touch' }}>
-            <FButton small onClick={locate} style={{ whiteSpace: 'nowrap' }}>{watchId != null ? 'Center on me' : 'Locate me'}</FButton>
-            {SATELLITE_AVAILABLE && (
-              <Segmented<Basemap> options={[{ id: 'map', label: 'Map' }, { id: 'satellite', label: 'Satellite' }]} value={basemap} onChange={setBasemap} />
-            )}
-            <Select
-              ariaLabel="Show homes knocked by"
-              value={repFilter}
-              onChange={setRepFilter}
-              options={[{ id: '', label: 'All reps' }, ...doorSetters().map(u => ({ id: u.id, label: u.name }))]}
-              style={{ fontSize: 13, padding: '5px 8px', flexShrink: 0 }}
-            />
-            <FButton small variant="ghost" onClick={() => setFocus({ key: Date.now(), lng: DEMO_CENTER[0], lat: DEMO_CENTER[1], bounds: bounds(allPoints) ?? undefined })} style={{ whiteSpace: 'nowrap' }}>
-              Fit all homes
-            </FButton>
-            <FButton small variant="ghost" onClick={() => { setDrawing([]); setHomeId(null); setDraft(null); }} disabled={!!drawing} style={{ whiteSpace: 'nowrap' }}>
-              Draw territory
-            </FButton>
-          </div>
-          <div style={{ display: 'flex', gap: 6, padding: '8px 12px', borderBottom: `1px solid ${FIELD.line}`, overflowX: 'auto', WebkitOverflowScrolling: 'touch' }}>
-            <FilterChip active={resultFilter.size === 0} onClick={() => setResultFilter(new Set())}>All results</FilterChip>
-            <FilterChip active={resultFilter.has(UNTOUCHED)} onClick={() => toggleResult(UNTOUCHED)}>
-              <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, whiteSpace: 'nowrap' }}><Dot color={null} />Not knocked</span>
-            </FilterChip>
-            {state.doorStatuses.filter(s => s.visible).map(s => (
-              <FilterChip key={s.id} active={resultFilter.has(s.id)} onClick={() => toggleResult(s.id)}>
-                <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, whiteSpace: 'nowrap' }}><Dot color={s.color} />{s.label}</span>
-              </FilterChip>
-            ))}
-          </div>
+  const openHome = (h: Home, fly = true) => {
+    setDraft(null);
+    setHomeId(h.id);
+    setStreetName(h.street.trim() || 'No street');
+    if (fly) setFocus({ key: Date.now(), lng: h.lng, lat: h.lat, zoom: 18 });
+  };
 
-          <div style={{ position: 'relative' }}>
-            <MapView
-              initialCenter={DEMO_CENTER}
-              initialZoom={16.3}
-              basemap={basemap}
-              pins={pins}
-              areas={areas}
-              draft={drawing}
-              me={me}
-              focus={focus}
-              onPinTap={onPinTap}
-              onMapTap={onMapTap}
-              height={mapH}
-            />
-            {drawing && (
-              <div style={{ position: 'absolute', left: 10, right: 10, top: 10, background: FIELD.surface, border: `1px solid ${FIELD.lineHi}`, borderRadius: FIELD.radiusCard, padding: '10px 12px', display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap', boxShadow: FIELD.shadowDrawer }}>
-                <span style={{ fontSize: 13, flex: 1, minWidth: 160 }}>
-                  Tap the map to outline the territory. <Mono>{drawing.length}</Mono> points.
-                </span>
-                <FButton small variant="ghost" onClick={() => setDrawing(d => (d ?? []).slice(0, -1))} disabled={drawing.length === 0}>Undo point</FButton>
-                <FButton small variant="ghost" onClick={() => setDrawing(null)}>Cancel</FButton>
-                <FButton small onClick={() => setSavingArea(true)} disabled={drawing.length < 3}>Finish</FButton>
-              </div>
-            )}
-          </div>
-          <div style={{ padding: '6px 12px', fontSize: 12, color: FIELD.inkSubtle }}>
-            <Mono>{visibleHomes.length}</Mono> of <Mono>{homes.length}</Mono> shown
-          </div>
-        </FCard>
+  const repToday = perRep.find(r => r.u.id === rep);
+  const legendItems = [
+    { id: UNTOUCHED, label: 'Not knocked', color: null as string | null, n: homes.length - knocked },
+    ...state.doorStatuses.filter(s => s.visible).map(s => ({ id: s.id, label: s.label, color: s.color as string | null, n: homes.filter(h => byHome.last.get(h.id)?.statusId === s.id).length })),
+  ];
 
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-          <FCard title="Knocks today" titleRight={<Mono style={{ fontSize: 13 }}>{todayKnocks.length}</Mono>} noPad>
-            <FTable
-              compact
-              headers={[{ label: 'Rep', align: 'left' }, { label: 'Doors', mono: true }, { label: 'Talked', mono: true }, { label: 'Booked', mono: true }]}
-              rows={perRep.map(r => ({
-                cells: [
-                  <span key="n" style={{ fontWeight: r.u.id === rep ? 700 : 400 }}>{r.u.name}</span>,
-                  r.doors, r.contacts, r.booked,
-                ],
-              }))}
-            />
-          </FCard>
-          <TerritoryList state={state} onShow={c => { const b = bounds(c.area ?? []); if (b) setFocus({ key: Date.now(), lng: 0, lat: 0, bounds: b }); }} />
-          <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
-            <FButton small variant="ghost" onClick={() => setEditing(true)} style={{ borderRadius: 2 }}>Edit door results</FButton>
-            <Hint>The buttons a rep sees at the door: name, pin color and what each one does. Changes reach every phone within a few seconds.</Hint>
-          </div>
-        </div>
-      </div>
-
-      {(home || draft) && (
-        <HomeDrawer
-          key={home?.id ?? `draft-${draft!.lng}-${draft!.lat}`}
-          home={home}
-          draft={home ? null : draft}
-          setDraft={setDraft}
-          rep={rep}
-          knocks={home ? state.knocks.filter(k => k.homeId === home.id).sort((a, b) => b.at.localeCompare(a.at)) : []}
-          statuses={state.doorStatuses}
-          onClose={() => { setHomeId(null); setDraft(null); }}
-          onLogged={msg => { showToast(msg); setHomeId(null); setDraft(null); }}
-        />
+  const toolbar = (
+    <div style={{ display: 'flex', gap: 14, alignItems: 'center', padding: '8px 14px', borderBottom: `1px solid ${FIELD.lineHi}`, overflowX: 'auto', WebkitOverflowScrolling: 'touch', whiteSpace: 'nowrap' }}>
+      <ToolBtn onClick={locate} on={watchId != null}>{watchId != null ? 'Center on me' : 'Locate me'}</ToolBtn>
+      {SATELLITE_AVAILABLE && (
+        <Segmented<Basemap> options={[{ id: 'map', label: 'Map' }, { id: 'satellite', label: 'Satellite' }]} value={basemap} onChange={setBasemap} style={{ flexShrink: 0, overflow: 'visible' }} />
       )}
+      <Select
+        ariaLabel="Show homes knocked by"
+        value={repFilter}
+        onChange={setRepFilter}
+        options={[{ id: '', label: 'All reps' }, ...doorSetters().map(u => ({ id: u.id, label: u.name }))]}
+        style={{ fontSize: 13, padding: '5px 8px', flexShrink: 0 }}
+      />
+      <ToolBtn onClick={() => setFocus({ key: Date.now(), lng: DEMO_CENTER[0], lat: DEMO_CENTER[1], bounds: bounds(allPoints) ?? undefined })}>Fit all homes</ToolBtn>
+      <ToolBtn onClick={() => { setDrawing([]); setHomeId(null); setDraft(null); }} disabled={!!drawing}>Draw territory</ToolBtn>
+    </div>
+  );
+
+  const map = (height: string) => (
+    <div style={{ position: 'relative' }}>
+      <MapView
+        initialCenter={DEMO_CENTER}
+        initialZoom={16.3}
+        basemap={basemap}
+        pins={pins}
+        areas={areas}
+        draft={drawing}
+        me={me}
+        focus={focus}
+        onPinTap={onPinTap}
+        onMapTap={onMapTap}
+        height={height}
+      />
+      {drawing && (
+        <div style={{ position: 'absolute', left: 10, right: 10, top: 10, background: FIELD.surface, borderLeft: `2px solid ${FIELD.accent}`, padding: '10px 12px', display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap', boxShadow: FIELD.shadowDrawer }}>
+          <span style={{ fontSize: 13, flex: 1, minWidth: 160 }}>
+            Tap the map to outline the territory. <Mono>{drawing.length}</Mono> points.
+          </span>
+          <FButton small variant="ghost" onClick={() => setDrawing(d => (d ?? []).slice(0, -1))} disabled={drawing.length === 0}>Undo point</FButton>
+          <FButton small variant="ghost" onClick={() => setDrawing(null)}>Cancel</FButton>
+          <FButton small onClick={() => setSavingArea(true)} disabled={drawing.length < 3}>Finish</FButton>
+        </div>
+      )}
+      <div style={{ position: 'absolute', left: 10, top: 10, fontSize: 11, color: FIELD.inkBody, background: 'rgba(13,16,35,0.72)', padding: '3px 7px', pointerEvents: 'none' }}>
+        <Mono>{visibleHomes.length}</Mono> of <Mono>{homes.length}</Mono> shown
+      </div>
+    </div>
+  );
+
+  const legend = (
+    <Legend items={legendItems} filter={resultFilter} onToggle={toggleResult} onClear={() => setResultFilter(new Set())} />
+  );
+
+  const knockingAs = (
+    <div style={{ display: 'flex', gap: 10, alignItems: 'center', flexWrap: 'wrap' }}>
+      <span style={{ fontSize: 12, color: FIELD.inkMuted }}>Knocking as</span>
+      <Select ariaLabel="Knocking as" value={rep} onChange={setRep} options={setters.map(u => ({ id: u.id, label: u.name }))} style={{ fontSize: 13, padding: '5px 8px' }} />
+      <ToolBtn onClick={undo} disabled={!myLast}>Undo last knock</ToolBtn>
+    </div>
+  );
+
+  const sideCards = (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+      <FCard title="Knocks today" titleRight={<Mono style={{ fontSize: 13 }}>{todayKnocks.length}</Mono>} noPad>
+        <FTable
+          compact
+          headers={[{ label: 'Rep', align: 'left' }, { label: 'Doors', mono: true }, { label: 'Talked', mono: true }, { label: 'Booked', mono: true }]}
+          rows={perRep.map(r => ({
+            cells: [
+              <span key="n" style={{ fontWeight: r.u.id === rep ? 600 : 400, color: r.u.id === rep ? FIELD.accent : undefined }}>{r.u.name}</span>,
+              r.doors, r.contacts, r.booked,
+            ],
+          }))}
+        />
+      </FCard>
+      <TerritoryList state={state} onShow={c => { const b = bounds(c.area ?? []); if (b) setFocus({ key: Date.now(), lng: 0, lat: 0, bounds: b }); }} />
+      <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
+        <ToolBtn onClick={() => setEditing(true)}>Edit door results</ToolBtn>
+        <Hint>The buttons a rep sees at the door: name, pin color and what each one does. Changes reach every phone within a few seconds.</Hint>
+      </div>
+    </div>
+  );
+
+  const drawerFor = (inline: boolean) => (home || draft) ? (
+    <HomeDrawer
+      key={home?.id ?? `draft-${draft!.lng}-${draft!.lat}`}
+      inline={inline}
+      home={home}
+      draft={home ? null : draft}
+      setDraft={setDraft}
+      rep={rep}
+      knocks={home ? state.knocks.filter(k => k.homeId === home.id).sort((a, b) => b.at.localeCompare(a.at)) : []}
+      statuses={state.doorStatuses}
+      onClose={() => { setHomeId(null); setDraft(null); }}
+      onLogged={msg => { showToast(msg); setHomeId(null); setDraft(null); }}
+    />
+  ) : null;
+
+  const overlays = (
+    <>
       {savingArea && drawing && (
         <SaveAreaDrawer
           ring={drawing}
@@ -315,12 +340,232 @@ export default function CanvassView() {
       )}
       {editing && <StatusEditor onClose={() => setEditing(false)} />}
       <Toast text={toast} />
+    </>
+  );
+
+  // ---------------- Phone: Block Book, one street at a time ----------------
+  if (narrow) {
+    const odd = street ? street.homes.filter(h => houseNum(h) % 2 === 1) : [];
+    const even = street ? street.homes.filter(h => houseNum(h) % 2 === 0) : [];
+    const rows = Math.max(odd.length, even.length);
+    const idx = street ? streets.indexOf(street) : 0;
+    const swipe = {
+      onTouchStart: (e: TouchEvent) => { swipeX.current = e.touches[0].clientX; },
+      onTouchEnd: (e: TouchEvent) => {
+        const x0 = swipeX.current;
+        swipeX.current = null;
+        if (x0 == null || streets.length < 2) return;
+        const dx = e.changedTouches[0].clientX - x0;
+        if (Math.abs(dx) > 60) setStreetName(streets[(idx + (dx < 0 ? 1 : streets.length - 1)) % streets.length].name);
+      },
+    };
+    const cell = (h: Home | undefined, side: 'l' | 'r') => h ? (
+      <HouseCell key={h.id} h={h} side={side} st={lastStatus(h)} n={byHome.n.get(h.id) ?? 0} next={h.id === nextHome?.id} sel={h.id === homeId} onTap={() => openHome(h)} />
+    ) : <span style={{ borderBottom: `1px solid ${FIELD.lineHi}` }} />;
+
+    return (
+      <div style={{ margin: '-16px -12px 0' }}>
+        <div style={{ display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between', gap: 12, padding: '18px 20px 8px' }}>
+          <h2 style={{ margin: 0, fontSize: street && shortName(street.name).length > 11 ? 30 : 40, lineHeight: 1, fontWeight: 700, letterSpacing: '-0.035em', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', minWidth: 0 }}>
+            {street ? shortName(street.name) : 'Canvass'}{' '}
+            {street && <span style={{ fontWeight: 400, color: FIELD.inkMuted, letterSpacing: '-0.02em' }}>{street.done}/{street.homes.length}</span>}
+          </h2>
+          <button
+            type="button"
+            onClick={() => setPhoneView(v => v === 'map' ? 'street' : 'map')}
+            aria-pressed={phoneView === 'map'}
+            aria-label={phoneView === 'map' ? 'Show street' : 'Show map'}
+            style={{ width: 40, height: 40, display: 'grid', placeItems: 'center', background: 'none', border: `1px solid ${FIELD.lineHi}`, color: FIELD.ink, cursor: 'pointer', flexShrink: 0 }}
+          >
+            {phoneView === 'map'
+              ? <svg viewBox="0 0 20 20" width={20} height={20} aria-hidden><path d="M3 4h5v12H3zM12 4h5v12h-5z" fill="none" stroke="currentColor" strokeWidth={1.5} /></svg>
+              : <svg viewBox="0 0 20 20" width={20} height={20} aria-hidden><path d="M2 5l5-2 6 2 5-2v12l-5 2-6-2-5 2z M7 3v12 M13 5v12" fill="none" stroke="currentColor" strokeWidth={1.5} /></svg>}
+          </button>
+        </div>
+        <div style={{ display: 'flex', gap: 18, padding: '6px 20px 12px', overflowX: 'auto', WebkitOverflowScrolling: 'touch' }}>
+          {streets.map(s => {
+            const on = s.name === street?.name;
+            return (
+              <button key={s.name} type="button" onClick={() => setStreetName(s.name)} aria-pressed={on}
+                style={{ background: 'none', border: 0, padding: '0 0 4px', borderBottom: `2px solid ${on ? FIELD.ink : 'transparent'}`, color: on ? FIELD.ink : FIELD.inkMuted, fontFamily: FIELD.fontSans, fontSize: 13, whiteSpace: 'nowrap', cursor: 'pointer' }}>
+                {shortName(s.name)} <Mono style={{ fontSize: 11, color: FIELD.inkMuted }}>{s.done}/{s.homes.length}</Mono>
+              </button>
+            );
+          })}
+        </div>
+
+        {phoneView === 'street' ? (
+          <div {...swipe} style={{ touchAction: 'pan-y' }}>
+            <div style={{ borderTop: `1px solid ${FIELD.lineHi}` }}>
+              {Array.from({ length: rows }, (_, i) => (
+                <div key={i} style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) 36px minmax(0, 1fr)' }}>
+                  {cell(odd[i], 'l')}
+                  <span aria-hidden style={{ background: FIELD.surface, backgroundImage: 'linear-gradient(rgba(255,255,255,0.18) 50%, transparent 50%)', backgroundSize: '1px 8px', backgroundRepeat: 'repeat-y', backgroundPosition: 'center' }} />
+                  {cell(even[i], 'r')}
+                </div>
+              ))}
+            </div>
+            <div style={{ padding: '10px 20px 0', fontSize: 12, color: FIELD.inkMuted }}>
+              Swipe sideways for the next street. Tap the map icon to add a home that is not listed.
+            </div>
+          </div>
+        ) : (
+          <div style={{ borderTop: `1px solid ${FIELD.lineHi}` }}>
+            {toolbar}
+            {map('calc(100svh - 360px)')}
+            <div style={{ padding: '10px 16px 0' }}>{legend}</div>
+          </div>
+        )}
+
+        <div style={{ padding: '18px 12px 0', display: 'flex', flexDirection: 'column', gap: 16 }}>
+          {knockingAs}
+          {sideCards}
+        </div>
+        {drawerFor(false)}
+        {overlays}
+      </div>
+    );
+  }
+
+  // ---------------- Desktop: Theodolite instrument ----------------
+  const mapH = 'max(440px, calc(100vh - 390px))';
+  return (
+    <div style={{ border: `1px solid ${FIELD.lineHi}`, display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) 380px', gridTemplateRows: 'auto auto 1fr auto' }}>
+      {/* Readout strip, the only header the screen has. */}
+      <div style={{ gridColumn: '1 / -1', display: 'flex', alignItems: 'baseline', gap: 18, padding: '10px 20px', borderBottom: `1px solid ${FIELD.lineHi}`, whiteSpace: 'nowrap', flexWrap: 'wrap', rowGap: 8 }}>
+        <Read k={street ? shortName(street.name) : 'Street'} v={street ? `${street.done}/${street.homes.length}` : '0'} />
+        <Read k="Knocked" v={`${knocked}/${homes.length}`} />
+        <Read k="Your doors" v={repToday?.doors ?? 0} />
+        <Read k="Talked" v={repToday?.contacts ?? 0} />
+        <Read k="Booked" v={repToday?.booked ?? 0} />
+        <span style={{ marginLeft: 'auto', display: 'inline-flex', alignItems: 'center', gap: 4 }}>
+          {knockingAs}
+          <Hint>Tap a pin or a house in the list to log a knock. Tap any building or spot on the map to add a home there; the address fills in by itself. Hollow pins are not knocked yet. Tap a result under the map to show only those homes.</Hint>
+        </span>
+      </div>
+      <div style={{ gridColumn: 1, gridRow: 2 }}>{toolbar}</div>
+      <div style={{ gridColumn: 1, gridRow: 3, minHeight: 0 }}>{map(mapH)}</div>
+      <div style={{ gridColumn: 1, gridRow: 4, padding: '12px 20px 10px', borderTop: `1px solid ${FIELD.lineHi}` }}>
+        {street && <Scrubber homes={street.homes} last={byHome.last} statusById={statusById} sel={homeId} onPick={h => openHome(h)} />}
+        {legend}
+      </div>
+      <aside style={{ gridColumn: 2, gridRow: '2 / span 3', borderLeft: `1px solid ${FIELD.lineHi}`, minWidth: 0, maxHeight: `calc(${mapH} + 150px)`, overflowY: 'auto' }}>
+        {home || draft ? drawerFor(true) : (
+          <div style={{ padding: '18px 0 20px' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10, padding: '0 20px 10px' }}>
+              <Select ariaLabel="Street" value={street?.name ?? ''} onChange={setStreetName} options={streets.map(s => ({ id: s.name, label: `${s.name}  ${s.done}/${s.homes.length}` }))} style={{ fontSize: 13, padding: '5px 8px', minWidth: 0, maxWidth: '100%' }} />
+            </div>
+            {street?.homes.map(h => {
+              const st = lastStatus(h);
+              const next = h.id === nextHome?.id;
+              return (
+                <button key={h.id} type="button" onClick={() => openHome(h)}
+                  style={{
+                    width: '100%', display: 'grid', gridTemplateColumns: '52px minmax(0, 1fr) auto', gap: 10, alignItems: 'baseline',
+                    padding: '9px 20px 9px 16px', background: 'none', border: 0, borderLeft: `4px solid ${next ? FIELD.accent : 'transparent'}`,
+                    borderBottom: `1px solid ${FIELD.line}`, color: FIELD.ink, fontFamily: FIELD.fontSans, fontSize: 14, textAlign: 'left', cursor: 'pointer',
+                  }}>
+                  <Mono style={{ color: FIELD.inkBody }}>{h.number}</Mono>
+                  <span style={{ color: FIELD.inkMuted, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{h.ownerName || (next ? 'Next door' : '')}</span>
+                  <span style={{ fontSize: 12, color: st?.color ?? FIELD.inkMuted, whiteSpace: 'nowrap' }}>{st ? st.label : ''}</span>
+                </button>
+              );
+            })}
+            <div style={{ padding: '20px 20px 0' }}>{sideCards}</div>
+          </div>
+        )}
+      </aside>
+      {overlays}
     </div>
   );
 }
 
-function Dot({ color }: { color: string | null }) {
-  return <span style={{ width: 10, height: 10, borderRadius: 999, background: color ?? 'transparent', border: color ? 'none' : `1.5px solid ${FIELD.inkMuted}`, flexShrink: 0 }} />;
+function houseNum(h: Pick<Home, 'number'>): number {
+  return parseInt(h.number, 10) || 0;
+}
+
+// "East Hummingbird Way" reads as "Hummingbird" in the title.
+function shortStreet(name: string): string {
+  const parts = name.replace(/^(North|South|East|West|N|S|E|W)\.?\s+/i, '').split(' ');
+  return parts.length > 1 ? parts.slice(0, -1).join(' ') : parts[0];
+}
+
+function Read({ k, v }: { k: string; v: string | number }) {
+  return (
+    <span style={{ display: 'inline-flex', alignItems: 'baseline', gap: 6 }}>
+      <span style={{ fontSize: 12, color: FIELD.inkMuted }}>{k}</span>
+      <Mono style={{ fontSize: 16, color: FIELD.accent }}>{v}</Mono>
+    </span>
+  );
+}
+
+function ToolBtn({ children, onClick, disabled, on }: { children: ReactNode; onClick: () => void; disabled?: boolean; on?: boolean }) {
+  return (
+    <button type="button" onClick={onClick} disabled={disabled}
+      style={{ background: 'none', border: 0, padding: '4px 0', color: on ? FIELD.accent : disabled ? FIELD.inkMuted : FIELD.inkBody, fontFamily: FIELD.fontSans, fontSize: 13, cursor: disabled ? 'not-allowed' : 'pointer', textDecoration: 'underline', textDecorationColor: FIELD.lineHi, textUnderlineOffset: 4, whiteSpace: 'nowrap', opacity: disabled ? 0.6 : 1 }}>
+      {children}
+    </button>
+  );
+}
+
+// One cell per result: count, a color rule, the name. Tap to show only those.
+function Legend({ items, filter, onToggle, onClear }: { items: { id: string; label: string; color: string | null; n: number }[]; filter: Set<string>; onToggle: (id: string) => void; onClear: () => void }) {
+  return (
+    <div>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(78px, 1fr))', columnGap: 10 }}>
+        {items.map(it => {
+          const lit = filter.size === 0 || filter.has(it.id);
+          return (
+            <button key={it.id} type="button" onClick={() => onToggle(it.id)} aria-pressed={filter.has(it.id)} title={it.label}
+              style={{ display: 'grid', gridTemplateRows: 'auto 4px auto', gap: 4, padding: '4px 0 6px', background: 'none', border: 0, textAlign: 'left', cursor: 'pointer', color: FIELD.ink, fontFamily: FIELD.fontSans, minWidth: 0 }}>
+              <Mono style={{ fontSize: 20, color: lit ? FIELD.ink : FIELD.surfaceHi }}>{it.n}</Mono>
+              <span style={{ height: 4, background: it.color ?? 'transparent', border: it.color ? 'none' : `1px solid ${FIELD.inkMuted}`, opacity: lit ? 1 : 0.2 }} />
+              <span style={{ fontSize: 11, color: lit ? FIELD.inkMuted : FIELD.surfaceHi, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{it.label}</span>
+            </button>
+          );
+        })}
+      </div>
+      {filter.size > 0 && <ToolBtn onClick={onClear}>Show all results</ToolBtn>}
+    </div>
+  );
+}
+
+// One tick per home on the street, in walking order. Tall ticks are knocked.
+function Scrubber({ homes, last, statusById, sel, onPick }: { homes: Home[]; last: Map<string, Knock>; statusById: Map<string, DoorStatus>; sel: string | null; onPick: (h: Home) => void }) {
+  return (
+    <div aria-label="Homes on this street" style={{ display: 'flex', gap: 2, height: 22, alignItems: 'flex-end', marginBottom: 10 }}>
+      {homes.map(h => {
+        const k = last.get(h.id);
+        const c = k ? statusById.get(k.statusId)?.color : undefined;
+        return (
+          <button key={h.id} type="button" onClick={() => onPick(h)} aria-label={`${h.number} ${h.street}`}
+            style={{ flex: 1, height: k ? 18 : 12, padding: 0, border: 0, background: c ?? FIELD.surfaceHi, outline: sel === h.id ? `2px solid ${FIELD.accent}` : 'none', outlineOffset: 1, cursor: 'pointer' }} />
+        );
+      })}
+    </div>
+  );
+}
+
+// A house on the phone street view: big number, owner under it, result mark.
+function HouseCell({ h, side, st, n, next, sel, onTap }: { h: Home; side: 'l' | 'r'; st?: DoorStatus; n: number; next: boolean; sel: boolean; onTap: () => void }) {
+  return (
+    <button type="button" onClick={onTap} data-home={h.id}
+      style={{
+        position: 'relative', height: 68, display: 'flex', flexDirection: side === 'l' ? 'row' : 'row-reverse', alignItems: 'flex-start', justifyContent: 'space-between',
+        padding: side === 'l' ? '10px 14px 0 18px' : '10px 18px 0 14px', background: sel ? FIELD.surface : 'none', border: 0, borderBottom: `1px solid ${FIELD.lineHi}`,
+        boxShadow: next ? `inset ${side === 'l' ? 4 : -4}px 0 0 ${FIELD.accent}` : undefined,
+        color: FIELD.ink, fontFamily: FIELD.fontSans, cursor: 'pointer', minWidth: 0, textAlign: side === 'l' ? 'left' : 'right',
+      }}>
+      <span style={{ display: 'flex', flexDirection: 'column', alignItems: side === 'l' ? 'flex-start' : 'flex-end', minWidth: 0 }}>
+        <span style={{ fontSize: 30, fontWeight: 600, lineHeight: 1, letterSpacing: '-0.03em' }}>{h.number}</span>
+        <span style={{ fontSize: 12, color: FIELD.inkMuted, marginTop: 3, maxWidth: '100%', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{h.ownerName || (next ? 'Next' : '')}</span>
+      </span>
+      <span style={{ marginTop: 6, display: 'inline-flex', alignItems: 'center', gap: 4, flexDirection: side === 'l' ? 'row' : 'row-reverse' }}>
+        <span aria-label={st?.label ?? 'Not knocked'} style={{ width: 18, height: 18, background: st?.color ?? 'transparent', border: st ? 'none' : `1.5px solid ${FIELD.inkMuted}` }} />
+        {n > 1 && <Mono style={{ fontSize: 11, color: FIELD.inkMuted }}>{n}</Mono>}
+      </span>
+    </button>
+  );
 }
 
 function TerritoryList({ state, onShow }: { state: FieldState; onShow: (c: Campaign) => void }) {
@@ -385,9 +630,25 @@ function SaveAreaDrawer({ ring, onClose, onSaved }: { ring: LngLat[]; onClose: (
   );
 }
 
+// Desktop shows the home in the right column (inline); phones get a sheet.
+function Frame({ inline, title, sub, onClose, children }: { inline: boolean; title: ReactNode; sub: ReactNode; onClose: () => void; children: ReactNode }) {
+  if (!inline) return <Drawer title={title} sub={sub} onClose={onClose}>{children}</Drawer>;
+  return (
+    <section aria-label="Home" style={{ position: 'relative', padding: '22px 22px 28px' }}>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 10 }}>
+        <div style={{ fontSize: 26, fontWeight: 600, letterSpacing: '-0.01em', lineHeight: 1.15, minWidth: 0 }}>{title}</div>
+        <CloseX onClick={onClose} />
+      </div>
+      <div style={{ fontSize: 13, color: FIELD.inkMuted, margin: '6px 0 16px' }}>{sub}</div>
+      {children}
+    </section>
+  );
+}
+
 function HomeDrawer({
-  home, draft, setDraft, rep, knocks, statuses, onClose, onLogged,
+  inline = false, home, draft, setDraft, rep, knocks, statuses, onClose, onLogged,
 }: {
+  inline?: boolean;
   home: Home | null;
   draft: Draft | null;
   setDraft: (fn: (d: Draft | null) => Draft | null) => void;
@@ -441,7 +702,14 @@ function HomeDrawer({
   const city = home ?? draft;
 
   return (
-    <Drawer title={title} sub={home ? `${knocks.length} knock${knocks.length === 1 ? '' : 's'}, ${homeCalls.length} call${homeCalls.length === 1 ? '' : 's'}` : 'New home, saved when you log a result'} onClose={onClose}>
+    <Frame
+      inline={inline}
+      title={home ? <AddressLink href={directionsUrl({ lat: home.lat, lng: home.lng })}>{homeAddress(home)}</AddressLink> : title}
+      sub={home
+        ? <>{home.city ? `${home.city}, ` : ''}<Mono>{knocks.length}</Mono> knock{knocks.length === 1 ? '' : 's'}, <Mono>{homeCalls.length}</Mono> call{homeCalls.length === 1 ? '' : 's'}</>
+        : 'New home, saved when you log a result'}
+      onClose={onClose}
+    >
       {draft && !home && (
         <div style={{ marginBottom: 14 }}>
           {draft.note && <div style={{ fontSize: 13, color: FIELD.warn, marginBottom: 8 }}>{draft.note}</div>}
@@ -460,18 +728,14 @@ function HomeDrawer({
           This home is marked do not knock. Leave it alone.
         </div>
       )}
-      {home && (
-        <div style={{ marginBottom: 12, fontSize: 14 }}>
-          <AddressLink href={directionsUrl({ lat: home.lat, lng: home.lng })}>{`${homeAddress(home)}, ${home.city}`}</AddressLink>
-        </div>
-      )}
       {home?.hasSolar && <div style={{ marginBottom: 10 }}><FChip variant="warn">Panels seen on roof</FChip></div>}
       {home && !pending && <HomePhone home={home} rep={rep} knocks={knocks} onLogged={onLogged} />}
 
       {!pending && (
         <>
           <Label>What happened at the door</Label>
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 8, marginBottom: 18 }}>
+          {/* Result row: hairline cells, a swatch over the name. */}
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(96px, 1fr))', borderTop: `1px solid ${FIELD.line}`, borderLeft: `1px solid ${FIELD.line}`, marginBottom: 20 }}>
             {statuses.filter(s => s.visible).map(s => (
               <button
                 key={s.id}
@@ -479,12 +743,12 @@ function HomeDrawer({
                 disabled={blocked || !addrOk}
                 onClick={() => tap(s)}
                 style={{
-                  display: 'flex', alignItems: 'center', gap: 8, padding: '12px 10px', minHeight: 48,
-                  border: `1px solid ${FIELD.lineHi}`, borderLeft: `5px solid ${s.color}`, borderRadius: FIELD.radius,
-                  background: FIELD.surface, color: FIELD.ink, fontFamily: FIELD.fontSans, fontSize: 14, fontWeight: 600,
-                  textAlign: 'left', cursor: blocked || !addrOk ? 'not-allowed' : 'pointer', opacity: blocked || !addrOk ? 0.5 : 1,
+                  display: 'grid', alignContent: 'center', justifyItems: 'center', gap: 8, minHeight: inline ? 78 : 68, padding: '8px 4px',
+                  border: 0, boxShadow: `inset -1px -1px 0 ${FIELD.line}`, background: 'transparent', color: FIELD.ink, fontFamily: FIELD.fontSans, fontSize: 13, fontWeight: 500,
+                  textAlign: 'center', cursor: blocked || !addrOk ? 'not-allowed' : 'pointer', opacity: blocked || !addrOk ? 0.45 : 1,
                 }}
               >
+                <span aria-hidden style={{ width: 16, height: 16, background: s.color }} />
                 {s.label}
               </button>
             ))}
@@ -577,11 +841,11 @@ function HomeDrawer({
                 return (
                   <div key={row.key} style={{ display: 'flex', gap: 10, alignItems: 'center', padding: '8px 10px', borderBottom: `1px solid ${FIELD.lineLight}`, fontSize: 13 }}>
                     {row.kind === 'knock'
-                      ? <span style={{ width: 10, height: 10, borderRadius: 999, background: st?.color ?? FIELD.inkMuted, flexShrink: 0 }} />
+                      ? <span style={{ width: 10, height: 10, background: st?.color ?? FIELD.inkMuted, flexShrink: 0 }} />
                       : <span aria-hidden style={{ width: 10, height: 10, borderRadius: 2, border: `2px solid ${FIELD.inkSubtle}`, flexShrink: 0 }} />}
                     <span style={{ fontWeight: 600 }}>{row.kind === 'knock' ? (st?.label ?? 'Removed result') : `Call: ${CALL_OUTCOME[row.c.outcome].label}`}</span>
                     {row.kind === 'knock' && row.k.contactName && <Muted>{row.k.contactName}</Muted>}
-                    <span style={{ marginLeft: 'auto', color: FIELD.inkSubtle, whiteSpace: 'nowrap' }}>{nameOf(who).split(' ')[0]}, {new Date(row.at).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })} {timeOf(row.at)}</span>
+                    <span style={{ marginLeft: 'auto', color: FIELD.inkMuted, whiteSpace: 'nowrap', fontFamily: FIELD.fontMono, fontSize: 12 }}>{nameOf(who).split(' ')[0]}, {new Date(row.at).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })} {timeOf(row.at)}</span>
                   </div>
                 );
               })}
@@ -590,7 +854,7 @@ function HomeDrawer({
           {owner && <div style={{ marginTop: 14, fontSize: 12, color: FIELD.inkSubtle }}>Owner on record: {owner}.</div>}
         </>
       )}
-    </Drawer>
+    </Frame>
   );
 }
 
