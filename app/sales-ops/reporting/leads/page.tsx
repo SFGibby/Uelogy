@@ -73,15 +73,11 @@ export default async function LeadTrackerPage({ searchParams }: PageProps) {
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 28, fontFamily: BIGBOARD.fontSans }}>
       <WindowBar>
-        <FilterRow title="Source">
+        <FilterRow title="Campaign">
           <ParamButton param="source" value={null} active={source === 'all'}>All</ParamButton>
           {LEAD_SOURCES.map(s => (
             <ParamButton key={s.id} param="source" value={s.id} active={source === s.id}>{s.name}</ParamButton>
           ))}
-        </FilterRow>
-        <FilterRow title="State">
-          <ParamButton param="state" value={null} active={state === 'all'}>All</ParamButton>
-          {LEAD_STATES.map(st => <ParamButton key={st} param="state" value={st} active={state === st}>{st}</ParamButton>)}
         </FilterRow>
         <FilterRow title="Count by">
           <ParamButton param="by" value={null} active={by === 'received'}>Date in</ParamButton>
@@ -130,10 +126,10 @@ export default async function LeadTrackerPage({ searchParams }: PageProps) {
       </div>
 
       {/* Funnel by source */}
-      <BBCard title={<Head label="By source" help="Clean = passed Marketing's scrub (Website) or approved (Ashborn). Qualified = share of ran appointments the closer marked qualified." />} titleRight={fmtRange(range.start, range.end)} noPad>
+      <BBCard title={<Head label="By campaign" help="Clean = passed Marketing's scrub (Website) or approved (Ashborn). Qualified = share of ran appointments the closer marked qualified." />} titleRight={fmtRange(range.start, range.end)} noPad>
         <BBTable
           headers={[
-            { label: 'Source' }, { label: 'Type', align: 'left' }, { label: 'Status', align: 'left' },
+            { label: 'Campaign' }, { label: 'Type', align: 'left' }, { label: 'Status', align: 'left' },
             { label: 'In' }, { label: 'Clean' }, { label: 'Set' }, { label: 'Ran' }, { label: 'Closed' },
             { label: 'Set rate' }, { label: 'Close rate' }, { label: 'Qualified' }, { label: 'Revenue' },
           ]}
@@ -206,7 +202,7 @@ export default async function LeadTrackerPage({ searchParams }: PageProps) {
             <BBTable
               compact
               headers={[
-                { label: Noun, mono: true }, { label: 'Source', align: 'left' }, { label: 'In', align: 'left' }, { label: 'State', align: 'left' },
+                { label: Noun, mono: true }, { label: 'Campaign', align: 'left' }, { label: 'In', align: 'left' }, { label: 'State', align: 'left' },
                 { label: 'Division', align: 'left' }, { label: 'Stage', align: 'left' }, { label: 'Setter', align: 'left' }, { label: 'Closer', align: 'left' },
                 { label: 'Appt', align: 'left' }, { label: 'Deal', align: 'left', mono: true }, { label: 'Revenue' },
               ]}
@@ -239,11 +235,11 @@ export default async function LeadTrackerPage({ searchParams }: PageProps) {
       </BBCard>
 
       {/* Sources reference */}
-      <BBCard title="Sources" noPad>
+      <BBCard title="Campaigns" noPad>
         <BBTable
           compact
-          headers={[{ label: 'Source' }, { label: 'Type', align: 'left' }, { label: 'Contact', align: 'left' }, { label: 'Routing', align: 'left' }]}
-          rows={LEAD_SOURCES.map(s => ({ cells: [s.name, s.type === 'lead' ? 'Lead' : 'Appointment', s.contact, <span key="r" style={{ whiteSpace: 'normal' }}>{s.routing}</span>] }))}
+          headers={[{ label: 'Campaign' }, { label: 'Type', align: 'left' }, { label: 'Contact', align: 'left' }, { label: 'Routing', align: 'left' }]}
+          rows={LEAD_SOURCES.map(s => ({ cells: [s.name, s.type === 'lead' ? (s.submission ? 'Submission' : 'Lead') : 'Appointment', s.contact, <span key="r" style={{ whiteSpace: 'normal' }}>{s.routing}</span>] }))}
         />
       </BBCard>
 
