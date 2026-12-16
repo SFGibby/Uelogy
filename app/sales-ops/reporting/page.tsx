@@ -1,6 +1,6 @@
 import { redirect } from 'next/navigation';
 
-// The Reporting hub defaults to the Bookings tab.
+// The Reporting hub defaults to the first tab in funnel order, Lead Tracker.
 export default function ReportingPage() {
-  redirect('/sales-ops/reporting/bookings');
+  redirect('/sales-ops/reporting/leads');
 }

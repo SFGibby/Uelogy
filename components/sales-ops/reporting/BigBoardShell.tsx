@@ -24,9 +24,10 @@ export default function BigBoardShell({ children }: BigBoardShellProps) {
   const activeTab = isEpc ? 'epc' : isLeads ? 'leads' : isRecruiting ? 'recruiting' : 'bookings';
 
   const tabs = [
-    { id: 'bookings', label: 'Bookings',     href: '/sales-ops/reporting/bookings' },
+    // Funnel order: leads -> recruiting -> bookings.
     { id: 'leads',    label: 'Lead Tracker', href: '/sales-ops/reporting/leads' },
     { id: 'recruiting', label: 'Recruiting', href: '/sales-ops/reporting/recruiting' },
+    { id: 'bookings', label: 'Bookings',     href: '/sales-ops/reporting/bookings' },
     { id: 'epc',      label: 'EPC Installs', href: '/sales-ops/reporting/epc-installs' },
   ];
 
