@@ -66,7 +66,7 @@ def akey(addr, zip_=''):
 
 
 ENZY_STATUS = {  # Enzy lead status -> (outcome, appointment set?)
-    'Unassigned': ('open', False), 'Appointment Scheduled': ('open', True), 'H.O. No Showed': ('no_show', True),
+    'Unassigned': ('open', False), 'Appointment Scheduled': ('open', True), 'H.O. No Showed': ('no_show', False),  # change logs: none ever had an appointment
     'Not Interested': ('not_interested', False), 'Following Up': ('follow_up', False), 'DQ': ('not_qualified', False),
 }
 
