@@ -75,7 +75,9 @@ export type Stage =
   | 'Awaiting closer' | 'Appt set' | 'No show' | 'Cancelled' | 'Not qualified' | 'Not interested' | 'Follow up' | 'Closed';
 
 const RAN: Outcome[] = ['not_qualified', 'not_interested', 'follow_up', 'closed'];
-export const ran = (l: ProgramLead) => RAN.includes(l.outcome);
+// A lead only ran if it had an appointment; a disposition on a lead that never
+// got one (e.g. Merdeka "Unqualified" on the first call) is not a sit.
+export const ran = (l: ProgramLead) => RAN.includes(l.outcome) && !!(l.appt_at || l.appt_set_at);
 export const isSet = (l: ProgramLead) => !!l.appt_set_at;
 const srcOf = (id: string) => LEAD_SOURCES.find(s => s.id === id);
 
