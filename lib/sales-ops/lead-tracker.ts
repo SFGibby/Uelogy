@@ -23,6 +23,8 @@ export interface LeadSourceDef {
   pilot_caps: Array<{ state: string; cap: number }>;
   cost_per_unit: number | null;
   routing: string;
+  /** Website / Generic form fills are "submissions", not leads (Sam, 2026-12-16). */
+  submission?: boolean;
 }
 
 export interface ProgramLead {

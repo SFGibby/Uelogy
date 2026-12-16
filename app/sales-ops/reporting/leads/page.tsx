@@ -65,6 +65,10 @@ export default async function LeadTrackerPage({ searchParams }: PageProps) {
   const inScope = LEAD_SOURCES.filter(s => source === 'all' || s.id === source);
   const hasWebsite = inScope.some(s => s.id === 'website');
   const hasApproval = inScope.some(s => s.requires_approval);
+  // Website / Generic sources are called submissions, not leads.
+  const sub = inScope.length > 0 && inScope.every(s => s.submission);
+  const noun = sub ? 'submission' : 'lead';
+  const Noun = sub ? 'Submission' : 'Lead';
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 28, fontFamily: BIGBOARD.fontSans }}>
@@ -89,10 +93,10 @@ export default async function LeadTrackerPage({ searchParams }: PageProps) {
       <div style={{ display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between', gap: 16, flexWrap: 'wrap' }}>
         <div>
           <div style={{ fontSize: 17, fontWeight: 700, letterSpacing: '0.04em', textTransform: 'uppercase', color: BIGBOARD.ink }}>
-            Lead Program
+            {sub ? 'Submissions' : 'Lead Program'}
           </div>
           <div style={{ fontSize: 13, color: BIGBOARD.inkSubtle, marginTop: 4 }}>
-            {WINDOW_LABELS[win]}, {fmtRange(range.start, range.end)}{state !== 'all' ? `, ${state}` : ''}. Counted by {by === 'updated' ? 'the last time anything happened to the lead' : 'the day the lead or appointment came in'}.
+            {WINDOW_LABELS[win]}, {fmtRange(range.start, range.end)}{state !== 'all' ? `, ${state}` : ''}. Counted by {by === 'updated' ? `the last time anything happened to the ${noun}` : `the day the ${noun} came in`}.
           </div>
         </div>
         {IS_MOCK && <BBChip variant="warn">Mock data</BBChip>}
@@ -100,12 +104,12 @@ export default async function LeadTrackerPage({ searchParams }: PageProps) {
 
       {/* KPIs */}
       <div style={grid(150)}>
-        <Tile label="In" value={t.in} help="Leads and appointments received in this window." />
+        <Tile label="In" value={t.in} help={`${Noun}s received in this window.`} />
         <Tile label="Appts set" value={t.set} sub={pctFmt(t.in ? t.set / t.in : null) + ' of in'} />
         <Tile label="Ran" value={t.ran} help="Appointment happened: closed, follow up, not interested or not qualified. No shows and cancels don't count." />
         <Tile label="Closed" value={t.closed} sub={money(t.revenue)} />
         <Tile label="Close rate" value={pctFmt(t.closeRate)} help="Closed divided by ran." />
-        <Tile label="Speed to lead" value={fmtHours(t.speedToLead)} help="Median time from assigned to the first call." />
+        <Tile label={sub ? "Speed to first call" : "Speed to lead"} value={fmtHours(t.speedToLead)} help="Median time from assigned to the first call." />
       </div>
 
       <DispositionsCard view={r.dispositions.view} qtd={r.dispositions.qtd} countBy={by} />
@@ -137,7 +141,7 @@ export default async function LeadTrackerPage({ searchParams }: PageProps) {
             ...r.funnel.map(f => ({
               cells: [
                 <Link key="n" href={href({ source: f.id, rows: undefined })} style={{ color: BIGBOARD.ink, fontWeight: 600, textDecoration: 'none' }}>{f.name}</Link>,
-                f.type === 'lead' ? 'Lead' : 'Appointment',
+                f.type === 'lead' ? (LEAD_SOURCES.find(s => s.id === f.id)?.submission ? 'Submission' : 'Lead') : 'Appointment',
                 <BBChip key="s" variant={STATUS_CHIP[f.status] ?? 'mute'}>{f.status === 'setup' ? 'Setup' : f.status[0].toUpperCase() + f.status.slice(1)}</BBChip>,
                 f.in, f.clean ?? '–', f.set, f.ran, f.closed,
                 pctFmt(f.in ? f.set / f.in : null), pctFmt(f.ran ? f.closed / f.ran : null), pctFmt(f.qualifiedPct), money(f.revenue),
@@ -171,7 +175,7 @@ export default async function LeadTrackerPage({ searchParams }: PageProps) {
 
       {/* People */}
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(460px, 100%), 1fr))', gap: 16 }}>
-        <BBCard title={<Head label="Setters" help="Leads assigned to each setter or campaign in this window." />} noPad>
+        <BBCard title={<Head label="Setters" help={`${Noun}s assigned to each setter or campaign in this window.`} />} noPad>
           {r.setters.length ? (
             <BBTable
               compact
@@ -193,7 +197,7 @@ export default async function LeadTrackerPage({ searchParams }: PageProps) {
 
       {/* Lead list */}
       <BBCard
-        title={<Head label="Leads" help="Newest first. IDs only: no customer names or numbers on this page." />}
+        title={<Head label={`${Noun}s`} help="Newest first. IDs only: no customer names or numbers on this page." />}
         titleRight={`${rows.length} of ${r.rows.length}`}
         noPad
       >
@@ -202,7 +206,7 @@ export default async function LeadTrackerPage({ searchParams }: PageProps) {
             <BBTable
               compact
               headers={[
-                { label: 'Lead', mono: true }, { label: 'Source', align: 'left' }, { label: 'In', align: 'left' }, { label: 'State', align: 'left' },
+                { label: Noun, mono: true }, { label: 'Source', align: 'left' }, { label: 'In', align: 'left' }, { label: 'State', align: 'left' },
                 { label: 'Division', align: 'left' }, { label: 'Stage', align: 'left' }, { label: 'Setter', align: 'left' }, { label: 'Closer', align: 'left' },
                 { label: 'Appt', align: 'left' }, { label: 'Deal', align: 'left', mono: true }, { label: 'Revenue' },
               ]}
