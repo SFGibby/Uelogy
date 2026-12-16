@@ -1,5 +1,6 @@
 // /sales-ops/reporting/leads -- Lead Tracker for the Lead and Digital Appointment Program
-// (Memo GCS-76A). Sources: Website (lead), Ashborn, Arbor, Enzy (appointment).
+// (Memo GCS-76A). Sources come from lead-tracker-data.json; since 2026-12-16 these are
+// the appointment generator campaigns (Cobalt, Guiding Light, Energy Pal) from Merdeka.
 // Server-rendered from the URL, so a screenshot or PDF matches it. Dates come
 // from the shared Reporting windows (lib/sales-ops/windows.ts, Mountain time).
 
@@ -61,8 +62,9 @@ export default async function LeadTrackerPage({ searchParams }: PageProps) {
   const a = r.attention;
   const t = r.totals;
   const rows = showAll ? r.rows : r.rows.slice(0, 40);
-  const hasWebsite = source === 'all' || source === 'website';
-  const hasApproval = source === 'all' || source === 'ashborn';
+  const inScope = LEAD_SOURCES.filter(s => source === 'all' || s.id === source);
+  const hasWebsite = inScope.some(s => s.id === 'website');
+  const hasApproval = inScope.some(s => s.requires_approval);
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 28, fontFamily: BIGBOARD.fontSans }}>
@@ -98,12 +100,12 @@ export default async function LeadTrackerPage({ searchParams }: PageProps) {
 
       {/* KPIs */}
       <div style={grid(150)}>
-        <Tile label="In" value={t.in} help="Website leads plus appointments received in this window." />
+        <Tile label="In" value={t.in} help="Leads and appointments received in this window." />
         <Tile label="Appts set" value={t.set} sub={pctFmt(t.in ? t.set / t.in : null) + ' of in'} />
         <Tile label="Ran" value={t.ran} help="Appointment happened: closed, follow up, not interested or not qualified. No shows and cancels don't count." />
         <Tile label="Closed" value={t.closed} sub={money(t.revenue)} />
         <Tile label="Close rate" value={pctFmt(t.closeRate)} help="Closed divided by ran." />
-        <Tile label="Speed to lead" value={fmtHours(t.speedToLead)} help="Website leads: median time from assigned to the setter's first call." />
+        <Tile label="Speed to lead" value={fmtHours(t.speedToLead)} help="Median time from assigned to the first call." />
       </div>
 
       <DispositionsCard view={r.dispositions.view} qtd={r.dispositions.qtd} countBy={by} />
@@ -169,7 +171,7 @@ export default async function LeadTrackerPage({ searchParams }: PageProps) {
 
       {/* People */}
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(460px, 100%), 1fr))', gap: 16 }}>
-        <BBCard title={<Head label="Setters" help="Website leads assigned to each setter in this window." />} noPad>
+        <BBCard title={<Head label="Setters" help="Leads assigned to each setter or campaign in this window." />} noPad>
           {r.setters.length ? (
             <BBTable
               compact
