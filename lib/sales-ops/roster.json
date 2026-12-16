@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-15 07:35 MT (W49 and W50 complete; W51 Mon Dec 14 complete; Salesforce live, Merdeka refreshed 2026-12-14 22:23 MT, Greenlight loaded overnight, Solrite export of 2026-12-14, HVAC tracker of 2026-12-14; dates in Mountain time)",
+ "generated": "2026-12-16 06:50 MT (W49 and W50 complete; W51 through Tue Dec 15; Salesforce live, Merdeka refreshed 2026-12-15 20:38 MT, Greenlight loaded overnight, Solrite export of 2026-12-14, HVAC tracker of 2026-12-14; dates in Mountain time)",
  "source": "Big Board bookings load (Salesforce + Enzy). Rebuilt by scripts/build-roster.py.",
  "divisions": [
   "BRS/Guzman",
