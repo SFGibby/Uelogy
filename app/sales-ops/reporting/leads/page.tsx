@@ -17,6 +17,7 @@ import {
 import type { Stage, CountBy } from '../../../../lib/sales-ops/lead-tracker';
 import { parseWindowParams, windowRange, fmtRange, WINDOW_LABELS } from '../../../../lib/sales-ops/windows';
 import DispositionsCard from '../../../../components/sales-ops/reporting/DispositionsCard';
+import OrganicIntakeCard from '../../../../components/sales-ops/reporting/OrganicIntakeCard';
 
 export const dynamic = 'force-dynamic';
 
@@ -107,6 +108,8 @@ export default async function LeadTrackerPage({ searchParams }: PageProps) {
         <Tile label="Close rate" value={pctFmt(t.closeRate)} help="Closed divided by ran." />
         <Tile label={sub ? "Speed to first call" : "Speed to lead"} value={fmtHours(t.speedToLead)} help="Median time from assigned to the first call." />
       </div>
+
+      <OrganicIntakeCard range={range} rangeLabel={fmtRange(range.start, range.end)} />
 
       <DispositionsCard view={r.dispositions.view} qtd={r.dispositions.qtd} countBy={by} />
 
