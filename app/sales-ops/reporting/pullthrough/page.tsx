@@ -7,6 +7,9 @@ import { BBCard, BBTable } from '../../../../components/sales-ops/reporting/prim
 import { Head } from '../../../../components/sales-ops/reporting/page-bits';
 import { FilterRow, ParamButton } from '../../../../components/sales-ops/reporting/WindowBar';
 import PullthroughBoard from '../../../../components/sales-ops/reporting/PullthroughBoard';
+import AreaUnlock from '../../../../components/sales-ops/reporting/AreaUnlock';
+import { isAreaAuthed } from '../../../../lib/area-auth';
+import { unlockPullthrough } from './actions';
 import { BIGBOARD } from '../../../../lib/sales-ops/reporting-design';
 import { PT_ASOF, PT_CHANNELS, repRows, monthRows } from '../../../../lib/sales-ops/closer-pullthrough';
 import type { Channel } from '../../../../lib/sales-ops/closer-pullthrough';
@@ -24,6 +27,8 @@ const monthName = (ym: string) => new Date(`${ym}-15T12:00:00Z`).toLocaleDateStr
 const chName = (c: string) => (c === 'SolRite' ? 'Solrite' : c);
 
 export default async function PullthroughPage({ searchParams }: PageProps) {
+  // Locked with its own password (PULLTHROUGH_PASSWORD in Vercel), separate from the site login.
+  if (!(await isAreaAuthed('pullthrough'))) return <AreaUnlock title="Closer pullthrough" action={unlockPullthrough} />;
   const p = await searchParams;
   const ch: Channel | 'all' = (PT_CHANNELS as string[]).includes(p.ch ?? '') ? (p.ch as Channel) : 'all';
   const months = monthRows(ch);
