@@ -17,7 +17,7 @@ from collections import defaultdict
 
 OUT = 'lib/sales-ops/recruiting-data.json'
 DIVISION = {'Guzman Division': 'BRS/Guzman', 'Gutschmidt': 'BRS/Guzman', 'Virtual': 'Dealer'}
-FLOWS = ['new_accounts', 'still_active', 'deactivated', 'reactivated', 'net_headcount_change']
+FLOWS = ['new_accounts', 'still_active', 'deactivated', 'bulk_cleanup_deactivated', 'reactivated', 'net_headcount_change']
 STOCKS = ['active_headcount_week_end']
 
 
@@ -63,6 +63,8 @@ def main(path):
         # Public page: name the system, not the warehouse table.
         'source': 'Counted from Enzy user accounts.',
         'excluded': [f"{b.get('accounts')} accounts bulk-loaded on {str(b.get('created'))[:10]} are left out of New recruits (a bulk load, not recruiting)." for b in bulk],
+        'cleanup_note': (src.get('notes') or {}).get('bulk_cleanup_deactivated') and
+            'Cleanup = dormant accounts switched off in one Enzy cleanup (none had a deal since Nov 1). Kept out of Deactivated so normal attrition stays readable; headcount and Net change include it.',
         'weeks': weeks,
     }
     json.dump(data, open(OUT, 'w'), indent=1)

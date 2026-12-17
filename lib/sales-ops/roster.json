@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-16 06:50 MT (W49 and W50 complete; W51 through Tue Dec 15; Salesforce live, Merdeka refreshed 2026-12-15 20:38 MT, Greenlight loaded overnight, Solrite export of 2026-12-14, HVAC tracker of 2026-12-14; dates in Mountain time)",
+ "generated": "2026-12-17 07:30 MT (W49 and W50 complete; W51 through Wed Dec 16; Salesforce live, Merdeka refreshed 2026-12-16 19:49 MT, Greenlight loaded overnight, Solrite export of 2026-12-14, HVAC tracker of 2026-12-14; dates in Mountain time)",
  "source": "Big Board bookings load (Salesforce + Enzy). Rebuilt by scripts/build-roster.py.",
  "divisions": [
   "BRS/Guzman",
@@ -490,6 +490,12 @@
    "name": "Jordan Roberts",
    "division": "BRS/Guzman",
    "team": "EXODUS (NV/OR)",
+   "state": "OR"
+  },
+  {
+   "name": "Joseph Snook",
+   "division": "Precision",
+   "team": "Gldn",
    "state": "OR"
   },
   {

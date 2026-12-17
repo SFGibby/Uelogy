@@ -30,10 +30,11 @@ export default function RecruitingDivisionTable({
     return { ...r, goal, variance: goal === null ? null : r.newRecruits - goal };
   });
   const sum = (k: 'newRecruits' | 'stillActive') => merged.reduce((s, r) => s + r[k], 0);
-  const sumN = (k: 'deactivated' | 'reactivated' | 'netChange' | 'headcount') => {
+  const sumN = (k: 'deactivated' | 'cleanup' | 'reactivated' | 'netChange' | 'headcount') => {
     const v = merged.map(r => r[k]).filter((x): x is number => x !== null);
     return v.length ? v.reduce((s, x) => s + x, 0) : null;
   };
+  const hasCleanup = merged.some(r => r.cleanup);
   const withGoal = merged.filter(r => r.goal !== null);
   const totalGoal = withGoal.length ? withGoal.reduce((s, r) => s + (r.goal as number), 0) : null;
   const totalVar = totalGoal === null ? null : sum('newRecruits') - totalGoal;
@@ -47,7 +48,7 @@ export default function RecruitingDivisionTable({
       title={
         <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
           Recruiting by Division
-          <BBHelpIcon tooltip="New recruits = Enzy accounts created in the view. Still active = how many of those are active today. Goal is the weekly new-recruit goal each Divisional sets. Deactivated, Reactivated and Net change cover everyone in the division, not just new recruits. Active headcount is at the end of the last week in the view." />
+          <BBHelpIcon tooltip="New recruits = Enzy accounts created in the view. Still active = how many of those are active today. Goal is the weekly new-recruit goal each Divisional sets. Deactivated, Cleanup, Reactivated and Net change cover everyone in the division, not just new recruits. Active headcount is at the end of the last week in the view. Cleanup is a one-time Enzy cleanup of dormant accounts, kept out of Deactivated." />
         </span>
       }
       titleRight={rangeLabel}
@@ -67,6 +68,7 @@ export default function RecruitingDivisionTable({
           { label: 'Goal' },
           { label: 'Variance' },
           { label: 'Deactivated' },
+          ...(hasCleanup ? [{ label: 'Cleanup' }] : []),
           { label: 'Reactivated' },
           { label: 'Net change' },
           { label: 'Active headcount' },
@@ -92,6 +94,7 @@ export default function RecruitingDivisionTable({
               ),
               tone(r.variance),
               num(r.deactivated),
+              ...(hasCleanup ? [num(r.cleanup)] : []),
               num(r.reactivated),
               tone(r.netChange),
               num(r.headcount),
@@ -100,7 +103,7 @@ export default function RecruitingDivisionTable({
           {
             isTotal: true,
             cells: ['Total', sum('newRecruits'), sum('stillActive'), totalGoal ?? '--', tone(totalVar),
-              num(sumN('deactivated')), num(sumN('reactivated')), tone(sumN('netChange')), num(sumN('headcount'))],
+              num(sumN('deactivated')), ...(hasCleanup ? [num(sumN('cleanup'))] : []), num(sumN('reactivated')), tone(sumN('netChange')), num(sumN('headcount'))],
           },
         ]}
       />

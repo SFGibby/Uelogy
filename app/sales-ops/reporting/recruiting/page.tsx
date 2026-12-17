@@ -30,6 +30,7 @@ export default async function RecruitingPage({ searchParams }: PageProps) {
   const r = buildRecruitingReport(range, await fetchAllForecasts());
   const rangeLabel = fmtRange(range.start, range.end);
   const t = r.totals;
+  const byWeekCleanup = r.byWeek.some(w => w.cleanup);
   const weeksNote = r.weekKeys.length > 1 ? ` Weekly data, so it counts the ${r.weekKeys.length} whole weeks this view touches.` : '';
 
   return (
@@ -70,13 +71,14 @@ export default async function RecruitingPage({ searchParams }: PageProps) {
             <BBCard title={<Head label="By week" help="All divisions together, one row per week. Deactivated and Reactivated start Nov 11, so earlier weeks show --." />} noPad>
               <BBTable
                 compact
-                headers={[{ label: 'Week' }, { label: 'New recruits' }, { label: 'Still active' }, { label: 'Deactivated' }, { label: 'Reactivated' }, { label: 'Net change' }, { label: 'Active headcount' }]}
+                headers={[{ label: 'Week' }, { label: 'New recruits' }, { label: 'Still active' }, { label: 'Deactivated' }, ...(byWeekCleanup ? [{ label: 'Cleanup' }] : []), { label: 'Reactivated' }, { label: 'Net change' }, { label: 'Active headcount' }]}
                 rows={[...r.byWeek].reverse().map(w => ({
                   cells: [
                     `${shortDay(w.start)} to ${shortDay(w.end)}`,
                     <span key="n" style={{ fontWeight: 700 }}>{w.newRecruits}</span>,
                     w.stillActive,
                     w.deactivated ?? '--',
+                    ...(byWeekCleanup ? [w.cleanup ?? '--'] : []),
                     w.reactivated ?? '--',
                     <span key="c" style={{ color: w.netChange === null ? BIGBOARD.inkMuted : w.netChange >= 0 ? BIGBOARD.good : BIGBOARD.bad, fontWeight: 600 }}>{signed(w.netChange)}</span>,
                     w.headcount ?? '--',

@@ -18,17 +18,18 @@ export interface RecruitWeek {
   new_accounts: number | null;
   still_active: number | null;
   deactivated: number | null; // null before deactivation history starts (W46)
+  bulk_cleanup_deactivated?: number | null; // one-off Enzy cleanup of dormant accounts, kept out of deactivated
   reactivated: number | null;
   net_headcount_change: number | null;
   active_headcount_week_end: number | null;
 }
 
-interface RecruitingData { generated: string; source: string | null; excluded: string[]; weeks: RecruitWeek[] }
+interface RecruitingData { generated: string; source: string | null; excluded: string[]; cleanup_note?: string | null; weeks: RecruitWeek[] }
 const DATA = RAW as RecruitingData;
 
 export const RECRUITING_DATA_NOTE = DATA.generated;
 export const RECRUITING_SOURCE = DATA.source;
-export const RECRUITING_EXCLUDED = DATA.excluded;
+export const RECRUITING_EXCLUDED = DATA.cleanup_note ? [...DATA.excluded, DATA.cleanup_note] : DATA.excluded;
 export const RECRUITING_IS_MOCK = isMock(DATA.generated);
 
 export const recruitGoalKey = (division: string, week: string) => `${division}|recruit:${week}`;
@@ -37,6 +38,7 @@ export interface RecruitCounts {
   newRecruits: number;
   stillActive: number;
   deactivated: number | null;
+  cleanup: number | null; // one-off bulk deactivations; null when there were none
   reactivated: number | null;
   netChange: number | null;
   headcount: number | null; // active at the end of the last week with data
@@ -52,6 +54,7 @@ function addUp(rows: RecruitWeek[]): RecruitCounts {
     newRecruits: sumOrNull('new_accounts') ?? 0,
     stillActive: sumOrNull('still_active') ?? 0,
     deactivated: sumOrNull('deactivated'),
+    cleanup: sumOrNull('bulk_cleanup_deactivated') || null,
     reactivated: sumOrNull('reactivated'),
     netChange: sumOrNull('net_headcount_change'),
     headcount: lastWeek

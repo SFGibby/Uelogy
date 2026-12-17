@@ -1,9 +1,10 @@
 {
- "generated": "2026-12-16 06:55 MT (W51 through Tue Dec 15; last Enzy pull 2026-12-16 03:45 MT) (recruiting-mock-data-v2_2026-12-16.json)",
+ "generated": "2026-12-17 07:40 MT (W51 through Wed Dec 16; last Enzy pull 2026-12-17 03:45 MT) (recruiting-mock-data-v3_2026-12-17.json)",
  "source": "Counted from Enzy user accounts.",
  "excluded": [
   "512 accounts bulk-loaded on 2026-10-13 are left out of New recruits (a bulk load, not recruiting)."
  ],
+ "cleanup_note": "Cleanup = dormant accounts switched off in one Enzy cleanup (none had a deal since Nov 1). Kept out of Deactivated so normal attrition stays readable; headcount and Net change include it.",
  "weeks": [
   {
    "iso_week": "2026-W40",
@@ -11,8 +12,9 @@
    "week_end": "2026-10-04",
    "division": "BRS/Guzman",
    "new_accounts": 25,
-   "still_active": 20,
+   "still_active": 18,
    "deactivated": null,
+   "bulk_cleanup_deactivated": null,
    "reactivated": null,
    "net_headcount_change": null,
    "active_headcount_week_end": null
@@ -25,6 +27,7 @@
    "new_accounts": 3,
    "still_active": 3,
    "deactivated": null,
+   "bulk_cleanup_deactivated": null,
    "reactivated": null,
    "net_headcount_change": null,
    "active_headcount_week_end": null
@@ -37,6 +40,7 @@
    "new_accounts": 3,
    "still_active": 3,
    "deactivated": null,
+   "bulk_cleanup_deactivated": null,
    "reactivated": null,
    "net_headcount_change": null,
    "active_headcount_week_end": null
@@ -49,6 +53,7 @@
    "new_accounts": 3,
    "still_active": 3,
    "deactivated": null,
+   "bulk_cleanup_deactivated": null,
    "reactivated": null,
    "net_headcount_change": null,
    "active_headcount_week_end": null
@@ -59,8 +64,9 @@
    "week_end": "2026-10-11",
    "division": "BRS/Guzman",
    "new_accounts": 22,
-   "still_active": 19,
+   "still_active": 17,
    "deactivated": null,
+   "bulk_cleanup_deactivated": null,
    "reactivated": null,
    "net_headcount_change": null,
    "active_headcount_week_end": null
@@ -73,6 +79,7 @@
    "new_accounts": 3,
    "still_active": 3,
    "deactivated": null,
+   "bulk_cleanup_deactivated": null,
    "reactivated": null,
    "net_headcount_change": null,
    "active_headcount_week_end": null
@@ -85,6 +92,7 @@
    "new_accounts": 5,
    "still_active": 3,
    "deactivated": null,
+   "bulk_cleanup_deactivated": null,
    "reactivated": null,
    "net_headcount_change": null,
    "active_headcount_week_end": null
@@ -97,6 +105,7 @@
    "new_accounts": 1,
    "still_active": 1,
    "deactivated": null,
+   "bulk_cleanup_deactivated": null,
    "reactivated": null,
    "net_headcount_change": null,
    "active_headcount_week_end": null
@@ -107,8 +116,9 @@
    "week_end": "2026-10-11",
    "division": "Solar's Dead",
    "new_accounts": 4,
-   "still_active": 4,
+   "still_active": 2,
    "deactivated": null,
+   "bulk_cleanup_deactivated": null,
    "reactivated": null,
    "net_headcount_change": null,
    "active_headcount_week_end": null
@@ -119,8 +129,9 @@
    "week_end": "2026-10-18",
    "division": "BRS/Guzman",
    "new_accounts": 6,
-   "still_active": 3,
+   "still_active": 2,
    "deactivated": null,
+   "bulk_cleanup_deactivated": null,
    "reactivated": null,
    "net_headcount_change": null,
    "active_headcount_week_end": null
@@ -133,6 +144,7 @@
    "new_accounts": 2,
    "still_active": 1,
    "deactivated": null,
+   "bulk_cleanup_deactivated": null,
    "reactivated": null,
    "net_headcount_change": null,
    "active_headcount_week_end": null
@@ -143,8 +155,9 @@
    "week_end": "2026-10-18",
    "division": "Solar's Dead",
    "new_accounts": 9,
-   "still_active": 7,
+   "still_active": 6,
    "deactivated": null,
+   "bulk_cleanup_deactivated": null,
    "reactivated": null,
    "net_headcount_change": null,
    "active_headcount_week_end": null
@@ -155,8 +168,9 @@
    "week_end": "2026-10-25",
    "division": "BRS/Guzman",
    "new_accounts": 7,
-   "still_active": 5,
+   "still_active": 2,
    "deactivated": null,
+   "bulk_cleanup_deactivated": null,
    "reactivated": null,
    "net_headcount_change": null,
    "active_headcount_week_end": null
@@ -169,6 +183,7 @@
    "new_accounts": 1,
    "still_active": 1,
    "deactivated": null,
+   "bulk_cleanup_deactivated": null,
    "reactivated": null,
    "net_headcount_change": null,
    "active_headcount_week_end": null
@@ -181,6 +196,7 @@
    "new_accounts": 4,
    "still_active": 2,
    "deactivated": null,
+   "bulk_cleanup_deactivated": null,
    "reactivated": null,
    "net_headcount_change": null,
    "active_headcount_week_end": null
@@ -191,8 +207,9 @@
    "week_end": "2026-10-25",
    "division": "Solar's Dead",
    "new_accounts": 4,
-   "still_active": 4,
+   "still_active": 3,
    "deactivated": null,
+   "bulk_cleanup_deactivated": null,
    "reactivated": null,
    "net_headcount_change": null,
    "active_headcount_week_end": null
@@ -205,6 +222,7 @@
    "new_accounts": 6,
    "still_active": 4,
    "deactivated": null,
+   "bulk_cleanup_deactivated": null,
    "reactivated": null,
    "net_headcount_change": null,
    "active_headcount_week_end": null
@@ -217,6 +235,7 @@
    "new_accounts": 3,
    "still_active": 2,
    "deactivated": null,
+   "bulk_cleanup_deactivated": null,
    "reactivated": null,
    "net_headcount_change": null,
    "active_headcount_week_end": null
@@ -229,6 +248,7 @@
    "new_accounts": 5,
    "still_active": 4,
    "deactivated": null,
+   "bulk_cleanup_deactivated": null,
    "reactivated": null,
    "net_headcount_change": null,
    "active_headcount_week_end": null
@@ -241,6 +261,7 @@
    "new_accounts": 2,
    "still_active": 2,
    "deactivated": null,
+   "bulk_cleanup_deactivated": null,
    "reactivated": null,
    "net_headcount_change": null,
    "active_headcount_week_end": null
@@ -253,6 +274,7 @@
    "new_accounts": 13,
    "still_active": 12,
    "deactivated": null,
+   "bulk_cleanup_deactivated": null,
    "reactivated": null,
    "net_headcount_change": null,
    "active_headcount_week_end": null
@@ -265,6 +287,7 @@
    "new_accounts": 4,
    "still_active": 4,
    "deactivated": null,
+   "bulk_cleanup_deactivated": null,
    "reactivated": null,
    "net_headcount_change": null,
    "active_headcount_week_end": null
@@ -277,6 +300,7 @@
    "new_accounts": 3,
    "still_active": 3,
    "deactivated": null,
+   "bulk_cleanup_deactivated": null,
    "reactivated": null,
    "net_headcount_change": null,
    "active_headcount_week_end": null
@@ -289,6 +313,7 @@
    "new_accounts": 6,
    "still_active": 5,
    "deactivated": null,
+   "bulk_cleanup_deactivated": null,
    "reactivated": null,
    "net_headcount_change": null,
    "active_headcount_week_end": null
@@ -301,6 +326,7 @@
    "new_accounts": 3,
    "still_active": 3,
    "deactivated": null,
+   "bulk_cleanup_deactivated": null,
    "reactivated": null,
    "net_headcount_change": null,
    "active_headcount_week_end": null
@@ -313,6 +339,7 @@
    "new_accounts": 5,
    "still_active": 5,
    "deactivated": null,
+   "bulk_cleanup_deactivated": null,
    "reactivated": null,
    "net_headcount_change": null,
    "active_headcount_week_end": null
@@ -325,6 +352,7 @@
    "new_accounts": 8,
    "still_active": 6,
    "deactivated": 0,
+   "bulk_cleanup_deactivated": 0,
    "reactivated": 1,
    "net_headcount_change": 9,
    "active_headcount_week_end": 674
@@ -337,6 +365,7 @@
    "new_accounts": 4,
    "still_active": 4,
    "deactivated": 0,
+   "bulk_cleanup_deactivated": 0,
    "reactivated": 0,
    "net_headcount_change": 4,
    "active_headcount_week_end": 251
@@ -349,6 +378,7 @@
    "new_accounts": 0,
    "still_active": 0,
    "deactivated": 0,
+   "bulk_cleanup_deactivated": 0,
    "reactivated": 0,
    "net_headcount_change": 0,
    "active_headcount_week_end": 2
@@ -361,6 +391,7 @@
    "new_accounts": 8,
    "still_active": 7,
    "deactivated": 7,
+   "bulk_cleanup_deactivated": 0,
    "reactivated": 0,
    "net_headcount_change": 1,
    "active_headcount_week_end": 197
@@ -373,6 +404,7 @@
    "new_accounts": 2,
    "still_active": 2,
    "deactivated": 0,
+   "bulk_cleanup_deactivated": 0,
    "reactivated": 0,
    "net_headcount_change": 2,
    "active_headcount_week_end": 48
@@ -385,6 +417,7 @@
    "new_accounts": 11,
    "still_active": 11,
    "deactivated": 0,
+   "bulk_cleanup_deactivated": 0,
    "reactivated": 1,
    "net_headcount_change": 12,
    "active_headcount_week_end": 313
@@ -397,6 +430,7 @@
    "new_accounts": 9,
    "still_active": 9,
    "deactivated": 6,
+   "bulk_cleanup_deactivated": 0,
    "reactivated": 0,
    "net_headcount_change": 3,
    "active_headcount_week_end": 677
@@ -409,6 +443,7 @@
    "new_accounts": 2,
    "still_active": 1,
    "deactivated": 4,
+   "bulk_cleanup_deactivated": 0,
    "reactivated": 0,
    "net_headcount_change": -2,
    "active_headcount_week_end": 251
@@ -421,6 +456,7 @@
    "new_accounts": 0,
    "still_active": 0,
    "deactivated": 1,
+   "bulk_cleanup_deactivated": 0,
    "reactivated": 0,
    "net_headcount_change": -1,
    "active_headcount_week_end": 1
@@ -433,6 +469,7 @@
    "new_accounts": 8,
    "still_active": 7,
    "deactivated": 1,
+   "bulk_cleanup_deactivated": 0,
    "reactivated": 0,
    "net_headcount_change": 7,
    "active_headcount_week_end": 203
@@ -445,6 +482,7 @@
    "new_accounts": 0,
    "still_active": 0,
    "deactivated": 1,
+   "bulk_cleanup_deactivated": 0,
    "reactivated": 0,
    "net_headcount_change": -1,
    "active_headcount_week_end": 47
@@ -457,6 +495,7 @@
    "new_accounts": 11,
    "still_active": 11,
    "deactivated": 5,
+   "bulk_cleanup_deactivated": 0,
    "reactivated": 0,
    "net_headcount_change": 6,
    "active_headcount_week_end": 319
@@ -469,6 +508,7 @@
    "new_accounts": 2,
    "still_active": 2,
    "deactivated": 15,
+   "bulk_cleanup_deactivated": 0,
    "reactivated": 5,
    "net_headcount_change": -8,
    "active_headcount_week_end": 669
@@ -481,6 +521,7 @@
    "new_accounts": 3,
    "still_active": 3,
    "deactivated": 7,
+   "bulk_cleanup_deactivated": 0,
    "reactivated": 0,
    "net_headcount_change": -4,
    "active_headcount_week_end": 247
@@ -493,6 +534,7 @@
    "new_accounts": 0,
    "still_active": 0,
    "deactivated": 0,
+   "bulk_cleanup_deactivated": 0,
    "reactivated": 0,
    "net_headcount_change": 0,
    "active_headcount_week_end": 1
@@ -505,6 +547,7 @@
    "new_accounts": 5,
    "still_active": 3,
    "deactivated": 5,
+   "bulk_cleanup_deactivated": 0,
    "reactivated": 2,
    "net_headcount_change": 2,
    "active_headcount_week_end": 205
@@ -517,6 +560,7 @@
    "new_accounts": 0,
    "still_active": 0,
    "deactivated": 0,
+   "bulk_cleanup_deactivated": 0,
    "reactivated": 0,
    "net_headcount_change": 0,
    "active_headcount_week_end": 47
@@ -529,6 +573,7 @@
    "new_accounts": 8,
    "still_active": 8,
    "deactivated": 2,
+   "bulk_cleanup_deactivated": 0,
    "reactivated": 1,
    "net_headcount_change": 7,
    "active_headcount_week_end": 326
@@ -541,6 +586,7 @@
    "new_accounts": 13,
    "still_active": 13,
    "deactivated": 5,
+   "bulk_cleanup_deactivated": 0,
    "reactivated": 5,
    "net_headcount_change": 13,
    "active_headcount_week_end": 676
@@ -553,6 +599,7 @@
    "new_accounts": 1,
    "still_active": 1,
    "deactivated": 2,
+   "bulk_cleanup_deactivated": 0,
    "reactivated": 2,
    "net_headcount_change": 1,
    "active_headcount_week_end": 248
@@ -565,6 +612,7 @@
    "new_accounts": 0,
    "still_active": 0,
    "deactivated": 0,
+   "bulk_cleanup_deactivated": 0,
    "reactivated": 0,
    "net_headcount_change": 0,
    "active_headcount_week_end": 1
@@ -577,6 +625,7 @@
    "new_accounts": 11,
    "still_active": 11,
    "deactivated": 1,
+   "bulk_cleanup_deactivated": 0,
    "reactivated": 1,
    "net_headcount_change": 11,
    "active_headcount_week_end": 217
@@ -589,6 +638,7 @@
    "new_accounts": 1,
    "still_active": 1,
    "deactivated": 0,
+   "bulk_cleanup_deactivated": 0,
    "reactivated": 0,
    "net_headcount_change": 1,
    "active_headcount_week_end": 48
@@ -601,6 +651,7 @@
    "new_accounts": 5,
    "still_active": 4,
    "deactivated": 0,
+   "bulk_cleanup_deactivated": 0,
    "reactivated": 0,
    "net_headcount_change": 5,
    "active_headcount_week_end": 331
@@ -613,6 +664,7 @@
    "new_accounts": 5,
    "still_active": 5,
    "deactivated": 2,
+   "bulk_cleanup_deactivated": 0,
    "reactivated": 3,
    "net_headcount_change": 6,
    "active_headcount_week_end": 682
@@ -625,6 +677,7 @@
    "new_accounts": 0,
    "still_active": 0,
    "deactivated": 3,
+   "bulk_cleanup_deactivated": 0,
    "reactivated": 2,
    "net_headcount_change": -1,
    "active_headcount_week_end": 247
@@ -637,6 +690,7 @@
    "new_accounts": 0,
    "still_active": 0,
    "deactivated": 0,
+   "bulk_cleanup_deactivated": 0,
    "reactivated": 0,
    "net_headcount_change": 0,
    "active_headcount_week_end": 1
@@ -649,6 +703,7 @@
    "new_accounts": 3,
    "still_active": 3,
    "deactivated": 17,
+   "bulk_cleanup_deactivated": 0,
    "reactivated": 2,
    "net_headcount_change": -12,
    "active_headcount_week_end": 205
@@ -661,6 +716,7 @@
    "new_accounts": 1,
    "still_active": 1,
    "deactivated": 0,
+   "bulk_cleanup_deactivated": 0,
    "reactivated": 0,
    "net_headcount_change": 1,
    "active_headcount_week_end": 49
@@ -673,6 +729,7 @@
    "new_accounts": 3,
    "still_active": 3,
    "deactivated": 0,
+   "bulk_cleanup_deactivated": 0,
    "reactivated": 0,
    "net_headcount_change": 3,
    "active_headcount_week_end": 334
@@ -685,9 +742,10 @@
    "new_accounts": 2,
    "still_active": 2,
    "deactivated": 0,
+   "bulk_cleanup_deactivated": 139,
    "reactivated": 0,
-   "net_headcount_change": 2,
-   "active_headcount_week_end": 683
+   "net_headcount_change": -137,
+   "active_headcount_week_end": 544
   },
   {
    "iso_week": "2026-W51",
@@ -697,9 +755,10 @@
    "new_accounts": 1,
    "still_active": 1,
    "deactivated": 0,
+   "bulk_cleanup_deactivated": 9,
    "reactivated": 0,
-   "net_headcount_change": 1,
-   "active_headcount_week_end": 248
+   "net_headcount_change": -8,
+   "active_headcount_week_end": 239
   },
   {
    "iso_week": "2026-W51",
@@ -709,6 +768,7 @@
    "new_accounts": 0,
    "still_active": 0,
    "deactivated": 0,
+   "bulk_cleanup_deactivated": 0,
    "reactivated": 0,
    "net_headcount_change": 0,
    "active_headcount_week_end": 1
@@ -721,6 +781,7 @@
    "new_accounts": 0,
    "still_active": 0,
    "deactivated": 1,
+   "bulk_cleanup_deactivated": 0,
    "reactivated": 0,
    "net_headcount_change": -1,
    "active_headcount_week_end": 205
@@ -733,6 +794,7 @@
    "new_accounts": 0,
    "still_active": 0,
    "deactivated": 0,
+   "bulk_cleanup_deactivated": 0,
    "reactivated": 0,
    "net_headcount_change": 0,
    "active_headcount_week_end": 49
@@ -745,9 +807,10 @@
    "new_accounts": 4,
    "still_active": 4,
    "deactivated": 1,
+   "bulk_cleanup_deactivated": 109,
    "reactivated": 0,
-   "net_headcount_change": 3,
-   "active_headcount_week_end": 337
+   "net_headcount_change": -106,
+   "active_headcount_week_end": 228
   }
  ]
 }
