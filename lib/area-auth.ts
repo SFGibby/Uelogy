@@ -15,7 +15,7 @@ import { cookies } from 'next/headers';
 export const AREAS = {
   pullthrough: {
     env: 'PULLTHROUGH_PASSWORD',
-    password: 'SantaHasABrandNewSleigh',
+    password: 'SantaHasABrandNewBag',
     cookie: 'pt_session',
     path: '/sales-ops/reporting/pullthrough',
   },
