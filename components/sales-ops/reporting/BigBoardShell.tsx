@@ -21,13 +21,15 @@ export default function BigBoardShell({ children }: BigBoardShellProps) {
   const isLeads = pathname.startsWith('/sales-ops/reporting/leads');
   const isEpc = pathname.startsWith('/sales-ops/reporting/epc-installs');
   const isRecruiting = pathname.startsWith('/sales-ops/reporting/recruiting');
-  const activeTab = isEpc ? 'epc' : isLeads ? 'leads' : isRecruiting ? 'recruiting' : 'bookings';
+  const isPullthrough = pathname.startsWith('/sales-ops/reporting/pullthrough');
+  const activeTab = isEpc ? 'epc' : isLeads ? 'leads' : isRecruiting ? 'recruiting' : isPullthrough ? 'pullthrough' : 'bookings';
 
   const tabs = [
     // Funnel order: leads -> recruiting -> bookings.
     { id: 'leads',    label: 'Lead Tracker', href: '/sales-ops/reporting/leads' },
     { id: 'recruiting', label: 'Recruiting', href: '/sales-ops/reporting/recruiting' },
     { id: 'bookings', label: 'Bookings',     href: '/sales-ops/reporting/bookings' },
+    { id: 'pullthrough', label: 'Pullthrough', href: '/sales-ops/reporting/pullthrough' },
     { id: 'epc',      label: 'EPC Installs', href: '/sales-ops/reporting/epc-installs' },
   ];
 
