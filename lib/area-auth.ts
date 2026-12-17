@@ -1,24 +1,29 @@
 // Separate password gates for single areas that shouldn't share the site login
-// (lib/site-auth.ts). Each area has its own env var and cookie:
+// (lib/site-auth.ts). Each area has its own password and cookie:
 //
-//   pullthrough -> PULLTHROUGH_PASSWORD, cookie pt_session  (/sales-ops/reporting/pullthrough)
+//   pullthrough -> cookie pt_session  (/sales-ops/reporting/pullthrough)
 //
-// Same rules as site-auth: the password lives only in Vercel (the repo is public),
-// compare is case-insensitive, the cookie is an HMAC of the password so changing
-// it signs everyone out, and a missing env var means nothing unlocks.
-// Set or change it with:  ! zsh scripts/set-area-password.sh PULLTHROUGH_PASSWORD
+// The pullthrough password is set right here on purpose (Sam's call: it's a light
+// gate, fine to be visible in the public repo). An env var with the same name, if
+// ever set in Vercel, overrides it. Compare is case-insensitive, and the cookie is
+// an HMAC of the password so changing it signs everyone out.
 // Server-only.
 
 import { createHash, createHmac, timingSafeEqual } from 'node:crypto';
 import { cookies } from 'next/headers';
 
 export const AREAS = {
-  pullthrough: { env: 'PULLTHROUGH_PASSWORD', cookie: 'pt_session', path: '/sales-ops/reporting/pullthrough' },
+  pullthrough: {
+    env: 'PULLTHROUGH_PASSWORD',
+    password: 'SantaHasABrandNewSleigh',
+    cookie: 'pt_session',
+    path: '/sales-ops/reporting/pullthrough',
+  },
 } as const;
 export type Area = keyof typeof AREAS;
 
 const norm = (s: string) => s.trim().toLowerCase();
-const expected = (a: Area) => norm(process.env[AREAS[a].env] ?? '');
+const expected = (a: Area) => norm(process.env[AREAS[a].env] || AREAS[a].password);
 const token = (a: Area) => createHmac('sha256', expected(a)).update(`uelogy-area-${a}-v1`).digest('hex');
 
 export function areaPasswordMatches(a: Area, input: string): boolean {
