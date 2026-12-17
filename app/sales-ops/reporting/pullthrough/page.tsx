@@ -27,7 +27,7 @@ const SORTS: Record<string, { label: string; key: (r: RepRow) => number | string
 const pct = (v: number) => `${(v * 100).toFixed(1)}%`;
 const n = (v: number) => v.toLocaleString('en-US');
 const md = (iso: string) => (iso ? `${Number(iso.slice(5, 7))}/${Number(iso.slice(8, 10))}` : '–');
-const monthName = (ym: string) => new Date(`${ym}-15T12:00:00Z`).toLocaleDateString('en-US', { month: 'short', timeZone: 'UTC' });
+const monthName = (ym: string) => new Date(`${ym}-15T12:00:00Z`).toLocaleDateString('en-US', { month: 'short', timeZone: 'UTC', ...(ym.startsWith('2026') ? {} : { year: 'numeric' }) });
 const chName = (c: string) => (c === 'SolRite' ? 'Solrite' : c);
 
 function PtBar({ v }: { v: number }) {
