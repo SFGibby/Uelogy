@@ -1,13 +1,13 @@
 // Closer pullthrough for 2026 signed deals, from WIN's "Closer Pullthrough 2026" HTML.
 // Rebuild: python3 -I scripts/load-closer-pullthrough.py <html>. Rules match WIN's file:
 // pullthrough = installed in 2026 / signed in 2026, cancels stay in signed, HVAC is out.
+// Counts are kept per rep, channel and state so both can be filtered. "??" = no state on the deal.
 import raw from './closer-pullthrough.json';
 
 export type Channel = 'Direct' | '3rd Party' | 'SolRite';
-interface Counts { s: number; i: number; a: number; c: number }
-interface RepChannel extends Counts { last: string; st: Record<string, string> }
-interface RawRep { rep: string; team: string; by: Partial<Record<Channel, RepChannel>> }
-interface Raw { asof: string; channels: Channel[]; reps: RawRep[]; months: Record<string, Partial<Record<Channel, Counts>>> }
+type Cell = [s: number, i: number, a: number, c: number, last?: string];
+interface RawRep { rep: string; team: string; by: Partial<Record<Channel, Record<string, Cell>>> }
+interface Raw { asof: string; channels: Channel[]; reps: RawRep[]; months: Record<string, Partial<Record<Channel, Record<string, Cell>>>> }
 
 const DATA = raw as unknown as Raw;
 export const PT_ASOF = DATA.asof;
@@ -21,31 +21,47 @@ export interface RepRow {
 export interface MonthRow { month: string; signed: number; installed: number; active: number; cancelled: number; pt: number }
 
 const inCh = (ch: Channel | 'all') => (k: string) => ch === 'all' || k === ch;
+const inSt = (st: string) => (k: string) => st === 'all' || k === st;
 
-export function repRows(ch: Channel | 'all'): RepRow[] {
+/** States with signed deals in this channel, most signed first. */
+export function stateOptions(ch: Channel | 'all'): { code: string; signed: number }[] {
   const keep = inCh(ch);
+  const tot: Record<string, number> = {};
+  for (const r of DATA.reps)
+    for (const [k, by] of Object.entries(r.by)) if (by && keep(k))
+      for (const [st, v] of Object.entries(by)) if (st !== '??') tot[st] = (tot[st] ?? 0) + v[0];
+  return Object.entries(tot).map(([code, signed]) => ({ code, signed })).sort((a, b) => b.signed - a.signed || a.code.localeCompare(b.code));
+}
+
+export function repRows(ch: Channel | 'all', state = 'all'): RepRow[] {
+  const keepCh = inCh(ch), keepSt = inSt(state);
   const out: RepRow[] = [];
   for (const r of DATA.reps) {
     let s = 0, i = 0, a = 0, c = 0, last = '';
-    const st: Record<string, string> = {};
-    for (const [k, v] of Object.entries(r.by)) {
-      if (!v || !keep(k)) continue;
-      s += v.s; i += v.i; a += v.a; c += v.c;
-      if (v.last > last) last = v.last;
-      for (const [code, d] of Object.entries(v.st)) if (!st[code] || d > st[code]) st[code] = d;
+    const seen: Record<string, string> = {};
+    for (const [k, by] of Object.entries(r.by)) {
+      if (!by || !keepCh(k)) continue;
+      for (const [st, v] of Object.entries(by)) {
+        if (!keepSt(st)) continue;
+        s += v[0]; i += v[1]; a += v[2]; c += v[3];
+        const d = v[4] ?? '';
+        if (d > last) last = d;
+        if (st !== '??' && (!seen[st] || d > seen[st])) seen[st] = d;
+      }
     }
     if (!s) continue;
-    const states = Object.entries(st).sort((x, y) => (x[1] < y[1] ? 1 : -1)).map(x => x[0]);
+    const states = Object.entries(seen).sort((x, y) => (x[1] < y[1] ? 1 : -1)).map(x => x[0]);
     out.push({ rep: r.rep, team: r.team, signed: s, installed: i, active: a, cancelled: c, pt: i / s, last, states: states.slice(0, 2), moreStates: states.slice(2) });
   }
   return out;
 }
 
-export function monthRows(ch: Channel | 'all'): MonthRow[] {
-  const keep = inCh(ch);
-  return Object.entries(DATA.months).map(([month, by]) => {
+export function monthRows(ch: Channel | 'all', state = 'all'): MonthRow[] {
+  const keepCh = inCh(ch), keepSt = inSt(state);
+  return Object.entries(DATA.months).map(([month, byCh]) => {
     let s = 0, i = 0, a = 0, c = 0;
-    for (const [k, v] of Object.entries(by)) if (v && keep(k)) { s += v.s; i += v.i; a += v.a; c += v.c; }
+    for (const [k, by] of Object.entries(byCh)) if (by && keepCh(k))
+      for (const [st, v] of Object.entries(by)) if (keepSt(st)) { s += v[0]; i += v[1]; a += v[2]; c += v[3]; }
     return { month, signed: s, installed: i, active: a, cancelled: c, pt: s ? i / s : 0 };
   }).filter(m => m.signed);
 }

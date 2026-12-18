@@ -4,7 +4,7 @@
 Usage: python3 -I scripts/load-closer-pullthrough.py ~/Downloads/"Closer Pullthrough 2026.html"
 
 The HTML embeds every 2026 signed deal (`const D = {...}`). We keep only rep-level
-counts per channel and per signed month: no booking IDs, setters or customer data,
+counts per channel and state, and per signed month: no booking IDs, setters or customer data,
 because Sales Ops pages are public. Rules match the HTML: only deals with
 inrep == "Yes" (HVAC and no-rep deals are out), outcome decides the bucket.
 """
@@ -25,18 +25,19 @@ for d in D['deals']:
     r = reps.setdefault(d['rk'], {'rep': d['rep'], 'team': '', 'tl': '', 'by': {}})
     if d.get('team') and d['sold'] >= r['tl']:
         r['tl'], r['team'] = d['sold'], d['team']
-    c = r['by'].setdefault(ch, {'s': 0, 'i': 0, 'a': 0, 'c': 0, 'last': '', 'st': {}})
-    c['s'] += 1
+    st = d.get('st') or '??'
     b = BUCKET.get(d['out'])
+    # Per rep, per channel, per state: [signed, installed, active, cancelled, last sold]
+    c = r['by'].setdefault(ch, {}).setdefault(st, [0, 0, 0, 0, ''])
+    c[0] += 1
     if b:
-        c[b] += 1
-    c['last'] = max(c['last'], d['sold'])
-    if d.get('st'):
-        c['st'][d['st']] = max(c['st'].get(d['st'], ''), d['sold'])
-    m = months.setdefault(d['sold'][:7], {}).setdefault(ch, {'s': 0, 'i': 0, 'a': 0, 'c': 0})
-    m['s'] += 1
+        c['iac'.index(b) + 1] += 1
+    c[4] = max(c[4], d['sold'])
+    # Per signed month, per channel, per state: [signed, installed, active, cancelled]
+    m = months.setdefault(d['sold'][:7], {}).setdefault(ch, {}).setdefault(st, [0, 0, 0, 0])
+    m[0] += 1
     if b:
-        m[b] += 1
+        m['iac'.index(b) + 1] += 1
 
 out = {
     'asof': D['asof'],
@@ -46,6 +47,7 @@ out = {
 }
 dest = Path(__file__).resolve().parent.parent / 'lib/sales-ops/closer-pullthrough.json'
 dest.write_text(json.dumps(out, separators=(',', ':')))
-tot = sum(c['s'] for r in reps.values() for c in r['by'].values())
-ins = sum(c['i'] for r in reps.values() for c in r['by'].values())
+cells = [v for r in reps.values() for by in r['by'].values() for v in by.values()]
+tot = sum(v[0] for v in cells)
+ins = sum(v[1] for v in cells)
 print(f"wrote {dest.name}: {len(reps)} reps, {tot} signed, {ins} installed, pullthrough {ins/tot:.1%}, {dest.stat().st_size//1024} KB")

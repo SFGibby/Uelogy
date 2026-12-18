@@ -6,18 +6,19 @@
 import { BBCard, BBTable } from '../../../../components/sales-ops/reporting/primitives';
 import { Head } from '../../../../components/sales-ops/reporting/page-bits';
 import { FilterRow, ParamButton } from '../../../../components/sales-ops/reporting/WindowBar';
+import StateSelect from '../../../../components/sales-ops/reporting/StateSelect';
 import PullthroughBoard from '../../../../components/sales-ops/reporting/PullthroughBoard';
 import AreaUnlock from '../../../../components/sales-ops/reporting/AreaUnlock';
 import { isAreaAuthed } from '../../../../lib/area-auth';
 import { unlockPullthrough } from './actions';
 import { BIGBOARD } from '../../../../lib/sales-ops/reporting-design';
-import { PT_ASOF, PT_CHANNELS, repRows, monthRows } from '../../../../lib/sales-ops/closer-pullthrough';
+import { PT_ASOF, PT_CHANNELS, repRows, monthRows, stateOptions } from '../../../../lib/sales-ops/closer-pullthrough';
 import type { Channel } from '../../../../lib/sales-ops/closer-pullthrough';
 
 export const dynamic = 'force-dynamic';
 
 interface PageProps {
-  searchParams: Promise<{ ch?: string }>;
+  searchParams: Promise<{ ch?: string; st?: string }>;
 }
 
 const pct = (v: number) => `${(v * 100).toFixed(1)}%`;
@@ -31,26 +32,29 @@ export default async function PullthroughPage({ searchParams }: PageProps) {
   if (!(await isAreaAuthed('pullthrough'))) return <AreaUnlock title="Closer pullthrough" action={unlockPullthrough} />;
   const p = await searchParams;
   const ch: Channel | 'all' = (PT_CHANNELS as string[]).includes(p.ch ?? '') ? (p.ch as Channel) : 'all';
-  const months = monthRows(ch);
+  const states = stateOptions(ch);
+  const st = states.some(o => o.code === p.st) ? p.st! : 'all';
+  const months = monthRows(ch, st);
 
   const header = (
     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', gap: 16, flexWrap: 'wrap' }}>
       <div>
         <div style={{ fontSize: 17, fontWeight: 700, letterSpacing: '0.04em', textTransform: 'uppercase', color: BIGBOARD.ink }}>Closer pullthrough</div>
         <div style={{ fontSize: 13, color: BIGBOARD.inkSubtle, marginTop: 4 }}>
-          Contracts signed in 2026{ch !== 'all' ? `, ${chName(ch)}` : ''}. Installed in 2026 divided by signed in 2026. Data as of {md(PT_ASOF)}.
+          Contracts signed in 2026{ch !== 'all' ? `, ${chName(ch)}` : ''}{st !== 'all' ? `, ${st} only` : ''}. Installed in 2026 divided by signed in 2026. Data as of {md(PT_ASOF)}.
         </div>
       </div>
       <FilterRow title="Channel">
         <ParamButton param="ch" value={null} active={ch === 'all'}>All</ParamButton>
         {PT_CHANNELS.map(c => <ParamButton key={c} param="ch" value={c} active={ch === c}>{chName(c)}</ParamButton>)}
+        <StateSelect value={st} options={states} />
       </FilterRow>
     </div>
   );
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 28, fontFamily: BIGBOARD.fontSans }}>
-      <PullthroughBoard key={ch} reps={repRows(ch)} header={header} />
+      <PullthroughBoard key={`${ch}|${st}`} reps={repRows(ch, st)} header={header} />
 
       <BBCard title={<Head label="By month signed" help="Each month's deals and where they are now. Recent months are low because those deals haven't had time to install. Not affected by min signed." />} noPad>
         <BBTable
