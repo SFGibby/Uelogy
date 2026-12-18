@@ -23,6 +23,37 @@ MANUAL_FIXES = {
     'FD_48041': {'primary_vertical': 'Solrite', 'vertical_tags': ['Solrite']},
 }
 
+# 3rd Party deals signed in the EPC's own CRM that never reached Merdeka (found
+# 2026-12-18 by checking Amplify, Insightly and AMPS against Merdeka). Added by
+# hand until Merdeka carries them; drop an entry once the export has the deal.
+# Region/team copy the rep's other bookings. No customer names (public repo).
+MANUAL_ADDS = [
+    dict(booking_id='MANUAL_PLUGPV_20261213', booked_date='2026-12-13', epc='PlugPV', rep_name='Joshua Abreu',
+         region='Precision', source_region='Precision', team='The Marathon', state='MA',
+         financier=None, current_contract_value_usd=26100.0),
+    dict(booking_id='MANUAL_PLUGPV_20261217', booked_date='2026-12-17', epc='PlugPV', rep_name='Joshua Abreu',
+         region='Precision', source_region='Precision', team='The Marathon', state='MA',
+         financier=None, current_contract_value_usd=26100.0),
+    dict(booking_id='MANUAL_SUNSOLAR_20261216', booked_date='2026-12-16', epc='SunSolar', rep_name='Jonathan Ortega',
+         region='Guzman Division', source_region='Movement', team='VGS Elite-NV', state='NV',
+         financier='LightReach', current_contract_value_usd=None),
+    dict(booking_id='MANUAL_EMPWR_20261218', booked_date='2026-12-18', epc='EMPWR', rep_name='Ashley Salmo',
+         region='Bouknight / Revo', source_region='Bouknight', team='Bouknight', state='OH',
+         financier='IGS', current_contract_value_usd=42588.0),
+]
+
+
+def manual_row(a):
+    b = dict(deal_id=a['booking_id'], rep_id=None, dealer_channel='3rd Party', product_mix='Solar',
+             is_battery_only=False, template_id=None, installed_at=None, cancelled_at=None,
+             status_current='booked', sales_partner=None, partner_deal_id=None, rep_match=None,
+             rep_candidates=None, source='manual: EPC CRM, not in Merdeka yet')
+    b.update({k: v for k, v in a.items() if k != 'booked_date'})
+    set_date(b, a['booked_date'])
+    b['signed_at'] = a['booked_date']
+    b['date_basis'] = 'booked_date'
+    return b
+
 
 def derive(b):
     tags = []
@@ -61,6 +92,10 @@ def main(src):
     new = json.load(open(src))
     old = json.load(open(OUT))
 
+    have = {b['booking_id'] for b in new['bookings_fact']}
+    added = [a['booking_id'] for a in MANUAL_ADDS if a['booking_id'] not in have]
+    new['bookings_fact'] += [manual_row(a) for a in MANUAL_ADDS if a['booking_id'] in added]
+
     for b in new['bookings_fact']:
         b['primary_vertical'], b['vertical_tags'] = derive(b)
 
@@ -97,7 +132,8 @@ def main(src):
 
     new['generated'] = new['generated'].replace('; Gutschmidt split out as its own region', '') \
         + ' | loaded with verticals, Company 81.75 baseline, Gutschmidt removed' \
-        + (f', manual fixes: {", ".join(applied)}' if applied else '')
+        + (f', manual fixes: {", ".join(applied)}' if applied else '') \
+        + (f', {len(added)} 3rd Party deals added by hand from EPC CRMs' if added else '')
     # Sam's call 2026-12-10: the region shows as BRS/Guzman.
     def rename(o):
         if isinstance(o, dict): return {k: rename(v) for k, v in o.items()}
