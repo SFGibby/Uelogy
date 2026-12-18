@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-17 07:30 MT (W49 and W50 complete; W51 through Wed Dec 16; Salesforce live, Merdeka refreshed 2026-12-16 19:49 MT, Greenlight loaded overnight, Solrite export of 2026-12-14, HVAC tracker of 2026-12-14; dates in Mountain time)",
+ "generated": "2026-12-18 07:15 MT (W49 and W50 complete; W51 through Thu Dec 17; Salesforce live, Merdeka refreshed 2026-12-17 20:55 MT, Greenlight loaded 2026-12-17 13:45 MT, Solrite export of 2026-12-14, HVAC tracker of 2026-12-14; dates in Mountain time)",
  "source": "Big Board bookings load (Salesforce + Enzy). Rebuilt by scripts/build-roster.py.",
  "divisions": [
   "BRS/Guzman",
@@ -617,6 +617,12 @@
    "division": "Precision",
    "team": "The Marathon",
    "state": "MA"
+  },
+  {
+   "name": "Nathan Moore",
+   "division": "BRS/Guzman",
+   "team": "RTL (OR)",
+   "state": "OR"
   },
   {
    "name": "Nathan Young",
