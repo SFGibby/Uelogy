@@ -40,6 +40,10 @@ MANUAL_ADDS = [
     dict(booking_id='MANUAL_EMPWR_20261218', booked_date='2026-12-18', epc='EMPWR', rep_name='Ashley Salmo',
          region='Bouknight / Revo', source_region='Bouknight', team='Bouknight', state='OH',
          financier='IGS', current_contract_value_usd=42588.0),
+    # 2026-12-21 check (Amplify, Insightly, AMPS vs Merdeka, W50+W51): one more SunSolar deal.
+    dict(booking_id='MANUAL_SUNSOLAR_20261218', booked_date='2026-12-18', epc='SunSolar', rep_name='Tayten Babb',
+         region='Precision', source_region='Precision', team=None, state=None,
+         financier=None, current_contract_value_usd=None),
 ]
 
 
