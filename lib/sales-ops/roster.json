@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-18 07:15 MT (W49 and W50 complete; W51 through Thu Dec 17; Salesforce live, Merdeka refreshed 2026-12-17 20:55 MT, Greenlight loaded 2026-12-17 13:45 MT, Solrite export of 2026-12-14, HVAC tracker of 2026-12-14; dates in Mountain time)",
+ "generated": "2026-12-21 06:50 MT (W49, W50 and W51 complete; Salesforce live, Merdeka refreshed 2026-12-20 19:01 MT, Greenlight loaded 2026-12-20 23:30 MT, Solrite export 15 of 2026-12-21, HVAC tracker of 2026-12-14; dates in Mountain time)",
  "source": "Big Board bookings load (Salesforce + Enzy). Rebuilt by scripts/build-roster.py.",
  "divisions": [
   "BRS/Guzman",
@@ -211,6 +211,12 @@
    "state": "WV"
   },
   {
+   "name": "Alexander Vallance",
+   "division": "BRS/Guzman",
+   "team": "X Pros",
+   "state": "VA"
+  },
+  {
    "name": "Allen Kun",
    "division": "BRS/Guzman",
    "team": "EXODUS (NV/OR)",
@@ -413,6 +419,12 @@
    "division": "BRS/Guzman",
    "team": "Conversion Commanders of Chicago",
    "state": "IL"
+  },
+  {
+   "name": "Javier Brown Martinez",
+   "division": "BRS/Guzman",
+   "team": "New England Bloodhounds",
+   "state": "MA"
   },
   {
    "name": "Jay Farrell",
@@ -755,6 +767,12 @@
    "division": "BRS/Guzman",
    "team": "Boston Badger",
    "state": "MA"
+  },
+  {
+   "name": "Vincent Birchall",
+   "division": "BRS/Guzman",
+   "team": "RTL (OR)",
+   "state": "OR"
   },
   {
    "name": "Westin Pierce",
