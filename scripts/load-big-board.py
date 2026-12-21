@@ -62,9 +62,16 @@ def derive(b):
     mix = b.get('product_mix') or ''
     if ch == 'HVAC': tags.append('HVAC')
     if ch == '3rd Party': tags.append('3rd Party')
-    if ch == 'Direct':
+    # Solrite = Solrite gave us the deal. Direct Solrite = one of our reps sold a
+    # Solrite deal (sales partner SunPower). The export calls every Solrite deal
+    # channel Direct, so go by sales partner, not channel (Sam, 2026-12-21).
+    if ch == 'Direct' and fin == 'solrite':
+        if (b.get('sales_partner') or '').lower() == 'sunpower':
+            tags += ['Direct', 'Solrite', 'Direct Solrite']
+        else:
+            tags.append('Solrite')
+    elif ch == 'Direct':
         tags.append('Direct')
-        if fin == 'solrite': tags += ['Solrite', 'Direct Solrite']
     elif fin == 'solrite':
         tags.append('Solrite')
     if b.get('is_battery_only') or mix == 'Storage Only': tags.append('Battery Only')

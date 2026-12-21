@@ -40,6 +40,7 @@ interface RawBooking {
   product_mix: string;
   is_battery_only: boolean;
   financier: string | null;
+  sales_partner?: string | null;
   epc: string | null;
   state: string | null;
   template_id: string | null;
@@ -87,9 +88,13 @@ function deriveVertical(raw: RawBooking): { primary: BookingVertical; tags: Book
   const mix = raw.product_mix ?? '';
   if (channel === 'HVAC') tags.push('HVAC');
   if (channel === '3rd Party') tags.push('3rd Party');
-  if (channel === 'Direct') {
+  // Solrite = Solrite gave us the deal; Direct Solrite = our rep sold a Solrite
+  // deal (sales partner SunPower). The export calls every Solrite deal Direct.
+  if (channel === 'Direct' && fin === 'solrite') {
+    if ((raw.sales_partner ?? '').toLowerCase() === 'sunpower') tags.push('Direct', 'Solrite', 'Direct Solrite');
+    else tags.push('Solrite');
+  } else if (channel === 'Direct') {
     tags.push('Direct');
-    if (fin === 'solrite') { tags.push('Solrite'); tags.push('Direct Solrite'); }
   } else if (fin === 'solrite') {
     tags.push('Solrite');
   }

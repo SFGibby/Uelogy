@@ -105,11 +105,9 @@
       "partner_deal_id": "FD_44184",
       "rep_match": "Salesforce rep; partner confirmed in Solrite export 15",
       "rep_candidates": "Solrite; booked on Salesforce entry date 2026-12-20 MT; rep inactive in Enzy so Unassigned; same price as Ew49d but different customer | matched to Solrite export 15 FD_44184 by city and rep (export signed 12/20; partner SOLRITE ELECTRIC LLC so stays Unassigned) | FD_44184 was a prospect in export 13 and became signed in export 15",
-      "primary_vertical": "Direct Solrite",
+      "primary_vertical": "Solrite",
       "vertical_tags": [
-        "Direct",
-        "Solrite",
-        "Direct Solrite"
+        "Solrite"
       ]
     },
     {
@@ -247,11 +245,9 @@
       "partner_deal_id": "FD_48809",
       "rep_match": "Salesforce rep; partner confirmed in Solrite export 15",
       "rep_candidates": "Solrite; booked on Salesforce entry date 2026-12-19 MT (SF signed date says 12/20, ignored per entry rule); rep inactive in Enzy so Unassigned; same price as cancelled NeklF but different customer and city | matched to Solrite export 15 FD_48809 by city and rep (export signed 12/20; partner SOLRITE ELECTRIC LLC so stays Unassigned)",
-      "primary_vertical": "Direct Solrite",
+      "primary_vertical": "Solrite",
       "vertical_tags": [
-        "Direct",
-        "Solrite",
-        "Direct Solrite"
+        "Solrite"
       ]
     },
     {
@@ -494,11 +490,9 @@
       "partner_deal_id": "FD_48761",
       "rep_match": "Salesforce rep; partner confirmed in Solrite export 15",
       "rep_candidates": "Solrite; booked on Salesforce entry date 2026-12-18 MT | matched to Solrite export 15 FD_48761 by city and rep (export signed 12/18; partner SOLRITE ELECTRIC LLC so stays Unassigned)",
-      "primary_vertical": "Direct Solrite",
+      "primary_vertical": "Solrite",
       "vertical_tags": [
-        "Direct",
-        "Solrite",
-        "Direct Solrite"
+        "Solrite"
       ]
     },
     {
@@ -846,11 +840,9 @@
       "partner_deal_id": "FD_48514",
       "rep_match": "Salesforce rep; partner assumed from his other Solrite deals, not yet in an export",
       "rep_candidates": " | matched to Solrite export 13 FD_48514 by city (signed 12/15); export value is the Solrite contract value, not gross",
-      "primary_vertical": "Direct Solrite",
+      "primary_vertical": "Solrite",
       "vertical_tags": [
-        "Direct",
-        "Solrite",
-        "Direct Solrite"
+        "Solrite"
       ]
     },
     {
@@ -883,11 +875,9 @@
       "partner_deal_id": null,
       "rep_match": "ambiguous",
       "rep_candidates": "Greenlight entry 2026-12-15 (Duracell, signed 12/11). Third Greenlight Duracell row signed 12/10 to 12/11 with only one export deal (FD_48282) to match",
-      "primary_vertical": "Direct Solrite",
+      "primary_vertical": "Solrite",
       "vertical_tags": [
-        "Direct",
-        "Solrite",
-        "Direct Solrite"
+        "Solrite"
       ]
     },
     {
@@ -920,11 +910,9 @@
       "partner_deal_id": "FD_48462",
       "rep_match": "Salesforce rep; partner assumed from his other Solrite deals, not yet in an export",
       "rep_candidates": " | matched to Solrite export 13 FD_48462 by city (signed 12/15); export value is the Solrite contract value, not gross",
-      "primary_vertical": "Direct Solrite",
+      "primary_vertical": "Solrite",
       "vertical_tags": [
-        "Direct",
-        "Solrite",
-        "Direct Solrite"
+        "Solrite"
       ]
     },
     {
@@ -957,11 +945,9 @@
       "partner_deal_id": "FD_48476",
       "rep_match": "Salesforce rep; partner assumed from his other Solrite deals, not yet in an export",
       "rep_candidates": " | matched to Solrite export 13 FD_48476 by city (signed 12/15); export value is the Solrite contract value, not gross",
-      "primary_vertical": "Direct Solrite",
+      "primary_vertical": "Solrite",
       "vertical_tags": [
-        "Direct",
-        "Solrite",
-        "Direct Solrite"
+        "Solrite"
       ]
     },
     {
@@ -1099,11 +1085,9 @@
       "partner_deal_id": null,
       "rep_match": "ambiguous",
       "rep_candidates": "Greenlight entry 2026-12-14 (Duracell, signed 12/11). Export FD_48282 (Manuel Serrano, Duracell, signed 12/11) fits this row or 006Pk00000x2eQpIAI (signed 12/10); which row is FD_48282 is not known, and the other row has no export match yet",
-      "primary_vertical": "Direct Solrite",
+      "primary_vertical": "Solrite",
       "vertical_tags": [
-        "Direct",
-        "Solrite",
-        "Direct Solrite"
+        "Solrite"
       ]
     },
     {
@@ -2716,11 +2700,9 @@
       "partner_deal_id": "FD_48239",
       "rep_match": "probable",
       "rep_candidates": "Greenlight entry 2026-12-11 (Sonnen, signed 12/11) matched to export FD_48239 on signed date and battery",
-      "primary_vertical": "Direct Solrite",
+      "primary_vertical": "Solrite",
       "vertical_tags": [
-        "Direct",
-        "Solrite",
-        "Direct Solrite"
+        "Solrite"
       ]
     },
     {
@@ -2753,11 +2735,9 @@
       "partner_deal_id": "FD_48282",
       "rep_match": "probable",
       "rep_candidates": "Greenlight entry 2026-12-11 (Duracell, signed 12/10) matched to export FD_48282 (signed 12/11, Duracell), one day apart | Greenlight shows Cancelled as of 2026-12-17",
-      "primary_vertical": "Direct Solrite",
+      "primary_vertical": "Solrite",
       "vertical_tags": [
-        "Direct",
-        "Solrite",
-        "Direct Solrite"
+        "Solrite"
       ]
     },
     {
@@ -3212,11 +3192,9 @@
       "partner_deal_id": "FD_48204",
       "rep_match": "exact",
       "rep_candidates": null,
-      "primary_vertical": "Direct Solrite",
+      "primary_vertical": "Solrite",
       "vertical_tags": [
-        "Direct",
-        "Solrite",
-        "Direct Solrite"
+        "Solrite"
       ]
     },
     {
@@ -4692,11 +4670,9 @@
       "partner_deal_id": null,
       "rep_match": "none",
       "rep_candidates": null,
-      "primary_vertical": "Direct Solrite",
+      "primary_vertical": "Solrite",
       "vertical_tags": [
-        "Direct",
-        "Solrite",
-        "Direct Solrite"
+        "Solrite"
       ]
     },
     {
@@ -4729,11 +4705,9 @@
       "partner_deal_id": null,
       "rep_match": "ambiguous",
       "rep_candidates": "Export 12 has two TX Duracell deals signed 2026-12-09 (FD_48084 Manuel Serrano, FD_48002 Luis Tenoch Mauricio Gonzalez) and no TX deals signed 12/7-12/8; two of the three Duracell Greenlight rows booked 12/9 are probably these, which two is not known | FD_48084 (Manuel Serrano) dropped from Solrite export 13 (2026-12-18), likely cancelled; probably one of the two Pending Cancellation rows",
-      "primary_vertical": "Direct Solrite",
+      "primary_vertical": "Solrite",
       "vertical_tags": [
-        "Direct",
-        "Solrite",
-        "Direct Solrite"
+        "Solrite"
       ]
     },
     {
@@ -4766,11 +4740,9 @@
       "partner_deal_id": null,
       "rep_match": "none",
       "rep_candidates": null,
-      "primary_vertical": "Direct Solrite",
+      "primary_vertical": "Solrite",
       "vertical_tags": [
-        "Direct",
-        "Solrite",
-        "Direct Solrite"
+        "Solrite"
       ]
     },
     {
@@ -4803,11 +4775,9 @@
       "partner_deal_id": null,
       "rep_match": "ambiguous",
       "rep_candidates": "Export 12 has two TX Duracell deals signed 2026-12-09 (FD_48084 Manuel Serrano, FD_48002 Luis Tenoch Mauricio Gonzalez) and no TX deals signed 12/7-12/8; two of the three Duracell Greenlight rows booked 12/9 are probably these, which two is not known | Greenlight shows Pending Cancellation as of 2026-12-17; still counted as booked | FD_48084 (Manuel Serrano) dropped from Solrite export 13 (2026-12-18), likely cancelled; probably one of the two Pending Cancellation rows",
-      "primary_vertical": "Direct Solrite",
+      "primary_vertical": "Solrite",
       "vertical_tags": [
-        "Direct",
-        "Solrite",
-        "Direct Solrite"
+        "Solrite"
       ]
     },
     {
@@ -4840,11 +4810,9 @@
       "partner_deal_id": null,
       "rep_match": "ambiguous",
       "rep_candidates": "Export 12 has two TX Duracell deals signed 2026-12-09 (FD_48084 Manuel Serrano, FD_48002 Luis Tenoch Mauricio Gonzalez) and no TX deals signed 12/7-12/8; two of the three Duracell Greenlight rows booked 12/9 are probably these, which two is not known | Greenlight shows Pending Cancellation as of 2026-12-17; still counted as booked | FD_48084 (Manuel Serrano) dropped from Solrite export 13 (2026-12-18), likely cancelled; probably one of the two Pending Cancellation rows",
-      "primary_vertical": "Direct Solrite",
+      "primary_vertical": "Solrite",
       "vertical_tags": [
-        "Direct",
-        "Solrite",
-        "Direct Solrite"
+        "Solrite"
       ]
     },
     {
@@ -5859,11 +5827,9 @@
       "partner_deal_id": "FD_47596",
       "rep_match": "exact",
       "rep_candidates": null,
-      "primary_vertical": "Direct Solrite",
+      "primary_vertical": "Solrite",
       "vertical_tags": [
-        "Direct",
-        "Solrite",
-        "Direct Solrite"
+        "Solrite"
       ]
     },
     {
@@ -5931,11 +5897,9 @@
       "partner_deal_id": "FD_48036",
       "rep_match": "exact",
       "rep_candidates": null,
-      "primary_vertical": "Direct Solrite",
+      "primary_vertical": "Solrite",
       "vertical_tags": [
-        "Direct",
-        "Solrite",
-        "Direct Solrite"
+        "Solrite"
       ]
     },
     {
@@ -6388,11 +6352,9 @@
       "partner_deal_id": "FD_43418",
       "rep_match": "probable",
       "rep_candidates": "Greenlight signed 2026-10-10; Solrite export FD_43418 (John Rankins, Sonnen) shows 2026-10-09. Both first seen 2026-12-08",
-      "primary_vertical": "Direct Solrite",
+      "primary_vertical": "Solrite",
       "vertical_tags": [
-        "Direct",
-        "Solrite",
-        "Direct Solrite"
+        "Solrite"
       ]
     },
     {
@@ -7232,11 +7194,9 @@
       "partner_deal_id": "FD_47858",
       "rep_match": "exact",
       "rep_candidates": null,
-      "primary_vertical": "Direct Solrite",
+      "primary_vertical": "Solrite",
       "vertical_tags": [
-        "Direct",
-        "Solrite",
-        "Direct Solrite"
+        "Solrite"
       ]
     },
     {
@@ -7339,11 +7299,9 @@
       "partner_deal_id": "FD_47844",
       "rep_match": "exact",
       "rep_candidates": null,
-      "primary_vertical": "Direct Solrite",
+      "primary_vertical": "Solrite",
       "vertical_tags": [
-        "Direct",
-        "Solrite",
-        "Direct Solrite"
+        "Solrite"
       ]
     },
     {
@@ -7446,11 +7404,9 @@
       "partner_deal_id": "FD_47817",
       "rep_match": "exact",
       "rep_candidates": null,
-      "primary_vertical": "Direct Solrite",
+      "primary_vertical": "Solrite",
       "vertical_tags": [
-        "Direct",
-        "Solrite",
-        "Direct Solrite"
+        "Solrite"
       ]
     },
     {
@@ -7483,11 +7439,9 @@
       "partner_deal_id": "FD_48090",
       "rep_match": "exact",
       "rep_candidates": null,
-      "primary_vertical": "Direct Solrite",
+      "primary_vertical": "Solrite",
       "vertical_tags": [
-        "Direct",
-        "Solrite",
-        "Direct Solrite"
+        "Solrite"
       ]
     },
     {
@@ -7520,11 +7474,9 @@
       "partner_deal_id": "FD_47753",
       "rep_match": "probable",
       "rep_candidates": "Greenlight entries 006Pk00000wknM5IAI and 006Pk00000wl5Z8IAI (both signed 2026-12-05, Sonnen) are Qadir Qamar FD_47677 and Mark Perry FD_47753; which is which is not known | Greenlight shows Pending Cancellation as of 2026-12-17; still counted as booked",
-      "primary_vertical": "Direct Solrite",
+      "primary_vertical": "Solrite",
       "vertical_tags": [
-        "Direct",
-        "Solrite",
-        "Direct Solrite"
+        "Solrite"
       ]
     },
     {
@@ -8225,11 +8177,9 @@
       "partner_deal_id": "FD_47677",
       "rep_match": "exact",
       "rep_candidates": "Greenlight entries 006Pk00000wknM5IAI and 006Pk00000wl5Z8IAI (both signed 2026-12-05, Sonnen) are Qadir Qamar FD_47677 and Mark Perry FD_47753; which is which is not known",
-      "primary_vertical": "Direct Solrite",
+      "primary_vertical": "Solrite",
       "vertical_tags": [
-        "Direct",
-        "Solrite",
-        "Direct Solrite"
+        "Solrite"
       ]
     },
     {
@@ -8262,11 +8212,9 @@
       "partner_deal_id": "FD_47673",
       "rep_match": "exact",
       "rep_candidates": null,
-      "primary_vertical": "Direct Solrite",
+      "primary_vertical": "Solrite",
       "vertical_tags": [
-        "Direct",
-        "Solrite",
-        "Direct Solrite"
+        "Solrite"
       ]
     },
     {
@@ -8299,11 +8247,9 @@
       "partner_deal_id": "FD_47448",
       "rep_match": "exact",
       "rep_candidates": "Greenlight 006Pk00000wpuWbIAI (Duracell, signed 2026-12-03) first seen after the v24 pull; taken as this deal (export signed 2026-12-02), not a new booking",
-      "primary_vertical": "Direct Solrite",
+      "primary_vertical": "Solrite",
       "vertical_tags": [
-        "Direct",
-        "Solrite",
-        "Direct Solrite"
+        "Solrite"
       ]
     },
     {
@@ -8371,11 +8317,9 @@
       "partner_deal_id": "FD_45526",
       "rep_match": "exact",
       "rep_candidates": " | Salesforce Closed Lost (last modified 2026-12-14); FD_45526 dropped from Solrite export 13 (2026-12-18)",
-      "primary_vertical": "Direct Solrite",
+      "primary_vertical": "Solrite",
       "vertical_tags": [
-        "Direct",
-        "Solrite",
-        "Direct Solrite"
+        "Solrite"
       ]
     },
     {
@@ -9530,11 +9474,9 @@
       "partner_deal_id": "FD_47266",
       "rep_match": "exact",
       "rep_candidates": null,
-      "primary_vertical": "Direct Solrite",
+      "primary_vertical": "Solrite",
       "vertical_tags": [
-        "Direct",
-        "Solrite",
-        "Direct Solrite"
+        "Solrite"
       ]
     },
     {
@@ -9637,11 +9579,9 @@
       "partner_deal_id": "FD_47612",
       "rep_match": "exact",
       "rep_candidates": null,
-      "primary_vertical": "Direct Solrite",
+      "primary_vertical": "Solrite",
       "vertical_tags": [
-        "Direct",
-        "Solrite",
-        "Direct Solrite"
+        "Solrite"
       ]
     },
     {
@@ -10234,11 +10174,9 @@
       "partner_deal_id": null,
       "rep_match": "ambiguous",
       "rep_candidates": "Manuel Serrano (FD_46979) or John Rankins (FD_46749)",
-      "primary_vertical": "Direct Solrite",
+      "primary_vertical": "Solrite",
       "vertical_tags": [
-        "Direct",
-        "Solrite",
-        "Direct Solrite"
+        "Solrite"
       ]
     },
     {
@@ -11252,11 +11190,9 @@
       "partner_deal_id": "FD_47351",
       "rep_match": "exact",
       "rep_candidates": null,
-      "primary_vertical": "Direct Solrite",
+      "primary_vertical": "Solrite",
       "vertical_tags": [
-        "Direct",
-        "Solrite",
-        "Direct Solrite"
+        "Solrite"
       ]
     },
     {
@@ -11289,11 +11225,9 @@
       "partner_deal_id": "FD_47268",
       "rep_match": "probable",
       "rep_candidates": null,
-      "primary_vertical": "Direct Solrite",
+      "primary_vertical": "Solrite",
       "vertical_tags": [
-        "Direct",
-        "Solrite",
-        "Direct Solrite"
+        "Solrite"
       ]
     },
     {
@@ -11817,11 +11751,9 @@
       "partner_deal_id": "FD_47358",
       "rep_match": "exact",
       "rep_candidates": null,
-      "primary_vertical": "Direct Solrite",
+      "primary_vertical": "Solrite",
       "vertical_tags": [
-        "Direct",
-        "Solrite",
-        "Direct Solrite"
+        "Solrite"
       ]
     },
     {
@@ -11889,11 +11821,9 @@
       "partner_deal_id": "FD_47198",
       "rep_match": "probable",
       "rep_candidates": null,
-      "primary_vertical": "Direct Solrite",
+      "primary_vertical": "Solrite",
       "vertical_tags": [
-        "Direct",
-        "Solrite",
-        "Direct Solrite"
+        "Solrite"
       ]
     },
     {
@@ -11926,11 +11856,9 @@
       "partner_deal_id": null,
       "rep_match": "none",
       "rep_candidates": "No deal signed 2026-11-25 in Solrite portfolio export",
-      "primary_vertical": "Direct Solrite",
+      "primary_vertical": "Solrite",
       "vertical_tags": [
-        "Direct",
-        "Solrite",
-        "Direct Solrite"
+        "Solrite"
       ]
     },
     {
@@ -12419,11 +12347,9 @@
       "partner_deal_id": "FD_47173",
       "rep_match": "exact",
       "rep_candidates": null,
-      "primary_vertical": "Direct Solrite",
+      "primary_vertical": "Solrite",
       "vertical_tags": [
-        "Direct",
-        "Solrite",
-        "Direct Solrite"
+        "Solrite"
       ]
     },
     {
@@ -12456,11 +12382,9 @@
       "partner_deal_id": "FD_47298 / FD_47300",
       "rep_match": "exact",
       "rep_candidates": null,
-      "primary_vertical": "Direct Solrite",
+      "primary_vertical": "Solrite",
       "vertical_tags": [
-        "Direct",
-        "Solrite",
-        "Direct Solrite"
+        "Solrite"
       ]
     },
     {
@@ -12493,11 +12417,9 @@
       "partner_deal_id": "FD_47298 / FD_47300",
       "rep_match": "exact",
       "rep_candidates": null,
-      "primary_vertical": "Direct Solrite",
+      "primary_vertical": "Solrite",
       "vertical_tags": [
-        "Direct",
-        "Solrite",
-        "Direct Solrite"
+        "Solrite"
       ]
     },
     {
@@ -12670,11 +12592,9 @@
       "partner_deal_id": "FD_47052",
       "rep_match": "probable",
       "rep_candidates": null,
-      "primary_vertical": "Direct Solrite",
+      "primary_vertical": "Solrite",
       "vertical_tags": [
-        "Direct",
-        "Solrite",
-        "Direct Solrite"
+        "Solrite"
       ]
     },
     {
@@ -12707,11 +12627,9 @@
       "partner_deal_id": null,
       "rep_match": "ambiguous",
       "rep_candidates": "Manuel Serrano (FD_46979) or John Rankins (FD_46749)",
-      "primary_vertical": "Direct Solrite",
+      "primary_vertical": "Solrite",
       "vertical_tags": [
-        "Direct",
-        "Solrite",
-        "Direct Solrite"
+        "Solrite"
       ]
     },
     {
@@ -13235,11 +13153,9 @@
       "partner_deal_id": null,
       "rep_match": null,
       "rep_candidates": null,
-      "primary_vertical": "Direct Solrite",
+      "primary_vertical": "Solrite",
       "vertical_tags": [
-        "Direct",
-        "Solrite",
-        "Direct Solrite"
+        "Solrite"
       ]
     },
     {
@@ -13272,11 +13188,9 @@
       "partner_deal_id": null,
       "rep_match": null,
       "rep_candidates": null,
-      "primary_vertical": "Direct Solrite",
+      "primary_vertical": "Solrite",
       "vertical_tags": [
-        "Direct",
-        "Solrite",
-        "Direct Solrite"
+        "Solrite"
       ]
     },
     {
@@ -13694,11 +13608,9 @@
       "partner_deal_id": null,
       "rep_match": null,
       "rep_candidates": null,
-      "primary_vertical": "Direct Solrite",
+      "primary_vertical": "Solrite",
       "vertical_tags": [
-        "Direct",
-        "Solrite",
-        "Direct Solrite"
+        "Solrite"
       ]
     },
     {
@@ -13731,11 +13643,9 @@
       "partner_deal_id": null,
       "rep_match": null,
       "rep_candidates": null,
-      "primary_vertical": "Direct Solrite",
+      "primary_vertical": "Solrite",
       "vertical_tags": [
-        "Direct",
-        "Solrite",
-        "Direct Solrite"
+        "Solrite"
       ]
     },
     {
@@ -13768,11 +13678,9 @@
       "partner_deal_id": null,
       "rep_match": null,
       "rep_candidates": null,
-      "primary_vertical": "Direct Solrite",
+      "primary_vertical": "Solrite",
       "vertical_tags": [
-        "Direct",
-        "Solrite",
-        "Direct Solrite"
+        "Solrite"
       ]
     },
     {
@@ -14015,11 +13923,9 @@
       "partner_deal_id": null,
       "rep_match": null,
       "rep_candidates": null,
-      "primary_vertical": "Direct Solrite",
+      "primary_vertical": "Solrite",
       "vertical_tags": [
-        "Direct",
-        "Solrite",
-        "Direct Solrite"
+        "Solrite"
       ]
     },
     {
@@ -14263,11 +14169,9 @@
       "partner_deal_id": null,
       "rep_match": null,
       "rep_candidates": null,
-      "primary_vertical": "Direct Solrite",
+      "primary_vertical": "Solrite",
       "vertical_tags": [
-        "Direct",
-        "Solrite",
-        "Direct Solrite"
+        "Solrite"
       ]
     },
     {
@@ -14300,11 +14204,9 @@
       "partner_deal_id": null,
       "rep_match": null,
       "rep_candidates": null,
-      "primary_vertical": "Direct Solrite",
+      "primary_vertical": "Solrite",
       "vertical_tags": [
-        "Direct",
-        "Solrite",
-        "Direct Solrite"
+        "Solrite"
       ]
     },
     {
@@ -14337,11 +14239,9 @@
       "partner_deal_id": null,
       "rep_match": null,
       "rep_candidates": null,
-      "primary_vertical": "Direct Solrite",
+      "primary_vertical": "Solrite",
       "vertical_tags": [
-        "Direct",
-        "Solrite",
-        "Direct Solrite"
+        "Solrite"
       ]
     },
     {
@@ -14374,11 +14274,9 @@
       "partner_deal_id": null,
       "rep_match": null,
       "rep_candidates": null,
-      "primary_vertical": "Direct Solrite",
+      "primary_vertical": "Solrite",
       "vertical_tags": [
-        "Direct",
-        "Solrite",
-        "Direct Solrite"
+        "Solrite"
       ]
     },
     {
@@ -14411,11 +14309,9 @@
       "partner_deal_id": null,
       "rep_match": null,
       "rep_candidates": null,
-      "primary_vertical": "Direct Solrite",
+      "primary_vertical": "Solrite",
       "vertical_tags": [
-        "Direct",
-        "Solrite",
-        "Direct Solrite"
+        "Solrite"
       ]
     },
     {
@@ -14693,11 +14589,9 @@
       "partner_deal_id": null,
       "rep_match": null,
       "rep_candidates": null,
-      "primary_vertical": "Direct Solrite",
+      "primary_vertical": "Solrite",
       "vertical_tags": [
-        "Direct",
-        "Solrite",
-        "Direct Solrite"
+        "Solrite"
       ]
     },
     {
@@ -14730,11 +14624,9 @@
       "partner_deal_id": null,
       "rep_match": null,
       "rep_candidates": null,
-      "primary_vertical": "Direct Solrite",
+      "primary_vertical": "Solrite",
       "vertical_tags": [
-        "Direct",
-        "Solrite",
-        "Direct Solrite"
+        "Solrite"
       ]
     },
     {
@@ -14767,11 +14659,9 @@
       "partner_deal_id": null,
       "rep_match": null,
       "rep_candidates": null,
-      "primary_vertical": "Direct Solrite",
+      "primary_vertical": "Solrite",
       "vertical_tags": [
-        "Direct",
-        "Solrite",
-        "Direct Solrite"
+        "Solrite"
       ]
     },
     {
@@ -15189,11 +15079,9 @@
       "partner_deal_id": null,
       "rep_match": null,
       "rep_candidates": null,
-      "primary_vertical": "Direct Solrite",
+      "primary_vertical": "Solrite",
       "vertical_tags": [
-        "Direct",
-        "Solrite",
-        "Direct Solrite"
+        "Solrite"
       ]
     },
     {
@@ -15261,11 +15149,9 @@
       "partner_deal_id": null,
       "rep_match": null,
       "rep_candidates": null,
-      "primary_vertical": "Direct Solrite",
+      "primary_vertical": "Solrite",
       "vertical_tags": [
-        "Direct",
-        "Solrite",
-        "Direct Solrite"
+        "Solrite"
       ]
     },
     {
@@ -15333,11 +15219,9 @@
       "partner_deal_id": null,
       "rep_match": null,
       "rep_candidates": null,
-      "primary_vertical": "Direct Solrite",
+      "primary_vertical": "Solrite",
       "vertical_tags": [
-        "Direct",
-        "Solrite",
-        "Direct Solrite"
+        "Solrite"
       ]
     },
     {
@@ -15825,11 +15709,9 @@
       "partner_deal_id": null,
       "rep_match": null,
       "rep_candidates": null,
-      "primary_vertical": "Direct Solrite",
+      "primary_vertical": "Solrite",
       "vertical_tags": [
-        "Direct",
-        "Solrite",
-        "Direct Solrite"
+        "Solrite"
       ]
     },
     {
@@ -16562,11 +16444,9 @@
       "partner_deal_id": null,
       "rep_match": null,
       "rep_candidates": null,
-      "primary_vertical": "Direct Solrite",
+      "primary_vertical": "Solrite",
       "vertical_tags": [
-        "Direct",
-        "Solrite",
-        "Direct Solrite"
+        "Solrite"
       ]
     },
     {
@@ -16634,11 +16514,9 @@
       "partner_deal_id": null,
       "rep_match": null,
       "rep_candidates": null,
-      "primary_vertical": "Direct Solrite",
+      "primary_vertical": "Solrite",
       "vertical_tags": [
-        "Direct",
-        "Solrite",
-        "Direct Solrite"
+        "Solrite"
       ]
     },
     {
@@ -16671,11 +16549,9 @@
       "partner_deal_id": null,
       "rep_match": null,
       "rep_candidates": null,
-      "primary_vertical": "Direct Solrite",
+      "primary_vertical": "Solrite",
       "vertical_tags": [
-        "Direct",
-        "Solrite",
-        "Direct Solrite"
+        "Solrite"
       ]
     },
     {
@@ -16708,11 +16584,9 @@
       "partner_deal_id": null,
       "rep_match": null,
       "rep_candidates": null,
-      "primary_vertical": "Direct Solrite",
+      "primary_vertical": "Solrite",
       "vertical_tags": [
-        "Direct",
-        "Solrite",
-        "Direct Solrite"
+        "Solrite"
       ]
     },
     {
@@ -16745,11 +16619,9 @@
       "partner_deal_id": null,
       "rep_match": null,
       "rep_candidates": null,
-      "primary_vertical": "Direct Solrite",
+      "primary_vertical": "Solrite",
       "vertical_tags": [
-        "Direct",
-        "Solrite",
-        "Direct Solrite"
+        "Solrite"
       ]
     },
     {
@@ -16782,11 +16654,9 @@
       "partner_deal_id": null,
       "rep_match": null,
       "rep_candidates": null,
-      "primary_vertical": "Direct Solrite",
+      "primary_vertical": "Solrite",
       "vertical_tags": [
-        "Direct",
-        "Solrite",
-        "Direct Solrite"
+        "Solrite"
       ]
     },
     {
@@ -16819,11 +16689,9 @@
       "partner_deal_id": null,
       "rep_match": null,
       "rep_candidates": null,
-      "primary_vertical": "Direct Solrite",
+      "primary_vertical": "Solrite",
       "vertical_tags": [
-        "Direct",
-        "Solrite",
-        "Direct Solrite"
+        "Solrite"
       ]
     },
     {
@@ -17627,11 +17495,9 @@
       "partner_deal_id": null,
       "rep_match": null,
       "rep_candidates": null,
-      "primary_vertical": "Direct Solrite",
+      "primary_vertical": "Solrite",
       "vertical_tags": [
-        "Direct",
-        "Solrite",
-        "Direct Solrite"
+        "Solrite"
       ]
     },
     {
@@ -17664,11 +17530,9 @@
       "partner_deal_id": null,
       "rep_match": null,
       "rep_candidates": null,
-      "primary_vertical": "Direct Solrite",
+      "primary_vertical": "Solrite",
       "vertical_tags": [
-        "Direct",
-        "Solrite",
-        "Direct Solrite"
+        "Solrite"
       ]
     },
     {
@@ -17701,11 +17565,9 @@
       "partner_deal_id": null,
       "rep_match": null,
       "rep_candidates": null,
-      "primary_vertical": "Direct Solrite",
+      "primary_vertical": "Solrite",
       "vertical_tags": [
-        "Direct",
-        "Solrite",
-        "Direct Solrite"
+        "Solrite"
       ]
     },
     {
@@ -17738,11 +17600,9 @@
       "partner_deal_id": null,
       "rep_match": null,
       "rep_candidates": null,
-      "primary_vertical": "Direct Solrite",
+      "primary_vertical": "Solrite",
       "vertical_tags": [
-        "Direct",
-        "Solrite",
-        "Direct Solrite"
+        "Solrite"
       ]
     },
     {
@@ -17775,11 +17635,9 @@
       "partner_deal_id": null,
       "rep_match": null,
       "rep_candidates": null,
-      "primary_vertical": "Direct Solrite",
+      "primary_vertical": "Solrite",
       "vertical_tags": [
-        "Direct",
-        "Solrite",
-        "Direct Solrite"
+        "Solrite"
       ]
     },
     {
@@ -18687,11 +18545,9 @@
       "partner_deal_id": null,
       "rep_match": null,
       "rep_candidates": null,
-      "primary_vertical": "Direct Solrite",
+      "primary_vertical": "Solrite",
       "vertical_tags": [
-        "Direct",
-        "Solrite",
-        "Direct Solrite"
+        "Solrite"
       ]
     },
     {
@@ -19319,11 +19175,9 @@
       "partner_deal_id": null,
       "rep_match": null,
       "rep_candidates": null,
-      "primary_vertical": "Direct Solrite",
+      "primary_vertical": "Solrite",
       "vertical_tags": [
-        "Direct",
-        "Solrite",
-        "Direct Solrite"
+        "Solrite"
       ]
     },
     {
@@ -19356,11 +19210,9 @@
       "partner_deal_id": null,
       "rep_match": null,
       "rep_candidates": null,
-      "primary_vertical": "Direct Solrite",
+      "primary_vertical": "Solrite",
       "vertical_tags": [
-        "Direct",
-        "Solrite",
-        "Direct Solrite"
+        "Solrite"
       ]
     },
     {
@@ -19393,11 +19245,9 @@
       "partner_deal_id": null,
       "rep_match": null,
       "rep_candidates": null,
-      "primary_vertical": "Direct Solrite",
+      "primary_vertical": "Solrite",
       "vertical_tags": [
-        "Direct",
-        "Solrite",
-        "Direct Solrite"
+        "Solrite"
       ]
     },
     {
@@ -19430,11 +19280,9 @@
       "partner_deal_id": null,
       "rep_match": null,
       "rep_candidates": null,
-      "primary_vertical": "Direct Solrite",
+      "primary_vertical": "Solrite",
       "vertical_tags": [
-        "Direct",
-        "Solrite",
-        "Direct Solrite"
+        "Solrite"
       ]
     },
     {
