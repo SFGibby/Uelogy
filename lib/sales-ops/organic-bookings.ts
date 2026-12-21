@@ -8,7 +8,8 @@ import RAW from './organic-bookings.json';
 export interface OrganicBooking {
   deal: string;          // Merdeka project number
   booked_date: string;   // Merdeka submitted date
-  lead_date: string;     // day the organic lead came in
+  lead_date: string | null; // day the organic lead came in (null: Enerflo deal, lead not in Merdeka)
+  state: string | null;
   status: string;        // Active, Completed, Pending cancel, Cancelled, On hold
   product: string;
   rep: string;

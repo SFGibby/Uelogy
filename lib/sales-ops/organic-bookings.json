@@ -1,6 +1,30 @@
 {
- "generated": "2026-12-21 07:03 from Merdeka All Time Organic matched to Merdeka projects",
+ "generated": "2026-12-21 07:25 from Merdeka All Time Organic matched to Merdeka projects",
  "deals": [
+  {
+   "deal": "Enerflo 6P9763GWC",
+   "booked_date": "2026-12-15",
+   "lead_date": null,
+   "status": "Active",
+   "product": "Solar",
+   "rep": "Jeremy Brackett",
+   "campaign": "guiding_light",
+   "matched_on": "enerflo",
+   "lead_ids": [],
+   "state": "CA"
+  },
+  {
+   "deal": "Enerflo W64Y8RFTM",
+   "booked_date": "2026-12-04",
+   "lead_date": null,
+   "status": "Active",
+   "product": "Solar",
+   "rep": "Jeremy Brackett",
+   "campaign": "guiding_light",
+   "matched_on": "enerflo",
+   "lead_ids": [],
+   "state": "CA"
+  },
   {
    "deal": "39994",
    "booked_date": "2026-11-28",
@@ -12,7 +36,8 @@
    "matched_on": "phone+house#",
    "lead_ids": [
     "64A9B14A"
-   ]
+   ],
+   "state": "CO"
   },
   {
    "deal": "39205",
@@ -25,7 +50,8 @@
    "matched_on": "email+phone+zip+house#",
    "lead_ids": [
     "730D2F50"
-   ]
+   ],
+   "state": "VA"
   },
   {
    "deal": "38692",
@@ -38,7 +64,8 @@
    "matched_on": "email+phone+zip",
    "lead_ids": [
     "4DF02370"
-   ]
+   ],
+   "state": "CA"
   },
   {
    "deal": "38423",
@@ -51,7 +78,8 @@
    "matched_on": "zip+house#",
    "lead_ids": [
     "ED2BC94E"
-   ]
+   ],
+   "state": "CO"
   },
   {
    "deal": "37389",
@@ -64,7 +92,8 @@
    "matched_on": "email+phone+zip+house#",
    "lead_ids": [
     "4834C6A4"
-   ]
+   ],
+   "state": "NC"
   },
   {
    "deal": "36462",
@@ -77,7 +106,8 @@
    "matched_on": "email+phone+zip+house#",
    "lead_ids": [
     "D20A3325"
-   ]
+   ],
+   "state": "CA"
   },
   {
    "deal": "36251",
@@ -90,7 +120,8 @@
    "matched_on": "email+phone+zip+house#",
    "lead_ids": [
     "361A7504"
-   ]
+   ],
+   "state": "MI"
   },
   {
    "deal": "35297",
@@ -103,7 +134,8 @@
    "matched_on": "email+phone+zip+house#",
    "lead_ids": [
     "87C0083F"
-   ]
+   ],
+   "state": "NC"
   },
   {
    "deal": "35111",
@@ -116,7 +148,8 @@
    "matched_on": "email+phone+zip+house#",
    "lead_ids": [
     "C3174193"
-   ]
+   ],
+   "state": "CA"
   },
   {
    "deal": "34769",
@@ -129,7 +162,8 @@
    "matched_on": "email+phone+zip+house#",
    "lead_ids": [
     "CBE99E70"
-   ]
+   ],
+   "state": "CA"
   },
   {
    "deal": "34607",
@@ -142,7 +176,8 @@
    "matched_on": "phone+zip+house#",
    "lead_ids": [
     "100BC2DC"
-   ]
+   ],
+   "state": "CA"
   },
   {
    "deal": "34292",
@@ -155,7 +190,8 @@
    "matched_on": "email+phone+zip+house#",
    "lead_ids": [
     "1D45FBE8"
-   ]
+   ],
+   "state": "CA"
   },
   {
    "deal": "32771",
@@ -168,7 +204,8 @@
    "matched_on": "email+phone+zip+house#",
    "lead_ids": [
     "6C205721"
-   ]
+   ],
+   "state": "WA"
   },
   {
    "deal": "32288",
@@ -181,7 +218,8 @@
    "matched_on": "email+phone+zip+house#",
    "lead_ids": [
     "52641B0A"
-   ]
+   ],
+   "state": "CO"
   },
   {
    "deal": "32365",
@@ -194,7 +232,8 @@
    "matched_on": "email+phone+zip+house#",
    "lead_ids": [
     "F46E1EF7"
-   ]
+   ],
+   "state": "CA"
   },
   {
    "deal": "32279",
@@ -207,7 +246,8 @@
    "matched_on": "email+phone+zip+house#",
    "lead_ids": [
     "C613C92B"
-   ]
+   ],
+   "state": "OH"
   },
   {
    "deal": "32159",
@@ -220,7 +260,8 @@
    "matched_on": "email+phone+house#",
    "lead_ids": [
     "FCF7A4C5"
-   ]
+   ],
+   "state": "MA"
   },
   {
    "deal": "32151",
@@ -233,7 +274,8 @@
    "matched_on": "email+phone+zip+house#",
    "lead_ids": [
     "E9E2A95A"
-   ]
+   ],
+   "state": "FL"
   },
   {
    "deal": "32126",
@@ -246,7 +288,8 @@
    "matched_on": "email+phone+zip+house#",
    "lead_ids": [
     "7E6338B4"
-   ]
+   ],
+   "state": "CA"
   },
   {
    "deal": "31927",
@@ -259,7 +302,8 @@
    "matched_on": "email+phone+zip+house#",
    "lead_ids": [
     "A553D601"
-   ]
+   ],
+   "state": "VA"
   },
   {
    "deal": "31924",
@@ -272,7 +316,8 @@
    "matched_on": "email+phone+zip+house#",
    "lead_ids": [
     "FC2FE716"
-   ]
+   ],
+   "state": "CA"
   },
   {
    "deal": "31499",
@@ -285,7 +330,8 @@
    "matched_on": "email+phone+zip+house#",
    "lead_ids": [
     "A61E8A2C"
-   ]
+   ],
+   "state": "CA"
   },
   {
    "deal": "31480",
@@ -298,7 +344,8 @@
    "matched_on": "email+phone+zip+house#",
    "lead_ids": [
     "B2F5A888"
-   ]
+   ],
+   "state": "WA"
   },
   {
    "deal": "31469",
@@ -311,7 +358,8 @@
    "matched_on": "email+phone+zip+house#",
    "lead_ids": [
     "098DB28F"
-   ]
+   ],
+   "state": "WA"
   },
   {
    "deal": "31367",
@@ -324,7 +372,8 @@
    "matched_on": "email+phone+zip+house#",
    "lead_ids": [
     "40CB3B56"
-   ]
+   ],
+   "state": "MA"
   },
   {
    "deal": "31210",
@@ -337,7 +386,8 @@
    "matched_on": "email+phone+zip+house#",
    "lead_ids": [
     "0DBAA0CE"
-   ]
+   ],
+   "state": "NC"
   },
   {
    "deal": "31053",
@@ -350,7 +400,8 @@
    "matched_on": "email+phone+zip+house#",
    "lead_ids": [
     "561BD413"
-   ]
+   ],
+   "state": "NC"
   },
   {
    "deal": "29775",
@@ -363,7 +414,8 @@
    "matched_on": "email+phone+zip+house#",
    "lead_ids": [
     "C16D0204"
-   ]
+   ],
+   "state": "MI"
   },
   {
    "deal": "29664",
@@ -376,7 +428,8 @@
    "matched_on": "email+phone+zip+house#",
    "lead_ids": [
     "672EC8D3"
-   ]
+   ],
+   "state": "CA"
   },
   {
    "deal": "29612",
@@ -389,7 +442,8 @@
    "matched_on": "email+phone+zip+house#",
    "lead_ids": [
     "BEAED403"
-   ]
+   ],
+   "state": "CA"
   },
   {
    "deal": "29510",
@@ -402,7 +456,8 @@
    "matched_on": "email+phone+zip+house#",
    "lead_ids": [
     "CF758122"
-   ]
+   ],
+   "state": "CA"
   },
   {
    "deal": "29498",
@@ -415,7 +470,8 @@
    "matched_on": "email+phone+zip+house#",
    "lead_ids": [
     "21C29758"
-   ]
+   ],
+   "state": "UT"
   },
   {
    "deal": "29231",
@@ -428,7 +484,8 @@
    "matched_on": "email+phone+zip+house#",
    "lead_ids": [
     "6E73C2F8"
-   ]
+   ],
+   "state": "CA"
   },
   {
    "deal": "29401",
@@ -441,7 +498,8 @@
    "matched_on": "email+phone+zip+house#",
    "lead_ids": [
     "1EE5794A"
-   ]
+   ],
+   "state": "VA"
   },
   {
    "deal": "29161",
@@ -454,7 +512,8 @@
    "matched_on": "email+phone+zip",
    "lead_ids": [
     "3B6C1D6E"
-   ]
+   ],
+   "state": "MI"
   },
   {
    "deal": "28901",
@@ -467,7 +526,8 @@
    "matched_on": "email+phone+zip+house#",
    "lead_ids": [
     "FF5986DE"
-   ]
+   ],
+   "state": "CO"
   },
   {
    "deal": "28900",
@@ -480,7 +540,8 @@
    "matched_on": "email+phone+zip+house#",
    "lead_ids": [
     "472F5343"
-   ]
+   ],
+   "state": "FL"
   },
   {
    "deal": "28683",
@@ -493,7 +554,8 @@
    "matched_on": "email+phone+zip+house#",
    "lead_ids": [
     "346BB527"
-   ]
+   ],
+   "state": "CA"
   },
   {
    "deal": "28564",
@@ -506,7 +568,8 @@
    "matched_on": "email+phone+zip+house#",
    "lead_ids": [
     "63154084"
-   ]
+   ],
+   "state": "CA"
   },
   {
    "deal": "28315",
@@ -519,7 +582,8 @@
    "matched_on": "phone+zip+house#",
    "lead_ids": [
     "B55E98DE"
-   ]
+   ],
+   "state": "CA"
   },
   {
    "deal": "28295",
@@ -532,7 +596,8 @@
    "matched_on": "phone+zip+house#",
    "lead_ids": [
     "1041F1EA"
-   ]
+   ],
+   "state": "CA"
   },
   {
    "deal": "28275",
@@ -545,7 +610,8 @@
    "matched_on": "email+phone+zip",
    "lead_ids": [
     "8A2DE141"
-   ]
+   ],
+   "state": "NC"
   },
   {
    "deal": "27477",
@@ -558,7 +624,8 @@
    "matched_on": "email+phone+zip+house#",
    "lead_ids": [
     "42E5824D"
-   ]
+   ],
+   "state": "CA"
   },
   {
    "deal": "27472",
@@ -571,7 +638,8 @@
    "matched_on": "email+phone+zip+house#",
    "lead_ids": [
     "F39C8A24"
-   ]
+   ],
+   "state": "CA"
   },
   {
    "deal": "27364",
@@ -584,7 +652,8 @@
    "matched_on": "email+phone+zip+house#",
    "lead_ids": [
     "7AE16343"
-   ]
+   ],
+   "state": "CO"
   },
   {
    "deal": "27344",
@@ -597,7 +666,8 @@
    "matched_on": "email+phone+zip+house#",
    "lead_ids": [
     "B3D0DAAA"
-   ]
+   ],
+   "state": "CA"
   },
   {
    "deal": "27340",
@@ -610,7 +680,8 @@
    "matched_on": "email+phone+zip+house#",
    "lead_ids": [
     "4DFE147C"
-   ]
+   ],
+   "state": "CA"
   },
   {
    "deal": "24823",
@@ -623,7 +694,8 @@
    "matched_on": "email+phone+zip+house#",
    "lead_ids": [
     "6DC1BCA6"
-   ]
+   ],
+   "state": "TX"
   },
   {
    "deal": "27130",
@@ -636,7 +708,8 @@
    "matched_on": "email+phone+zip+house#",
    "lead_ids": [
     "6266F871"
-   ]
+   ],
+   "state": "IL"
   },
   {
    "deal": "26970",
@@ -649,7 +722,8 @@
    "matched_on": "email+phone+zip+house#",
    "lead_ids": [
     "6C2F4016"
-   ]
+   ],
+   "state": "MA"
   },
   {
    "deal": "26888",
@@ -663,7 +737,8 @@
    "lead_ids": [
     "EF95BA77",
     "F2C5B217"
-   ]
+   ],
+   "state": "CA"
   },
   {
    "deal": "26614",
@@ -676,7 +751,8 @@
    "matched_on": "phone+zip+house#",
    "lead_ids": [
     "66318AE3"
-   ]
+   ],
+   "state": "OR"
   },
   {
    "deal": "26199",
@@ -689,7 +765,8 @@
    "matched_on": "email+phone+zip",
    "lead_ids": [
     "DF5AD60E"
-   ]
+   ],
+   "state": "IL"
   },
   {
    "deal": "26114",
@@ -702,7 +779,8 @@
    "matched_on": "email+phone+zip+house#",
    "lead_ids": [
     "840DA62B"
-   ]
+   ],
+   "state": "CA"
   },
   {
    "deal": "26093",
@@ -715,7 +793,8 @@
    "matched_on": "phone+zip+house#",
    "lead_ids": [
     "F2277F4C"
-   ]
+   ],
+   "state": "CA"
   },
   {
    "deal": "25788",
@@ -728,7 +807,8 @@
    "matched_on": "phone+zip+house#",
    "lead_ids": [
     "3D479802"
-   ]
+   ],
+   "state": "OH"
   },
   {
    "deal": "25951",
@@ -741,7 +821,8 @@
    "matched_on": "email+phone+zip+house#",
    "lead_ids": [
     "58DC61B6"
-   ]
+   ],
+   "state": "NV"
   },
   {
    "deal": "25846",
@@ -754,7 +835,8 @@
    "matched_on": "phone+zip+house#",
    "lead_ids": [
     "F221F5C0"
-   ]
+   ],
+   "state": "FL"
   },
   {
    "deal": "25922",
@@ -767,7 +849,8 @@
    "matched_on": "email+phone+zip+house#",
    "lead_ids": [
     "572C5C51"
-   ]
+   ],
+   "state": "CA"
   },
   {
    "deal": "25917",
@@ -780,7 +863,8 @@
    "matched_on": "phone+zip+house#",
    "lead_ids": [
     "12AA6E10"
-   ]
+   ],
+   "state": "CA"
   },
   {
    "deal": "25587",
@@ -793,7 +877,8 @@
    "matched_on": "email+phone+zip+house#",
    "lead_ids": [
     "08E8EF3B"
-   ]
+   ],
+   "state": "WA"
   },
   {
    "deal": "25542",
@@ -806,7 +891,8 @@
    "matched_on": "email+phone+zip+house#",
    "lead_ids": [
     "0752E81F"
-   ]
+   ],
+   "state": "CA"
   },
   {
    "deal": "25350",
@@ -819,7 +905,8 @@
    "matched_on": "email+phone+zip+house#",
    "lead_ids": [
     "6ACF6028"
-   ]
+   ],
+   "state": "CA"
   },
   {
    "deal": "25253",
@@ -832,7 +919,8 @@
    "matched_on": "email+phone+zip+house#",
    "lead_ids": [
     "FCEB0609"
-   ]
+   ],
+   "state": "OR"
   },
   {
    "deal": "25040",
@@ -845,7 +933,8 @@
    "matched_on": "email+phone+zip+house#",
    "lead_ids": [
     "AE37BC32"
-   ]
+   ],
+   "state": "IN"
   },
   {
    "deal": "25839",
@@ -858,7 +947,8 @@
    "matched_on": "zip+house#",
    "lead_ids": [
     "B353CE44"
-   ]
+   ],
+   "state": "CA"
   },
   {
    "deal": "25956",
@@ -871,7 +961,8 @@
    "matched_on": "email+phone+zip+house#",
    "lead_ids": [
     "047EF3CC"
-   ]
+   ],
+   "state": "TX"
   },
   {
    "deal": "24862",
@@ -884,7 +975,8 @@
    "matched_on": "email+phone+zip+house#",
    "lead_ids": [
     "8AD6B011"
-   ]
+   ],
+   "state": "WA"
   },
   {
    "deal": "25955",
@@ -897,7 +989,8 @@
    "matched_on": "email+phone+zip+house#",
    "lead_ids": [
     "F1E91607"
-   ]
+   ],
+   "state": "CA"
   },
   {
    "deal": "24834",
@@ -910,7 +1003,8 @@
    "matched_on": "email+phone+zip+house#",
    "lead_ids": [
     "469FCFF0"
-   ]
+   ],
+   "state": "MA"
   },
   {
    "deal": "24656",
@@ -923,7 +1017,8 @@
    "matched_on": "email+zip",
    "lead_ids": [
     "0AB77911"
-   ]
+   ],
+   "state": "NC"
   },
   {
    "deal": "25874",
@@ -936,7 +1031,8 @@
    "matched_on": "phone+zip+house#",
    "lead_ids": [
     "8F7AC247"
-   ]
+   ],
+   "state": "NC"
   },
   {
    "deal": "24314",
@@ -949,7 +1045,8 @@
    "matched_on": "phone+zip+house#",
    "lead_ids": [
     "1D57AB3D"
-   ]
+   ],
+   "state": "IL"
   },
   {
    "deal": "24308",
@@ -962,7 +1059,8 @@
    "matched_on": "email+phone+house#",
    "lead_ids": [
     "E4161579"
-   ]
+   ],
+   "state": "CT"
   },
   {
    "deal": "24170",
@@ -975,7 +1073,8 @@
    "matched_on": "email+phone+zip+house#",
    "lead_ids": [
     "1E495FAA"
-   ]
+   ],
+   "state": "WA"
   },
   {
    "deal": "24137",
@@ -988,7 +1087,8 @@
    "matched_on": "email+phone+zip+house#",
    "lead_ids": [
     "3E7C9D6E"
-   ]
+   ],
+   "state": "MI"
   },
   {
    "deal": "23998",
@@ -1001,7 +1101,8 @@
    "matched_on": "email+phone+zip+house#",
    "lead_ids": [
     "0267F177"
-   ]
+   ],
+   "state": "CA"
   },
   {
    "deal": "23971",
@@ -1014,7 +1115,8 @@
    "matched_on": "email+phone+zip+house#",
    "lead_ids": [
     "65576C34"
-   ]
+   ],
+   "state": "WA"
   },
   {
    "deal": "23952",
@@ -1027,7 +1129,8 @@
    "matched_on": "email+phone+zip",
    "lead_ids": [
     "770953E2"
-   ]
+   ],
+   "state": "CO"
   },
   {
    "deal": "23912",
@@ -1040,7 +1143,8 @@
    "matched_on": "email+phone+zip",
    "lead_ids": [
     "D1E1A1A9"
-   ]
+   ],
+   "state": "IL"
   },
   {
    "deal": "23909",
@@ -1053,7 +1157,8 @@
    "matched_on": "email+phone+zip+house#",
    "lead_ids": [
     "F6219C15"
-   ]
+   ],
+   "state": "CA"
   },
   {
    "deal": "23776",
@@ -1066,7 +1171,8 @@
    "matched_on": "phone+zip+house#",
    "lead_ids": [
     "804EBAA2"
-   ]
+   ],
+   "state": "WA"
   },
   {
    "deal": "23525",
@@ -1079,7 +1185,8 @@
    "matched_on": "phone+zip+house#",
    "lead_ids": [
     "80526CAB"
-   ]
+   ],
+   "state": "MN"
   },
   {
    "deal": "23015",
@@ -1092,7 +1199,8 @@
    "matched_on": "email+phone+zip+house#",
    "lead_ids": [
     "0E25CF90"
-   ]
+   ],
+   "state": "CO"
   },
   {
    "deal": "23063",
@@ -1105,7 +1213,8 @@
    "matched_on": "email+zip+house#",
    "lead_ids": [
     "10ADC6FB"
-   ]
+   ],
+   "state": "IL"
   },
   {
    "deal": "30360",
@@ -1118,7 +1227,8 @@
    "matched_on": "zip+house#",
    "lead_ids": [
     "8658FED2"
-   ]
+   ],
+   "state": "CA"
   }
  ]
 }

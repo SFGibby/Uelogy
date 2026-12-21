@@ -23,7 +23,7 @@ export default function OrganicBookedCard({ range, rangeLabel }: { range: { star
 
   return (
     <BBCard
-      title={<Head label="Booked organic leads" help="Organic leads that turned into a deal in Merdeka. Matched on name, then confirmed on the homeowner's email, phone, or ZIP and house number. Booked = the day the deal came into Merdeka. Campaign shows who set the lead: Cobalt (Ty Whittaker), Guiding Light, or our own reps." />}
+      title={<Head label="Booked organic leads" help="Organic leads that turned into a deal in Merdeka. Matched on name, then confirmed on the homeowner's email, phone, or ZIP and house number. Guiding Light deals signed in Enerflo (Convoy) are added too. Booked = the day the deal came into Merdeka. Campaign shows who set the lead: Cobalt (Ty Whittaker), Guiding Light, or our own reps." />}
       titleRight={fallback ? 'Latest 10, all time' : rangeLabel}
       noPad
     >
@@ -37,12 +37,12 @@ export default function OrganicBookedCard({ range, rangeLabel }: { range: { star
       <BBTable
         compact
         headers={[
-          { label: 'Booked', align: 'left' }, { label: 'Lead came in', align: 'left' }, { label: 'Campaign', align: 'left' },
-          { label: 'Rep', align: 'left' }, { label: 'Product', align: 'left' }, { label: 'Status', align: 'left' }, { label: 'Merdeka #' },
+          { label: 'Booked', align: 'left' }, { label: 'State', align: 'left' }, { label: 'Lead came in', align: 'left' }, { label: 'Campaign', align: 'left' },
+          { label: 'Rep', align: 'left' }, { label: 'Product', align: 'left' }, { label: 'Status', align: 'left' }, { label: 'Deal #' },
         ]}
         rows={list.map(d => ({
           cells: [
-            short(d.booked_date), short(d.lead_date),
+            short(d.booked_date), d.state ?? '–', d.lead_date ? short(d.lead_date) : '–',
             d.campaign ? <BBChip key="c" variant={d.campaign === 'cobalt' ? 'acc' : 'warn'}>{CAMPAIGN[d.campaign] ?? d.campaign}</BBChip> : <span key="c" style={{ color: BIGBOARD.inkMuted }}>Our reps</span>,
             d.rep, d.product,
             <BBChip key="s" variant={STATUS_CHIP[d.status] ?? 'mute'}>{d.status}</BBChip>,
