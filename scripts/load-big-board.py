@@ -108,6 +108,9 @@ def main(src):
     new['bookings_fact'] += [manual_row(a) for a in MANUAL_ADDS if a['booking_id'] in added]
 
     for b in new['bookings_fact']:
+        # Cobalt's Salesforce deals (v38+) spell this lender four ways.
+        if (b.get('financier') or '').lower().replace('.', ' ').startswith('participate'):
+            b['financier'] = 'Participate Energy'
         b['primary_vertical'], b['vertical_tags'] = derive(b)
 
     new['forecast'] = [f for f in new['forecast'] if f['region'] not in ('Company', 'Gutschmidt')] \
