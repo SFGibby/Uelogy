@@ -6,6 +6,7 @@
 import RAW from './lead-tracker-data.json';
 import { todayMT } from './windows';
 import { isMock } from './is-mock';
+import { BOOKED_BY_LEAD } from './organic-bookings';
 
 export type SourceType = 'lead' | 'appointment';
 export type SourceStatus = 'live' | 'pilot' | 'setup' | 'paused';
@@ -63,6 +64,16 @@ interface LeadData {
 }
 
 const DATA = RAW as unknown as LeadData;
+// An organic lead that later booked a deal in Merdeka (organic-bookings.json) is Booked,
+// whatever its last disposition said.
+for (const l of DATA.leads) {
+  const b = BOOKED_BY_LEAD.get(l.lead_id.split('-')[1]);
+  if (!b) continue;
+  l.outcome = 'closed';
+  l.booked_at = `${b.booked_date}T12:00:00-07:00`;
+  l.deal_id = `Merdeka #${b.deal}`;
+  l.closer = l.closer ?? b.rep;
+}
 export const LEAD_SOURCES = DATA.sources;
 export const SLA = DATA.sla_targets_hours;
 export const LEAD_DATA_NOTE = DATA.generated;
@@ -74,12 +85,13 @@ export const IS_MOCK = isMock(DATA.generated);
 
 export type Stage =
   | 'Awaiting scrub' | 'Rejected' | 'Awaiting setter' | 'Calling' | 'Awaiting approval' | 'Denied'
-  | 'Awaiting closer' | 'Appt set' | 'No show' | 'Cancelled' | 'Not qualified' | 'Not interested' | 'Follow up' | 'Closed';
+  | 'Awaiting closer' | 'Appt set' | 'No show' | 'Cancelled' | 'Not qualified' | 'Not interested' | 'Follow up' | 'Booked';
 
 const RAN: Outcome[] = ['not_qualified', 'not_interested', 'follow_up', 'closed'];
 // A lead only ran if it had an appointment; a disposition on a lead that never
 // got one (e.g. Merdeka "Unqualified" on the first call) is not a sit.
-export const ran = (l: ProgramLead) => RAN.includes(l.outcome) && !!(l.appt_at || l.appt_set_at);
+// A booked lead always counts as ran.
+export const ran = (l: ProgramLead) => l.outcome === 'closed' || (RAN.includes(l.outcome) && !!(l.appt_at || l.appt_set_at));
 export const isSet = (l: ProgramLead) => !!l.appt_set_at;
 const srcOf = (id: string) => LEAD_SOURCES.find(s => s.id === id);
 
@@ -87,7 +99,7 @@ export function stageOf(l: ProgramLead): Stage {
   const src = srcOf(l.source);
   const OUT: Partial<Record<Outcome, Stage>> = {
     no_show: 'No show', cancelled: 'Cancelled', not_qualified: 'Not qualified',
-    not_interested: 'Not interested', follow_up: 'Follow up', closed: 'Closed',
+    not_interested: 'Not interested', follow_up: 'Follow up', closed: 'Booked',
   };
   if (OUT[l.outcome]) return OUT[l.outcome]!;
   if (src?.type === 'lead') {
@@ -174,7 +186,7 @@ const scoped = (source: string, state: string) =>
 
 export type Disposition = 'Scheduled' | 'Booked' | 'Interested' | 'Not interested' | 'Unqualified' | 'Other';
 export const DISPOSITIONS: Array<{ id: Disposition; help: string }> = [
-  { id: 'Booked', help: 'Closed: a deal was booked.' },
+  { id: 'Booked', help: 'A deal was booked.' },
   { id: 'Scheduled', help: 'Appointment set and not run yet.' },
   { id: 'Interested', help: 'Ran and wants a follow up.' },
   { id: 'Not interested', help: 'Ran, said no.' },

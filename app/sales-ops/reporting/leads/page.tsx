@@ -18,6 +18,7 @@ import type { Stage, CountBy } from '../../../../lib/sales-ops/lead-tracker';
 import { parseWindowParams, windowRange, fmtRange, WINDOW_LABELS } from '../../../../lib/sales-ops/windows';
 import DispositionsCard from '../../../../components/sales-ops/reporting/DispositionsCard';
 import OrganicIntakeCard from '../../../../components/sales-ops/reporting/OrganicIntakeCard';
+import OrganicBookedCard from '../../../../components/sales-ops/reporting/OrganicBookedCard';
 
 export const dynamic = 'force-dynamic';
 
@@ -32,7 +33,7 @@ const STAGE_CHIP: Record<Stage, BigBoardChipVariant> = {
   'Awaiting scrub': 'warn', 'Awaiting setter': 'warn', 'Awaiting approval': 'warn', 'Awaiting closer': 'warn',
   Rejected: 'mute', Denied: 'mute', Calling: 'acc', 'Appt set': 'acc',
   'No show': 'bad', Cancelled: 'bad', 'Not qualified': 'mute', 'Not interested': 'mute',
-  'Follow up': 'acc', Closed: 'good',
+  'Follow up': 'acc', Booked: 'good',
 };
 const STATUS_CHIP: Record<string, BigBoardChipVariant> = { live: 'good', pilot: 'acc', setup: 'warn', paused: 'mute' };
 
@@ -103,13 +104,15 @@ export default async function LeadTrackerPage({ searchParams }: PageProps) {
       <div style={grid(150)}>
         <Tile label="In" value={t.in} help={`${Noun}s received in this window.`} />
         <Tile label="Appts set" value={t.set} sub={pctFmt(t.in ? t.set / t.in : null) + ' of in'} />
-        <Tile label="Ran" value={t.ran} help="Appointment happened: closed, follow up, not interested or not qualified. No shows and cancels don't count." />
-        <Tile label="Closed" value={t.closed} sub={money(t.revenue)} />
-        <Tile label="Close rate" value={pctFmt(t.closeRate)} help="Closed divided by ran." />
+        <Tile label="Ran" value={t.ran} help="Appointment happened: booked, follow up, not interested or not qualified. No shows and cancels don't count." />
+        <Tile label="Booked" value={t.closed} sub={money(t.revenue)} />
+        <Tile label="Book rate" value={pctFmt(t.closeRate)} help="Booked divided by ran." />
         <Tile label={sub ? "Speed to first call" : "Speed to lead"} value={fmtHours(t.speedToLead)} help="Median time from assigned to the first call." />
       </div>
 
       <OrganicIntakeCard range={range} rangeLabel={fmtRange(range.start, range.end)} />
+
+      <OrganicBookedCard range={range} rangeLabel={fmtRange(range.start, range.end)} />
 
       <DispositionsCard view={r.dispositions.view} qtd={r.dispositions.qtd} countBy={by} />
 
@@ -133,8 +136,8 @@ export default async function LeadTrackerPage({ searchParams }: PageProps) {
         <BBTable
           headers={[
             { label: 'Campaign' }, { label: 'Type', align: 'left' }, { label: 'Status', align: 'left' },
-            { label: 'In' }, { label: 'Clean' }, { label: 'Set' }, { label: 'Ran' }, { label: 'Closed' },
-            { label: 'Set rate' }, { label: 'Close rate' }, { label: 'Qualified' }, { label: 'Revenue' },
+            { label: 'In' }, { label: 'Clean' }, { label: 'Set' }, { label: 'Ran' }, { label: 'Booked' },
+            { label: 'Set rate' }, { label: 'Book rate' }, { label: 'Qualified' }, { label: 'Revenue' },
           ]}
           rows={[
             ...r.funnel.map(f => ({
@@ -187,7 +190,7 @@ export default async function LeadTrackerPage({ searchParams }: PageProps) {
           {r.closers.length ? (
             <BBTable
               compact
-              headers={[{ label: 'Closer' }, { label: 'Appts' }, { label: 'Ran' }, { label: 'Closed' }, { label: 'Close rate' }, { label: 'No shows' }]}
+              headers={[{ label: 'Closer' }, { label: 'Appts' }, { label: 'Ran' }, { label: 'Booked' }, { label: 'Book rate' }, { label: 'No shows' }]}
               rows={r.closers.map(c => ({ cells: [c.name, c.a, c.b, c.c, pctFmt(c.b ? c.c / c.b : null), c.extra] }))}
             />
           ) : <Empty>No program appointments in this view.</Empty>}

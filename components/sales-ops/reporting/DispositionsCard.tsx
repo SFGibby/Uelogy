@@ -111,7 +111,7 @@ export default function DispositionsCard({ view, qtd, countBy }: { view: Disposi
         {/* Ratios */}
         <div style={{ flex: '0 1 220px', display: 'flex', flexDirection: 'column', gap: 18, paddingTop: 4 }}>
           <Ratio label="Appt ratio" help="Leads that got an appointment set, out of all leads." view={view.apptRatio} qtd={qtd.apptRatio} />
-          <Ratio label="Close ratio" help="Booked, out of leads whose appointment ran (booked, interested, not interested, unqualified)." view={view.closeRatio} qtd={qtd.closeRatio} />
+          <Ratio label="Book ratio" help="Booked, out of leads whose appointment ran (booked, interested, not interested, unqualified)." view={view.closeRatio} qtd={qtd.closeRatio} />
         </div>
       </div>
     </BBCard>

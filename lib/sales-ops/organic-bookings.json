@@ -1,0 +1,1124 @@
+{
+ "generated": "2026-12-21 07:03 from Merdeka All Time Organic matched to Merdeka projects",
+ "deals": [
+  {
+   "deal": "39994",
+   "booked_date": "2026-11-28",
+   "lead_date": "2026-11-17",
+   "status": "Active",
+   "product": "Solar",
+   "rep": "Omar Ahmed",
+   "campaign": null,
+   "matched_on": "phone+house#",
+   "lead_ids": [
+    "64A9B14A"
+   ]
+  },
+  {
+   "deal": "39205",
+   "booked_date": "2026-10-15",
+   "lead_date": "2026-10-07",
+   "status": "Active",
+   "product": "Solar",
+   "rep": "Chandler Howell",
+   "campaign": "guiding_light",
+   "matched_on": "email+phone+zip+house#",
+   "lead_ids": [
+    "730D2F50"
+   ]
+  },
+  {
+   "deal": "38692",
+   "booked_date": "2026-09-20",
+   "lead_date": "2026-09-06",
+   "status": "Active",
+   "product": "Solar",
+   "rep": "Izz Issa",
+   "campaign": "cobalt",
+   "matched_on": "email+phone+zip",
+   "lead_ids": [
+    "4DF02370"
+   ]
+  },
+  {
+   "deal": "38423",
+   "booked_date": "2026-09-13",
+   "lead_date": "2026-05-19",
+   "status": "Active",
+   "product": "Solar",
+   "rep": "Nicholas Huff",
+   "campaign": null,
+   "matched_on": "zip+house#",
+   "lead_ids": [
+    "ED2BC94E"
+   ]
+  },
+  {
+   "deal": "37389",
+   "booked_date": "2026-08-06",
+   "lead_date": "2026-04-03",
+   "status": "Active",
+   "product": "Battery only",
+   "rep": "Nathan Henderson",
+   "campaign": "guiding_light",
+   "matched_on": "email+phone+zip+house#",
+   "lead_ids": [
+    "4834C6A4"
+   ]
+  },
+  {
+   "deal": "36462",
+   "booked_date": "2026-07-17",
+   "lead_date": "2026-07-13",
+   "status": "Active",
+   "product": "Solar",
+   "rep": "Alexander Green",
+   "campaign": "cobalt",
+   "matched_on": "email+phone+zip+house#",
+   "lead_ids": [
+    "D20A3325"
+   ]
+  },
+  {
+   "deal": "36251",
+   "booked_date": "2026-07-13",
+   "lead_date": "2026-06-22",
+   "status": "Active",
+   "product": "Battery only",
+   "rep": "Aaron Partridge",
+   "campaign": "guiding_light",
+   "matched_on": "email+phone+zip+house#",
+   "lead_ids": [
+    "361A7504"
+   ]
+  },
+  {
+   "deal": "35297",
+   "booked_date": "2026-06-26",
+   "lead_date": "2026-06-22",
+   "status": "Active",
+   "product": "Solar",
+   "rep": "Ben Turley",
+   "campaign": "guiding_light",
+   "matched_on": "email+phone+zip+house#",
+   "lead_ids": [
+    "87C0083F"
+   ]
+  },
+  {
+   "deal": "35111",
+   "booked_date": "2026-06-22",
+   "lead_date": "2026-05-04",
+   "status": "Active",
+   "product": "Solar",
+   "rep": "Mitchell Martinez",
+   "campaign": null,
+   "matched_on": "email+phone+zip+house#",
+   "lead_ids": [
+    "C3174193"
+   ]
+  },
+  {
+   "deal": "34769",
+   "booked_date": "2026-06-16",
+   "lead_date": "2026-06-12",
+   "status": "Active",
+   "product": "Solar",
+   "rep": "Tyler McMillan",
+   "campaign": "cobalt",
+   "matched_on": "email+phone+zip+house#",
+   "lead_ids": [
+    "CBE99E70"
+   ]
+  },
+  {
+   "deal": "34607",
+   "booked_date": "2026-06-11",
+   "lead_date": "2026-06-07",
+   "status": "Active",
+   "product": "Battery only",
+   "rep": "Alexander Green",
+   "campaign": "cobalt",
+   "matched_on": "phone+zip+house#",
+   "lead_ids": [
+    "100BC2DC"
+   ]
+  },
+  {
+   "deal": "34292",
+   "booked_date": "2026-06-05",
+   "lead_date": "2026-06-03",
+   "status": "Pending cancel",
+   "product": "Solar",
+   "rep": "Collin Richins",
+   "campaign": "cobalt",
+   "matched_on": "email+phone+zip+house#",
+   "lead_ids": [
+    "1D45FBE8"
+   ]
+  },
+  {
+   "deal": "32771",
+   "booked_date": "2026-05-08",
+   "lead_date": "2026-04-14",
+   "status": "Completed",
+   "product": "Solar",
+   "rep": "Jared Crooks",
+   "campaign": null,
+   "matched_on": "email+phone+zip+house#",
+   "lead_ids": [
+    "6C205721"
+   ]
+  },
+  {
+   "deal": "32288",
+   "booked_date": "2026-04-29",
+   "lead_date": "2026-04-28",
+   "status": "Pending cancel",
+   "product": "Solar",
+   "rep": "Jadd Warner",
+   "campaign": null,
+   "matched_on": "email+phone+zip+house#",
+   "lead_ids": [
+    "52641B0A"
+   ]
+  },
+  {
+   "deal": "32365",
+   "booked_date": "2026-04-28",
+   "lead_date": "2026-04-28",
+   "status": "Active",
+   "product": "Battery only",
+   "rep": "Tyler McMillan",
+   "campaign": null,
+   "matched_on": "email+phone+zip+house#",
+   "lead_ids": [
+    "F46E1EF7"
+   ]
+  },
+  {
+   "deal": "32279",
+   "booked_date": "2026-04-28",
+   "lead_date": "2026-04-22",
+   "status": "On hold",
+   "product": "Solar",
+   "rep": "Jadd Warner",
+   "campaign": null,
+   "matched_on": "email+phone+zip+house#",
+   "lead_ids": [
+    "C613C92B"
+   ]
+  },
+  {
+   "deal": "32159",
+   "booked_date": "2026-04-27",
+   "lead_date": "2025-10-14",
+   "status": "Active",
+   "product": "Solar",
+   "rep": "Porter Frazier",
+   "campaign": null,
+   "matched_on": "email+phone+house#",
+   "lead_ids": [
+    "FCF7A4C5"
+   ]
+  },
+  {
+   "deal": "32151",
+   "booked_date": "2026-04-27",
+   "lead_date": "2026-04-24",
+   "status": "Pending cancel",
+   "product": "Solar",
+   "rep": "Jadd Warner",
+   "campaign": null,
+   "matched_on": "email+phone+zip+house#",
+   "lead_ids": [
+    "E9E2A95A"
+   ]
+  },
+  {
+   "deal": "32126",
+   "booked_date": "2026-04-27",
+   "lead_date": "2025-07-02",
+   "status": "Pending cancel",
+   "product": "Solar",
+   "rep": "Alexander Green",
+   "campaign": null,
+   "matched_on": "email+phone+zip+house#",
+   "lead_ids": [
+    "7E6338B4"
+   ]
+  },
+  {
+   "deal": "31927",
+   "booked_date": "2026-04-23",
+   "lead_date": "2026-04-22",
+   "status": "Pending cancel",
+   "product": "Solar",
+   "rep": "Joshua Faletti",
+   "campaign": null,
+   "matched_on": "email+phone+zip+house#",
+   "lead_ids": [
+    "A553D601"
+   ]
+  },
+  {
+   "deal": "31924",
+   "booked_date": "2026-04-23",
+   "lead_date": "2026-04-01",
+   "status": "Pending cancel",
+   "product": "Solar",
+   "rep": "Tyler McMillan",
+   "campaign": null,
+   "matched_on": "email+phone+zip+house#",
+   "lead_ids": [
+    "FC2FE716"
+   ]
+  },
+  {
+   "deal": "31499",
+   "booked_date": "2026-04-17",
+   "lead_date": "2026-04-16",
+   "status": "Active",
+   "product": "Battery only",
+   "rep": "Nate Bellon",
+   "campaign": null,
+   "matched_on": "email+phone+zip+house#",
+   "lead_ids": [
+    "A61E8A2C"
+   ]
+  },
+  {
+   "deal": "31480",
+   "booked_date": "2026-04-17",
+   "lead_date": "2026-04-15",
+   "status": "Completed",
+   "product": "Solar",
+   "rep": "Michael Heathcote",
+   "campaign": null,
+   "matched_on": "email+phone+zip+house#",
+   "lead_ids": [
+    "B2F5A888"
+   ]
+  },
+  {
+   "deal": "31469",
+   "booked_date": "2026-04-17",
+   "lead_date": "2026-04-15",
+   "status": "Cancelled",
+   "product": "Solar",
+   "rep": "Michael Heathcote",
+   "campaign": null,
+   "matched_on": "email+phone+zip+house#",
+   "lead_ids": [
+    "098DB28F"
+   ]
+  },
+  {
+   "deal": "31367",
+   "booked_date": "2026-04-16",
+   "lead_date": "2026-04-11",
+   "status": "Pending cancel",
+   "product": "Solar",
+   "rep": "Porter Frazier",
+   "campaign": null,
+   "matched_on": "email+phone+zip+house#",
+   "lead_ids": [
+    "40CB3B56"
+   ]
+  },
+  {
+   "deal": "31210",
+   "booked_date": "2026-04-14",
+   "lead_date": "2026-04-10",
+   "status": "Active",
+   "product": "Battery only",
+   "rep": "Trett Warner",
+   "campaign": null,
+   "matched_on": "email+phone+zip+house#",
+   "lead_ids": [
+    "0DBAA0CE"
+   ]
+  },
+  {
+   "deal": "31053",
+   "booked_date": "2026-04-10",
+   "lead_date": "2026-04-10",
+   "status": "Active",
+   "product": "Solar",
+   "rep": "Megan Thomason",
+   "campaign": null,
+   "matched_on": "email+phone+zip+house#",
+   "lead_ids": [
+    "561BD413"
+   ]
+  },
+  {
+   "deal": "29775",
+   "booked_date": "2026-03-30",
+   "lead_date": "2025-08-05",
+   "status": "Pending cancel",
+   "product": "Solar",
+   "rep": "CSM SunPower",
+   "campaign": null,
+   "matched_on": "email+phone+zip+house#",
+   "lead_ids": [
+    "C16D0204"
+   ]
+  },
+  {
+   "deal": "29664",
+   "booked_date": "2026-03-26",
+   "lead_date": "2026-03-20",
+   "status": "Pending cancel",
+   "product": "Battery only",
+   "rep": "Colton Chinn",
+   "campaign": null,
+   "matched_on": "email+phone+zip+house#",
+   "lead_ids": [
+    "672EC8D3"
+   ]
+  },
+  {
+   "deal": "29612",
+   "booked_date": "2026-03-26",
+   "lead_date": "2026-03-26",
+   "status": "On hold",
+   "product": "Solar",
+   "rep": "Aaron Partridge",
+   "campaign": null,
+   "matched_on": "email+phone+zip+house#",
+   "lead_ids": [
+    "BEAED403"
+   ]
+  },
+  {
+   "deal": "29510",
+   "booked_date": "2026-03-24",
+   "lead_date": "2026-03-19",
+   "status": "Completed",
+   "product": "Solar",
+   "rep": "Tyler McMillan",
+   "campaign": null,
+   "matched_on": "email+phone+zip+house#",
+   "lead_ids": [
+    "CF758122"
+   ]
+  },
+  {
+   "deal": "29498",
+   "booked_date": "2026-03-24",
+   "lead_date": "2026-03-20",
+   "status": "Pending cancel",
+   "product": "Solar",
+   "rep": "Nate Henderson",
+   "campaign": null,
+   "matched_on": "email+phone+zip+house#",
+   "lead_ids": [
+    "21C29758"
+   ]
+  },
+  {
+   "deal": "29231",
+   "booked_date": "2026-03-20",
+   "lead_date": "2026-03-16",
+   "status": "Active",
+   "product": "Battery only",
+   "rep": "Gavin Maccubbin",
+   "campaign": null,
+   "matched_on": "email+phone+zip+house#",
+   "lead_ids": [
+    "6E73C2F8"
+   ]
+  },
+  {
+   "deal": "29401",
+   "booked_date": "2026-03-17",
+   "lead_date": "2026-03-16",
+   "status": "Active",
+   "product": "Solar",
+   "rep": "Alexander Vallance",
+   "campaign": null,
+   "matched_on": "email+phone+zip+house#",
+   "lead_ids": [
+    "1EE5794A"
+   ]
+  },
+  {
+   "deal": "29161",
+   "booked_date": "2026-03-17",
+   "lead_date": "2026-03-16",
+   "status": "Active",
+   "product": "Solar",
+   "rep": "Nate Henderson",
+   "campaign": null,
+   "matched_on": "email+phone+zip",
+   "lead_ids": [
+    "3B6C1D6E"
+   ]
+  },
+  {
+   "deal": "28901",
+   "booked_date": "2026-03-16",
+   "lead_date": "2026-03-14",
+   "status": "Completed",
+   "product": "Solar",
+   "rep": "CSM SunPower",
+   "campaign": null,
+   "matched_on": "email+phone+zip+house#",
+   "lead_ids": [
+    "FF5986DE"
+   ]
+  },
+  {
+   "deal": "28900",
+   "booked_date": "2026-03-16",
+   "lead_date": "2026-03-16",
+   "status": "Active",
+   "product": "Solar",
+   "rep": "Nate Bellon",
+   "campaign": null,
+   "matched_on": "email+phone+zip+house#",
+   "lead_ids": [
+    "472F5343"
+   ]
+  },
+  {
+   "deal": "28683",
+   "booked_date": "2026-03-14",
+   "lead_date": "2026-03-13",
+   "status": "Cancelled",
+   "product": "Solar",
+   "rep": "Alexander Green",
+   "campaign": null,
+   "matched_on": "email+phone+zip+house#",
+   "lead_ids": [
+    "346BB527"
+   ]
+  },
+  {
+   "deal": "28564",
+   "booked_date": "2026-03-13",
+   "lead_date": "2026-03-13",
+   "status": "Pending cancel",
+   "product": "Solar",
+   "rep": "CSM SunPower",
+   "campaign": null,
+   "matched_on": "email+phone+zip+house#",
+   "lead_ids": [
+    "63154084"
+   ]
+  },
+  {
+   "deal": "28315",
+   "booked_date": "2026-03-06",
+   "lead_date": "2026-03-05",
+   "status": "Active",
+   "product": "Solar",
+   "rep": "Alexander Green",
+   "campaign": null,
+   "matched_on": "phone+zip+house#",
+   "lead_ids": [
+    "B55E98DE"
+   ]
+  },
+  {
+   "deal": "28295",
+   "booked_date": "2026-03-06",
+   "lead_date": "2026-03-05",
+   "status": "Pending cancel",
+   "product": "Solar",
+   "rep": "Trett Warner",
+   "campaign": null,
+   "matched_on": "phone+zip+house#",
+   "lead_ids": [
+    "1041F1EA"
+   ]
+  },
+  {
+   "deal": "28275",
+   "booked_date": "2026-03-05",
+   "lead_date": "2026-03-05",
+   "status": "Pending cancel",
+   "product": "Battery only",
+   "rep": "Ben Turley",
+   "campaign": null,
+   "matched_on": "email+phone+zip",
+   "lead_ids": [
+    "8A2DE141"
+   ]
+  },
+  {
+   "deal": "27477",
+   "booked_date": "2026-03-02",
+   "lead_date": "2026-02-27",
+   "status": "Pending cancel",
+   "product": "Solar",
+   "rep": "Tyler McMillan",
+   "campaign": null,
+   "matched_on": "email+phone+zip+house#",
+   "lead_ids": [
+    "42E5824D"
+   ]
+  },
+  {
+   "deal": "27472",
+   "booked_date": "2026-03-02",
+   "lead_date": "2026-03-02",
+   "status": "Completed",
+   "product": "Battery only",
+   "rep": "Cameron Bezzant",
+   "campaign": null,
+   "matched_on": "email+phone+zip+house#",
+   "lead_ids": [
+    "F39C8A24"
+   ]
+  },
+  {
+   "deal": "27364",
+   "booked_date": "2026-02-27",
+   "lead_date": "2026-02-24",
+   "status": "Completed",
+   "product": "Battery only",
+   "rep": "Gavin Maccubbin",
+   "campaign": null,
+   "matched_on": "email+phone+zip+house#",
+   "lead_ids": [
+    "7AE16343"
+   ]
+  },
+  {
+   "deal": "27344",
+   "booked_date": "2026-02-26",
+   "lead_date": "2026-02-20",
+   "status": "Active",
+   "product": "Battery only",
+   "rep": "Adriano Faletti",
+   "campaign": null,
+   "matched_on": "email+phone+zip+house#",
+   "lead_ids": [
+    "B3D0DAAA"
+   ]
+  },
+  {
+   "deal": "27340",
+   "booked_date": "2026-02-26",
+   "lead_date": "2026-02-25",
+   "status": "Pending cancel",
+   "product": "Solar",
+   "rep": "Tyler McMillan",
+   "campaign": null,
+   "matched_on": "email+phone+zip+house#",
+   "lead_ids": [
+    "4DFE147C"
+   ]
+  },
+  {
+   "deal": "24823",
+   "booked_date": "2026-02-26",
+   "lead_date": "2025-12-13",
+   "status": "Pending cancel",
+   "product": "Solar",
+   "rep": "Gavin Maccubbin",
+   "campaign": null,
+   "matched_on": "email+phone+zip+house#",
+   "lead_ids": [
+    "6DC1BCA6"
+   ]
+  },
+  {
+   "deal": "27130",
+   "booked_date": "2026-02-20",
+   "lead_date": "2026-02-18",
+   "status": "On hold",
+   "product": "Solar",
+   "rep": "Adriano Faletti",
+   "campaign": null,
+   "matched_on": "email+phone+zip+house#",
+   "lead_ids": [
+    "6266F871"
+   ]
+  },
+  {
+   "deal": "26970",
+   "booked_date": "2026-02-17",
+   "lead_date": "2026-02-16",
+   "status": "Active",
+   "product": "Solar",
+   "rep": "Colton Chinn",
+   "campaign": null,
+   "matched_on": "email+phone+zip+house#",
+   "lead_ids": [
+    "6C2F4016"
+   ]
+  },
+  {
+   "deal": "26888",
+   "booked_date": "2026-02-16",
+   "lead_date": "2026-02-13",
+   "status": "Active",
+   "product": "Solar",
+   "rep": "Alexander Green",
+   "campaign": null,
+   "matched_on": "phone+zip+house#",
+   "lead_ids": [
+    "EF95BA77",
+    "F2C5B217"
+   ]
+  },
+  {
+   "deal": "26614",
+   "booked_date": "2026-02-13",
+   "lead_date": "2026-02-11",
+   "status": "Pending cancel",
+   "product": "Solar",
+   "rep": "Ben Turley",
+   "campaign": null,
+   "matched_on": "phone+zip+house#",
+   "lead_ids": [
+    "66318AE3"
+   ]
+  },
+  {
+   "deal": "26199",
+   "booked_date": "2026-02-05",
+   "lead_date": "2026-01-02",
+   "status": "Active",
+   "product": "Solar",
+   "rep": "Tyler McMillan",
+   "campaign": null,
+   "matched_on": "email+phone+zip",
+   "lead_ids": [
+    "DF5AD60E"
+   ]
+  },
+  {
+   "deal": "26114",
+   "booked_date": "2026-02-03",
+   "lead_date": "2026-01-30",
+   "status": "Active",
+   "product": "Solar",
+   "rep": "Adriano Faletti",
+   "campaign": null,
+   "matched_on": "email+phone+zip+house#",
+   "lead_ids": [
+    "840DA62B"
+   ]
+  },
+  {
+   "deal": "26093",
+   "booked_date": "2026-02-02",
+   "lead_date": "2026-01-28",
+   "status": "Pending cancel",
+   "product": "Battery only",
+   "rep": "Trett Warner",
+   "campaign": null,
+   "matched_on": "phone+zip+house#",
+   "lead_ids": [
+    "F2277F4C"
+   ]
+  },
+  {
+   "deal": "25788",
+   "booked_date": "2026-01-28",
+   "lead_date": "2026-01-23",
+   "status": "Active",
+   "product": "Battery only",
+   "rep": "Ben Turley",
+   "campaign": null,
+   "matched_on": "phone+zip+house#",
+   "lead_ids": [
+    "3D479802"
+   ]
+  },
+  {
+   "deal": "25951",
+   "booked_date": "2026-01-26",
+   "lead_date": "2026-01-12",
+   "status": "Pending cancel",
+   "product": "Battery only",
+   "rep": "Porter Frazier",
+   "campaign": null,
+   "matched_on": "email+phone+zip+house#",
+   "lead_ids": [
+    "58DC61B6"
+   ]
+  },
+  {
+   "deal": "25846",
+   "booked_date": "2026-01-23",
+   "lead_date": "2026-01-21",
+   "status": "Pending cancel",
+   "product": "Solar",
+   "rep": "Tyler McMillan",
+   "campaign": null,
+   "matched_on": "phone+zip+house#",
+   "lead_ids": [
+    "F221F5C0"
+   ]
+  },
+  {
+   "deal": "25922",
+   "booked_date": "2026-01-22",
+   "lead_date": "2026-01-21",
+   "status": "Active",
+   "product": "Solar",
+   "rep": "Tyler McMillan",
+   "campaign": null,
+   "matched_on": "email+phone+zip+house#",
+   "lead_ids": [
+    "572C5C51"
+   ]
+  },
+  {
+   "deal": "25917",
+   "booked_date": "2026-01-21",
+   "lead_date": "2026-01-20",
+   "status": "Pending cancel",
+   "product": "Solar",
+   "rep": "Trett Warner",
+   "campaign": null,
+   "matched_on": "phone+zip+house#",
+   "lead_ids": [
+    "12AA6E10"
+   ]
+  },
+  {
+   "deal": "25587",
+   "booked_date": "2026-01-21",
+   "lead_date": "2026-01-19",
+   "status": "Active",
+   "product": "Solar",
+   "rep": "Raymond Patron",
+   "campaign": null,
+   "matched_on": "email+phone+zip+house#",
+   "lead_ids": [
+    "08E8EF3B"
+   ]
+  },
+  {
+   "deal": "25542",
+   "booked_date": "2026-01-20",
+   "lead_date": "2026-01-09",
+   "status": "Completed",
+   "product": "Solar",
+   "rep": "Alexander Green",
+   "campaign": null,
+   "matched_on": "email+phone+zip+house#",
+   "lead_ids": [
+    "0752E81F"
+   ]
+  },
+  {
+   "deal": "25350",
+   "booked_date": "2026-01-15",
+   "lead_date": "2026-01-12",
+   "status": "On hold",
+   "product": "Solar",
+   "rep": "Alexander Green",
+   "campaign": null,
+   "matched_on": "email+phone+zip+house#",
+   "lead_ids": [
+    "6ACF6028"
+   ]
+  },
+  {
+   "deal": "25253",
+   "booked_date": "2026-01-13",
+   "lead_date": "2026-01-11",
+   "status": "Completed",
+   "product": "Solar",
+   "rep": "Kyle Thomson",
+   "campaign": null,
+   "matched_on": "email+phone+zip+house#",
+   "lead_ids": [
+    "FCEB0609"
+   ]
+  },
+  {
+   "deal": "25040",
+   "booked_date": "2026-01-05",
+   "lead_date": "2026-01-05",
+   "status": "Pending cancel",
+   "product": "Solar",
+   "rep": "Garrett Mendelsohn",
+   "campaign": null,
+   "matched_on": "email+phone+zip+house#",
+   "lead_ids": [
+    "AE37BC32"
+   ]
+  },
+  {
+   "deal": "25839",
+   "booked_date": "2025-12-30",
+   "lead_date": "2025-12-29",
+   "status": "Cancelled",
+   "product": "Solar",
+   "rep": "Joshua Faletti",
+   "campaign": null,
+   "matched_on": "zip+house#",
+   "lead_ids": [
+    "B353CE44"
+   ]
+  },
+  {
+   "deal": "25956",
+   "booked_date": "2025-12-23",
+   "lead_date": "2025-12-01",
+   "status": "Pending cancel",
+   "product": "Battery only",
+   "rep": "Tanner Blackhurst",
+   "campaign": null,
+   "matched_on": "email+phone+zip+house#",
+   "lead_ids": [
+    "047EF3CC"
+   ]
+  },
+  {
+   "deal": "24862",
+   "booked_date": "2025-12-18",
+   "lead_date": "2025-12-13",
+   "status": "Active",
+   "product": "Solar",
+   "rep": "Robert Delgado",
+   "campaign": null,
+   "matched_on": "email+phone+zip+house#",
+   "lead_ids": [
+    "8AD6B011"
+   ]
+  },
+  {
+   "deal": "25955",
+   "booked_date": "2025-12-17",
+   "lead_date": "2025-12-17",
+   "status": "Pending cancel",
+   "product": "Battery only",
+   "rep": "Alexander Green",
+   "campaign": null,
+   "matched_on": "email+phone+zip+house#",
+   "lead_ids": [
+    "F1E91607"
+   ]
+  },
+  {
+   "deal": "24834",
+   "booked_date": "2025-12-15",
+   "lead_date": "2025-11-28",
+   "status": "Active",
+   "product": "Solar",
+   "rep": "Gavin Maccubbin",
+   "campaign": null,
+   "matched_on": "email+phone+zip+house#",
+   "lead_ids": [
+    "469FCFF0"
+   ]
+  },
+  {
+   "deal": "24656",
+   "booked_date": "2025-12-09",
+   "lead_date": "2025-11-30",
+   "status": "Completed",
+   "product": "Battery only",
+   "rep": "Cameron Bezzant",
+   "campaign": null,
+   "matched_on": "email+zip",
+   "lead_ids": [
+    "0AB77911"
+   ]
+  },
+  {
+   "deal": "25874",
+   "booked_date": "2025-12-03",
+   "lead_date": "2025-12-02",
+   "status": "Cancelled",
+   "product": "Solar",
+   "rep": "Izz Issa",
+   "campaign": null,
+   "matched_on": "phone+zip+house#",
+   "lead_ids": [
+    "8F7AC247"
+   ]
+  },
+  {
+   "deal": "24314",
+   "booked_date": "2025-12-03",
+   "lead_date": "2025-11-28",
+   "status": "Pending cancel",
+   "product": "Solar",
+   "rep": "Collin Richins",
+   "campaign": null,
+   "matched_on": "phone+zip+house#",
+   "lead_ids": [
+    "1D57AB3D"
+   ]
+  },
+  {
+   "deal": "24308",
+   "booked_date": "2025-12-03",
+   "lead_date": "2025-10-02",
+   "status": "Cancelled",
+   "product": "Solar",
+   "rep": "Collin Richins",
+   "campaign": null,
+   "matched_on": "email+phone+house#",
+   "lead_ids": [
+    "E4161579"
+   ]
+  },
+  {
+   "deal": "24170",
+   "booked_date": "2025-11-24",
+   "lead_date": "2025-11-19",
+   "status": "Cancelled",
+   "product": "Solar",
+   "rep": "Lauren Kenney",
+   "campaign": null,
+   "matched_on": "email+phone+zip+house#",
+   "lead_ids": [
+    "1E495FAA"
+   ]
+  },
+  {
+   "deal": "24137",
+   "booked_date": "2025-11-24",
+   "lead_date": "2025-03-11",
+   "status": "Pending cancel",
+   "product": "Solar",
+   "rep": "Ben Turley",
+   "campaign": null,
+   "matched_on": "email+phone+zip+house#",
+   "lead_ids": [
+    "3E7C9D6E"
+   ]
+  },
+  {
+   "deal": "23998",
+   "booked_date": "2025-11-20",
+   "lead_date": "2025-11-18",
+   "status": "Pending cancel",
+   "product": "Solar",
+   "rep": "Nate Bellon",
+   "campaign": null,
+   "matched_on": "email+phone+zip+house#",
+   "lead_ids": [
+    "0267F177"
+   ]
+  },
+  {
+   "deal": "23971",
+   "booked_date": "2025-11-19",
+   "lead_date": "2025-11-17",
+   "status": "Cancelled",
+   "product": "Solar",
+   "rep": "Jared Crooks",
+   "campaign": null,
+   "matched_on": "email+phone+zip+house#",
+   "lead_ids": [
+    "65576C34"
+   ]
+  },
+  {
+   "deal": "23952",
+   "booked_date": "2025-11-18",
+   "lead_date": "2025-11-13",
+   "status": "Cancelled",
+   "product": "Battery only",
+   "rep": "Tanner Blackhurst",
+   "campaign": null,
+   "matched_on": "email+phone+zip",
+   "lead_ids": [
+    "770953E2"
+   ]
+  },
+  {
+   "deal": "23912",
+   "booked_date": "2025-11-18",
+   "lead_date": "2025-11-14",
+   "status": "Cancelled",
+   "product": "Solar",
+   "rep": "John Wade Iii",
+   "campaign": null,
+   "matched_on": "email+phone+zip",
+   "lead_ids": [
+    "D1E1A1A9"
+   ]
+  },
+  {
+   "deal": "23909",
+   "booked_date": "2025-11-18",
+   "lead_date": "2025-11-14",
+   "status": "Cancelled",
+   "product": "Solar",
+   "rep": "Benjamin Chidester",
+   "campaign": null,
+   "matched_on": "email+phone+zip+house#",
+   "lead_ids": [
+    "F6219C15"
+   ]
+  },
+  {
+   "deal": "23776",
+   "booked_date": "2025-11-14",
+   "lead_date": "2025-11-12",
+   "status": "Completed",
+   "product": "Solar",
+   "rep": "Garrett Mendelsohn",
+   "campaign": null,
+   "matched_on": "phone+zip+house#",
+   "lead_ids": [
+    "804EBAA2"
+   ]
+  },
+  {
+   "deal": "23525",
+   "booked_date": "2025-11-06",
+   "lead_date": "2025-09-19",
+   "status": "Active",
+   "product": "Solar",
+   "rep": "Collin Richins",
+   "campaign": null,
+   "matched_on": "phone+zip+house#",
+   "lead_ids": [
+    "80526CAB"
+   ]
+  },
+  {
+   "deal": "23015",
+   "booked_date": "2025-10-28",
+   "lead_date": "2025-01-12",
+   "status": "Cancelled",
+   "product": "Solar",
+   "rep": "Jonathan McBride",
+   "campaign": null,
+   "matched_on": "email+phone+zip+house#",
+   "lead_ids": [
+    "0E25CF90"
+   ]
+  },
+  {
+   "deal": "23063",
+   "booked_date": "2025-09-02",
+   "lead_date": "2025-02-22",
+   "status": "Completed",
+   "product": "Solar",
+   "rep": "Milos Bjelic",
+   "campaign": null,
+   "matched_on": "email+zip+house#",
+   "lead_ids": [
+    "10ADC6FB"
+   ]
+  },
+  {
+   "deal": "30360",
+   "booked_date": "2025-08-21",
+   "lead_date": "2025-06-26",
+   "status": "Completed",
+   "product": "Solar",
+   "rep": "Alexander Green",
+   "campaign": null,
+   "matched_on": "zip+house#",
+   "lead_ids": [
+    "8658FED2"
+   ]
+  }
+ ]
+}
