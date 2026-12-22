@@ -4,7 +4,6 @@
  "divisions": [
   "BRS/Guzman",
   "Bouknight / Revo",
-  "Cobalt",
   "Dealer",
   "Precision",
   "Rising Tide",
@@ -100,10 +99,6 @@
    "division": "Bouknight / Revo"
   },
   {
-   "name": "Cobalt",
-   "division": "Cobalt"
-  },
-  {
    "name": "Convoy - Ashborn",
    "division": "Dealer"
   },
@@ -196,12 +191,6 @@
    "division": "Precision",
    "team": "Yuma",
    "state": "AZ"
-  },
-  {
-   "name": "Alex Harrison",
-   "division": "Cobalt",
-   "team": "Cobalt",
-   "state": "CA"
   },
   {
    "name": "Alex Rider",
@@ -306,12 +295,6 @@
    "state": null
   },
   {
-   "name": "Christopher Bridgman",
-   "division": "Cobalt",
-   "team": "Cobalt",
-   "state": "CA"
-  },
-  {
    "name": "Christopher Burgess",
    "division": "BRS/Guzman",
    "team": "Genesis-Orlando FL",
@@ -372,12 +355,6 @@
    "state": "GA"
   },
   {
-   "name": "Douglas Mattice",
-   "division": "Cobalt",
-   "team": "Cobalt",
-   "state": "CA"
-  },
-  {
    "name": "Eduardo Campos",
    "division": "BRS/Guzman",
    "team": "EXODUS (NV/OR)",
@@ -412,12 +389,6 @@
    "division": "Precision",
    "team": "Kaizen Legacy",
    "state": "WV"
-  },
-  {
-   "name": "Ian Bamer",
-   "division": "Cobalt",
-   "team": "Cobalt",
-   "state": "CA"
   },
   {
    "name": "Jacob Brock",

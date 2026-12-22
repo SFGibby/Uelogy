@@ -92,6 +92,12 @@ def main(src):
     added = [a['booking_id'] for a in MANUAL_ADDS if a['booking_id'] not in have]
     new['bookings_fact'] += [manual_row(a) for a in MANUAL_ADDS if a['booking_id'] in added]
 
+    # Cobalt (its own region from v38) stays off the Big Board: no bookings,
+    # chart or forecast row. Sam 2026-12-22: Cobalt shows on the lead page only.
+    new['bookings_fact'] = [b for b in new['bookings_fact'] if b.get('region') != 'Cobalt']
+    new['weekly_bookings'] = [r for r in new['weekly_bookings'] if r.get('region') != 'Cobalt']
+    new['forecast'] = [f for f in new['forecast'] if f.get('region') != 'Cobalt']
+
     for b in new['bookings_fact']:
         # Cobalt's Salesforce deals (v38+) spell this lender four ways.
         if (b.get('financier') or '').lower().replace('.', ' ').startswith('participate'):
