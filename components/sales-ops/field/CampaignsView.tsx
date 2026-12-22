@@ -221,7 +221,7 @@ export default function CampaignsView() {
     <div>
       <SectionHeader
         label="Campaigns"
-        sub={<><Mono>{state.campaigns.length}</Mono> live<Hint>Counts come from Plot itself: homes on the map inside the territory, leads tagged to the campaign and visits booked for it. Draw a territory on the Canvass map. Click a campaign to change its spend, team and notes.</Hint></>}
+        sub={<><Mono>{state.campaigns.length}</Mono> live<Hint>Counts come from PLOT itself: homes on the map inside the territory, leads tagged to the campaign and visits booked for it. Draw a territory on the Canvass map. Click a campaign to change its spend, team and notes.</Hint></>}
         right={
           <div style={{ display: 'flex', gap: 6 }}>
             <input value={newName} onChange={e => setNewName(e.target.value)} onKeyDown={e => { if (e.key === 'Enter') add(); }} placeholder="New campaign name" maxLength={80} style={{ ...inputStyle, borderRadius: 2, width: narrow ? 160 : 220, fontSize: 14, padding: '6px 10px' }} />

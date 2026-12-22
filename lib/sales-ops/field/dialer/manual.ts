@@ -7,7 +7,7 @@ import type { DialerProvider } from './types';
 export const manualProvider: DialerProvider = {
   id: 'manual',
   label: 'Manual (rep\'s own phone)',
-  description: 'Call from your own phone. Plot records the result.',
+  description: 'Call from your own phone. PLOT records the result.',
   kind: 'manual',
   available: () => true,
   async startCall(_target, _rep, onEvent) {

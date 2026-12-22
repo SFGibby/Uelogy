@@ -177,7 +177,7 @@ export default function DealsView() {
             ['Campaign', campaignById(open.campaignId)?.name ?? 'Unknown'],
             ['Last visit', dateOf(open.lastVisit)],
             ['Next visit', open.nextVisit ? dateOf(open.nextVisit) : 'None booked'],
-            ['Enerflo #', <span key="e"><SyncTag d={open} /><Hint>Reference only. Plot does not send anything to Enerflo.</Hint></span>],
+            ['Enerflo #', <span key="e"><SyncTag d={open} /><Hint>Reference only. PLOT does not send anything to Enerflo.</Hint></span>],
           ]} />
         </Drawer>
       )}

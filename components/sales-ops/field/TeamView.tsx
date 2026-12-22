@@ -84,7 +84,7 @@ export default function TeamView() {
 
       <Divider />
 
-      <SectionHeader label="Roles" sub={<>Reference<Hint>What each role is meant to do and how far it reaches. Plot has no logins, so none of this is enforced.</Hint></>} />
+      <SectionHeader label="Roles" sub={<>Reference<Hint>What each role is meant to do and how far it reaches. PLOT has no logins, so none of this is enforced.</Hint></>} />
       <Segmented<FieldRole>
         options={ROLES.map(r => ({ id: r.id, label: `${r.label} ${count(r.id)}` }))}
         value={role}

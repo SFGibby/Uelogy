@@ -54,7 +54,7 @@ function SyncBadge() {
   const color = !shared ? FIELD.warn : health === 'error' ? FIELD.bad : health === 'saving' ? FIELD.inkSubtle : FIELD.good;
   const label = !shared ? 'This device only' : health === 'error' ? 'Not saved, retrying' : health === 'saving' ? 'Saving' : 'Shared, saved';
   const title = shared
-    ? 'Everything here is shared with everyone who opens Plot. Other people\'s changes show up within about 15 seconds.'
+    ? 'Everything here is shared with everyone who opens PLOT. Other people\'s changes show up within about 15 seconds.'
     : 'Shared saving is not set up yet, so entries stay in this browser only.';
   return (
     <span title={title} style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: 12, color: FIELD.inkMuted, whiteSpace: 'nowrap' }}>
@@ -68,8 +68,8 @@ function ResetButton() {
   const { reset, mode } = useField();
   const [busy, setBusy] = useState(false);
   const msg = mode === 'shared'
-    ? 'Reset Plot for everyone? All knocks, homes, calls, visits and edits from every user are cleared and the demo data comes back.'
-    : 'Reset Plot to fresh demo data? Your knocks, calls and edits will be cleared.';
+    ? 'Reset PLOT for everyone? All knocks, homes, calls, visits and edits from every user are cleared and the demo data comes back.'
+    : 'Reset PLOT to fresh demo data? Your knocks, calls and edits will be cleared.';
   return (
     <button
       type="button"
@@ -117,7 +117,7 @@ const PLOT_CSS = `
 `;
 
 function Loading() {
-  return <div style={{ padding: 40, textAlign: 'center', color: FIELD.inkSubtle, fontSize: 13 }}>Loading Plot</div>;
+  return <div style={{ padding: 40, textAlign: 'center', color: FIELD.inkSubtle, fontSize: 13 }}>Loading PLOT</div>;
 }
 
 export default function FieldLayoutShell({ children }: { children: ReactNode }) {
@@ -163,7 +163,7 @@ function Shell({ narrow, active, ready, children }: { narrow: boolean; active: T
         {css}
         <header style={{ display: 'grid', gridTemplateColumns: 'auto auto minmax(0, 1fr) auto', borderBottom: cellBorder, position: 'sticky', top: 0, zIndex: 40, background: FIELD.paper }}>
           <div style={{ padding: '10px 24px', borderRight: cellBorder, display: 'flex', flexDirection: 'column', justifyContent: 'center', gap: 1 }}>
-            <span style={{ fontWeight: 600, fontSize: 22, letterSpacing: '-0.01em', lineHeight: 1.1 }}>Plot</span>
+            <span style={{ fontWeight: 700, fontSize: 20, letterSpacing: '0.06em', lineHeight: 1.1 }}>PLOT</span>
             <span style={{ fontSize: 12, color: FIELD.inkMuted, minHeight: 15, whiteSpace: 'nowrap' }}>{date}</span>
           </div>
           <div className="plot-counts" style={{ padding: '12px 20px', borderRight: cellBorder, display: 'flex', alignItems: 'center' }}>
@@ -207,7 +207,7 @@ function Shell({ narrow, active, ready, children }: { narrow: boolean; active: T
     <div className="plot-root" style={root}>
       {css}
       <div style={{ display: 'flex', alignItems: 'baseline', gap: 12, padding: '12px 16px 10px', borderBottom: cellBorder, whiteSpace: 'nowrap' }}>
-        <span style={{ fontWeight: 600, fontSize: 17 }}>Plot</span>
+        <span style={{ fontWeight: 700, fontSize: 16, letterSpacing: '0.06em' }}>PLOT</span>
         <span style={{ fontSize: 13, color: FIELD.inkMuted }}>{tab.label}</span>
         <span style={{ marginLeft: 'auto' }}>{ready && <SyncBadge />}</span>
       </div>

@@ -13,6 +13,10 @@ shared dashboards, CSV button on each card):
   Guiding Light 5_9*.csv              leads sent to Guiding Light
   Enzy Ty Whittaker setter leads.csv  Enzy Sell > Leads filtered to Setter = Ty Whittaker
                                       (Ty group 1 lives in Enzy; matched to Merdeka by address)
+  *Aged Lead List*Report*.pdf         Guiding Light's dialing report on the aged list (Denis):
+                                      result and dial count per lead, matched by phone
+  Ashborn*Field Appointments*.xlsx    Ashborn's Oregon field appointments, set from our
+                                      Pitched Not Booked (PNB) list; one row per appointment ID
 
 Campaigns: Cobalt (Ty Whittaker: Merdeka owner tyw@cobaltpower.com, a Ty card,
 or setter Ty in Enzy), Guiding Light (on the Guiding Light card), Energy Pal
@@ -33,12 +37,15 @@ SOURCES = [
     {'id': 'guiding_light', 'name': 'Guiding Light', 'type': 'lead', 'status': 'live', 'contact': 'Denis',
      'requires_approval': False, 'submission': True, 'pilot_caps': [], 'cost_per_unit': None,
      'routing': 'Out-of-market organic leads sent to Guiding Light. Results come from Denis\'s report.'},
+    {'id': 'ashborn', 'name': 'Ashborn', 'type': 'appointment', 'status': 'pilot', 'contact': 'Ashborn',
+     'requires_approval': False, 'submission': False, 'pilot_caps': [], 'cost_per_unit': 150,
+     'routing': 'Oregon field appointments Ashborn sets from our Pitched Not Booked (PNB) list. $150 an appointment; reschedules are free.'},
     {'id': 'energy_pal', 'name': 'Energy Pal', 'type': 'lead', 'status': 'setup', 'contact': None,
      'requires_approval': False, 'submission': True, 'pilot_caps': [], 'cost_per_unit': None,
      'routing': 'Leads assigned out to Energy Pal. Tracked as assigned only.'},
 ]
-SETTER = {'cobalt': 'Ty Whittaker (Cobalt)', 'guiding_light': 'Guiding Light', 'energy_pal': 'Energy Pal'}
-PREFIX = {'cobalt': 'CB', 'guiding_light': 'GL', 'energy_pal': 'EP'}
+SETTER = {'cobalt': 'Ty Whittaker (Cobalt)', 'guiding_light': 'Guiding Light', 'energy_pal': 'Energy Pal', 'ashborn': 'Ashborn'}
+PREFIX = {'cobalt': 'CB', 'guiding_light': 'GL', 'energy_pal': 'EP', 'ashborn': 'AB'}
 OUTCOME = {'Unqualified': 'not_qualified', 'Not interested': 'not_interested', 'Attempting - Connected': 'follow_up'}
 APPT = {'Scheduled', 'Booked'}
 PLACEHOLDER = re.compile(r'^(test@|none@|na@|noemail|no@)|@(test|example)\.com$')
@@ -81,6 +88,93 @@ def t(d):
     return f'{d}T12:00:00-07:00' if re.match(r'\d{4}-\d\d-\d\d$', d) else None
 
 
+def latest(pattern, folder):
+    files = sorted(glob.glob(os.path.join(folder, pattern)), key=os.path.getmtime)
+    return files[-1] if files else None
+
+
+# Guiding Light report result -> (outcome, scrub_result, appointment set?)
+GL_RESULT = {
+    'Appointment': ('open', 'clean', True), 'Callback / follow-up': ('follow_up', 'clean', False),
+    'Not interested': ('not_interested', 'clean', False), 'Service request': ('not_qualified', 'clean', False),
+    'Bad phone number': ('open', 'bad_info', False),
+}
+
+
+def gl_report(folder):
+    """phone digits -> (result, total dials) from Denis's PDF, plus the report day."""
+    import subprocess
+    f = latest('*Aged Lead List*Report*.pdf', folder)
+    if not f: return {}, None
+    txt = subprocess.run(['pdftotext', '-layout', f, '-'], capture_output=True, text=True).stdout
+    out = {}
+    for line in txt.splitlines():
+        m = re.search(r'(\d{3}-\d{3}-\d{4})\s+.*?\s([A-Z]{2})\s{2,}(.+?)\s{2,}((?:\d+\s+){5}\d+)', line)
+        if not m: continue
+        status = re.sub(r'\s+', ' ', m.group(3)).strip()
+        status = 'Still being worked' if status.startswith('S') and 'being worked' in status else status
+        dials = [int(x) for x in m.group(4).split()]
+        out.setdefault(re.sub(r'\D', '', m.group(1)), (status, dials[5]))
+    day = dt.date.fromtimestamp(os.path.getmtime(f)).isoformat()
+    return out, day
+
+
+def xlsx_rows(f):
+    """First sheet of an .xlsx as lists of cell values (no openpyxl here)."""
+    import zipfile, xml.etree.ElementTree as ET
+    ns = {'m': 'http://schemas.openxmlformats.org/spreadsheetml/2006/main'}
+    z = zipfile.ZipFile(f)
+    ss = [''.join(t.text or '' for t in si.iter('{%s}t' % ns['m']))
+          for si in ET.fromstring(z.read('xl/sharedStrings.xml')).findall('m:si', ns)] if 'xl/sharedStrings.xml' in z.namelist() else []
+    out = []
+    for row in ET.fromstring(z.read('xl/worksheets/sheet1.xml')).iter('{%s}row' % ns['m']):
+        d = {}
+        for c in row.findall('m:c', ns):
+            v = c.find('m:v', ns)
+            col = ''.join(ch for ch in c.get('r') if ch.isalpha())
+            d[col] = ss[int(v.text)] if c.get('t') == 's' and v is not None else (v.text if v is not None else None)
+        out.append(d)
+    return out
+
+
+def xl_time(v):
+    """Excel serial (Mountain time) -> ISO string."""
+    if not v: return None
+    x = dt.datetime(1899, 12, 30) + dt.timedelta(days=float(v))
+    return x.strftime('%Y-%m-%dT%H:%M:00-07:00')
+
+
+def ashborn_leads(folder):
+    f = latest('Ashborn*Field Appointments*.xlsx', folder)
+    if not f: return []
+    by = {}
+    for d in xlsx_rows(f):
+        appt_id = (d.get('H') or '').strip()
+        if not appt_id.startswith('APT-'): continue
+        addr = ' '.join((d.get('D') or '').lower().replace(',', ' ').split())
+        k = 'a:' + addr
+        appt = d.get('B') and xl_time(float(d['B']) + float(d.get('C') or 0))
+        setat = xl_time(d.get('G'))
+        kind = (d.get('F') or '').strip()
+        if k in by:  # a reschedule: same homeowner, new time
+            by[k]['appt_at'] = max(by[k]['appt_at'] or '', appt or '') or None
+            continue
+        closer = (d.get('I') or '').strip() or None
+        outcome = (d.get('J') or '').strip().lower()
+        by[k] = {
+            'lead_id': f"AB-{hashlib.sha1(k.encode()).hexdigest()[:8].upper()}",
+            'source': 'ashborn', 'received_at': setat, 'state': 'OR', 'region': None,
+            'scrub_result': 'clean', 'scrubbed_at': setat, 'assigned_at': setat, 'setter': 'Ashborn',
+            'first_call_at': setat, 'call_attempts': 1,
+            'approval': None, 'approved_by': None, 'approved_at': None,
+            'appt_set_at': setat, 'appt_at': appt, 'closer': closer,
+            'outcome': OUTCOME.get(outcome.capitalize(), 'open'), 'qualified': None,
+            'deal_id': None, 'booked_at': None, 'revenue': None, 'self_gen_match_deal_id': None,
+            'list': 'PNB' if 'PNB' in kind else ('Inbound' if 'nbound' in kind else None),
+        }
+    return list(by.values())
+
+
 def main(folder, out):
     allorg = {key(r): r for r in rows('All Time Organic*.csv', folder) if key(r)}
     camp = {}  # key -> (campaign, row)
@@ -112,6 +206,9 @@ def main(folder, out):
         else:
             camp.setdefault(k, ('guiding_light', r))
 
+    report, report_day = gl_report(folder)
+    gl_phone = {re.sub(r'\D', '', r.get('Phone') or '')[-10:]: k for k, r in gl.items()}
+    gl_result = {gl_phone[p]: v for p, v in report.items() if p in gl_phone}
     leads = []
     for k, (c, r) in camp.items():
         o = allorg.get(k, {})
@@ -126,19 +223,29 @@ def main(folder, out):
             outcome, has_appt = ENZY_STATUS[e['Lead Status']]
             appt = appt or (received if has_appt else None)
             if e['Lead Status'] != 'Unassigned': status = status or e['Lead Status']
+        scrub = 'clean'
+        attempts = 1 if first or status else 0
+        if c == 'guiding_light' and k in gl_result:  # Denis's dialing report
+            res, dials = gl_result[k]
+            attempts = max(attempts, dials)  # the report has no call dates, so first_call_at stays Merdeka's
+            if res in GL_RESULT:
+                outcome, scrub, has_appt = GL_RESULT[res]
+                if has_appt: appt = appt or t(report_day)
         leads.append({
             'lead_id': f'{PREFIX[c]}-{hashlib.sha1(k.encode()).hexdigest()[:8].upper()}',
             'source': c, 'received_at': received,
             'state': (r.get('State Code') or o.get('State Code') or enzy_state(enzy.get(k)) or '').upper() or None, 'region': None,
-            'scrub_result': 'clean', 'scrubbed_at': received, 'assigned_at': received, 'setter': SETTER[c],
-            'first_call_at': first, 'call_attempts': 1 if first or status else 0,
+            'scrub_result': scrub, 'scrubbed_at': received, 'assigned_at': received, 'setter': SETTER[c],
+            'first_call_at': first, 'call_attempts': attempts,
             'approval': None, 'approved_by': None, 'approved_at': None,
             'appt_set_at': appt, 'appt_at': None, 'closer': None,
             'outcome': outcome, 'qualified': None,
             'deal_id': None, 'booked_at': None, 'revenue': None, 'self_gen_match_deal_id': None,
         })
+    leads += ashborn_leads(folder)
+    print(f'Guiding Light report: {len(report)} rows, {len(gl_result)} matched to the list')
     leads.sort(key=lambda l: (l['received_at'], l['lead_id']))
-    data = {'generated': f'{dt.date.today()} from Merdeka back office exports (Cobalt, Guiding Light, Energy Pal)',
+    data = {'generated': f'{dt.date.today()} from Merdeka back office exports (Cobalt, Guiding Light, Energy Pal), Guiding Light dialing report and Ashborn appointments',
             'sources': SOURCES, 'leads': leads}
     json.dump(data, open(out, 'w'), indent=1)
     by = {}

@@ -11,7 +11,7 @@ const plexMono = IBM_Plex_Mono({ subsets: ['latin'], weight: ['400', '500'], var
 export const dynamic = 'force-dynamic';
 
 export const metadata: Metadata = {
-  title: 'Plot',
+  title: 'PLOT',
   description: 'Doors, calls, visits and deals for the whole field team in one place.',
 };
 
