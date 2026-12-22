@@ -70,9 +70,13 @@ interface RawForecast {
 // Dimension tables derived from actual data
 // ---------------------------------------------------------------------------
 
-// Forecast regions are a superset of bookings_fact regions
+// Forecast regions: every region with a forecast row or a booking. v38 added
+// Cobalt as a region with bookings but no forecast rows.
 export const FORECAST_REGIONS: string[] = [
-  ...new Set(rawData.forecast.map(f => f.region).filter(Boolean)),
+  ...new Set([
+    ...rawData.forecast.map(f => f.region),
+    ...rawData.bookings_fact.map(b => b.region),
+  ].filter(Boolean)),
 ].sort();
 
 // ---------------------------------------------------------------------------

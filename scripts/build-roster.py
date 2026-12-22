@@ -21,7 +21,7 @@ def top(counter):
 
 def build():
     d = json.load(open(SRC))
-    divisions = sorted({f['region'] for f in d['forecast']} - {'Company', 'Unassigned'})
+    divisions = sorted(({f['region'] for f in d['forecast']} | {b['region'] for b in d['bookings_fact'] if b.get('region')}) - {'Company', 'Unassigned'})
     team_div = collections.defaultdict(collections.Counter)
     rep_div = collections.defaultdict(collections.Counter)
     rep_team = collections.defaultdict(collections.Counter)

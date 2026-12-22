@@ -21,8 +21,9 @@ import {
   fetchRegionGoals,
   availableRegionsForWindow,
 } from '../../../../lib/sales-ops/booking-aggregates';
-import { parseWindowParams, windowRangeLabel, reportingToday, WINDOW_LABELS } from '../../../../lib/sales-ops/windows';
+import { parseWindowParams, windowRange, windowRangeLabel, reportingToday, WINDOW_LABELS } from '../../../../lib/sales-ops/windows';
 import { fetchAllForecasts } from '../../../../lib/sales-ops/region-forecast-store';
+import { buildRecruitingReport } from '../../../../lib/sales-ops/recruiting';
 import { BIGBOARD } from '../../../../lib/sales-ops/reporting-design';
 
 function SectionHeader({ label, sub }: { label: string; sub?: string }) {
@@ -76,6 +77,12 @@ export default async function BookingsPage({ searchParams }: BookingsPageProps) 
   const bookingReport = buildBookingReport(view, TODAY, custom);
   const forecastData = buildForecastTable(view, TODAY, forecastMap, custom);
   const dateRangeLabel = windowRangeLabel(view, TODAY, custom);
+  // Recruiting goals live in the same forecast table (window_key recruit:<week>).
+  const recruit = buildRecruitingReport(windowRange(view, TODAY, custom), forecastMap);
+  const recruiting = {
+    weekKey: recruit.singleWeek,
+    rows: recruit.rows.map(r => ({ division: r.division, newRecruits: r.newRecruits, goal: r.goal })),
+  };
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 28 }}>
@@ -108,12 +115,14 @@ export default async function BookingsPage({ searchParams }: BookingsPageProps) 
 
           <Divider />
 
-          {/* Section B: Bookings vs Forecast per Region */}
+          {/* Section B: Forecast vs Actual per division. Every forecast is set here:
+              bookings (and per product) plus the weekly recruiting goal. */}
           {/* Rollup views (quarter / year) are read-only: cells aggregate
               weekly entries and can't round-trip a single edited value. */}
           <div>
             <ForecastTable
               data={forecastData}
+              recruiting={recruiting}
               readOnly={view === 'quarter' || view === 'year' || view === 'custom'}
             />
           </div>

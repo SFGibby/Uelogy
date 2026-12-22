@@ -219,8 +219,17 @@ export function ForecastCell({
   );
 }
 
+// Recruiting side of the table: new Enzy accounts against the weekly goal each
+// Divisional sets. Goals are stored per ISO week, so they are editable only when
+// the view is exactly one week (weekKey set); longer views add the weeks up.
+export interface RecruitingForecast {
+  weekKey: string | null;
+  rows: Array<{ division: string; newRecruits: number; goal: number | null }>;
+}
+
 interface ForecastTableProps {
   data: ForecastTableData;
+  recruiting?: RecruitingForecast;
   onForecastUpdate?: (region: string, windowKey: string, vertical: string | null, forecast: number | null) => void;
   // When true, the table is read-only even for salesops users. Used for
   // quarter / annual views where the stored forecast grain is still weekly
@@ -231,8 +240,17 @@ interface ForecastTableProps {
 // Local-override key: `${region}|${vertical ?? ''}`
 const overrideKey = (region: string, vertical: string | null) => `${region}|${vertical ?? ''}`;
 
-export default function ForecastTable({ data, onForecastUpdate, readOnly = false }: ForecastTableProps) {
+export default function ForecastTable({ data, recruiting, onForecastUpdate, readOnly = false }: ForecastTableProps) {
   const canEdit = !readOnly;
+  const [recruitGoals, setRecruitGoals] = useState<Map<string, number | null>>(new Map());
+  useEffect(() => { setRecruitGoals(new Map()); }, [recruiting?.weekKey, data.windowKey]);
+  const recruitRow = (division: string) => {
+    const r = recruiting?.rows.find(x => x.division === division);
+    const newRecruits = r?.newRecruits ?? 0;
+    const goal = recruitGoals.has(division) ? recruitGoals.get(division) ?? null : r?.goal ?? null;
+    return { newRecruits, goal, variance: goal === null ? null : newRecruits - goal };
+  };
+  const recruitCols = recruiting ? 3 : 0;
 
   const [editMode, setEditMode] = useState(false);
   const [expandedRegion, setExpandedRegion] = useState<string | null>(null);
@@ -302,8 +320,23 @@ export default function ForecastTable({ data, onForecastUpdate, readOnly = false
     ? Math.round((totalActual - totalForecast) / totalForecast * 1000) / 10
     : null;
 
+  const recruitTotals = (() => {
+    if (!recruiting) return null;
+    const rs = rows.map(r => recruitRow(r.region));
+    const newRecruits = rs.reduce((s, r) => s + r.newRecruits, 0);
+    const g = rs.filter(r => r.goal !== null);
+    const goal = g.length ? g.reduce((s, r) => s + (r.goal as number), 0) : null;
+    return { newRecruits, goal, variance: goal === null ? null : newRecruits - goal };
+  })();
+  const varCell = (v: number | null, extra?: React.CSSProperties) => (
+    <td style={{ ...TD, ...extra, color: v !== null ? (v >= 0 ? BIGBOARD.good : BIGBOARD.bad) : BIGBOARD.inkMuted, fontWeight: v !== null ? 700 : 400 }}>
+      {v !== null ? fmtVariance(v) : '--'}
+    </td>
+  );
+  const SPLIT: React.CSSProperties = { borderLeft: `1px solid ${BIGBOARD.lineHi}` };
+
   return (
-    <BBCard title="Bookings and Forecast by Division" noPad>
+    <BBCard title="Forecast vs Actual by Division" noPad>
       {/* Header strip: grain + edit toggle */}
       <div
         style={{
@@ -325,7 +358,8 @@ export default function ForecastTable({ data, onForecastUpdate, readOnly = false
           }}
         >
           <span style={{ marginRight: 8, fontWeight: 600, opacity: 1 }}>{data.windowLabel}</span>
-          Booking count. Variance = Actual minus Forecast.
+          Bookings and new recruits against the forecast. Variance = Actual minus Forecast.
+          {recruiting && !recruiting.weekKey && ' Recruit goals add up the weekly goals; pick a single week to edit them.'}
           {editMode && (
             <span style={{ marginLeft: 8, fontFamily: BIGBOARD.fontSans, fontSize: 11, color: BIGBOARD.accentAlt }}>
               Editing: all divisions visible. Fill in forecasts and press Save.
@@ -343,12 +377,26 @@ export default function ForecastTable({ data, onForecastUpdate, readOnly = false
       </div>
       <table style={{ width: '100%', borderCollapse: 'collapse' }}>
         <thead>
+          {recruiting && (
+            <tr>
+              <th style={{ ...TH, borderBottom: 'none' }} colSpan={2} aria-hidden />
+              <th style={{ ...TH, borderBottom: `1px solid ${BIGBOARD.line}`, textAlign: 'center', fontSize: 11, letterSpacing: '0.08em', textTransform: 'uppercase', color: BIGBOARD.inkSubtle }} colSpan={3}>Bookings</th>
+              <th style={{ ...TH, ...SPLIT, borderBottom: `1px solid ${BIGBOARD.line}`, textAlign: 'center', fontSize: 11, letterSpacing: '0.08em', textTransform: 'uppercase', color: BIGBOARD.inkSubtle }} colSpan={3}>Recruiting</th>
+            </tr>
+          )}
           <tr>
             <th style={{ ...TH, width: 28 }} aria-hidden />
             <th style={{ ...TH, textAlign: 'left' }}>Division</th>
             <th style={TH}>Bookings</th>
             <th style={{ ...TH, color: BIGBOARD.inkBody, opacity: 0.8 }}>Forecast</th>
             <th style={TH}>Variance</th>
+            {recruiting && (
+              <>
+                <th style={{ ...TH, ...SPLIT }}>New recruits</th>
+                <th style={{ ...TH, color: BIGBOARD.inkBody, opacity: 0.8 }}>Goal</th>
+                <th style={TH}>Variance</th>
+              </>
+            )}
           </tr>
         </thead>
         <tbody>
@@ -416,6 +464,27 @@ export default function ForecastTable({ data, onForecastUpdate, readOnly = false
                   <td style={{ ...TD, color: row.varianceCount !== null ? varColor : BIGBOARD.inkMuted, fontWeight: row.varianceCount !== null ? 700 : 400 }}>
                     {row.varianceCount !== null ? fmtVariance(row.varianceCount) : '--'}
                   </td>
+                  {recruiting && (() => {
+                    const rr = recruitRow(row.region);
+                    return (
+                      <>
+                        <td style={{ ...TD, ...SPLIT, fontWeight: 600 }}>{rr.newRecruits}</td>
+                        <td style={{ ...TD, color: BIGBOARD.inkBody }} onClick={e => e.stopPropagation()}>
+                          {recruiting.weekKey ? (
+                            <ForecastCell
+                              scope="recruiting"
+                              region={row.region}
+                              windowKey={recruiting.weekKey}
+                              currentValue={rr.goal}
+                              canEdit={canEdit}
+                              onSaved={(division, _w, _v, value) => setRecruitGoals(prev => new Map(prev).set(division, value))}
+                            />
+                          ) : (rr.goal ?? '--')}
+                        </td>
+                        {varCell(rr.variance)}
+                      </>
+                    );
+                  })()}
                 </tr>
                 {expanded && vRows.map(vr => {
                   const fcst = vr.forecastBookings;
@@ -445,13 +514,14 @@ export default function ForecastTable({ data, onForecastUpdate, readOnly = false
                       <td style={{ ...TD, fontFamily: BIGBOARD.fontMono, fontSize: 13, color: varColorLane, fontWeight: varCount !== null ? 600 : 400 }}>
                         {varCount !== null ? fmtVariance(varCount) : '--'}
                       </td>
+                      {recruiting && <td colSpan={3} style={{ ...TD, ...SPLIT }} />}
                     </tr>
                   );
                 })}
                 {expanded && addable.length > 0 && (
                   <tr style={{ background: BIGBOARD.surfaceSub }}>
                     <td style={{ ...TD, width: 28 }} />
-                    <td colSpan={4} style={{ ...TD, textAlign: 'left', paddingLeft: 32, fontFamily: BIGBOARD.fontSans, fontSize: 12, color: BIGBOARD.inkSubtle, whiteSpace: 'normal' }}>
+                    <td colSpan={4 + recruitCols} style={{ ...TD, textAlign: 'left', paddingLeft: 32, fontFamily: BIGBOARD.fontSans, fontSize: 12, color: BIGBOARD.inkSubtle, whiteSpace: 'normal' }}>
                       <span style={{ marginRight: 8 }}>Add a product forecast:</span>
                       {addable.map(v => (
                         <button
@@ -495,6 +565,13 @@ export default function ForecastTable({ data, onForecastUpdate, readOnly = false
             <td style={{ ...TD, color: totalVarianceCount !== null ? (totalVarianceCount >= 0 ? BIGBOARD.good : BIGBOARD.bad) : BIGBOARD.inkMuted, fontWeight: totalVarianceCount !== null ? 700 : 400, borderTop: `1.5px solid ${BIGBOARD.ink}`, borderBottom: 'none' }}>
               {totalVarianceCount !== null ? fmtVariance(totalVarianceCount) : '--'}
             </td>
+            {recruitTotals && (
+              <>
+                <td style={{ ...TD, ...SPLIT, fontWeight: 700, borderTop: `1.5px solid ${BIGBOARD.ink}`, borderBottom: 'none' }}>{recruitTotals.newRecruits}</td>
+                <td style={{ ...TD, color: BIGBOARD.inkBody, fontWeight: 700, borderTop: `1.5px solid ${BIGBOARD.ink}`, borderBottom: 'none' }}>{recruitTotals.goal ?? '--'}</td>
+                {varCell(recruitTotals.variance, { borderTop: `1.5px solid ${BIGBOARD.ink}`, borderBottom: 'none' })}
+              </>
+            )}
           </tr>
         </tfoot>
       </table>

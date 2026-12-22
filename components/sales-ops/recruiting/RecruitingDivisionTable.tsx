@@ -1,12 +1,11 @@
 'use client';
 
 // Recruiting by division. The Goal column is the weekly new-recruit goal each
-// Divisional sets, saved per ISO week. It is editable on a single-week view
-// (This Week / Last Week); longer views add the weekly goals up.
+// Divisional sets, saved per ISO week. Goals are set in one place, the Forecast
+// vs Actual table on the Bookings page; here they are read-only. Longer views
+// add the weekly goals up.
 
-import { useState } from 'react';
 import { BBCard, BBTable, BBHelpIcon } from '../reporting/primitives';
-import { ForecastCell } from '../bookings/ForecastTable';
 import { BIGBOARD } from '../../../lib/sales-ops/reporting-design';
 import type { DivisionRow } from '../../../lib/sales-ops/recruiting';
 
@@ -22,13 +21,7 @@ export default function RecruitingDivisionTable({
   weekKey: string | null; // set only when the view is exactly one week
   rangeLabel: string;
 }) {
-  const canEdit = !!weekKey;
-  const [goals, setGoals] = useState<Map<string, number | null>>(new Map());
-
-  const merged = rows.map(r => {
-    const goal = goals.has(r.division) ? goals.get(r.division) ?? null : r.goal;
-    return { ...r, goal, variance: goal === null ? null : r.newRecruits - goal };
-  });
+  const merged = rows;
   const sum = (k: 'newRecruits' | 'stillActive') => merged.reduce((s, r) => s + r[k], 0);
   const sumN = (k: 'deactivated' | 'cleanup' | 'reactivated' | 'netChange' | 'headcount') => {
     const v = merged.map(r => r[k]).filter((x): x is number => x !== null);
@@ -56,9 +49,9 @@ export default function RecruitingDivisionTable({
     >
       <div style={{ padding: '8px 16px 6px', borderBottom: `1px solid ${BIGBOARD.line}`, fontFamily: BIGBOARD.fontMono, fontSize: 11, color: BIGBOARD.inkBody, opacity: 0.8 }}>
         Variance = New recruits minus Goal.
-        {weekKey
-          ? (canEdit ? ' Click a goal to set it for this week.' : '')
-          : ' Goals add up the weekly goals in this view. Pick This Week or Last Week to edit one.'}
+        {weekKey ? '' : ' Goals add up the weekly goals in this view.'}
+        {' Goals are set with the forecast on the '}
+        <a href="/sales-ops/reporting/bookings" style={{ color: BIGBOARD.accentAlt }}>Bookings page</a>.
       </div>
       <BBTable
         headers={[
@@ -79,19 +72,7 @@ export default function RecruitingDivisionTable({
               <span key="d" style={{ fontWeight: 500, color: BIGBOARD.ink }}>{r.division}</span>,
               <span key="n" style={{ fontWeight: 700 }}>{r.newRecruits}</span>,
               r.stillActive,
-              weekKey ? (
-                <ForecastCell
-                  key="g"
-                  scope="recruiting"
-                  region={r.division}
-                  windowKey={weekKey}
-                  currentValue={r.goal}
-                  canEdit={canEdit}
-                  onSaved={(division, _w, _v, value) => setGoals(prev => new Map(prev).set(division, value))}
-                />
-              ) : (
-                <span key="g" style={{ fontFamily: BIGBOARD.fontMono }}>{num(r.goal)}</span>
-              ),
+              <span key="g" style={{ fontFamily: BIGBOARD.fontMono }}>{num(r.goal)}</span>,
               tone(r.variance),
               num(r.deactivated),
               ...(hasCleanup ? [num(r.cleanup)] : []),
