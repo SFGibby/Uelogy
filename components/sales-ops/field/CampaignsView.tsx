@@ -270,8 +270,8 @@ export default function CampaignsView() {
           <table style={{ width: '100%', borderCollapse: 'collapse' }}>
             <thead>
               <tr>
-                <th style={{ ...TH, textAlign: 'left', paddingLeft: 0 }}>Campaign</th>
-                <th style={{ ...TH, textAlign: 'left', width: 140 }}>Leads pipeline</th>
+                <th style={{ ...TH, textAlign: 'left', paddingLeft: 0, minWidth: 280 }}>Campaign</th>
+                <th style={{ ...TH, textAlign: 'left', width: 120 }}>Leads pipeline</th>
                 <th style={TH}>Leads</th>
                 <th style={TH}>Visits</th>
                 <th style={TH}>Sat</th>
@@ -294,14 +294,14 @@ export default function CampaignsView() {
                         <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
                           <Outline c={c} s={state} />
                           <div style={{ minWidth: 0 }}>
-                            <div style={{ fontSize: 15, fontWeight: 600 }}>{c.name || 'Untitled'}</div>
-                            <div style={{ fontSize: 12, color: FIELD.inkSubtle, marginTop: 2 }}>
+                            <div style={{ fontSize: 15, fontWeight: 600, whiteSpace: 'nowrap' }}>{c.name || 'Untitled'}</div>
+                            <div style={{ fontSize: 12, color: FIELD.inkSubtle, marginTop: 2, whiteSpace: 'nowrap' }}>
                               {where(c, n)} · {c.teamIds.length} on team
                             </div>
                           </div>
                         </div>
                       </td>
-                      <td style={{ ...TD, textAlign: 'left' }}><PipelineBar n={n} width={120} /></td>
+                      <td style={{ ...TD, textAlign: 'left' }}><PipelineBar n={n} width={100} /></td>
                       <td style={TD}>{n.leads}</td>
                       <td style={TD}>{n.visits}</td>
                       <td style={TD}>{n.sat}</td>
