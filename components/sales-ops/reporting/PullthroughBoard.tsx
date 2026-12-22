@@ -1,6 +1,6 @@
 'use client';
 
-// Top box of the Pullthrough tab: KPIs, min-signed stepper, search and the closer
+// Top box of the Pullthrough tab: min-signed stepper, search and the closer
 // table with click-to-sort headers. All in the browser so typing feels instant.
 // Min signed is remembered on this computer (localStorage), like WIN's Lock.
 // Inactive reps are hidden unless "Show inactive reps" is ticked.
@@ -9,7 +9,6 @@ import { useEffect, useMemo, useState } from 'react';
 import type { ReactNode } from 'react';
 import type { RepRow } from '../../../lib/sales-ops/closer-pullthrough';
 import { BIGBOARD } from '../../../lib/sales-ops/reporting-design';
-import { Tile, grid } from './page-bits';
 
 type Key = 'rep' | 'team' | 'signed' | 'installed' | 'pt' | 'active' | 'cancelled' | 'last' | 'states';
 const COLS: Array<{ k: Key; label: string; num?: boolean }> = [
@@ -42,7 +41,6 @@ export default function PullthroughBoard({ reps, header }: { reps: RepRow[]; hea
   };
 
   const kept = useMemo(() => reps.filter(r => r.signed >= min && (inactive || r.current)), [reps, min, inactive]);
-  const t = kept.reduce((a, r) => ({ s: a.s + r.signed, i: a.i + r.installed, a: a.a + r.active, c: a.c + r.cancelled }), { s: 0, i: 0, a: 0, c: 0 });
 
   const rows = useMemo(() => {
     const needle = q.trim().toLowerCase();
@@ -69,19 +67,6 @@ export default function PullthroughBoard({ reps, header }: { reps: RepRow[]; hea
     <div style={{ background: BIGBOARD.surface, border: `1px solid ${BIGBOARD.lineHi}`, borderRadius: BIGBOARD.radiusCard, overflow: 'hidden' }}>
       <div style={{ padding: '16px 18px', display: 'flex', flexDirection: 'column', gap: 14, borderBottom: `1px solid ${BIGBOARD.line}` }}>
         {header}
-        <div style={grid(140)}>
-          <Tile
-            label="Closers"
-            value={n(kept.length)}
-            sub={[!inactive && inactiveCount ? `${n(inactiveCount)} inactive hidden` : '', min ? `under ${min} signed hidden` : ''].filter(Boolean).join(', ') || undefined}
-            help="Active = active in Enzy (knocked or sat an appointment in the last 30 days), or booked a deal in the last 60 days and not deactivated in Enzy. Tick Show inactive reps to see everyone."
-          />
-          <Tile label="Signed" value={n(t.s)} help="Deals with a contract signed in 2026. Cancels stay in." />
-          <Tile label="Installs" value={n(t.i)} help="Install complete in 2026 with no cancel. Scheduled installs don't count." />
-          <Tile label="Pullthrough" value={t.s ? pct(t.i / t.s) : '–'} help="Installs divided by signed." />
-          <Tile label="Active, not installed" value={n(t.a)} help="Live deals with no install yet, scheduled ones included." />
-          <Tile label="Cancelled" value={n(t.c)} sub={t.s ? `${pct(t.c / t.s)} of signed` : undefined} />
-        </div>
         <div style={{ display: 'flex', gap: 16, alignItems: 'center', flexWrap: 'wrap' }}>
           <label style={{ display: 'inline-flex', alignItems: 'center', gap: 8, fontSize: 12, color: BIGBOARD.inkSubtle }}>
             Min signed
