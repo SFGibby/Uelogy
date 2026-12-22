@@ -1,14 +1,10 @@
 {
  "asof": "2026-12-22",
- "rule": "Active reps (Enzy active, or booked in the last 60 days and not deactivated) with 5+ signed in 2026, ranked by pullthrough. Phones from Enzy.",
+ "rule": "Reps with 5+ signed in 2026 who sold in the last 60 days and are not deactivated in Enzy, ranked by pullthrough. Phones from Enzy. Charles Hamilton and Anthony Malusa left out by hand (Sam, 2026-12-22).",
  "reps": [
   {
    "rep": "McKay Carter",
    "phone": "(801) 719-4005"
-  },
-  {
-   "rep": "Charles Hamilton",
-   "phone": "(440) 669-1907"
   },
   {
    "rep": "Matt Horton",
@@ -17,10 +13,6 @@
   {
    "rep": "Adrian Hernandez",
    "phone": "(520) 401-2074"
-  },
-  {
-   "rep": "Anthony Malusa",
-   "phone": "(856) 982-6243"
   },
   {
    "rep": "Tayten Babb",
@@ -71,20 +63,12 @@
    "phone": "(919) 607-9038"
   },
   {
-   "rep": "Andre Spilmann",
-   "phone": "(425) 435-5351"
-  },
-  {
    "rep": "Jorge Duarte",
    "phone": "(706) 240-3797"
   },
   {
    "rep": "Izz Issa",
    "phone": "(336) 549-2801"
-  },
-  {
-   "rep": "Julian Rodriguez",
-   "phone": "(865) 607-9639"
   },
   {
    "rep": "Bora Dost",
@@ -115,10 +99,6 @@
    "phone": "(423) 588-8526"
   },
   {
-   "rep": "Ryan Lewis",
-   "phone": "(503) 929-8855"
-  },
-  {
    "rep": "Alexander Vallance",
    "phone": "(864) 421-5723"
   },
@@ -139,18 +119,6 @@
    "phone": "(360) 762-9601"
   },
   {
-   "rep": "Jeffrey Mendonca",
-   "phone": "(415) 577-6517"
-  },
-  {
-   "rep": "Andres Atayde",
-   "phone": "(725) 265-7362"
-  },
-  {
-   "rep": "Richard Burress",
-   "phone": "(503) 997-1708"
-  },
-  {
    "rep": "Armando Garcia",
    "phone": "(614) 756-1665"
   },
@@ -163,20 +131,8 @@
    "phone": "(617) 849-3990"
   },
   {
-   "rep": "Geovanni Marrero",
-   "phone": "(702) 713-9394"
-  },
-  {
    "rep": "Lee Robertson",
    "phone": "(253) 275-8852"
-  },
-  {
-   "rep": "Cole Koch",
-   "phone": "(801) 413-6144"
-  },
-  {
-   "rep": "Nicholas Barnes",
-   "phone": "(360) 487-0931"
   },
   {
    "rep": "Evan Tolmich",
@@ -185,10 +141,6 @@
   {
    "rep": "John Gute",
    "phone": "(303) 888-8660"
-  },
-  {
-   "rep": "Obsa Tahir",
-   "phone": "(952) 212-3500"
   },
   {
    "rep": "Paolo Brahasani",
@@ -201,6 +153,58 @@
   {
    "rep": "Michael Lawless",
    "phone": "(269) 303-1335"
+  },
+  {
+   "rep": "Nate Battles",
+   "phone": "(360) 980-7821"
+  },
+  {
+   "rep": "Nicolas Knight",
+   "phone": "(804) 477-9111"
+  },
+  {
+   "rep": "Michael Barrett",
+   "phone": "(402) 740-9441"
+  },
+  {
+   "rep": "Jordan Roberts",
+   "phone": null
+  },
+  {
+   "rep": "Yusef Abaza",
+   "phone": null
+  },
+  {
+   "rep": "Adam Larue",
+   "phone": "(707) 481-3403"
+  },
+  {
+   "rep": "Blayne Meyer",
+   "phone": "(208) 271-6862"
+  },
+  {
+   "rep": "Jesse Dixon",
+   "phone": "(816) 400-7277"
+  },
+  {
+   "rep": "Brock Person",
+   "phone": "(385) 775-8760"
+  },
+  {
+   "rep": "Kyson Moran",
+   "phone": "(406) 633-1807"
+  },
+  {
+   "rep": "Nathan Moore",
+   "phone": "(503) 616-6222"
+  },
+  {
+   "rep": "Steven Gutierrez",
+   "phone": "(801) 244-9767"
   }
+ ],
+ "excluded": [
+  "Charles Hamilton",
+  "Anthony Malusa"
  ]
 }
