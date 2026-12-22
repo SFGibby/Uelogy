@@ -1,10 +1,14 @@
 {
  "asof": "2026-12-22",
- "rule": "Reps with 5+ signed in 2026 who sold in the last 60 days and are not deactivated in Enzy, ranked by pullthrough. Phones from Enzy. Charles Hamilton and Anthony Malusa left out by hand (Sam, 2026-12-22).",
+ "rule": "Reps with 5+ signed in 2026 who sold in the last 60 days and are not deactivated in Enzy, ranked by pullthrough. Phones from Enzy.",
  "reps": [
   {
    "rep": "McKay Carter",
    "phone": "(801) 719-4005"
+  },
+  {
+   "rep": "Charles Hamilton",
+   "phone": "(440) 669-1907"
   },
   {
    "rep": "Matt Horton",
@@ -197,14 +201,7 @@
   {
    "rep": "Nathan Moore",
    "phone": "(503) 616-6222"
-  },
-  {
-   "rep": "Steven Gutierrez",
-   "phone": "(801) 244-9767"
   }
  ],
- "excluded": [
-  "Charles Hamilton",
-  "Anthony Malusa"
- ]
+ "excluded": []
 }

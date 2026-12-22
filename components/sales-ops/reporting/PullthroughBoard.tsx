@@ -20,24 +20,25 @@ const COLS: Array<{ k: Key; label: string; num?: boolean }> = [
   { k: 'states', label: 'States' },
 ];
 const TEXT_KEYS: Key[] = ['rep', 'team', 'states'];
-const LS = 'pt26_min';
+const LS = 'pt26_min_v2'; // v2: default moved to 50, so old saved 0s don't stick
+const DEFAULT_MIN = 50;
 const n = (v: number) => v.toLocaleString('en-US');
 const pct = (v: number) => `${(v * 100).toFixed(1)}%`;
 const md = (iso: string) => (iso ? `${Number(iso.slice(5, 7))}/${Number(iso.slice(8, 10))}` : '–');
 
 export default function PullthroughBoard({ reps, header }: { reps: RepRow[]; header: ReactNode }) {
-  const [min, setMin] = useState(0);
+  const [min, setMin] = useState(DEFAULT_MIN);
   const [q, setQ] = useState('');
   const [sort, setSort] = useState<{ k: Key; dir: 1 | -1 }>({ k: 'signed', dir: -1 });
   const [all, setAll] = useState(false);
   const [inactive, setInactive] = useState(false);
   const inactiveCount = useMemo(() => reps.filter(r => !r.current && r.signed >= min).length, [reps, min]);
 
-  useEffect(() => { const m = parseInt(localStorage.getItem(LS) ?? '', 10); if (m > 0) setMin(m); }, []);
+  useEffect(() => { const m = parseInt(localStorage.getItem(LS) ?? '', 10); if (m >= 0) setMin(m); }, []);
   const changeMin = (v: number) => {
     const m = Math.max(0, Math.floor(Number.isFinite(v) ? v : 0));
     setMin(m);
-    try { m ? localStorage.setItem(LS, String(m)) : localStorage.removeItem(LS); } catch { /* private mode */ }
+    try { m === DEFAULT_MIN ? localStorage.removeItem(LS) : localStorage.setItem(LS, String(m)); } catch { /* private mode */ }
   };
 
   const kept = useMemo(() => reps.filter(r => r.signed >= min && (inactive || r.current)), [reps, min, inactive]);
