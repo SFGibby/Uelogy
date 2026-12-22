@@ -27,24 +27,9 @@ MANUAL_FIXES = {
 # 2026-12-18 by checking Amplify, Insightly and AMPS against Merdeka). Added by
 # hand until Merdeka carries them; drop an entry once the export has the deal.
 # Region/team copy the rep's other bookings. No customer names (public repo).
-MANUAL_ADDS = [
-    dict(booking_id='MANUAL_PLUGPV_20261213', booked_date='2026-12-13', epc='PlugPV', rep_name='Joshua Abreu',
-         region='Precision', source_region='Precision', team='The Marathon', state='MA',
-         financier=None, current_contract_value_usd=26100.0),
-    dict(booking_id='MANUAL_PLUGPV_20261217', booked_date='2026-12-17', epc='PlugPV', rep_name='Joshua Abreu',
-         region='Precision', source_region='Precision', team='The Marathon', state='MA',
-         financier=None, current_contract_value_usd=26100.0),
-    dict(booking_id='MANUAL_SUNSOLAR_20261216', booked_date='2026-12-16', epc='SunSolar', rep_name='Jonathan Ortega',
-         region='Guzman Division', source_region='Movement', team='VGS Elite-NV', state='NV',
-         financier='LightReach', current_contract_value_usd=None),
-    dict(booking_id='MANUAL_EMPWR_20261218', booked_date='2026-12-18', epc='EMPWR', rep_name='Ashley Salmo',
-         region='Bouknight / Revo', source_region='Bouknight', team='Bouknight', state='OH',
-         financier='IGS', current_contract_value_usd=42588.0),
-    # 2026-12-21 check (Amplify, Insightly, AMPS vs Merdeka, W50+W51): one more SunSolar deal.
-    dict(booking_id='MANUAL_SUNSOLAR_20261218', booked_date='2026-12-18', epc='SunSolar', rep_name='Tayten Babb',
-         region='Precision', source_region='Precision', team=None, state=None,
-         financier=None, current_contract_value_usd=None),
-]
+# The v39 export (2026-12-22) carries all five deals that used to be added here
+# (PlugPV Abreu x2, SunSolar Ortega and Babb, EMPWR Salmo), so the list is empty.
+MANUAL_ADDS = []
 
 
 def manual_row(a):
