@@ -103,6 +103,19 @@ function LiveCounts() {
   );
 }
 
+// Plot-wide CSS the inline styles can't do: quiet scrollbars, and a masthead
+// that fits all eight sections on a laptop (counts drop first, then glyphs).
+const PLOT_CSS = `
+.plot-root { scrollbar-color: ${FIELD.lineHi} transparent; scrollbar-width: thin; }
+.plot-root *::-webkit-scrollbar { width: 6px; height: 6px; }
+.plot-root *::-webkit-scrollbar-thumb { background: ${FIELD.lineHi}; border-radius: 3px; }
+.plot-root *::-webkit-scrollbar-track { background: transparent; }
+.plot-nav { scrollbar-width: none; }
+.plot-nav::-webkit-scrollbar { display: none; }
+@media (max-width: 1280px) { .plot-counts { display: none !important; } }
+@media (max-width: 1100px) { .plot-glyph { display: none !important; } .plot-tab { padding: 0 9px !important; } }
+`;
+
 function Loading() {
   return <div style={{ padding: 40, textAlign: 'center', color: FIELD.inkSubtle, fontSize: 13 }}>Loading Plot</div>;
 }
@@ -140,21 +153,23 @@ function Shell({ narrow, active, ready, children }: { narrow: boolean; active: T
     return () => { r.removeProperty('--chat-lift'); };
   }, [narrow]);
 
+  const css = <style dangerouslySetInnerHTML={{ __html: PLOT_CSS }} />;
   const root = { background: FIELD.paper, color: FIELD.ink, fontFamily: FIELD.fontSans, minHeight: 'calc(100vh - 55px)', colorScheme: 'dark', accentColor: FIELD.accent } as const;
   const cellBorder = `1px solid ${FIELD.lineHi}`;
 
   if (!narrow) {
     return (
-      <div style={root}>
+      <div className="plot-root" style={root}>
+        {css}
         <header style={{ display: 'grid', gridTemplateColumns: 'auto auto minmax(0, 1fr) auto', borderBottom: cellBorder, position: 'sticky', top: 0, zIndex: 40, background: FIELD.paper }}>
           <div style={{ padding: '10px 24px', borderRight: cellBorder, display: 'flex', flexDirection: 'column', justifyContent: 'center', gap: 1 }}>
             <span style={{ fontWeight: 600, fontSize: 22, letterSpacing: '-0.01em', lineHeight: 1.1 }}>Plot</span>
             <span style={{ fontSize: 12, color: FIELD.inkMuted, minHeight: 15, whiteSpace: 'nowrap' }}>{date}</span>
           </div>
-          <div style={{ padding: '12px 20px', borderRight: cellBorder, display: 'flex', alignItems: 'center' }}>
+          <div className="plot-counts" style={{ padding: '12px 20px', borderRight: cellBorder, display: 'flex', alignItems: 'center' }}>
             {ready ? <LiveCounts /> : null}
           </div>
-          <nav style={{ display: 'flex', alignItems: 'stretch', paddingLeft: 8, overflowX: 'auto', minWidth: 0 }}>
+          <nav className="plot-nav" style={{ display: 'flex', alignItems: 'stretch', paddingLeft: 8, overflowX: 'auto', minWidth: 0 }}>
             {TABS.map(t => {
               const on = t.id === active;
               return (
@@ -162,13 +177,14 @@ function Shell({ narrow, active, ready, children }: { narrow: boolean; active: T
                   key={t.id}
                   href={t.href}
                   aria-current={on ? 'page' : undefined}
+                  className="plot-tab"
                   style={{
                     position: 'relative', display: 'flex', alignItems: 'center', gap: 6, padding: '0 11px',
                     color: on ? FIELD.ink : FIELD.inkBody, textDecoration: 'none', fontSize: 14, whiteSpace: 'nowrap',
                     boxShadow: on ? `inset 0 -2px 0 ${FIELD.accent}` : undefined,
                   }}
                 >
-                  <span style={{ color: on ? FIELD.accent : FIELD.inkMuted, display: 'inline-flex' }}><Glyph id={t.id} /></span>
+                  <span className="plot-glyph" style={{ color: on ? FIELD.accent : FIELD.inkMuted, display: 'inline-flex' }}><Glyph id={t.id} /></span>
                   {t.label}
                 </Link>
               );
@@ -188,7 +204,8 @@ function Shell({ narrow, active, ready, children }: { narrow: boolean; active: T
 
   const tab = TABS.find(t => t.id === active)!;
   return (
-    <div style={root}>
+    <div className="plot-root" style={root}>
+      {css}
       <div style={{ display: 'flex', alignItems: 'baseline', gap: 12, padding: '12px 16px 10px', borderBottom: cellBorder, whiteSpace: 'nowrap' }}>
         <span style={{ fontWeight: 600, fontSize: 17 }}>Plot</span>
         <span style={{ fontSize: 13, color: FIELD.inkMuted }}>{tab.label}</span>
