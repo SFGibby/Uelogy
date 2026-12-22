@@ -17,6 +17,8 @@ i = script.index('const D = ') + len('const D = ')
 D, _ = json.JSONDecoder().raw_decode(script[i:])
 
 BUCKET = {'Installed': 'i', 'Active, not installed': 'a', 'Cancelled': 'c'}
+# Same person under two names in the source; fold the second into the first (Sam, 2026-12-22).
+ALIASES = {'Matthew Horton': 'Matt Horton'}
 reps, months = {}, {}
 for d in D['deals']:
     if d.get('inrep') != 'Yes':
@@ -38,6 +40,18 @@ for d in D['deals']:
     m[0] += 1
     if b:
         m['iac'.index(b) + 1] += 1
+
+for k in [k for k, r in reps.items() if r['rep'] in ALIASES]:
+    src = reps.pop(k)
+    dst = next((r for r in reps.values() if r['rep'] == ALIASES[src['rep']]), None)
+    if dst is None:
+        src['rep'] = ALIASES[src['rep']]; reps[k] = src; continue
+    for ch, by in src['by'].items():
+        for st, v in by.items():
+            c = dst['by'].setdefault(ch, {}).setdefault(st, [0, 0, 0, 0, ''])
+            for i in range(4):
+                c[i] += v[i]
+            c[4] = max(c[4], v[4])
 
 out = {
     'asof': D['asof'],
