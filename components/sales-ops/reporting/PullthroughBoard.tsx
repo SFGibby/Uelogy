@@ -28,7 +28,7 @@ const md = (iso: string) => (iso ? `${Number(iso.slice(5, 7))}/${Number(iso.slic
 export default function PullthroughBoard({ reps, header }: { reps: RepRow[]; header: ReactNode }) {
   const [min, setMin] = useState(DEFAULT_MIN);
   const [q, setQ] = useState('');
-  const [sort, setSort] = useState<{ k: Key; dir: 1 | -1 }>({ k: 'signed', dir: -1 });
+  const [sort, setSort] = useState<{ k: Key; dir: 1 | -1 }>({ k: 'pt', dir: -1 });
   const [all, setAll] = useState(false);
   const [inactive, setInactive] = useState(false);
   const inactiveCount = useMemo(() => reps.filter(r => !r.current && r.signed >= min).length, [reps, min]);
