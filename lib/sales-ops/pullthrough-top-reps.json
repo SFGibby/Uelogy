@@ -1,6 +1,6 @@
 {
  "asof": "2026-12-22",
- "rule": "Reps with 5+ signed in 2026 who sold in the last 60 days and are not deactivated in Enzy, ranked by pullthrough. Phones from Enzy.",
+ "rule": "Reps with 5+ signed in 2026 who sold in the last 60 days and are not deactivated in Enzy, ranked by pullthrough. Phones from Enzy, matched by name or work email.",
  "reps": [
   {
    "rep": "McKay Carter",
@@ -12,7 +12,7 @@
   },
   {
    "rep": "Matt Horton",
-   "phone": null
+   "phone": "(480) 717-8168"
   },
   {
    "rep": "Adrian Hernandez",
@@ -60,7 +60,7 @@
   },
   {
    "rep": "Chance Turner",
-   "phone": null
+   "phone": "(803) 429-3820"
   },
   {
    "rep": "Robin Wong",
@@ -116,7 +116,7 @@
   },
   {
    "rep": "Adam Hays",
-   "phone": null
+   "phone": "(309) 370-1306"
   },
   {
    "rep": "Allen Kun",
@@ -172,11 +172,11 @@
   },
   {
    "rep": "Jordan Roberts",
-   "phone": null
+   "phone": "(209) 624-6382"
   },
   {
    "rep": "Yusef Abaza",
-   "phone": null
+   "phone": "(941) 586-4385"
   },
   {
    "rep": "Adam Larue",
