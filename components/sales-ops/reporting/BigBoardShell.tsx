@@ -29,7 +29,7 @@ export default function BigBoardShell({ children }: BigBoardShellProps) {
     { id: 'leads',    label: 'Lead Tracker', href: '/sales-ops/reporting/leads' },
     { id: 'recruiting', label: 'Recruiting', href: '/sales-ops/reporting/recruiting' },
     { id: 'bookings', label: 'Bookings',     href: '/sales-ops/reporting/bookings' },
-    { id: 'pullthrough', label: 'Pullthrough', href: '/sales-ops/reporting/pullthrough' },
+    { id: 'pullthrough', label: 'Pullthrough', href: '/pullthrough' }, // standalone page
     { id: 'epc',      label: 'EPC Installs', href: '/sales-ops/reporting/epc-installs' },
   ];
 
