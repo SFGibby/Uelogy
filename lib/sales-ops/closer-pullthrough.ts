@@ -3,6 +3,9 @@
 // pullthrough = installed in 2026 / signed in 2026, cancels stay in signed, HVAC is out.
 // Counts are kept per rep, channel and state so both can be filtered. "??" = no state on the deal.
 import raw from './closer-pullthrough.json';
+import enzyStatus from './enzy-active-reps.json';
+import { MOCK_BOOKINGS } from './fake-bookings-data';
+import { todayMT } from './windows';
 
 export type Channel = 'Direct' | '3rd Party' | 'SolRite';
 type Cell = [s: number, i: number, a: number, c: number, last?: string];
@@ -17,6 +20,28 @@ export interface RepRow {
   rep: string; team: string;
   signed: number; installed: number; active: number; cancelled: number;
   pt: number; last: string; states: string[]; moreStates: string[];
+  /** Active: Active in Enzy, or booked a deal in the last 60 days and not deactivated in Enzy (Sam, 2026-12-22). */
+  current: boolean;
+}
+
+const normName = (s: string) => s.toLowerCase().replace(/[^a-z ]/g, '').split(' ').filter(Boolean).join(' ');
+const ES = enzyStatus as { asof: string; active: string[]; deactivated: string[] };
+const ENZY_ACTIVE = new Set(ES.active.map(normName));
+const ENZY_DEACTIVATED = new Set(ES.deactivated.map(normName));
+export const ACTIVE_ASOF = ES.asof;
+// Latest booking per rep from the Big Board, which runs later than the pullthrough export.
+const BB_LAST = new Map<string, string>();
+for (const b of MOCK_BOOKINGS) {
+  const k = normName(b.rep ?? '');
+  if (k && b.date > (BB_LAST.get(k) ?? '')) BB_LAST.set(k, b.date);
+}
+const sixtyDaysAgo = () => new Date(new Date(`${todayMT()}T12:00:00Z`).getTime() - 60 * 86_400_000).toISOString().slice(0, 10);
+function isCurrent(rep: string, lastSold: string, since: string): boolean {
+  const k = normName(rep);
+  if (ENZY_ACTIVE.has(k)) return true;
+  if (ENZY_DEACTIVATED.has(k)) return false;
+  const last = [lastSold, BB_LAST.get(k) ?? ''].reduce((a, b) => (b > a ? b : a), '');
+  return last >= since;
 }
 export interface MonthRow { month: string; signed: number; installed: number; active: number; cancelled: number; pt: number }
 
@@ -35,6 +60,7 @@ export function stateOptions(ch: Channel | 'all'): { code: string; signed: numbe
 
 export function repRows(ch: Channel | 'all', state = 'all'): RepRow[] {
   const keepCh = inCh(ch), keepSt = inSt(state);
+  const since = sixtyDaysAgo();
   const out: RepRow[] = [];
   for (const r of DATA.reps) {
     let s = 0, i = 0, a = 0, c = 0, last = '';
@@ -51,7 +77,10 @@ export function repRows(ch: Channel | 'all', state = 'all'): RepRow[] {
     }
     if (!s) continue;
     const states = Object.entries(seen).sort((x, y) => (x[1] < y[1] ? 1 : -1)).map(x => x[0]);
-    out.push({ rep: r.rep, team: r.team, signed: s, installed: i, active: a, cancelled: c, pt: i / s, last, states: states.slice(0, 2), moreStates: states.slice(2) });
+    out.push({
+      rep: r.rep, team: r.team, signed: s, installed: i, active: a, cancelled: c, pt: i / s, last, states: states.slice(0, 2), moreStates: states.slice(2),
+      current: isCurrent(r.rep, last, since),
+    });
   }
   return out;
 }

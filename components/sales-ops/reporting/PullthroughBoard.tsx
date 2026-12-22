@@ -3,6 +3,7 @@
 // Top box of the Pullthrough tab: KPIs, min-signed stepper, search and the closer
 // table with click-to-sort headers. All in the browser so typing feels instant.
 // Min signed is remembered on this computer (localStorage), like WIN's Lock.
+// Inactive reps are hidden unless "Show inactive reps" is ticked.
 
 import { useEffect, useMemo, useState } from 'react';
 import type { ReactNode } from 'react';
@@ -29,6 +30,8 @@ export default function PullthroughBoard({ reps, header }: { reps: RepRow[]; hea
   const [q, setQ] = useState('');
   const [sort, setSort] = useState<{ k: Key; dir: 1 | -1 }>({ k: 'signed', dir: -1 });
   const [all, setAll] = useState(false);
+  const [inactive, setInactive] = useState(false);
+  const inactiveCount = useMemo(() => reps.filter(r => !r.current && r.signed >= min).length, [reps, min]);
 
   useEffect(() => { const m = parseInt(localStorage.getItem(LS) ?? '', 10); if (m > 0) setMin(m); }, []);
   const changeMin = (v: number) => {
@@ -37,7 +40,7 @@ export default function PullthroughBoard({ reps, header }: { reps: RepRow[]; hea
     try { m ? localStorage.setItem(LS, String(m)) : localStorage.removeItem(LS); } catch { /* private mode */ }
   };
 
-  const kept = useMemo(() => reps.filter(r => r.signed >= min), [reps, min]);
+  const kept = useMemo(() => reps.filter(r => r.signed >= min && (inactive || r.current)), [reps, min, inactive]);
   const t = kept.reduce((a, r) => ({ s: a.s + r.signed, i: a.i + r.installed, a: a.a + r.active, c: a.c + r.cancelled }), { s: 0, i: 0, a: 0, c: 0 });
 
   const rows = useMemo(() => {
@@ -66,7 +69,12 @@ export default function PullthroughBoard({ reps, header }: { reps: RepRow[]; hea
       <div style={{ padding: '16px 18px', display: 'flex', flexDirection: 'column', gap: 14, borderBottom: `1px solid ${BIGBOARD.line}` }}>
         {header}
         <div style={grid(140)}>
-          <Tile label="Closers" value={n(kept.length)} sub={min ? `${n(reps.length - kept.length)} under ${min} signed hidden` : undefined} />
+          <Tile
+            label="Closers"
+            value={n(kept.length)}
+            sub={[!inactive && inactiveCount ? `${n(inactiveCount)} inactive hidden` : '', min ? `under ${min} signed hidden` : ''].filter(Boolean).join(', ') || undefined}
+            help="Active = active in Enzy (knocked or sat an appointment in the last 30 days), or booked a deal in the last 60 days and not deactivated in Enzy. Tick Show inactive reps to see everyone."
+          />
           <Tile label="Signed" value={n(t.s)} help="Deals with a contract signed in 2026. Cancels stay in." />
           <Tile label="Installs" value={n(t.i)} help="Install complete in 2026 with no cancel. Scheduled installs don't count." />
           <Tile label="Pullthrough" value={t.s ? pct(t.i / t.s) : '–'} help="Installs divided by signed." />
@@ -79,6 +87,10 @@ export default function PullthroughBoard({ reps, header }: { reps: RepRow[]; hea
             <input type="number" min={0} step={1} value={min} onChange={e => changeMin(e.target.valueAsNumber)} style={{ ...input, width: 72 }} aria-label="Minimum signed deals" />
           </label>
           <input type="search" placeholder="Search rep, team or state" value={q} onChange={e => setQ(e.target.value)} style={{ ...input, width: 240 }} />
+          <label style={{ display: 'inline-flex', alignItems: 'center', gap: 7, fontSize: 12, color: BIGBOARD.inkSubtle, cursor: 'pointer' }}>
+            <input type="checkbox" checked={inactive} onChange={e => setInactive(e.target.checked)} style={{ accentColor: BIGBOARD.accent }} />
+            Show inactive reps{inactiveCount ? ` (${n(inactiveCount)})` : ''}
+          </label>
           <span style={{ fontSize: 12, color: BIGBOARD.inkSubtle, marginLeft: 'auto' }}>{n(rows.length)} closers. Click a column to sort.</span>
         </div>
       </div>
@@ -96,7 +108,10 @@ export default function PullthroughBoard({ reps, header }: { reps: RepRow[]; hea
           <tbody>
             {shown.map(r => (
               <tr key={r.rep}>
-                <td style={{ ...td, fontWeight: 600 }}>{r.rep}</td>
+                <td style={{ ...td, fontWeight: 600, color: r.current ? BIGBOARD.ink : BIGBOARD.inkSubtle }}>
+                  {r.rep}
+                  {!r.current && <span style={{ marginLeft: 6, fontSize: 10, fontWeight: 700, letterSpacing: '0.06em', color: BIGBOARD.inkSubtle }}>INACTIVE</span>}
+                </td>
                 <td style={{ ...td, color: BIGBOARD.inkSubtle }}>{r.team || '–'}</td>
                 <td style={{ ...td, textAlign: 'right' }}>{n(r.signed)}</td>
                 <td style={{ ...td, textAlign: 'right' }}>{n(r.installed)}</td>
