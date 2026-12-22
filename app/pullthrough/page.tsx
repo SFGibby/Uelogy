@@ -57,7 +57,7 @@ export default async function PullthroughPage({ searchParams }: PageProps) {
     <div style={{ display: 'flex', flexDirection: 'column', gap: 28, fontFamily: BIGBOARD.fontSans }}>
       <PullthroughBoard key={`${ch}|${st}`} reps={repRows(ch, st)} header={header} />
 
-      <BBCard title={<Head label="Top active closers" help="Reps with 5 or more deals signed in 2026 who sold in the last 60 days and are not deactivated in Enzy, ranked by pullthrough. All channels and states. Tap a number to call." />} noPad>
+      <BBCard title={<Head label="Top 50 active closers" help="Reps with 5 or more deals signed in 2026 who sold in the last 60 days and are not deactivated in Enzy, ranked by pullthrough. All channels and states. Tap a number to call." />} noPad>
         <BBTable
           compact
           headers={[{ label: '#' }, { label: 'Rep', align: 'left' }, { label: 'Team', align: 'left' }, { label: 'Signed' }, { label: 'Installs' }, { label: 'Pullthrough' }, { label: 'Last sold' }, { label: 'Phone' }]}
