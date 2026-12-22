@@ -4,6 +4,7 @@
 // Counts are kept per rep, channel and state so both can be filtered. "??" = no state on the deal.
 import raw from './closer-pullthrough.json';
 import enzyStatus from './enzy-active-reps.json';
+import topRepsRaw from './pullthrough-top-reps.json';
 import { MOCK_BOOKINGS } from './fake-bookings-data';
 import { todayMT } from './windows';
 
@@ -93,4 +94,15 @@ export function monthRows(ch: Channel | 'all', state = 'all'): MonthRow[] {
       for (const [st, v] of Object.entries(by)) if (keepSt(st)) { s += v[0]; i += v[1]; a += v[2]; c += v[3]; }
     return { month, signed: s, installed: i, active: a, cancelled: c, pt: s ? i / s : 0 };
   }).filter(m => m.signed);
+}
+
+// Top 50 active closers with a phone number (pullthrough-top-reps.json, from Enzy).
+// The list is fixed at the time of the Enzy pull; stats come live from the data above.
+export interface TopRep extends RepRow { phone: string | null }
+export const TOP_REPS_ASOF = (topRepsRaw as { asof: string }).asof;
+export function topReps(): TopRep[] {
+  const rows = new Map(repRows('all').map(r => [r.rep, r]));
+  return (topRepsRaw as { reps: Array<{ rep: string; phone: string | null }> }).reps
+    .map(t => { const r = rows.get(t.rep); return r ? { ...r, phone: t.phone } : null; })
+    .filter((x): x is TopRep => x !== null);
 }

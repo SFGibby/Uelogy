@@ -13,7 +13,7 @@ import AreaUnlock from '../../components/sales-ops/reporting/AreaUnlock';
 import { isAreaAuthed } from '../../lib/area-auth';
 import { unlockPullthrough } from './actions';
 import { BIGBOARD } from '../../lib/sales-ops/reporting-design';
-import { PT_ASOF, PT_CHANNELS, repRows, monthRows, stateOptions } from '../../lib/sales-ops/closer-pullthrough';
+import { PT_ASOF, PT_CHANNELS, repRows, monthRows, stateOptions, topReps } from '../../lib/sales-ops/closer-pullthrough';
 import type { Channel } from '../../lib/sales-ops/closer-pullthrough';
 
 export const dynamic = 'force-dynamic';
@@ -56,6 +56,24 @@ export default async function PullthroughPage({ searchParams }: PageProps) {
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 28, fontFamily: BIGBOARD.fontSans }}>
       <PullthroughBoard key={`${ch}|${st}`} reps={repRows(ch, st)} header={header} />
+
+      <BBCard title={<Head label="Top 50 active closers" help="Active reps with 5 or more deals signed in 2026, ranked by pullthrough. Active = active in Enzy, or booked in the last 60 days and not deactivated in Enzy. All channels and states. Tap a number to call." />} noPad>
+        <BBTable
+          compact
+          headers={[{ label: '#' }, { label: 'Rep' }, { label: 'Team' }, { label: 'Signed' }, { label: 'Installs' }, { label: 'Pullthrough' }, { label: 'Last sold' }, { label: 'Phone' }]}
+          rows={topReps().map((r, i) => ({
+            cells: [
+              <span key="i" style={{ color: BIGBOARD.inkSubtle }}>{i + 1}</span>,
+              <span key="r" style={{ fontWeight: 600 }}>{r.rep}</span>,
+              <span key="t" style={{ color: BIGBOARD.inkSubtle }}>{r.team || '–'}</span>,
+              n(r.signed), n(r.installed), <span key="p" style={{ fontWeight: 700 }}>{pct(r.pt)}</span>, md(r.last),
+              r.phone
+                ? <a key="ph" href={`tel:${r.phone.replace(/[^0-9+]/g, '')}`} style={{ color: BIGBOARD.accent, textDecoration: 'none', whiteSpace: 'nowrap' }}>{r.phone}</a>
+                : <span key="ph" style={{ color: BIGBOARD.inkSubtle }}>Not in Enzy</span>,
+            ],
+          }))}
+        />
+      </BBCard>
 
       <BBCard title={<Head label="By month signed" help="Each month's deals and where they are now. Recent months are low because those deals haven't had time to install. Not affected by min signed." />} noPad>
         <BBTable
