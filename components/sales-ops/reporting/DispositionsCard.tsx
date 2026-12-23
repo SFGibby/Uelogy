@@ -6,7 +6,7 @@ import { BBCard, BBHelpIcon } from './primitives';
 import { BIGBOARD } from '../../../lib/sales-ops/reporting-design';
 import { DISPOSITIONS } from '../../../lib/sales-ops/lead-tracker';
 import { fmtRange } from '../../../lib/sales-ops/windows';
-import type { Disposition, DispositionSet } from '../../../lib/sales-ops/lead-tracker';
+import type { Disposition, DispositionRow, Range } from '../../../lib/sales-ops/lead-tracker';
 
 const COLOR: Record<Disposition, string> = {
   Booked: BIGBOARD.good,
@@ -19,7 +19,7 @@ const COLOR: Record<Disposition, string> = {
 const pctFmt = (v: number | null) => (v == null ? '–' : `${Math.round(v * 100)}%`);
 const share = (n: number, total: number) => (total ? n / total : null);
 
-function MixBar({ set }: { set: DispositionSet }) {
+function MixBar({ set }: { set: DispositionRow }) {
   if (!set.total) return <div style={{ height: 14, borderRadius: 3, background: BIGBOARD.surfaceSub }} />;
   return (
     <div style={{ display: 'flex', height: 14, borderRadius: 3, overflow: 'hidden', background: BIGBOARD.surfaceSub }} role="img"
@@ -67,16 +67,16 @@ function Col({ children, w }: { children?: ReactNode; w?: number }) {
   return <span style={{ width: w ?? 64, textAlign: 'right', fontFamily: BIGBOARD.fontMono, fontSize: 13, flexShrink: 0 }}>{children}</span>;
 }
 
-export default function DispositionsCard({ view, qtd, countBy }: { view: DispositionSet; qtd: DispositionSet; countBy: 'received' | 'updated' }) {
+export default function DispositionsCard({ view, qtd, qtdRange, countBy }: { view: DispositionRow; qtd: DispositionRow; qtdRange: Range; countBy: 'received' | 'updated' }) {
   return (
     <BBCard
       title={
         <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
           Dispositions
-          <BBHelpIcon tooltip={`Where each lead ended up, counted by ${countBy === 'updated' ? 'the last time anything happened to it' : 'the day it came in'}. Quarter to date runs from the start of the quarter to the end of this view.`} />
+          <BBHelpIcon tooltip={`Where every lead landed (the six always add up to In), counted by ${countBy === 'updated' ? 'the last time anything happened to it' : 'the day it came in'}. Quarter to date runs from the start of the quarter to the end of this view.`} />
         </span>
       }
-      titleRight={`QTD = ${fmtRange(qtd.range.start, qtd.range.end)}`}
+      titleRight={`QTD = ${fmtRange(qtdRange.start, qtdRange.end)}`}
     >
       <div style={{ display: 'flex', flexWrap: 'wrap', gap: 32, alignItems: 'flex-start' }}>
         {/* Mix: one line per disposition, view vs QTD */}
@@ -94,7 +94,7 @@ export default function DispositionsCard({ view, qtd, countBy }: { view: Disposi
               <div key={d.id} style={{ display: 'flex', gap: 8, alignItems: 'center', padding: '6px 0', borderBottom: `1px solid ${BIGBOARD.lineLight}`, color: BIGBOARD.ink }}>
                 <span style={{ flex: 1, display: 'inline-flex', alignItems: 'center', gap: 8, fontSize: 14, minWidth: 0 }}>
                   <span aria-hidden style={{ width: 10, height: 10, borderRadius: 2, background: COLOR[d.id], flexShrink: 0 }} />
-                  <span>{d.id}</span>
+                  <span>{d.label}</span>
                   <BBHelpIcon tooltip={d.help} />
                 </span>
                 <Col w={76}><Count n={view.counts[d.id]} total={view.total} bold /></Col>
@@ -110,8 +110,8 @@ export default function DispositionsCard({ view, qtd, countBy }: { view: Disposi
 
         {/* Ratios */}
         <div style={{ flex: '0 1 220px', display: 'flex', flexDirection: 'column', gap: 18, paddingTop: 4 }}>
-          <Ratio label="Appt ratio" help="Leads that got an appointment set, out of all leads." view={view.apptRatio} qtd={qtd.apptRatio} />
-          <Ratio label="Book ratio" help="Booked, out of leads whose appointment ran (booked, interested, not interested, unqualified)." view={view.closeRatio} qtd={qtd.closeRatio} />
+          <Ratio label="Appt ratio" help="Set divided by In. Every pitched lead counts as set." view={view.apptRatio} qtd={qtd.apptRatio} />
+          <Ratio label="Book ratio" help="Lead-program booked divided by Pitched. A booking counts as pitched, so it never passes 100%." view={view.bookRatio} qtd={qtd.bookRatio} />
         </div>
       </div>
     </BBCard>

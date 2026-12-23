@@ -30,21 +30,28 @@ import csv, glob, hashlib, json, os, re, sys, datetime as dt
 
 TY_OWNER = 'tyw@cobaltpower.com'
 
+# Programs (Lead page S8 v2, 2026-12-22): anything that brings us leads or appointments.
+# role = lead (a lead source), appointment (an appointment source) or both. Code, name and
+# role never change; only status does. No costs in v2.
 SOURCES = [
-    {'id': 'cobalt', 'name': 'Cobalt', 'type': 'lead', 'status': 'live', 'contact': 'Ty Whittaker',
-     'requires_approval': False, 'submission': True, 'pilot_caps': [], 'cost_per_unit': None,
-     'routing': 'California organic leads worked by Ty Whittaker (Cobalt) in Merdeka.'},
-    {'id': 'guiding_light', 'name': 'Guiding Light', 'type': 'lead', 'status': 'live', 'contact': 'Denis',
-     'requires_approval': False, 'submission': True, 'pilot_caps': [], 'cost_per_unit': None,
-     'routing': 'Out-of-market organic leads sent to Guiding Light. Results come from Denis\'s report.'},
-    {'id': 'ashborn', 'name': 'Ashborn', 'type': 'appointment', 'status': 'pilot', 'contact': 'Ashborn',
-     'requires_approval': False, 'submission': False, 'pilot_caps': [], 'cost_per_unit': 150,
-     'routing': 'Oregon field appointments Ashborn sets from our Pitched Not Booked (PNB) list. $150 an appointment; reschedules are free.'},
-    {'id': 'energy_pal', 'name': 'Energy Pal', 'type': 'lead', 'status': 'setup', 'contact': None,
-     'requires_approval': False, 'submission': True, 'pilot_caps': [], 'cost_per_unit': None,
-     'routing': 'Leads assigned out to Energy Pal. Tracked as assigned only.'},
+    {'id': 'organic', 'code': 'ORG', 'name': 'Organic', 'role': 'lead', 'status': 'live', 'contact': None,
+     'routing': 'Our own organic leads from Merdeka.'},
+    {'id': 'historic', 'code': 'HIST', 'name': 'Aged leads', 'role': 'lead', 'status': 'live', 'contact': None,
+     'routing': 'Aged organic lead list (Guiding Light 5/9 list).'},
+    {'id': 'pnb', 'code': 'PNB', 'name': 'Pitched not booked', 'role': 'lead', 'status': 'live', 'contact': None,
+     'routing': 'Our Pitched Not Booked list, worked by Ashborn.'},
+    {'id': 'cobalt', 'code': 'COB', 'name': 'Cobalt', 'role': 'appointment', 'status': 'live', 'contact': 'Cobalt',
+     'routing': 'California organic leads worked by Cobalt in Merdeka.'},
+    {'id': 'guiding_light', 'code': 'GL', 'name': 'Guiding Light', 'role': 'appointment', 'status': 'live', 'contact': 'Guiding Light',
+     'routing': 'Out-of-market aged leads dialed by Guiding Light. Results come from their dialing report.'},
+    {'id': 'ashborn', 'code': 'ASH', 'name': 'Ashborn', 'role': 'both', 'status': 'pilot', 'contact': 'Ashborn',
+     'routing': 'Oregon field appointments Ashborn sets from our PNB list, plus its own inbound leads.'},
+    {'id': 'energy_pal', 'code': 'EPAL', 'name': 'Energy Pal', 'role': 'appointment', 'status': 'setup', 'contact': None,
+     'routing': 'Leads assigned out to Energy Pal. Not live yet.'},
 ]
-SETTER = {'cobalt': 'Ty Whittaker (Cobalt)', 'guiding_light': 'Guiding Light', 'energy_pal': 'Energy Pal', 'ashborn': 'Ashborn'}
+# Each old campaign -> (lead source, appointment source). The setter is the appointment source: a group, never a person.
+PROGRAMS = {'cobalt': ('organic', 'cobalt'), 'guiding_light': ('historic', 'guiding_light'), 'energy_pal': ('organic', 'energy_pal')}
+SETTER = {'cobalt': 'Cobalt', 'guiding_light': 'Guiding Light', 'energy_pal': 'Energy Pal', 'ashborn': 'Ashborn'}
 PREFIX = {'cobalt': 'CB', 'guiding_light': 'GL', 'energy_pal': 'EP', 'ashborn': 'AB'}
 OUTCOME = {'Unqualified': 'not_qualified', 'Not interested': 'not_interested', 'Attempting - Connected': 'follow_up'}
 APPT = {'Scheduled', 'Booked'}
@@ -93,11 +100,12 @@ def latest(pattern, folder):
     return files[-1] if files else None
 
 
-# Guiding Light report result -> (outcome, scrub_result, appointment set?)
+# Guiding Light report result -> (outcome, scrub_result, appointment set?, dq_reason)
+# A bad number found while dialing is a scrub miss: Unqualified / wrong number, not Rejected (S8 v2).
 GL_RESULT = {
-    'Appointment': ('open', 'clean', True), 'Callback / follow-up': ('follow_up', 'clean', False),
-    'Not interested': ('not_interested', 'clean', False), 'Service request': ('not_qualified', 'clean', False),
-    'Bad phone number': ('open', 'bad_info', False),
+    'Appointment': ('open', 'clean', True, None), 'Callback / follow-up': ('follow_up', 'clean', False, None),
+    'Not interested': ('not_interested', 'clean', False, None), 'Service request': ('not_qualified', 'clean', False, 'other'),
+    'Bad phone number': ('not_qualified', 'clean', False, 'wrong_number'),
 }
 
 
@@ -163,7 +171,8 @@ def ashborn_leads(folder):
         outcome = (d.get('J') or '').strip().lower()
         by[k] = {
             'lead_id': f"AB-{hashlib.sha1(k.encode()).hexdigest()[:8].upper()}",
-            'source': 'ashborn', 'received_at': setat, 'state': 'OR', 'region': None,
+            'source': 'ashborn', 'lead_source': 'ashborn' if 'nbound' in kind else 'pnb', 'appt_source': 'ashborn',
+            'dq_reason': None, 'pnb_reason': None, 'received_at': setat, 'state': 'OR', 'region': None,
             'scrub_result': 'clean', 'scrubbed_at': setat, 'assigned_at': setat, 'setter': 'Ashborn',
             'first_call_at': setat, 'call_attempts': 1,
             'approval': None, 'approved_by': None, 'approved_at': None,
@@ -223,17 +232,18 @@ def main(folder, out):
             outcome, has_appt = ENZY_STATUS[e['Lead Status']]
             appt = appt or (received if has_appt else None)
             if e['Lead Status'] != 'Unassigned': status = status or e['Lead Status']
-        scrub = 'clean'
+        scrub, dq = 'clean', None
         attempts = 1 if first or status else 0
         if c == 'guiding_light' and k in gl_result:  # Denis's dialing report
             res, dials = gl_result[k]
             attempts = max(attempts, dials)  # the report has no call dates, so first_call_at stays Merdeka's
             if res in GL_RESULT:
-                outcome, scrub, has_appt = GL_RESULT[res]
+                outcome, scrub, has_appt, dq = GL_RESULT[res]
                 if has_appt: appt = appt or t(report_day)
         leads.append({
             'lead_id': f'{PREFIX[c]}-{hashlib.sha1(k.encode()).hexdigest()[:8].upper()}',
-            'source': c, 'received_at': received,
+            'source': c, 'lead_source': PROGRAMS[c][0], 'appt_source': PROGRAMS[c][1],
+            'dq_reason': dq, 'pnb_reason': None, 'received_at': received,
             'state': (r.get('State Code') or o.get('State Code') or enzy_state(enzy.get(k)) or '').upper() or None, 'region': None,
             'scrub_result': scrub, 'scrubbed_at': received, 'assigned_at': received, 'setter': SETTER[c],
             'first_call_at': first, 'call_attempts': attempts,
@@ -249,7 +259,7 @@ def main(folder, out):
             'sources': SOURCES, 'leads': leads}
     json.dump(data, open(out, 'w'), indent=1)
     by = {}
-    for l in leads: by[l['source']] = by.get(l['source'], 0) + 1
+    for l in leads: by[(l['lead_source'], l['appt_source'])] = by.get((l['lead_source'], l['appt_source']), 0) + 1
     print(f'wrote {len(leads)} leads to {out}: {by}')
 
 

@@ -1,200 +1,120 @@
-// Lead Tracker: Lead and Digital Appointment Program (Memo GCS-76A).
-// Data lives in lead-tracker-data.json, loaded by scripts/load-lead-tracker.py
-// the same way the Big Board loads bookings. No customer names or phone numbers
-// are stored: the page is open to anyone with the link.
+// Lead page, S8 v2 logic (SFG_Lead_Page_S8v2_logic_2026-12-22.md).
+// Data lives in lead-tracker-data.json, built by scripts/merdeka-campaigns-to-lead-tracker.py
+// and loaded by scripts/load-lead-tracker.py. No customer names, phones or e-mails are stored.
+//
+// Programs (was "campaigns") are lead sources, appointment sources or both. Every lead has a
+// lead_source and an appt_source (the setter, a group). Every count is a cohort: the leads whose
+// count-by day falls in the view, then how far each one got by today. Rejected is tested first;
+// every later test only sees rows that are not rejected.
 
 import RAW from './lead-tracker-data.json';
 import { todayMT } from './windows';
 import { isMock } from './is-mock';
 import { BOOKED_BY_LEAD } from './organic-bookings';
 
-export type SourceType = 'lead' | 'appointment';
-export type SourceStatus = 'live' | 'pilot' | 'setup' | 'paused';
+export type ProgramRole = 'lead' | 'appointment' | 'both';
+export type ProgramStatus = 'live' | 'pilot' | 'setup' | 'paused';
 export type ScrubResult = 'clean' | 'duplicate' | 'bot' | 'bad_info';
-export type Approval = 'approved' | 'pending' | 'denied';
 export type Outcome = 'open' | 'no_show' | 'cancelled' | 'not_qualified' | 'not_interested' | 'follow_up' | 'closed';
+export type DqReason = 'unserviceable_area' | 'wrong_number' | 'not_real_number' | 'other';
 
-export interface LeadSourceDef {
+export interface Program {
   id: string;
+  code: string;
   name: string;
-  type: SourceType;
-  status: SourceStatus;
-  contact: string;
-  requires_approval: boolean;
-  pilot_caps: Array<{ state: string; cap: number }>;
-  cost_per_unit: number | null;
+  role: ProgramRole;
+  status: ProgramStatus;
+  contact: string | null;
   routing: string;
-  /** Website / Generic form fills are "submissions", not leads (Sam, 2026-12-16). */
-  submission?: boolean;
 }
 
 export interface ProgramLead {
   lead_id: string;
-  source: string;
+  lead_source: string;
+  appt_source: string | null;
   received_at: string;
-  state: string;
-  region: string;
+  state: string | null;
   scrub_result: ScrubResult | null;
   scrubbed_at: string | null;
-  assigned_at: string | null;
-  setter: string | null;
   first_call_at: string | null;
   call_attempts: number;
-  approval: Approval | null;
-  approved_by: string | null;
-  approved_at: string | null;
   appt_set_at: string | null;
   appt_at: string | null;
   closer: string | null;
   outcome: Outcome;
   qualified: boolean | null;
-  deal_id: string | null;
   booked_at: string | null;
-  revenue: number | null;
-  self_gen_match_deal_id: string | null;
+  dq_reason: DqReason | null;
+  pnb_reason: string | null;
 }
 
-export interface SlaTargets { scrub: number; assign: number; first_call: number; appt_set: number; approval: number }
-
-interface LeadData {
-  generated: string;
-  sources: LeadSourceDef[];
-  sla_targets_hours: SlaTargets;
-  leads: ProgramLead[];
-}
+interface LeadData { generated: string; sources: Program[]; leads: ProgramLead[] }
 
 const DATA = RAW as unknown as LeadData;
-// An organic lead that later booked a deal in Merdeka (organic-bookings.json) is Booked,
+// An organic lead that later booked a deal in Merdeka (organic-bookings.json) is booked,
 // whatever its last disposition said.
 for (const l of DATA.leads) {
   const b = BOOKED_BY_LEAD.get(l.lead_id.split('-')[1]);
   if (!b) continue;
   l.outcome = 'closed';
   l.booked_at = `${b.booked_date}T12:00:00-07:00`;
-  l.deal_id = `Merdeka #${b.deal}`;
   l.closer = l.closer ?? b.rep;
 }
-export const LEAD_SOURCES = DATA.sources;
-export const SLA = DATA.sla_targets_hours;
+export const PROGRAMS = DATA.sources;
+export const LEAD_SOURCES = PROGRAMS.filter(p => p.role !== 'appointment');
+export const APPT_SOURCES = PROGRAMS.filter(p => p.role !== 'lead');
 export const LEAD_DATA_NOTE = DATA.generated;
 export const IS_MOCK = isMock(DATA.generated);
+export const NOT_ASSIGNED = 'not_assigned';
+export const programName = (id: string | null) =>
+  id == null || id === NOT_ASSIGNED ? 'Not assigned' : PROGRAMS.find(p => p.id === id)?.name ?? id;
 
 // ---------------------------------------------------------------------------
-// Stage of a lead right now
+// Definitions (spec §5). Days are Denver days.
 // ---------------------------------------------------------------------------
 
-export type Stage =
-  | 'Awaiting scrub' | 'Rejected' | 'Awaiting setter' | 'Calling' | 'Awaiting approval' | 'Denied'
-  | 'Awaiting closer' | 'Appt set' | 'No show' | 'Cancelled' | 'Not qualified' | 'Not interested' | 'Follow up' | 'Booked';
+const day = (iso: string | null) => (iso ? iso.slice(0, 10) : null);
+const PITCH_OUTCOMES: Outcome[] = ['not_qualified', 'not_interested', 'follow_up', 'closed'];
 
-const RAN: Outcome[] = ['not_qualified', 'not_interested', 'follow_up', 'closed'];
-// A lead only ran if it had an appointment; a disposition on a lead that never
-// got one (e.g. Merdeka "Unqualified" on the first call) is not a sit.
-// A booked lead always counts as ran.
-export const ran = (l: ProgramLead) => l.outcome === 'closed' || (RAN.includes(l.outcome) && !!(l.appt_at || l.appt_set_at));
-export const isSet = (l: ProgramLead) => !!l.appt_set_at;
-const srcOf = (id: string) => LEAD_SOURCES.find(s => s.id === id);
-
-export function stageOf(l: ProgramLead): Stage {
-  const src = srcOf(l.source);
-  const OUT: Partial<Record<Outcome, Stage>> = {
-    no_show: 'No show', cancelled: 'Cancelled', not_qualified: 'Not qualified',
-    not_interested: 'Not interested', follow_up: 'Follow up', closed: 'Booked',
-  };
-  if (OUT[l.outcome]) return OUT[l.outcome]!;
-  if (src?.type === 'lead') {
-    if (!l.scrubbed_at) return 'Awaiting scrub';
-    if (l.scrub_result !== 'clean') return 'Rejected';
-    if (!l.assigned_at) return 'Awaiting setter';
-    if (!l.appt_set_at) return 'Calling';
-    return 'Appt set';
-  }
-  if (l.approval === 'denied') return 'Denied';
-  if (l.approval === 'pending' && !l.appt_at) return 'Awaiting approval';
-  if (!l.closer) return 'Awaiting closer';
-  return 'Appt set';
-}
-
-// ---------------------------------------------------------------------------
-// Durations
-// ---------------------------------------------------------------------------
-
-const hrs = (a: string | null, b: string | null) =>
-  a && b ? (new Date(b).getTime() - new Date(a).getTime()) / 3_600_000 : null;
-
-function median(xs: number[]): number | null {
-  if (!xs.length) return null;
-  const s = [...xs].sort((a, b) => a - b);
-  const m = Math.floor(s.length / 2);
-  return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2;
-}
-
-export function fmtHours(h: number | null): string {
-  if (h == null) return '–';
-  if (h < 1) return `${Math.round(h * 60)}m`;
-  if (h < 48) return `${h < 10 ? h.toFixed(1).replace(/\.0$/, '') : Math.round(h)}h`;
-  return `${Math.round(h / 24)}d`;
-}
-
-// ---------------------------------------------------------------------------
-// Report
-// ---------------------------------------------------------------------------
-
-export interface FunnelRow {
-  id: string; name: string; type: SourceType; status: SourceStatus;
-  in: number; clean: number | null; set: number; ran: number; closed: number;
-  revenue: number; qualifiedPct: number | null;
-}
-export interface SlaRow { stage: string; help: string; target: number; n: number; median: number | null; onTime: number | null; lateOpen: number }
-export interface PersonRow { name: string; a: number; b: number; c: number; extra: string }
-
-export interface LeadReport {
-  range: { start: string; end: string };
-  source: string;
-  totals: { in: number; set: number; ran: number; closed: number; closeRate: number | null; speedToLead: number | null; revenue: number };
-  funnel: FunnelRow[];
-  sla: SlaRow[];
-  setters: PersonRow[];
-  closers: PersonRow[];
-  attention: {
-    awaitingScrub: number; awaitingSetter: number; awaitingApproval: number;
-    ranWithoutApproval: ProgramLead[]; selfGenMatches: ProgramLead[];
-    pilot: Array<{ source: string; state: string; used: number; cap: number }>;
-  };
-  rows: ProgramLead[];
-  dispositions: { view: DispositionSet; qtd: DispositionSet };
-}
+/** Thrown out at scrub: duplicate, bot or bad info. Counts in In only. */
+export const isRejected = (l: ProgramLead) => l.scrub_result === 'duplicate' || l.scrub_result === 'bot' || l.scrub_result === 'bad_info';
+export const isClean = (l: ProgramLead) => !isRejected(l);
+/** Has a booked date. booked_at wins over outcome. */
+export const isBooked = (l: ProgramLead) => isClean(l) && !!l.booked_at;
+/** Appointment held and pitched. A booking counts as pitched. */
+export const isPitched = (l: ProgramLead, today = todayMT()) =>
+  isBooked(l) || (isClean(l) && !!l.appt_at && day(l.appt_at)! <= today && PITCH_OUTCOMES.includes(l.outcome));
+/** Appointment set. Every pitched lead counts as set. */
+export const isSet = (l: ProgramLead, today = todayMT()) => isClean(l) && (!!l.appt_set_at || isPitched(l, today));
+export const isUnqualified = (l: ProgramLead) => isClean(l) && !isBooked(l) && l.outcome === 'not_qualified';
 
 const pct = (a: number, b: number) => (b ? a / b : null);
 
-export type CountBy = 'received' | 'updated';
-export const LEAD_STATES: string[] = [...new Set(DATA.leads.map(l => l.state).filter(Boolean))].sort();
-
-// Latest thing that happened to a lead (any timestamp), for "count by last update".
-export function lastUpdate(l: ProgramLead): string {
-  const ts = [l.received_at, l.scrubbed_at, l.assigned_at, l.first_call_at, l.approved_at, l.appt_set_at, l.appt_at, l.booked_at]
-    .filter((x): x is string => !!x && new Date(x).getTime() <= Date.now()); // an upcoming appointment isn't an update yet
-  return ts.reduce((m, x) => (x > m ? x : m), l.received_at);
+// Latest stamp on or before today, for "count by last update".
+export function lastUpdate(l: ProgramLead, today = todayMT()): string {
+  return [l.received_at, l.scrubbed_at, l.first_call_at, l.appt_set_at, l.appt_at, l.booked_at]
+    .map(day).filter((d): d is string => !!d && d <= today)
+    .reduce((m, d) => (d > m ? d : m), day(l.received_at)!);
 }
-const dayOf = (l: ProgramLead, by: CountBy) => (by === 'updated' ? lastUpdate(l) : l.received_at).slice(0, 10);
-const scoped = (source: string, state: string) =>
-  DATA.leads.filter(l => (source === 'all' || l.source === source) && (state === 'all' || l.state === state));
+export type CountBy = 'received' | 'updated';
+const countDay = (l: ProgramLead, by: CountBy) => (by === 'updated' ? lastUpdate(l) : day(l.received_at)!);
 
 // ---------------------------------------------------------------------------
-// Dispositions: where each lead ended up, for the view and quarter to date
+// Dispositions (where every lead lands; the six always add up to In)
 // ---------------------------------------------------------------------------
 
-export type Disposition = 'Scheduled' | 'Booked' | 'Interested' | 'Not interested' | 'Unqualified' | 'Other';
-export const DISPOSITIONS: Array<{ id: Disposition; help: string }> = [
-  { id: 'Booked', help: 'A deal was booked.' },
-  { id: 'Scheduled', help: 'Appointment set and not run yet.' },
-  { id: 'Interested', help: 'Ran and wants a follow up.' },
-  { id: 'Not interested', help: 'Ran, said no.' },
-  { id: 'Unqualified', help: 'Ran, but the closer marked them not qualified.' },
-  { id: 'Other', help: 'Everything else: still being worked, no shows, cancels, scrub rejects and denied appointments.' },
+export type Disposition = 'Booked' | 'Scheduled' | 'Interested' | 'Not interested' | 'Unqualified' | 'Other';
+export const DISPOSITIONS: Array<{ id: Disposition; label: string; help: string }> = [
+  { id: 'Booked', label: 'Lead-program booked', help: 'Has a booked date.' },
+  { id: 'Scheduled', label: 'Scheduled', help: 'Appointment set, no result yet.' },
+  { id: 'Interested', label: 'Interested', help: 'Wants a follow-up.' },
+  { id: 'Not interested', label: 'Not interested', help: 'Said no.' },
+  { id: 'Unqualified', label: 'Unqualified', help: 'Passed scrub but turned out unqualified, usually found while working the lead.' },
+  { id: 'Other', label: 'Other', help: 'No-shows, cancels, rejected at scrub, no appointment yet, and closed with no booking date.' },
 ];
 export function dispositionOf(l: ProgramLead): Disposition {
-  if (l.outcome === 'closed') return 'Booked';
+  if (isRejected(l)) return 'Other';
+  if (isBooked(l)) return 'Booked';
   if (l.outcome === 'follow_up') return 'Interested';
   if (l.outcome === 'not_interested') return 'Not interested';
   if (l.outcome === 'not_qualified') return 'Unqualified';
@@ -202,125 +122,153 @@ export function dispositionOf(l: ProgramLead): Disposition {
   return 'Other';
 }
 
-export interface DispositionSet {
-  range: { start: string; end: string };
-  total: number;
-  counts: Record<Disposition, number>;
-  apptRatio: number | null;  // leads with an appointment set / all leads
-  closeRatio: number | null; // booked / ran
+export const DQ_REASONS: Array<{ id: DqReason | 'none'; label: string }> = [
+  { id: 'unserviceable_area', label: 'Unserviceable area' },
+  { id: 'wrong_number', label: 'Wrong number' },
+  { id: 'not_real_number', label: 'Not a real number' },
+  { id: 'other', label: 'Other' },
+  { id: 'none', label: 'No reason given' },
+];
+
+// ---------------------------------------------------------------------------
+// Report
+// ---------------------------------------------------------------------------
+
+export interface StageCounts {
+  in: number; rejected: number; clean: number; set: number; pitched: number; pnb: number;
+  booked: number; unqualified: number; qualifiedYes: number; qualifiedNo: number;
+  setRate: number | null; bookRate: number | null; qualifiedRate: number | null;
+}
+export interface SourceRow extends StageCounts { id: string; name: string; code: string | null; status: ProgramStatus | null }
+export interface DispositionRow { id: string; name: string; total: number; counts: Record<Disposition, number>; apptRatio: number | null; bookRatio: number | null }
+export interface DqRow { id: string; name: string; total: number; counts: Record<DqReason | 'none', number> }
+export interface PnbRow { id: string; name: string; total: number; counts: Record<string, number> }
+export interface CloserRow { name: string; appts: number; pitched: number; booked: number; bookRate: number | null; noShows: number }
+export type Range = { start: string; end: string };
+
+export interface LeadReport {
+  range: Range; qtdRange: Range;
+  totals: StageCounts;
+  byLead: SourceRow[]; byAppt: SourceRow[];
+  grid: { lead: SourceRow[]; appt: string[]; cells: Record<string, { set: number; booked: number }> };
+  dispositions: Record<'view' | 'qtd', { all: DispositionRow; byLead: DispositionRow[]; byAppt: DispositionRow[] }>;
+  dq: Record<'view' | 'qtd', { all: DqRow; byLead: DqRow[]; byAppt: DqRow[] }>;
+  pnb: { reasons: string[]; all: PnbRow; byLead: PnbRow[]; byAppt: PnbRow[] };
+  closers: CloserRow[];
+  attention: { awaitingScrub: number; awaitingCall: number; pastNoResult: number };
 }
 
-function dispositionSet(leads: ProgramLead[], range: { start: string; end: string }): DispositionSet {
-  const counts = Object.fromEntries(DISPOSITIONS.map(d => [d.id, 0])) as Record<Disposition, number>;
-  for (const l of leads) counts[dispositionOf(l)]++;
-  const ranN = leads.filter(ran).length;
+export function stageCounts(ls: ProgramLead[], today = todayMT()): StageCounts {
+  const clean = ls.filter(isClean);
+  const set = clean.filter(l => isSet(l, today)).length;
+  const pitched = clean.filter(l => isPitched(l, today)).length;
+  const booked = clean.filter(isBooked).length;
+  const qy = clean.filter(l => l.qualified === true).length;
+  const qn = clean.filter(l => l.qualified === false).length;
   return {
-    range, total: leads.length, counts,
-    apptRatio: pct(leads.filter(isSet).length, leads.length),
-    closeRatio: pct(counts.Booked, ranN),
+    in: ls.length, rejected: ls.length - clean.length, clean: clean.length, set, pitched,
+    pnb: clean.filter(l => isPitched(l, today) && !isBooked(l)).length,
+    booked, unqualified: clean.filter(isUnqualified).length, qualifiedYes: qy, qualifiedNo: qn,
+    setRate: pct(set, ls.length), bookRate: pct(booked, pitched), qualifiedRate: pct(qy, qy + qn),
   };
+}
+
+const apptKey = (l: ProgramLead) => l.appt_source ?? NOT_ASSIGNED;
+
+function dispRow(id: string, name: string, ls: ProgramLead[], today: string): DispositionRow {
+  const counts = Object.fromEntries(DISPOSITIONS.map(d => [d.id, 0])) as Record<Disposition, number>;
+  for (const l of ls) counts[dispositionOf(l)]++;
+  const s = stageCounts(ls, today);
+  return { id, name, total: ls.length, counts, apptRatio: s.setRate, bookRatio: s.bookRate };
+}
+function dqRow(id: string, name: string, ls: ProgramLead[]): DqRow {
+  const counts = Object.fromEntries(DQ_REASONS.map(r => [r.id, 0])) as Record<DqReason | 'none', number>;
+  const uq = ls.filter(isUnqualified);
+  for (const l of uq) counts[l.dq_reason ?? 'none']++;
+  return { id, name, total: uq.length, counts };
+}
+function pnbRow(id: string, name: string, ls: ProgramLead[], today: string): PnbRow {
+  const p = ls.filter(l => isPitched(l, today) && !isBooked(l));
+  const counts: Record<string, number> = {};
+  for (const l of p) if (l.pnb_reason) counts[l.pnb_reason] = (counts[l.pnb_reason] ?? 0) + 1;
+  return { id, name, total: p.length, counts };
 }
 
 export function buildLeadReport(
-  range: { start: string; end: string },
-  source: string,
-  opts: { state?: string; by?: CountBy } = {},
+  range: Range,
+  opts: { leadSource?: string; apptSource?: string; by?: CountBy } = {},
 ): LeadReport {
-  const state = opts.state ?? 'all';
+  const today = todayMT();
   const by = opts.by ?? 'received';
-  const all = scoped(source, state);
-  const inRange = (l: ProgramLead, r: { start: string; end: string }) => { const d = dayOf(l, by); return d >= r.start && d <= r.end; };
+  const ls = opts.leadSource ?? 'all';
+  const as = opts.apptSource ?? 'all';
+  const all = DATA.leads.filter(l => (ls === 'all' || l.lead_source === ls) && (as === 'all' || apptKey(l) === as));
+  const inRange = (l: ProgramLead, r: Range) => { const d = countDay(l, by); return d >= r.start && d <= r.end; };
   const inWin = all.filter(l => inRange(l, range));
 
-  // Quarter to date: start of the quarter the view ends in, through the view's end (or today).
-  const endDay = range.end > todayMT() ? todayMT() : range.end;
+  // Quarter to date: calendar quarter the view ends in, through the view's end (or today).
+  const endDay = range.end > today ? today : range.end;
   const [qy, qm] = endDay.split('-').map(Number);
-  const qStart = `${qy}-${String(Math.floor((qm - 1) / 3) * 3 + 1).padStart(2, '0')}-01`;
-  const qtdRange = { start: qStart, end: endDay };
-  const dispositions = {
-    view: dispositionSet(inWin, range),
-    qtd: dispositionSet(all.filter(l => inRange(l, qtdRange)), qtdRange),
-  };
-  const nowMs = Date.now();
-  const late = (from: string | null, target: number) => !!from && (nowMs - new Date(from).getTime()) / 3_600_000 > target;
+  const qtdRange = { start: `${qy}-${String(Math.floor((qm - 1) / 3) * 3 + 1).padStart(2, '0')}-01`, end: endDay };
+  const inQtd = all.filter(l => inRange(l, qtdRange));
 
-  const funnel: FunnelRow[] = LEAD_SOURCES.filter(s => source === 'all' || s.id === source).map(s => {
-    const ls = inWin.filter(l => l.source === s.id);
-    const ranLs = ls.filter(ran);
-    const q = ls.filter(l => l.qualified != null);
-    return {
-      id: s.id, name: s.name, type: s.type, status: s.status,
-      in: ls.length,
-      clean: s.type === 'lead' ? ls.filter(l => l.scrub_result === 'clean').length
-        : s.requires_approval ? ls.filter(l => l.approval === 'approved').length : null,
-      set: ls.filter(isSet).length,
-      ran: ranLs.length,
-      closed: ls.filter(l => l.outcome === 'closed').length,
-      revenue: ls.reduce((t, l) => t + (l.revenue ?? 0), 0),
-      qualifiedPct: pct(q.filter(l => l.qualified).length, q.length),
-    };
+  const leadIds = LEAD_SOURCES.filter(p => ls === 'all' || p.id === ls).map(p => p.id);
+  const apptIds = [...APPT_SOURCES.filter(p => as === 'all' || p.id === as).map(p => p.id)];
+  if ((as === 'all' || as === NOT_ASSIGNED) && all.some(l => !l.appt_source)) apptIds.push(NOT_ASSIGNED);
+  const prog = (id: string) => PROGRAMS.find(p => p.id === id);
+  const srcRow = (id: string, rows: ProgramLead[]): SourceRow =>
+    ({ id, name: programName(id), code: prog(id)?.code ?? null, status: prog(id)?.status ?? null, ...stageCounts(rows, today) });
+
+  const byLead = leadIds.map(id => srcRow(id, inWin.filter(l => l.lead_source === id)));
+  const byAppt = apptIds.map(id => srcRow(id, inWin.filter(l => apptKey(l) === id)));
+  const cells: Record<string, { set: number; booked: number }> = {};
+  for (const l of inWin) {
+    const k = `${l.lead_source}|${apptKey(l)}`;
+    const c = (cells[k] ??= { set: 0, booked: 0 });
+    if (isSet(l, today)) c.set++;
+    if (isBooked(l)) c.booked++;
+  }
+
+  const sets = (rows: ProgramLead[]) => ({
+    all: dispRow('all', 'All', rows, today),
+    byLead: leadIds.map(id => dispRow(id, programName(id), rows.filter(l => l.lead_source === id), today)),
+    byAppt: apptIds.map(id => dispRow(id, programName(id), rows.filter(l => apptKey(l) === id), today)),
   });
-
-  const web = inWin.filter(l => srcOf(l.source)?.type === 'lead');
-  const appr = inWin.filter(l => srcOf(l.source)?.requires_approval);
-  const stage = (label: string, help: string, target: number, pool: ProgramLead[], from: (l: ProgramLead) => string | null, to: (l: ProgramLead) => string | null, eligible: (l: ProgramLead) => boolean): SlaRow => {
-    const done = pool.filter(l => from(l) && to(l)).map(l => hrs(from(l), to(l))!);
-    const open = pool.filter(l => eligible(l) && from(l) && !to(l) && late(from(l), target)).length;
-    return { stage: label, help, target, n: done.length, median: median(done), onTime: pct(done.filter(h => h <= target).length, done.length), lateOpen: open };
-  };
-  const sla: SlaRow[] = [];
-  if (web.length) {
-    sla.push(
-      stage('Scrub', 'Website form received to Marketing scrub done.', SLA.scrub, web, l => l.received_at, l => l.scrubbed_at, () => true),
-      stage('Assign', 'Clean lead to assigned to a setter (GCS).', SLA.assign, web.filter(l => l.scrub_result === 'clean'), l => l.scrubbed_at, l => l.assigned_at, () => true),
-      stage('Speed to lead', 'Assigned to the setter\'s first call.', SLA.first_call, web, l => l.assigned_at, l => l.first_call_at, () => true),
-      stage('Appt set', 'Lead received to appointment set.', SLA.appt_set, web.filter(l => l.scrub_result === 'clean'), l => l.received_at, l => l.appt_set_at, l => !!l.first_call_at && l.outcome === 'open'),
-    );
-  }
-  if (appr.length) {
-    sla.push(stage('Approval', 'Ashborn appointment received to approved or denied (KKL or GCS).', SLA.approval, appr, l => l.received_at, l => l.approved_at, l => l.approval === 'pending'));
-  }
-
-  const setterMap = new Map<string, ProgramLead[]>();
-  for (const l of inWin) if (l.setter) setterMap.set(l.setter, [...(setterMap.get(l.setter) ?? []), l]);
-  const setters: PersonRow[] = [...setterMap.entries()].map(([name, ls]) => ({
-    name, a: ls.length, b: ls.filter(l => l.first_call_at).length, c: ls.filter(isSet).length,
-    extra: fmtHours(median(ls.map(l => hrs(l.assigned_at, l.first_call_at)).filter((h): h is number => h != null))),
-  })).sort((x, y) => y.c - x.c || y.a - x.a);
+  const dqs = (rows: ProgramLead[]) => ({
+    all: dqRow('all', 'All', rows),
+    byLead: leadIds.map(id => dqRow(id, programName(id), rows.filter(l => l.lead_source === id))),
+    byAppt: apptIds.map(id => dqRow(id, programName(id), rows.filter(l => apptKey(l) === id))),
+  });
+  const pnbReasons = [...new Set(all.map(l => l.pnb_reason).filter((x): x is string => !!x))].sort();
 
   const closerMap = new Map<string, ProgramLead[]>();
-  for (const l of inWin) if (l.closer) closerMap.set(l.closer, [...(closerMap.get(l.closer) ?? []), l]);
-  const closers: PersonRow[] = [...closerMap.entries()].map(([name, ls]) => ({
-    name, a: ls.filter(l => l.appt_at).length, b: ls.filter(ran).length, c: ls.filter(l => l.outcome === 'closed').length,
-    extra: ls.filter(l => l.outcome === 'no_show').length.toString(),
-  })).sort((x, y) => y.c - x.c || y.b - x.b);
+  for (const l of inWin) if (l.closer && isClean(l)) closerMap.set(l.closer, [...(closerMap.get(l.closer) ?? []), l]);
+  const closers: CloserRow[] = [...closerMap.entries()].map(([name, rows]) => {
+    const pitched = rows.filter(l => isPitched(l, today)).length;
+    const booked = rows.filter(isBooked).length;
+    return { name, appts: rows.filter(l => l.appt_at).length, pitched, booked, bookRate: pct(booked, pitched), noShows: rows.filter(l => l.outcome === 'no_show').length };
+  }).sort((x, y) => y.booked - x.booked || y.pitched - x.pitched || x.name.localeCompare(y.name));
 
-  // Attention is about right now, not the window.
-  const pilot = LEAD_SOURCES.filter(s => source === 'all' || s.id === source).flatMap(s => s.pilot_caps.map(c => ({
-    source: s.name, state: c.state, cap: c.cap,
-    used: DATA.leads.filter(l => l.source === s.id && l.state === c.state && l.approval !== 'denied').length,
-  })));
-
-  const ranCount = inWin.filter(ran).length;
-  const closedCount = inWin.filter(l => l.outcome === 'closed').length;
+  // Needs attention is about right now, across all dates.
+  const open = (l: ProgramLead) => isClean(l) && !isBooked(l) && l.outcome === 'open';
   return {
-    range, source,
-    totals: {
-      in: inWin.length, set: inWin.filter(isSet).length, ran: ranCount, closed: closedCount,
-      closeRate: pct(closedCount, ranCount),
-      speedToLead: median(web.map(l => hrs(l.assigned_at, l.first_call_at)).filter((h): h is number => h != null)),
-      revenue: inWin.reduce((t, l) => t + (l.revenue ?? 0), 0),
+    range, qtdRange,
+    totals: stageCounts(inWin, today),
+    byLead, byAppt,
+    grid: { lead: byLead, appt: apptIds, cells },
+    dispositions: { view: sets(inWin), qtd: sets(inQtd) },
+    dq: { view: dqs(inWin), qtd: dqs(inQtd) },
+    pnb: {
+      reasons: pnbReasons,
+      all: pnbRow('all', 'All', inWin, today),
+      byLead: leadIds.map(id => pnbRow(id, programName(id), inWin.filter(l => l.lead_source === id), today)),
+      byAppt: apptIds.map(id => pnbRow(id, programName(id), inWin.filter(l => apptKey(l) === id), today)),
     },
-    funnel, sla, setters, closers,
+    closers,
     attention: {
-      awaitingScrub: all.filter(l => stageOf(l) === 'Awaiting scrub').length,
-      awaitingSetter: all.filter(l => stageOf(l) === 'Awaiting setter').length,
-      awaitingApproval: all.filter(l => stageOf(l) === 'Awaiting approval').length,
-      ranWithoutApproval: all.filter(l => srcOf(l.source)?.requires_approval && l.approval !== 'approved' && l.appt_at),
-      selfGenMatches: all.filter(l => l.self_gen_match_deal_id),
-      pilot,
+      awaitingScrub: all.filter(l => !l.scrubbed_at && !l.scrub_result).length,
+      awaitingCall: all.filter(l => open(l) && !l.first_call_at && !l.call_attempts && !l.appt_set_at).length,
+      pastNoResult: all.filter(l => open(l) && !!l.appt_at && day(l.appt_at)! < today).length,
     },
-    rows: [...inWin].sort((a, b) => b.received_at.localeCompare(a.received_at)),
-    dispositions,
   };
 }
