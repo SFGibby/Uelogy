@@ -247,7 +247,8 @@ export function buildLeadReport(
     const pitched = rows.filter(l => isPitched(l, today)).length;
     const booked = rows.filter(isBooked).length;
     return { name, appts: rows.filter(l => l.appt_at).length, pitched, booked, bookRate: pct(booked, pitched), noShows: rows.filter(l => l.outcome === 'no_show').length };
-  }).sort((x, y) => y.booked - x.booked || y.pitched - x.pitched || x.name.localeCompare(y.name));
+  }).filter(c => c.appts || c.pitched || c.booked || c.noShows) // a closer only assigned to open leads has nothing to show yet
+    .sort((x, y) => y.booked - x.booked || y.pitched - x.pitched || x.name.localeCompare(y.name));
 
   // Needs attention is about right now, across all dates.
   const open = (l: ProgramLead) => isClean(l) && !isBooked(l) && l.outcome === 'open';

@@ -89,6 +89,11 @@ def main(path):
         if bad: problems.append(f'{l["lead_id"]}: bad value in {bad}'); continue
         l['region'] = l['region'] or 'Unassigned'
         leads.append(l)
+    # Enzy organic leads come from scripts/enzy-organic-to-lead-tracker.py: keep them
+    # (and their programs) when the file being loaded doesn't carry its own.
+    if not any(l['lead_id'].startswith('EZ-') for l in leads):
+        leads += [l for l in old['leads'] if l['lead_id'].startswith('EZ-')]
+    sources = sources + [s for s in old['sources'] if s['id'] not in ids]
     dupes = len(leads) - len({l['lead_id'] for l in leads})
     data = {
         'generated': new.get('generated') or f'{dt.date.today()} from {path.split("/")[-1]}',
