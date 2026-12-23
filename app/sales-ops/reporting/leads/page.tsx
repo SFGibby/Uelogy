@@ -99,7 +99,12 @@ export default async function LeadPage({ searchParams }: PageProps) {
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 28, fontFamily: BIGBOARD.fontSans }}>
-      <WindowBar>
+      <WindowBar collapsible summary={[
+        WINDOW_LABELS[win],
+        leadSource === 'all' ? 'All lead sources' : programName(leadSource),
+        apptSource === 'all' ? 'All appt sources' : programName(apptSource),
+        by === 'updated' ? 'Counted by last update' : 'Counted by date in',
+      ].join(' · ')}>
         <FilterRow title="Lead source">
           <ParamButton param="ls" value={null} active={leadSource === 'all'}>All</ParamButton>
           {LEAD_SOURCES.map(s => <ParamButton key={s.id} param="ls" value={s.id} active={leadSource === s.id}>{s.name}</ParamButton>)}
@@ -128,7 +133,7 @@ export default async function LeadPage({ searchParams }: PageProps) {
       {/* Tiles */}
       <div style={grid(170)}>
         <Tile label="In" value={t.in} help="Every lead in the view." sub={t.rejected ? `${t.rejected} rejected at scrub` : undefined} />
-        <Tile label="Appts set" value={t.set} sub={`${pctFmt(t.setRate)} of in`} help="An appointment was set. Every pitched lead counts as set." />
+        <Tile label="Set" value={t.set} sub={`${pctFmt(t.setRate)} of in`} help="An appointment was set. Every pitched lead counts as set." />
         <Tile label="Pitched" value={t.pitched} help="The appointment was held and the product pitched. A booking counts as pitched." />
         <Tile label="Booked" value={t.booked} help="Leads with a booked date. Never compared with the Bookings page, which counts deals differently." />
         <Tile label="Book rate" value={pctFmt(t.bookRate)} help="Booked ÷ Pitched. It can never go over 100%." />

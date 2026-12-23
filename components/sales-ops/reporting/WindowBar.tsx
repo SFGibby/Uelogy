@@ -92,7 +92,9 @@ export function ParamButton({ param, value, active, children }: { param: string;
   return <WindowButton active={active} onClick={() => push({ [param]: value, rows: null })}>{children}</WindowButton>;
 }
 
-export default function WindowBar({ children }: { children?: ReactNode }) {
+/** collapsible: start closed behind a one-line "Filters" toggle (Lead page), with `summary` saying what's applied. */
+export default function WindowBar({ children, collapsible, summary }: { children?: ReactNode; collapsible?: boolean; summary?: string }) {
+  const [open, setOpen] = useState(!collapsible);
   const searchParams = useSearchParams();
   const push = useParamPush();
   const { window: currentWindow, custom } = parseWindowParams({
@@ -133,6 +135,23 @@ export default function WindowBar({ children }: { children?: ReactNode }) {
     push({ window: 'custom', start: draftStart, end: draftEnd, rows: null });
   }
 
+  const toggle = collapsible && (
+    <button
+      type="button"
+      onClick={() => setOpen(o => !o)}
+      aria-expanded={open}
+      style={{ display: 'flex', alignItems: 'center', gap: 10, background: 'none', border: 0, padding: 0, cursor: 'pointer', fontFamily: BIGBOARD.fontSans, textAlign: 'left' }}
+    >
+      <span style={{ ...label, marginRight: 0 }}>{open ? '▾' : '▸'} Filters</span>
+      {!open && summary && <span style={{ fontSize: 12, color: BIGBOARD.inkBody }}>{summary}</span>}
+    </button>
+  );
+  if (collapsible && !open) {
+    return (
+      <div style={{ background: BIGBOARD.surface, border: `1px solid ${BIGBOARD.line}`, padding: '10px 16px' }}>{toggle}</div>
+    );
+  }
+
   return (
     <div
       style={{
@@ -145,6 +164,7 @@ export default function WindowBar({ children }: { children?: ReactNode }) {
         fontFamily: BIGBOARD.fontSans,
       }}
     >
+      {toggle}
       <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
         <span style={label}>View</span>
         {WINDOW_OPTIONS.map(w => (
