@@ -12,18 +12,19 @@ import { BIGBOARD } from '../../../../lib/sales-ops/reporting-design';
 import type { BigBoardChipVariant } from '../../../../lib/sales-ops/reporting-design';
 import {
   PROGRAMS, LEAD_SOURCES, APPT_SOURCES, NOT_ASSIGNED, LEAD_DATA_NOTE, IS_MOCK,
-  DISPOSITIONS, DQ_REASONS, buildLeadReport, programName,
+  DISPOSITIONS, DQ_REASONS, buildLeadReport, programName, parseDrill, drillKey, drillLeads, drillTitle,
 } from '../../../../lib/sales-ops/lead-tracker';
-import type { CountBy, SourceRow, DispositionRow, DqRow, PnbRow } from '../../../../lib/sales-ops/lead-tracker';
+import type { Drill, CountBy, SourceRow, DispositionRow, DqRow, PnbRow } from '../../../../lib/sales-ops/lead-tracker';
 import { parseWindowParams, windowRange, fmtRange, WINDOW_LABELS } from '../../../../lib/sales-ops/windows';
 import DispositionsCard from '../../../../components/sales-ops/reporting/DispositionsCard';
 import OrganicIntakeCard from '../../../../components/sales-ops/reporting/OrganicIntakeCard';
 import OrganicBookedCard from '../../../../components/sales-ops/reporting/OrganicBookedCard';
+import { intakeTable, INTAKE_THROUGH } from '../../../../lib/sales-ops/organic-intake';
 
 export const dynamic = 'force-dynamic';
 
 interface PageProps {
-  searchParams: Promise<{ window?: string; start?: string; end?: string; by?: string; ls?: string; as?: string; period?: string }>;
+  searchParams: Promise<{ window?: string; start?: string; end?: string; by?: string; ls?: string; as?: string; period?: string; drill?: string }>;
 }
 
 const pctFmt = (v: number | null) => (v == null ? '–' : `${Math.round(v * 100)}%`);
@@ -33,7 +34,9 @@ const cap = (s: string) => s[0].toUpperCase() + s.slice(1);
 
 const SOURCE_HELP = 'In = every lead in the view. Clean = not rejected at scrub. Set = appointment set (every pitched lead counts as set). Pitched = appointment held and pitched (a booking counts as pitched). Booked = has a booked date. Set rate = Set ÷ In. Book rate = Booked ÷ Pitched. Qualified = Yes ÷ (Yes + No).';
 
-function sourceTable(rows: SourceRow[], first: string, total: SourceRow | null, link: (id: string) => string) {
+type Num = (v: number, metric: string, dim: Drill['dim'], id: string, scope?: Drill['scope']) => ReactNode;
+
+function sourceTable(rows: SourceRow[], first: string, total: SourceRow | null, link: (id: string) => string, num: Num, dim: Drill['dim']) {
   return (
     <BBTable
       headers={[
@@ -41,15 +44,15 @@ function sourceTable(rows: SourceRow[], first: string, total: SourceRow | null, 
         { label: 'Pitched not booked' }, { label: 'Booked' }, { label: 'Set rate' }, { label: 'Book rate' }, { label: 'Qualified' },
       ]}
       rows={[
-        ...rows.map(f => ({
+        ...rows.filter(f => f.in).map(f => ({
           cells: [
             <Link key="n" href={link(f.id)} scroll={false} style={{ color: BIGBOARD.ink, fontWeight: 600, textDecoration: 'none' }}>{f.name}</Link>,
-            f.in, f.clean, f.set, f.pitched, f.pnb, f.booked, pctFmt(f.setRate), pctFmt(f.bookRate), pctFmt(f.qualifiedRate),
+            num(f.in, 'in', dim, f.id), num(f.clean, 'clean', dim, f.id), num(f.set, 'set', dim, f.id), num(f.pitched, 'pitched', dim, f.id), num(f.pnb, 'pnb', dim, f.id), num(f.booked, 'booked', dim, f.id), pctFmt(f.setRate), pctFmt(f.bookRate), pctFmt(f.qualifiedRate),
           ],
         })),
-        ...(total && rows.length > 1 ? [{
+        ...(total && rows.filter(f => f.in).length > 1 ? [{
           isTotal: true,
-          cells: ['Total', total.in, total.clean, total.set, total.pitched, total.pnb, total.booked, pctFmt(total.setRate), pctFmt(total.bookRate), pctFmt(total.qualifiedRate)],
+          cells: ['Total', num(total.in, 'in', 'all', 'all'), num(total.clean, 'clean', 'all', 'all'), num(total.set, 'set', 'all', 'all'), num(total.pitched, 'pitched', 'all', 'all'), num(total.pnb, 'pnb', 'all', 'all'), num(total.booked, 'booked', 'all', 'all'), pctFmt(total.setRate), pctFmt(total.bookRate), pctFmt(total.qualifiedRate)],
         }] : []),
       ]}
     />
@@ -57,12 +60,13 @@ function sourceTable(rows: SourceRow[], first: string, total: SourceRow | null, 
 }
 
 // Lead sources and appointment sources in one table, each under its own label row.
-function grouped<T extends { id: string; name: string }>(lead: T[], appt: T[], cells: (r: T) => ReactNode[], width: number, all?: T) {
+function grouped<T extends { id: string; name: string; total: number }>(lead: T[], appt: T[], cells: (r: T, dim: Drill['dim']) => ReactNode[], width: number, all?: T) {
+  lead = lead.filter(x => x.total); appt = appt.filter(x => x.total); // no all-zero rows
   const label = (t: string) => ({ cells: [<span key="l" style={{ fontSize: 11, fontWeight: 700, letterSpacing: '0.06em', textTransform: 'uppercase', color: BIGBOARD.inkSubtle }}>{t}</span>, ...Array(width - 1).fill('')] });
   return [
-    ...(all ? [{ isTotal: true, cells: ['All leads', ...cells(all)] }] : []),
-    label('By lead source'), ...lead.map(r => ({ cells: [r.name, ...cells(r)] })),
-    label('By appointment source'), ...appt.map(r => ({ cells: [r.name, ...cells(r)] })),
+    ...(all ? [{ isTotal: true, cells: ['All leads', ...cells(all, 'all')] }] : []),
+    ...(lead.length ? [label('By lead source'), ...lead.map(r => ({ cells: [r.name, ...cells(r, 'lead')] }))] : []),
+    ...(appt.length ? [label('By appointment source'), ...appt.map(r => ({ cells: [r.name, ...cells(r, 'appt')] }))] : []),
   ];
 }
 
@@ -79,7 +83,7 @@ export default async function LeadPage({ searchParams }: PageProps) {
 
   const href = (over: Record<string, string | undefined>) => {
     const q = new URLSearchParams();
-    const merged = { window: win, ls: leadSource, as: apptSource, by, period, start: win === 'custom' ? range.start : undefined, end: win === 'custom' ? range.end : undefined, ...over };
+    const merged: Record<string, string | undefined> = { window: win, ls: leadSource, as: apptSource, by, period, start: win === 'custom' ? range.start : undefined, end: win === 'custom' ? range.end : undefined, ...over };
     for (const [k, v] of Object.entries(merged)) {
       if (!v || ((k === 'ls' || k === 'as') && v === 'all') || (k === 'window' && v === 'week') || (k === 'by' && v === 'received') || (k === 'period' && v === 'view')) continue;
       q.set(k, v);
@@ -94,6 +98,13 @@ export default async function LeadPage({ searchParams }: PageProps) {
       <Pill href={href({ period: 'qtd' })} active={period === 'qtd'}>Quarter to date</Pill>
     </span>
   );
+  const num: Num = (v, metric, dim, id, scope = 'view') => v
+    ? <Link key={`${metric}.${dim}.${id}`} href={href({ drill: drillKey({ metric, dim, id, scope }) })} scroll={false} style={{ color: 'inherit', textDecoration: 'underline', textDecorationColor: BIGBOARD.lineHi, textUnderlineOffset: 3 }}>{v}</Link>
+    : '';  // zeros stay blank
+  const drill = parseDrill(p.drill);
+  const drillRows = drill ? drillLeads(range, { leadSource, apptSource, by }, drill) : [];
+  const web = intakeTable(range);
+  const gridAppt = r.grid.appt.filter(a => r.byAppt.find(x => x.id === a)?.in);
   const d = r.dispositions[period];
   const dq = r.dq[period];
 
@@ -132,28 +143,29 @@ export default async function LeadPage({ searchParams }: PageProps) {
 
       {/* Tiles */}
       <div style={grid(170)}>
-        <Tile label="In" value={t.in} help="Every lead in the view." sub={t.rejected ? `${t.rejected} rejected at scrub` : undefined} />
-        <Tile label="Set" value={t.set} sub={`${pctFmt(t.setRate)} of in`} help="An appointment was set. Every pitched lead counts as set." />
-        <Tile label="Pitched" value={t.pitched} help="The appointment was held and the product pitched. A booking counts as pitched." />
-        <Tile label="Booked" value={t.booked} help="Leads with a booked date. Never compared with the Bookings page, which counts deals differently." />
+        <Tile label="In" value={num(t.in, 'in', 'all', 'all')} help="Every lead in the view." sub={t.rejected ? `${t.rejected} rejected at scrub` : undefined} />
+        <Tile label="Set" value={num(t.set, 'set', 'all', 'all')} sub={`${pctFmt(t.setRate)} of in`} help="An appointment was set. Every pitched lead counts as set." />
+        <Tile label="Pitched" value={num(t.pitched, 'pitched', 'all', 'all')} help="The appointment was held and the product pitched. A booking counts as pitched." />
+        <Tile label="Booked" value={num(t.booked, 'booked', 'all', 'all')} help="Leads with a booked date. Never compared with the Bookings page, which counts deals differently." />
         <Tile label="Book rate" value={pctFmt(t.bookRate)} help="Booked ÷ Pitched. It can never go over 100%." />
+        <Tile label="Website leads" value={web.total} sub={`Merdeka organic, data through ${new Date(INTAKE_THROUGH + 'T12:00:00Z').toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', timeZone: 'UTC' })}`} help="Every new organic (website) lead created in Merdeka in this view, all states. Same count as New organic leads by state at the bottom. Data runs through the last Merdeka export." />
       </div>
 
       {/* By lead source / by appointment source */}
       <BBCard title={<Head label="By lead source" help={SOURCE_HELP} />} titleRight={fmtRange(range.start, range.end)} noPad>
-        {sourceTable(r.byLead, 'Lead source', t.in ? { id: 'all', name: 'Total', code: null, status: null, ...t } : null, id => href({ ls: id }))}
+        {sourceTable(r.byLead, 'Lead source', t.in ? { id: 'all', name: 'Total', code: null, status: null, ...t } : null, id => href({ ls: id }), num, 'lead')}
       </BBCard>
       <BBCard title={<Head label="By appointment source" help={`The appointment source is also the setter: a group, not a person. "Not assigned" = not handed to anyone yet. ${SOURCE_HELP}`} />} titleRight={fmtRange(range.start, range.end)} noPad>
-        {sourceTable(r.byAppt, 'Appointment source', t.in ? { id: 'all', name: 'Total', code: null, status: null, ...t } : null, id => href({ as: id }))}
+        {sourceTable(r.byAppt, 'Appointment source', t.in ? { id: 'all', name: 'Total', code: null, status: null, ...t } : null, id => href({ as: id }), num, 'appt')}
       </BBCard>
 
       {/* Lead source x appointment source grid */}
       <BBCard title={<Head label="Lead source × appointment source" help="Which pairs produce appointments and bookings. Each cell: appointments set, then booked." />} noPad>
         <BBTable
           compact
-          headers={[{ label: 'Lead source' }, ...r.grid.appt.map(a => ({ label: programName(a) }))]}
-          rows={r.grid.lead.map(l => ({
-            cells: [l.name, ...r.grid.appt.map(a => {
+          headers={[{ label: 'Lead source' }, ...gridAppt.map(a => ({ label: programName(a) }))]}
+          rows={r.grid.lead.filter(l => l.in).map(l => ({
+            cells: [l.name, ...gridAppt.map(a => {
               const c = r.grid.cells[`${l.id}|${a}`];
               return c ? <span key={a}>{c.set} set <span style={{ color: BIGBOARD.inkSubtle }}>·</span> <strong>{c.booked}</strong> booked</span> : <span key={a} style={{ color: BIGBOARD.inkMuted }}>–</span>;
             })],
@@ -168,7 +180,7 @@ export default async function LeadPage({ searchParams }: PageProps) {
         <BBTable
           compact
           headers={[{ label: periodLabel }, ...DISPOSITIONS.map(x => ({ label: x.label })), { label: 'In' }, { label: 'Appt ratio' }, { label: 'Book ratio' }]}
-          rows={grouped<DispositionRow>(d.byLead, d.byAppt, x => [...DISPOSITIONS.map(y => x.counts[y.id]), x.total, pctFmt(x.apptRatio), pctFmt(x.bookRatio)], DISPOSITIONS.length + 4, d.all)}
+          rows={grouped<DispositionRow>(d.byLead, d.byAppt, (x, dim) => [...DISPOSITIONS.map(y => num(x.counts[y.id], `disp:${y.id}`, dim, x.id, period)), num(x.total, 'in', dim, x.id, period), pctFmt(x.apptRatio), pctFmt(x.bookRatio)], DISPOSITIONS.length + 4, d.all)}
         />
       </BBCard>
 
@@ -178,7 +190,7 @@ export default async function LeadPage({ searchParams }: PageProps) {
           <BBTable
             compact
             headers={[{ label: periodLabel }, ...DQ_REASONS.map(x => ({ label: x.label })), { label: 'Unqualified' }]}
-            rows={grouped<DqRow>(dq.byLead, dq.byAppt, x => [...DQ_REASONS.map(y => x.counts[y.id]), x.total], DQ_REASONS.length + 2, dq.all)}
+            rows={grouped<DqRow>(dq.byLead, dq.byAppt, (x, dim) => [...DQ_REASONS.map(y => num(x.counts[y.id], `dq:${y.id}`, dim, x.id, period)), x.total], DQ_REASONS.length + 2, dq.all)}
           />
         ) : <Empty>No unqualified leads in {period === 'qtd' ? 'the quarter to date' : 'this view'}.</Empty>}
       </BBCard>
@@ -203,7 +215,7 @@ export default async function LeadPage({ searchParams }: PageProps) {
           <BBTable
             compact
             headers={[{ label: 'Closer' }, { label: 'Appts' }, { label: 'Pitched' }, { label: 'Booked' }, { label: 'Book rate' }, { label: 'No shows' }]}
-            rows={r.closers.map(c => ({ cells: [c.name, c.appts, c.pitched, c.booked, pctFmt(c.bookRate), c.noShows] }))}
+            rows={r.closers.map(c => ({ cells: [c.name, num(c.appts, 'appts', 'closer', c.name), num(c.pitched, 'pitched', 'closer', c.name), num(c.booked, 'booked', 'closer', c.name), pctFmt(c.bookRate), num(c.noShows, 'noshow', 'closer', c.name)] }))}
           />
         ) : <Empty>No closer on any lead in this view.</Empty>}
       </BBCard>
@@ -235,6 +247,28 @@ export default async function LeadPage({ searchParams }: PageProps) {
       <div style={{ fontSize: 12, color: BIGBOARD.inkSubtle }}>
         Data: {LEAD_DATA_NOTE}. Quarter = calendar quarter.
       </div>
+      {drill && (
+        <div style={{ position: 'fixed', inset: 0, zIndex: 60, background: 'rgba(15,23,42,0.35)', display: 'flex', justifyContent: 'center', alignItems: 'flex-start', padding: '6vh 16px', overflowY: 'auto' }}>
+          <div style={{ width: 'min(1100px, 100%)' }}>
+            <BBCard
+              title={<span style={{ fontWeight: 700 }}>{drillTitle(drill)} <span style={{ color: BIGBOARD.inkSubtle, fontWeight: 500 }}>({drillRows.length})</span></span>}
+              titleRight={<span style={{ display: 'inline-flex', gap: 12, alignItems: 'center' }}><span style={{ fontSize: 12, color: BIGBOARD.inkSubtle }}>{drill.scope === 'qtd' ? `Quarter to date, ${fmtRange(r.qtdRange.start, r.qtdRange.end)}` : fmtRange(range.start, range.end)}</span><Pill href={href({})} active={false}>Close</Pill></span>}
+              noPad
+            >
+              {drillRows.length ? (
+                <BBTable
+                  compact
+                  headers={[{ label: 'Lead' }, { label: 'Lead source' }, { label: 'Appt source' }, { label: 'In' }, { label: 'Set' }, { label: 'Appt' }, { label: 'Result' }, { label: 'Reason' }, { label: 'Closer' }, { label: 'Booked' }, { label: 'State' }]}
+                  rows={drillRows.map(x => ({ cells: [
+                    <span key="i" style={{ fontFamily: BIGBOARD.fontMono, fontSize: 12 }}>{x.id}</span>,
+                    x.leadSource, x.apptSource, x.received, x.setDay ?? '–', x.apptDay ?? '–', x.disposition, x.reason ?? '–', x.closer ?? '–', x.booked ?? '–', x.state ?? '–',
+                  ] }))}
+                />
+              ) : <Empty>No leads.</Empty>}
+            </BBCard>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
