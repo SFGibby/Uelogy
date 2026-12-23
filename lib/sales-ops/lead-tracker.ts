@@ -105,7 +105,7 @@ const countDay = (l: ProgramLead, by: CountBy) => (by === 'updated' ? lastUpdate
 
 export type Disposition = 'Booked' | 'Scheduled' | 'Interested' | 'Not interested' | 'Unqualified' | 'Other';
 export const DISPOSITIONS: Array<{ id: Disposition; label: string; help: string }> = [
-  { id: 'Booked', label: 'Lead-program booked', help: 'Has a booked date.' },
+  { id: 'Booked', label: 'Booked', help: 'Has a booked date.' },
   { id: 'Scheduled', label: 'Scheduled', help: 'Appointment set, no result yet.' },
   { id: 'Interested', label: 'Interested', help: 'Wants a follow-up.' },
   { id: 'Not interested', label: 'Not interested', help: 'Said no.' },

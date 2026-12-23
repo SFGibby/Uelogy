@@ -6,8 +6,8 @@ The workbook comes from Snowflake (WH_DEV.CSF_ENZY.RAW_LEADS, leadSource field),
 "leads" tab. Replaces every EZ- lead in lib/sales-ops/lead-tracker-data.json and
 leaves the Merdeka campaign leads alone. Rows noted "likely test" are skipped.
 
-Programs: Web Lead -> Organic (our website), Referral, Event and Arbor are their
-own lead sources. The appointment source is In-house (our own Enzy setters).
+Programs: Web Lead -> Organic (our website), Referral and Arbor are their own lead
+sources; Event leads are skipped. The appointment source is In-house (our own Enzy setters).
 Customer names are used only to hash the lead ID and are never written.
 Setter and closer are rep names taken from their work email.
 
@@ -26,12 +26,11 @@ import xml.etree.ElementTree as ET
 OUT = 'lib/sales-ops/lead-tracker-data.json'
 ROSTER = 'lib/sales-ops/roster.json'
 NS = '{http://schemas.openxmlformats.org/spreadsheetml/2006/main}'
-LEAD_SOURCE = {'Web Lead': 'organic', 'Referral': 'referral', 'Event': 'event', 'Arbor': 'arbor'}
+# Event leads are left off the Lead page (Sam 2026-12-23).
+LEAD_SOURCE = {'Web Lead': 'organic', 'Referral': 'referral', 'Arbor': 'arbor'}
 NEW_PROGRAMS = [
     {'id': 'referral', 'code': 'REF', 'name': 'Referral', 'role': 'lead', 'status': 'live', 'contact': None,
      'routing': 'Customer referrals entered in Enzy (lead source Referral).'},
-    {'id': 'event', 'code': 'EVT', 'name': 'Event', 'role': 'lead', 'status': 'live', 'contact': None,
-     'routing': 'Leads from events, entered in Enzy (lead source Event).'},
     {'id': 'arbor', 'code': 'ARB', 'name': 'Arbor', 'role': 'lead', 'status': 'live', 'contact': None,
      'routing': 'Arbor leads, entered in Enzy (lead source Arbor).'},
     {'id': 'in_house', 'code': 'INH', 'name': 'In-house', 'role': 'appointment', 'status': 'live', 'contact': None,

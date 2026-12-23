@@ -36,9 +36,9 @@ TY_OWNER = 'tyw@cobaltpower.com'
 SOURCES = [
     {'id': 'organic', 'code': 'ORG', 'name': 'Organic', 'role': 'lead', 'status': 'live', 'contact': None,
      'routing': 'Our own organic leads from Merdeka.'},
-    {'id': 'historic', 'code': 'HIST', 'name': 'Aged leads', 'role': 'lead', 'status': 'live', 'contact': None,
+    {'id': 'historic', 'code': 'HIST', 'name': 'Aged', 'role': 'lead', 'status': 'live', 'contact': None,
      'routing': 'Aged organic lead list (Guiding Light 5/9 list).'},
-    {'id': 'pnb', 'code': 'PNB', 'name': 'Pitched not booked', 'role': 'lead', 'status': 'live', 'contact': None,
+    {'id': 'pnb', 'code': 'PNB', 'name': 'PNB', 'role': 'lead', 'status': 'live', 'contact': None,
      'routing': 'Our Pitched Not Booked list, worked by Ashborn.'},
     {'id': 'cobalt', 'code': 'COB', 'name': 'Cobalt', 'role': 'appointment', 'status': 'live', 'contact': 'Cobalt',
      'routing': 'California organic leads worked by Cobalt in Merdeka.'},
@@ -46,11 +46,9 @@ SOURCES = [
      'routing': 'Out-of-market aged leads dialed by Guiding Light. Results come from their dialing report.'},
     {'id': 'ashborn', 'code': 'ASH', 'name': 'Ashborn', 'role': 'both', 'status': 'pilot', 'contact': 'Ashborn',
      'routing': 'Oregon field appointments Ashborn sets from our PNB list, plus its own inbound leads.'},
-    {'id': 'energy_pal', 'code': 'EPAL', 'name': 'Energy Pal', 'role': 'appointment', 'status': 'setup', 'contact': None,
-     'routing': 'Leads assigned out to Energy Pal. Not live yet.'},
 ]
 # Each old campaign -> (lead source, appointment source). The setter is the appointment source: a group, never a person.
-PROGRAMS = {'cobalt': ('organic', 'cobalt'), 'guiding_light': ('historic', 'guiding_light'), 'energy_pal': ('organic', 'energy_pal')}
+PROGRAMS = {'cobalt': ('organic', 'cobalt'), 'guiding_light': ('historic', 'guiding_light')}
 SETTER = {'cobalt': 'Cobalt', 'guiding_light': 'Guiding Light', 'energy_pal': 'Energy Pal', 'ashborn': 'Ashborn'}
 PREFIX = {'cobalt': 'CB', 'guiding_light': 'GL', 'energy_pal': 'EP', 'ashborn': 'AB'}
 OUTCOME = {'Unqualified': 'not_qualified', 'Not interested': 'not_interested', 'Attempting - Connected': 'follow_up'}
@@ -220,6 +218,7 @@ def main(folder, out):
     gl_result = {gl_phone[p]: v for p, v in report.items() if p in gl_phone}
     leads = []
     for k, (c, r) in camp.items():
+        if c not in PROGRAMS: continue  # Energy Pal is off the Lead page (Sam 2026-12-23)
         o = allorg.get(k, {})
         status = r.get('Lead Status') or o.get('Lead Status') or ''
         received = t(r.get('Lead Created At') or o.get('Lead Created At'))
@@ -255,7 +254,7 @@ def main(folder, out):
     leads += ashborn_leads(folder)
     print(f'Guiding Light report: {len(report)} rows, {len(gl_result)} matched to the list')
     leads.sort(key=lambda l: (l['received_at'], l['lead_id']))
-    data = {'generated': f'{dt.date.today()} from Merdeka back office exports (Cobalt, Guiding Light, Energy Pal), Guiding Light dialing report and Ashborn appointments',
+    data = {'generated': f'{dt.date.today()} from Merdeka back office exports (Cobalt, Guiding Light), Guiding Light dialing report and Ashborn appointments',
             'sources': SOURCES, 'leads': leads}
     json.dump(data, open(out, 'w'), indent=1)
     by = {}

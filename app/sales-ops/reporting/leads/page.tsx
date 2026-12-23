@@ -31,14 +31,14 @@ const STATUS_CHIP: Record<string, BigBoardChipVariant> = { live: 'good', pilot: 
 const ROLE_LABEL = { lead: 'Lead source', appointment: 'Appointment source', both: 'Both' } as const;
 const cap = (s: string) => s[0].toUpperCase() + s.slice(1);
 
-const SOURCE_HELP = 'In = every lead in the view. Clean = not rejected at scrub. Set = appointment set (every pitched lead counts as set). Pitched = appointment held and pitched (a booking counts as pitched). Lead-program booked = has a booked date. Set rate = Set ÷ In. Book rate = Booked ÷ Pitched. Qualified = Yes ÷ (Yes + No).';
+const SOURCE_HELP = 'In = every lead in the view. Clean = not rejected at scrub. Set = appointment set (every pitched lead counts as set). Pitched = appointment held and pitched (a booking counts as pitched). Booked = has a booked date. Set rate = Set ÷ In. Book rate = Booked ÷ Pitched. Qualified = Yes ÷ (Yes + No).';
 
 function sourceTable(rows: SourceRow[], first: string, total: SourceRow | null, link: (id: string) => string) {
   return (
     <BBTable
       headers={[
         { label: first }, { label: 'In' }, { label: 'Clean' }, { label: 'Set' }, { label: 'Pitched' },
-        { label: 'Pitched not booked' }, { label: 'Lead-program booked' }, { label: 'Set rate' }, { label: 'Book rate' }, { label: 'Qualified' },
+        { label: 'Pitched not booked' }, { label: 'Booked' }, { label: 'Set rate' }, { label: 'Book rate' }, { label: 'Qualified' },
       ]}
       rows={[
         ...rows.map(f => ({
@@ -130,8 +130,8 @@ export default async function LeadPage({ searchParams }: PageProps) {
         <Tile label="In" value={t.in} help="Every lead in the view." sub={t.rejected ? `${t.rejected} rejected at scrub` : undefined} />
         <Tile label="Appts set" value={t.set} sub={`${pctFmt(t.setRate)} of in`} help="An appointment was set. Every pitched lead counts as set." />
         <Tile label="Pitched" value={t.pitched} help="The appointment was held and the product pitched. A booking counts as pitched." />
-        <Tile label="Lead-program booked" value={t.booked} help="Leads with a booked date. Never compared with the Bookings page, which counts deals differently." />
-        <Tile label="Book rate" value={pctFmt(t.bookRate)} help="Lead-program booked ÷ Pitched. It can never go over 100%." />
+        <Tile label="Booked" value={t.booked} help="Leads with a booked date. Never compared with the Bookings page, which counts deals differently." />
+        <Tile label="Book rate" value={pctFmt(t.bookRate)} help="Booked ÷ Pitched. It can never go over 100%." />
       </div>
 
       {/* By lead source / by appointment source */}
@@ -143,7 +143,7 @@ export default async function LeadPage({ searchParams }: PageProps) {
       </BBCard>
 
       {/* Lead source x appointment source grid */}
-      <BBCard title={<Head label="Lead source × appointment source" help="Which pairs produce appointments and Lead-program bookings. Each cell: appointments set, then Lead-program booked." />} noPad>
+      <BBCard title={<Head label="Lead source × appointment source" help="Which pairs produce appointments and bookings. Each cell: appointments set, then booked." />} noPad>
         <BBTable
           compact
           headers={[{ label: 'Lead source' }, ...r.grid.appt.map(a => ({ label: programName(a) }))]}
@@ -159,7 +159,7 @@ export default async function LeadPage({ searchParams }: PageProps) {
       <DispositionsCard view={r.dispositions.view.all} qtd={r.dispositions.qtd.all} qtdRange={r.qtdRange} countBy={by} />
 
       {/* Dispositions by program */}
-      <BBCard title={<Head label="Dispositions by program" help="Rolled up from outcome. The six always add up to In. Appt ratio = Set ÷ In. Book ratio = Lead-program booked ÷ Pitched." />} titleRight={periodPills} noPad>
+      <BBCard title={<Head label="Dispositions by program" help="Rolled up from outcome. The six always add up to In. Appt ratio = Set ÷ In. Book ratio = Booked ÷ Pitched." />} titleRight={periodPills} noPad>
         <BBTable
           compact
           headers={[{ label: periodLabel }, ...DISPOSITIONS.map(x => ({ label: x.label })), { label: 'In' }, { label: 'Appt ratio' }, { label: 'Book ratio' }]}
@@ -197,7 +197,7 @@ export default async function LeadPage({ searchParams }: PageProps) {
         {r.closers.length ? (
           <BBTable
             compact
-            headers={[{ label: 'Closer' }, { label: 'Appts' }, { label: 'Pitched' }, { label: 'Lead-program booked' }, { label: 'Book rate' }, { label: 'No shows' }]}
+            headers={[{ label: 'Closer' }, { label: 'Appts' }, { label: 'Pitched' }, { label: 'Booked' }, { label: 'Book rate' }, { label: 'No shows' }]}
             rows={r.closers.map(c => ({ cells: [c.name, c.appts, c.pitched, c.booked, pctFmt(c.bookRate), c.noShows] }))}
           />
         ) : <Empty>No closer on any lead in this view.</Empty>}
