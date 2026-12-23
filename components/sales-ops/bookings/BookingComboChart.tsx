@@ -542,6 +542,25 @@ export default function BookingComboChart({ data, viewLabel, regionGoals, availa
               height={chartH}
               fill={BIGBOARD.line}
               opacity={isFuture(d) ? 0.15 : 0.25}
+              data-sunday-total={isFuture(d) ? undefined : 'true'}
+              style={isFuture(d) || !hasAnyGoal ? undefined : { cursor: 'help' }}
+              // Sunday has no goal dot, so hovering its shaded column gives the
+              // cumulative through Sunday (the full week) -- Sam, 2026-12-22.
+              onMouseEnter={isFuture(d) || !hasAnyGoal ? undefined : e => {
+                const rect = containerRef.current?.getBoundingClientRect();
+                if (!rect) return;
+                const c = cumAt(i);
+                setHover({
+                  bucketIdx: i,
+                  segKey: 'direct',
+                  label: `Cumulative by ${d.label}`,
+                  count: c.actual,
+                  bucketLabel: fmtCumLabel(c),
+                  x: e.clientX - rect.left,
+                  y: e.clientY - rect.top,
+                });
+              }}
+              onMouseLeave={isFuture(d) || !hasAnyGoal ? undefined : handleSegLeave}
             />
           ) : null)}
 
