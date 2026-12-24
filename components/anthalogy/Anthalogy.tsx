@@ -2,12 +2,17 @@
 // Anthalogy: a one-customer pin shop. She has a budget, saves pins to her
 // board, finds three golden pins (+$50 each) and sends her picks to Samuel.
 //
+// Structure borrows from pinboard apps (photo-first tiles, a Save pill on each
+// photo, pill filters, a search field, a full-screen pin closeup with "More
+// like this", a board with a photo collage cover). The look is our own:
+// folio (bookish, oxblood and gilt) or salon (gallery white, black and red).
+//
 // The phone's fold is part of it: closed shows the cover, opening the phone
 // opens the shop. "Open it here instead" works on any phone. Picks, golden
 // pins, notes and progress live in localStorage.
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import type { CSSProperties } from 'react';
+import type { CSSProperties, ReactNode } from 'react';
 import type { Look, Pin, ShopData } from './types';
 import s from './anthalogy.module.css';
 
@@ -17,35 +22,34 @@ const SPREAD = '(min-width: 900px) and (min-height: 420px)';
 const REDUCED = '(prefers-reduced-motion: reduce)';
 const QUACK_AFTER_MS = 20_000;
 
-type Cell = { kind: 'pin'; pin: Pin; n: number } | { kind: 'golden'; id: GoldenId } | { kind: 'note'; id: string; text: string; sub: string };
-// Masonry that reads left to right: each pin goes to the shortest column so far
-// (height estimated from the photo's shape plus the caption).
-function columns(cells: Cell[], n: number) {
-  const cols: { c: Cell; i: number }[][] = Array.from({ length: n }, () => []);
+type GoldenId = 'g-board' | 'g-story' | 'g-cover';
+const GOLDEN: GoldenId[] = ['g-board', 'g-story', 'g-cover'];
+type Cell = { kind: 'pin'; pin: Pin } | { kind: 'golden'; id: GoldenId } | { kind: 'note'; id: string; text: string; sub: string };
+
+// Masonry that reads left to right: each tile goes to the shortest column so far.
+function columns<T>(items: T[], n: number, height: (t: T) => number) {
+  const cols: { t: T; i: number }[][] = Array.from({ length: n }, () => []);
   const h = Array(n).fill(0);
-  cells.forEach((c, i) => {
-    const est = c.kind === 'golden' ? 0.7 : c.kind === 'note' ? 0.55 : (c.pin.image ? c.pin.h / c.pin.w : 1.25) + 0.5;
+  items.forEach((t, i) => {
     const k = h.indexOf(Math.min(...h));
-    cols[k].push({ c, i });
-    h[k] += est;
+    cols[k].push({ t, i });
+    h[k] += height(t);
   });
   return cols;
 }
-
-type GoldenId = 'g-board' | 'g-story' | 'g-cover';
-const GOLDEN: GoldenId[] = ['g-board', 'g-story', 'g-cover'];
+const pinH = (p: Pin) => (p.image ? p.h / p.w : 1.25) + 0.28;
+const cellH = (c: Cell) => (c.kind === 'pin' ? pinH(c.pin) : c.kind === 'golden' ? 1.05 : 0.95);
 
 interface Saved {
   saved: string[];
   found: GoldenId[];
   notes: string;
-  visited: boolean; // has been inside the shop at least once
-  started: boolean; // tapped Start pinning
+  visited: boolean;
+  started: boolean;
   quackSeen: boolean;
   sent: boolean;
 }
 const EMPTY: Saved = { saved: [], found: [], notes: '', visited: false, started: false, quackSeen: false, sent: false };
-
 function load(): Saved {
   try {
     const raw = localStorage.getItem(KEY);
@@ -72,8 +76,6 @@ function useMedia(q: string) {
 }
 
 const money = (n: number) => `$${n.toLocaleString('en-US')}`;
-// A steady little tilt per pin so the board looks pinned by hand, not random on every render.
-const tilt = (i: number) => [-1.4, 0.8, -0.5, 1.2, -0.9, 0.4, 1.5, -1.1][i % 8];
 
 export default function Anthalogy({ data, look }: { data: ShopData; look: Look }) {
   const [st, setSt] = useState<Saved>(load);
@@ -88,16 +90,18 @@ export default function Anthalogy({ data, look }: { data: ShopData; look: Look }
   const foldOpen = useMedia(FOLD_OPEN);
   const spread = useMedia(SPREAD);
   const reduced = useMedia(REDUCED);
+  const tiny = useMedia('(max-width: 330px)');
 
   const [phase, setPhase] = useState<'cover' | 'opening' | 'shop'>('cover');
-  const [manual, setManual] = useState(false); // used "Open it here instead"
+  const [manual, setManual] = useState(false);
   const [filter, setFilter] = useState<string>('All');
+  const [query, setQuery] = useState('');
   const [openPin, setOpenPin] = useState<string | null>(null);
-  const [drawer, setDrawer] = useState(false);
+  const [view, setView] = useState<'shop' | 'board'>('shop'); // phone: which tab is showing
   const [sending, setSending] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
   const [quack, setQuack] = useState(false);
-  const [shake, setShake] = useState(false);
+  const [shake, setShake] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
   const [fallback, setFallback] = useState<string | null>(null);
 
@@ -110,15 +114,13 @@ export default function Anthalogy({ data, look }: { data: ShopData; look: Look }
     });
   }, [reduced]);
 
-  // The opening moment: the fold starts matching (phone opened) -> open once.
-  // Folding it closed again brings the cover back; nothing else is lost.
+  // Opening the phone opens the shop (once per opening); closing it brings back the cover.
   const wasOpen = useRef(foldOpen);
   useEffect(() => {
     if (foldOpen && !wasOpen.current) open();
     if (!foldOpen && wasOpen.current && !manual) setPhase('cover');
     wasOpen.current = foldOpen;
   }, [foldOpen, manual, open]);
-  // Already open when the page loads (or a laptop): give the cover a beat, then open.
   useEffect(() => {
     if (!foldOpen) return;
     const t = window.setTimeout(open, reduced ? 0 : 1400);
@@ -147,6 +149,7 @@ export default function Anthalogy({ data, look }: { data: ShopData; look: Look }
   const spent = saved.reduce((n, p) => n + p.price, 0);
   const left = budget - spent;
   const found = st.found.length;
+  const isSaved = (id: string) => st.saved.includes(id);
 
   const findGolden = (g: GoldenId) => {
     if (st.found.includes(g)) return;
@@ -154,194 +157,163 @@ export default function Anthalogy({ data, look }: { data: ShopData; look: Look }
     update(p => ({ found: [...p.found, g] }));
     setToast(n >= data.hiddenPins ? "That's all three. Spend every bit of it." : 'You found a golden pin. $50 more to spend.');
   };
-  const save = (p: Pin) => {
-    if (st.saved.includes(p.id)) return;
-    if (p.price > left) { setShake(true); window.setTimeout(() => setShake(false), 500); return; }
+  // Save from a tile or the closeup. Too expensive: shake and open the pin so she sees why.
+  const toggle = (p: Pin) => {
+    if (isSaved(p.id)) { update(prev => ({ saved: prev.saved.filter(x => x !== p.id), sent: false })); return; }
+    if (p.price > left) {
+      setShake(p.id); window.setTimeout(() => setShake(null), 500);
+      setOpenPin(p.id);
+      return;
+    }
     update(prev => ({ saved: [...prev.saved, p.id], sent: false }));
   };
   const remove = (id: string) => update(prev => ({ saved: prev.saved.filter(x => x !== id), sent: false }));
 
   const shareText = () => [
-    `My Anthalogy picks`,
-    '',
+    'My Anthalogy picks', '',
     ...saved.map(p => `• ${p.name}, ${money(p.price)}\n  ${p.url}`),
-    '',
-    `Total: ${money(spent)} of ${money(budget)}`,
+    '', `Total: ${money(spent)} of ${money(budget)}`,
     ...(st.notes.trim() ? ['', `Notes: ${st.notes.trim()}`] : []),
   ].join('\n');
-
   const send = async () => {
     const text = shareText();
     try {
-      if (navigator.share) {
-        await navigator.share({ title: 'My Anthalogy picks', text });
-        update({ sent: true });
-        return;
-      }
+      if (navigator.share) { await navigator.share({ title: 'My Anthalogy picks', text }); update({ sent: true }); return; }
     } catch (e) {
-      if ((e as Error)?.name === 'AbortError') return; // she closed the share sheet
+      if ((e as Error)?.name === 'AbortError') return;
     }
-    try {
-      await navigator.clipboard.writeText(text);
-      setCopied(true);
-      update({ sent: true });
-    } catch {
-      setFallback(text); // no share sheet and no clipboard: show it to copy by hand
-    }
+    try { await navigator.clipboard.writeText(text); setCopied(true); update({ sent: true }); }
+    catch { setFallback(text); }
   };
 
-  // Board order: golden pins are tucked into the grid like any other pin.
+  const q = query.trim().toLowerCase();
   const cells: Cell[] = useMemo(() => {
-    const list: Cell[] = data.pins.map((pin, k) => ({ kind: 'pin' as const, pin, n: k + 1 })).filter(c => filter === 'All' || c.pin.board === filter);
-    // Editorial pauses between pins, like a catalogue (only on the full board).
-    if (filter === 'All') {
+    const match = (p: Pin) => (filter === 'All' || p.board === filter)
+      && (!q || `${p.name} ${p.maker} ${p.board} ${p.caption} ${p.material}`.toLowerCase().includes(q));
+    const list: Cell[] = data.pins.filter(match).map(pin => ({ kind: 'pin', pin }));
+    if (filter === 'All' && !q) {
       list.splice(Math.min(3, list.length), 0, { kind: 'note', id: 'n1', text: 'Everything here was picked for you.', sub: 'One big thing, or a few small ones.' });
-      list.splice(Math.min(12, list.length), 0, { kind: 'note', id: 'n2', text: 'Look closely. Some of this shop is gold.', sub: 'Three pins, fifty dollars each.' });
+      list.splice(Math.min(12, list.length), 0, { kind: 'note', id: 'n2', text: 'Look closely. Some of this shop is gold.', sub: 'Three hidden pins, $50 each' });
+      if (!st.found.includes('g-board')) list.splice(Math.min(9, list.length), 0, { kind: 'golden', id: 'g-board' });
     }
-    if (filter === 'All' && !st.found.includes('g-board')) list.splice(Math.min(10, list.length), 0, { kind: 'golden', id: 'g-board' });
-    if (filter === 'Storybook' && !st.found.includes('g-story')) list.push({ kind: 'golden', id: 'g-story' });
+    if (filter === 'Storybook' && !q && !st.found.includes('g-story')) list.push({ kind: 'golden', id: 'g-story' });
     return list;
-  }, [data.pins, filter, st.found]);
+  }, [data.pins, filter, q, st.found]);
 
   const layout = spread ? 'spread' : foldOpen ? 'upright' : 'narrow';
-  const tiny = useMedia('(max-width: 359px)');
   const cols = layout === 'upright' ? 3 : tiny ? 1 : 2;
   const pin = openPin ? pinsById.get(openPin) ?? null : null;
-  const half = layout === 'spread'; // overlays keep to the right page so nothing sits on the fold
   const hint = found === 2 && !st.found.includes('g-cover');
+  const more = pin ? data.pins.filter(p => p.board === pin.board && p.id !== pin.id).concat(data.pins.filter(p => p.board !== pin.board && p.id !== pin.id)).slice(0, 6) : [];
 
-  const board = (
-    <BoardPanel
-      saved={saved} spent={spent} budget={budget} left={left} found={found} total={data.hiddenPins}
-      notes={st.notes} onNotes={notes => update({ notes })} onRemove={remove} onOpen={setOpenPin}
-      onSend={() => (half ? send() : setSending(true))} sent={st.sent} copied={copied} inline={half}
+  const tile = (p: Pin, i: number) => (
+    <PinTile key={p.id} pin={p} i={i} look={look} saved={isSaved(p.id)} shake={shake === p.id} onOpen={() => setOpenPin(p.id)} onSave={() => toggle(p)} />
+  );
+
+  const closeup = pin && (
+    <Closeup
+      pin={pin} look={look} saved={isSaved(pin.id)} left={left} shake={shake === pin.id}
+      onClose={() => setOpenPin(null)} onSave={() => toggle(pin)}
+      more={more} renderMore={(p, i) => tile(p, i)}
     />
+  );
+
+  const boardView = (
+    <BoardView
+      saved={saved} spent={spent} budget={budget} found={found} total={data.hiddenPins}
+      notes={st.notes} onNotes={notes => update({ notes })} onRemove={remove} onOpen={setOpenPin}
+      onSend={send} sent={st.sent} copied={copied} sending={sending || layout === 'spread'} onStartSend={() => setSending(true)}
+    />
+  );
+
+  const shop = !st.started ? (
+    <div className={s.intro}>
+      <Monogram className={s.monoIntro} />
+      <p className={s.introLine}>A little shop with only one customer.</p>
+      <p className={s.introSub}>Everything here was picked for you.</p>
+      <p className={s.introRules}>You have {money(data.startingBudget)} to spend. Three golden pins are hidden in here, each worth $50 more.</p>
+      <button className={s.primary} onClick={() => update({ started: true })}>Start pinning</button>
+    </div>
+  ) : (
+    <>
+      <nav className={s.filters} aria-label="Boards">
+        {['All', ...data.boards].map(b => (
+          <button key={b} className={`${s.chip} ${filter === b ? s.chipOn : ''}`} onClick={() => setFilter(b)}>{b}</button>
+        ))}
+      </nav>
+      {cells.length ? (
+        <div className={s.masonry}>
+          {columns(cells, cols, cellH).map((col, ci) => (
+            <div key={ci} className={s.col}>
+              {col.map(({ t: c, i }) => c.kind === 'note' ? (
+                <div key={c.id} className={s.note} style={{ '--d': `${Math.min(i, 10) * 50}ms` } as CSSProperties}>
+                  <Monogram className={s.noteMono} />
+                  <p className={s.noteText}>{c.text}</p>
+                  <p className={s.noteSub}>{c.sub}</p>
+                </div>
+              ) : c.kind === 'golden' ? (
+                <button key={c.id} className={s.golden} onClick={() => findGolden(c.id)} aria-label="A golden pin" style={{ '--d': `${Math.min(i, 10) * 50}ms` } as CSSProperties}>
+                  <span className={s.goldenFace}><span className={s.goldenMark}>A</span></span>
+                </button>
+              ) : tile(c.pin, i))}
+            </div>
+          ))}
+        </div>
+      ) : <p className={s.none}>Nothing here by that name. Try another word.</p>}
+      <p className={s.foot}>
+        Golden pins found: {found} of {data.hiddenPins}
+        {hint && <><br /><em>One is hiding where you started.</em></>}
+      </p>
+      <button className={s.closeBook} onClick={() => setPhase('cover')}>{look === 'salon' ? 'Back to the poster' : 'Close the book'}</button>
+    </>
   );
 
   return (
     <div className={s.root} data-look={look} data-layout={layout} data-phase={phase}>
-      {/* ------------------------------------------------------------ shop */}
       <div className={s.shop} aria-hidden={phase !== 'shop'}>
         <div className={layout === 'spread' ? s.spread : s.single}>
           <section className={s.page}>
             <header className={s.head}>
-              <div className={s.brand}>
-                <Monogram className={s.monoSmall} />
-                <span className={s.titleWrap}>
-                  <span className={s.title}>{data.title}</span>
-                  <span className={s.edition}>{look === 'salon' ? 'An exhibition for one' : 'Vol. I · Christmas MMXXVI'}</span>
-                </span>
-              </div>
-              <div className={`${s.purse} ${shake ? s.shake : ''}`} aria-live="polite">
-                <span className={s.purseLabel}>{look === 'salon' ? 'Acquisitions' : 'Left to spend'}</span>
+              <Monogram className={s.monoSmall} />
+              {st.started ? (
+                <label className={s.search}>
+                  <SearchIcon />
+                  <input value={query} onChange={e => setQuery(e.target.value)} placeholder="Search the shop" aria-label="Search the shop" enterKeyHint="search" />
+                  {query && <button className={s.clear} onClick={() => setQuery('')} aria-label="Clear">×</button>}
+                </label>
+              ) : <span className={s.title}>{data.title}</span>}
+              <div className={`${s.purse} ${shake ? s.shakeIt : ''}`} aria-live="polite">
                 <span className={s.purseAmount}>{money(left)}</span>
+                <span className={s.purseLabel}>left</span>
               </div>
             </header>
-
-            {!st.started ? (
-              <div className={s.intro}>
-                <p className={s.introLine}>A little shop with only one customer.</p>
-                <p className={s.introSub}>Everything here was picked for you.</p>
-                <p className={s.introRules}>
-                  You have {money(data.startingBudget)} to spend. Three golden pins are hidden in here, each worth $50 more.
-                </p>
-                <button className={s.primary} onClick={() => update({ started: true })}>Start pinning</button>
-              </div>
-            ) : (
-              <>
-                <nav className={s.filters} aria-label="Boards">
-                  {['All', ...data.boards].map(b => (
-                    <button key={b} className={`${s.chip} ${filter === b ? s.chipOn : ''}`} onClick={() => setFilter(b)}>{b}</button>
-                  ))}
-                </nav>
-                <div className={s.masonry}>
-                  {columns(cells, cols).map((col, ci) => (
-                    <div key={ci} className={s.col}>
-                      {col.map(({ c, i }) => c.kind === 'note' ? (
-                    <div key={c.id} className={s.note}>
-                      <span className={s.noteOrn} aria-hidden>{look === 'salon' ? '—' : '⁂'}</span>
-                      <p className={s.noteText}>{c.text}</p>
-                      <p className={s.noteSub}>{c.sub}</p>
-                    </div>
-                  ) : c.kind === 'golden' ? (
-                    <button key={c.id} className={s.golden} style={{ '--tilt': `${tilt(i)}deg` } as CSSProperties} onClick={() => findGolden(c.id)} aria-label="A golden pin">
-                      <span className={s.goldenPin} aria-hidden />
-                      <span className={s.goldenFace}>
-                        <span className={s.goldenMark}>A</span>
-                      </span>
-                    </button>
-                  ) : (
-                    <PinCard key={c.pin.id} pin={c.pin} i={i} n={c.n} look={look} saved={st.saved.includes(c.pin.id)} onOpen={() => setOpenPin(c.pin.id)} />
-                  ))}
-                    </div>
-                  ))}
-                </div>
-                <p className={s.foot}>
-                  Golden pins found: {found} of {data.hiddenPins}
-                  {hint && <> · <em>One is hiding where you started.</em></>}
-                </p>
-                <button className={s.closeBook} onClick={() => setPhase('cover')}>Close the book</button>
-              </>
-            )}
+            {layout !== 'spread' && view === 'board' ? <div className={s.boardPage}>{boardView}</div> : shop}
           </section>
 
           {layout === 'spread' && (
             <>
               <div className={s.gutter} aria-hidden />
-              <section className={`${s.page} ${s.right}`}>{board}</section>
+              <section className={`${s.page} ${s.right}`}>{pin ? closeup : boardView}</section>
             </>
           )}
         </div>
 
         {layout !== 'spread' && st.started && (
-          <>
-            <button className={s.drawerBar} onClick={() => setDrawer(true)}>
-              <span>My board · {saved.length}</span>
-              <span>{money(spent)} of {money(budget)}</span>
+          <nav className={s.dock} aria-label="Shop and board">
+            <button className={`${s.dockBtn} ${view === 'shop' ? s.dockOn : ''}`} onClick={() => { setView('shop'); window.scrollTo({ top: 0 }); }} aria-label="Shop"><HomeIcon /></button>
+            <button className={`${s.dockBtn} ${view === 'board' ? s.dockOn : ''}`} onClick={() => { setView('board'); window.scrollTo({ top: 0 }); }} aria-label="My board">
+              <BoardIcon />
+              {saved.length > 0 && <span className={s.badge}>{saved.length}</span>}
             </button>
-            {drawer && (
-              <div className={s.sheetWrap} onClick={() => setDrawer(false)}>
-                <div className={s.sheet} onClick={e => e.stopPropagation()}>
-                  <button className={s.x} onClick={() => setDrawer(false)} aria-label="Close">×</button>
-                  {board}
-                </div>
-              </div>
-            )}
-          </>
+            <span className={s.dockMeta}>{money(spent)} <span>of {money(budget)}</span></span>
+          </nav>
         )}
       </div>
 
-      {/* ------------------------------------------------------- pin detail */}
-      {pin && phase === 'shop' && (
-        <div className={`${s.modalWrap} ${half ? s.halfRight : ''}`} onClick={() => setOpenPin(null)}>
-          <div className={s.modal} onClick={e => e.stopPropagation()} role="dialog" aria-label={pin.name}>
-            <button className={s.x} onClick={() => setOpenPin(null)} aria-label="Close">×</button>
-            <Photo pin={pin} big />
-            <div className={s.modalBody}>
-              <span className={s.boardTag}>{pin.maker} · {pin.board}</span>
-              <h2 className={s.modalName}>{pin.item}</h2>
-              <p className={s.modalCaption}>{pin.caption}</p>
-              <div className={s.modalRow}>
-                <span className={s.price}>{money(pin.price)}</span>
-                <a className={s.link} href={pin.url} target="_blank" rel="noopener noreferrer">See it in the shop ↗</a>
-              </div>
-              {st.saved.includes(pin.id) ? (
-                <button className={s.secondary} onClick={() => remove(pin.id)}>Remove</button>
-              ) : pin.price <= left ? (
-                <button className={s.primary} onClick={() => { save(pin); setOpenPin(null); }}>Save to my board</button>
-              ) : (
-                <>
-                  <button className={`${s.primary} ${s.disabled} ${shake ? s.shake : ''}`} onClick={() => save(pin)}>Save to my board</button>
-                  <p className={s.need}>You need {money(pin.price - left)} more. Find a golden pin or remove something.</p>
-                </>
-              )}
-            </div>
-          </div>
-        </div>
-      )}
+      {/* pin closeup: full screen on a phone, right page on the spread */}
+      {pin && phase === 'shop' && layout !== 'spread' && <div className={s.closeupWrap}>{closeup}</div>}
 
-      {/* ------------------------------------------------------- send (phone) */}
-      {sending && phase === 'shop' && !half && (
+      {sending && phase === 'shop' && layout !== 'spread' && (
         <div className={s.modalWrap} onClick={() => setSending(false)}>
           <div className={s.modal} onClick={e => e.stopPropagation()}>
             <button className={s.x} onClick={() => setSending(false)} aria-label="Close">×</button>
@@ -353,7 +325,7 @@ export default function Anthalogy({ data, look }: { data: ShopData; look: Look }
       )}
 
       {fallback && (
-        <div className={`${s.modalWrap} ${half ? s.halfRight : ''}`} onClick={() => setFallback(null)}>
+        <div className={`${s.modalWrap} ${layout === 'spread' ? s.halfRight : ''}`} onClick={() => setFallback(null)}>
           <div className={s.modal} onClick={e => e.stopPropagation()}>
             <button className={s.x} onClick={() => setFallback(null)} aria-label="Close">×</button>
             <div className={s.modalBody}>
@@ -364,12 +336,10 @@ export default function Anthalogy({ data, look }: { data: ShopData; look: Look }
         </div>
       )}
 
-      {/* ------------------------------------------------------- toast */}
-      {toast && <div className={`${s.toast} ${half ? s.toastLeft : ''}`} role="status">{toast}</div>}
+      {toast && <div className={`${s.toast} ${layout === 'spread' ? s.toastLeft : ''}`} role="status">{toast}</div>}
 
-      {/* ------------------------------------------------------- the car wash */}
       {quack && phase === 'shop' && (
-        <div className={`${s.modalWrap} ${half ? s.halfRight : ''}`}>
+        <div className={`${s.modalWrap} ${layout === 'spread' ? s.halfRight : ''}`}>
           <div className={s.ad} role="dialog" aria-label="An ad">
             <span className={s.adTag}>Ad</span>
             <button className={s.x} onClick={() => { setQuack(false); update({ quackSeen: true }); }} aria-label="Close">×</button>
@@ -382,7 +352,6 @@ export default function Anthalogy({ data, look }: { data: ShopData; look: Look }
         </div>
       )}
 
-      {/* ------------------------------------------------------------ cover */}
       {phase !== 'shop' && (
         <div className={`${s.cover} ${phase === 'opening' ? s.opening : ''}`}>
           <div className={s.coverArt}>
@@ -425,33 +394,72 @@ export default function Anthalogy({ data, look }: { data: ShopData; look: Look }
 
 // ---------------------------------------------------------------------------
 
-const ROMAN = ['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII', 'XIII', 'XIV', 'XV', 'XVI', 'XVII', 'XVIII', 'XIX', 'XX'];
-
-function PinCard({ pin, i, n, look, saved, onOpen }: { pin: Pin; i: number; n: number; look: Look; saved: boolean; onOpen: () => void }) {
+function PinTile({ pin, i, look, saved, shake, onOpen, onSave }: { pin: Pin; i: number; look: Look; saved: boolean; shake: boolean; onOpen: () => void; onSave: () => void }) {
   return (
-    <button className={`${s.pin} ${saved ? s.pinSaved : ''}`} style={{ '--tilt': `${tilt(i)}deg`, '--d': `${Math.min(i, 10) * 60}ms` } as CSSProperties} onClick={onOpen}>
-      <span className={s.tack} aria-hidden />
-      <span className={s.plate}>{look === 'salon' ? String(n).padStart(2, '0') : `Plate ${ROMAN[n] ?? n}`}</span>
-      <span className={s.frame}><Photo pin={pin} /></span>
-      <span className={s.pinBody}>
-        <span className={s.maker}>{pin.maker}</span>
-        <span className={s.pinName}>{pin.item}</span>
-        <span className={s.material}>{pin.material}</span>
-        <span className={s.pinFoot}>
-          <span className={s.tag}>{money(pin.price)}</span>
-          {saved && <span className={s.kept}>{look === 'salon' ? 'Reserved' : 'Kept'}</span>}
-        </span>
-      </span>
-    </button>
+    <div className={`${s.tile} ${saved ? s.tileSaved : ''}`} style={{ '--d': `${Math.min(i, 10) * 50}ms` } as CSSProperties}>
+      <div className={s.tileImg}>
+        <button className={s.tileOpen} onClick={onOpen} aria-label={`Open ${pin.name}`}><Photo pin={pin} /></button>
+        <button className={`${s.save} ${saved ? s.saveOn : ''} ${shake ? s.shakeIt : ''}`} onClick={onSave}>{saved ? 'Saved' : 'Save'}</button>
+        <span className={s.priceChip}>{money(pin.price)}</span>
+        {saved && look === 'salon' && <span className={s.redDot} aria-hidden />}
+      </div>
+      <button className={s.tileMeta} onClick={onOpen} tabIndex={-1}>
+        <span className={s.tileName}>{pin.item}</span>
+        <span className={s.tileMaker}>{pin.maker}</span>
+      </button>
+    </div>
+  );
+}
+
+function Closeup({ pin, look, saved, left, shake, onClose, onSave, more, renderMore }: {
+  pin: Pin; look: Look; saved: boolean; left: number; shake: boolean; onClose: () => void; onSave: () => void;
+  more: Pin[]; renderMore: (p: Pin, i: number) => ReactNode;
+}) {
+  const short = !saved && pin.price > left;
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => { ref.current?.scrollTo({ top: 0 }); }, [pin.id]);
+  return (
+    <div className={s.closeup} ref={ref} role="dialog" aria-label={pin.name}>
+      <div className={s.closeBar}>
+        <button className={s.back} onClick={onClose} aria-label="Back"><BackIcon /></button>
+        <button className={`${s.saveBig} ${saved ? s.saveOn : ''} ${short ? s.saveShort : ''} ${shake ? s.shakeIt : ''}`} onClick={onSave}>
+          {saved ? 'Saved' : 'Save'}
+        </button>
+      </div>
+      <div className={s.closeImg}><Photo pin={pin} big /></div>
+      <div className={s.closeBody}>
+        <div className={s.makerRow}>
+          <span className={s.avatar}>{pin.maker.replace(/^The /, '')[0]}</span>
+          <span className={s.makerText}><strong>{pin.maker}</strong><span>{pin.board}</span></span>
+          <a className={s.visit} href={pin.url} target="_blank" rel="noopener noreferrer">Visit</a>
+        </div>
+        <h2 className={s.closeTitle}>{pin.item}</h2>
+        <p className={s.closeCaption}>{pin.caption}</p>
+        <div className={s.closeFacts}>
+          <span className={s.closePrice}>{money(pin.price)}</span>
+          <span className={s.closeMaterial}>{pin.material}</span>
+        </div>
+        {short && <p className={s.need}>You need {money(pin.price - left)} more. Find a golden pin or remove something.</p>}
+        {saved && <p className={s.savedNote}>{look === 'salon' ? 'Reserved for you.' : 'Kept on your board.'}</p>}
+      </div>
+      {more.length > 0 && (
+        <div className={s.more}>
+          <h3 className={s.moreTitle}>More like this</h3>
+          <div className={s.masonry}>
+            {columns(more, 2, pinH).map((col, ci) => <div key={ci} className={s.col}>{col.map(({ t, i }) => renderMore(t, i))}</div>)}
+          </div>
+        </div>
+      )}
+    </div>
   );
 }
 
 function Photo({ pin, big }: { pin: Pin; big?: boolean }) {
   if (!pin.image) {
     return (
-      <span className={`${s.photo} ${s.noPhoto} ${big ? s.photoBig : ''}`} style={{ aspectRatio: big ? '4 / 3' : '4 / 5' }}>
-        <span className={s.noPhotoBoard}>{pin.board}</span>
-        {!big && <span className={s.noPhotoName}>{pin.name.replace(/^(Overland|All-Clad) /, '')}</span>}
+      <span className={`${s.photo} ${s.noPhoto}`} style={{ aspectRatio: big ? '1 / 1' : '4 / 5' }}>
+        <Monogram className={s.noPhotoMono} />
+        <span className={s.noPhotoName}>{pin.item}</span>
       </span>
     );
   }
@@ -463,36 +471,43 @@ function Photo({ pin, big }: { pin: Pin; big?: boolean }) {
   );
 }
 
-function BoardPanel(p: {
-  saved: Pin[]; spent: number; budget: number; left: number; found: number; total: number; notes: string; sent: boolean; copied: boolean; inline: boolean;
-  onNotes: (v: string) => void; onRemove: (id: string) => void; onOpen: (id: string) => void; onSend: () => void;
+function BoardView(p: {
+  saved: Pin[]; spent: number; budget: number; found: number; total: number; notes: string; sent: boolean; copied: boolean; sending: boolean;
+  onNotes: (v: string) => void; onRemove: (id: string) => void; onOpen: (id: string) => void; onSend: () => void; onStartSend: () => void;
 }) {
+  const pics = p.saved.filter(x => x.image).slice(0, 3);
   return (
-    <div className={s.boardPanel}>
+    <div className={s.board}>
+      <div className={s.collage}>
+        {[0, 1, 2].map(k => (
+          <span key={k} className={s.collageCell}>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            {pics[k] && <img src={pics[k].image} alt="" />}
+          </span>
+        ))}
+      </div>
       <h2 className={s.boardTitle}>My board</h2>
-      <p className={s.boardSub}>{money(p.spent)} of {money(p.budget)} · {money(p.left)} left · golden pins {p.found} of {p.total}</p>
+      <p className={s.boardSub}>{p.saved.length} {p.saved.length === 1 ? 'pin' : 'pins'} · {money(p.spent)} of {money(p.budget)} · golden pins {p.found} of {p.total}</p>
       {p.saved.length ? (
-        <ul className={s.kept_list}>
+        <ul className={s.boardList}>
           {p.saved.map(x => (
-            <li key={x.id} className={s.keptRow}>
-              <button className={s.keptThumb} onClick={() => p.onOpen(x.id)} aria-label={`Open ${x.name}`}>
+            <li key={x.id} className={s.boardRow}>
+              <button className={s.boardThumb} onClick={() => p.onOpen(x.id)} aria-label={`Open ${x.name}`}>
                 {x.image ? (
                   // eslint-disable-next-line @next/next/no-img-element
                   <img src={x.image} alt="" />
-                ) : <span className={s.keptThumbBlank}>{x.board[0]}</span>}
+                ) : <Monogram className={s.noPhotoMono} />}
               </button>
-              <span className={s.keptName}>{x.name}</span>
-              <span className={s.keptPrice}>{money(x.price)}</span>
-              <button className={s.keptRemove} onClick={() => p.onRemove(x.id)}>Remove</button>
+              <span className={s.boardText}><strong>{x.item}</strong><span>{x.maker}</span></span>
+              <span className={s.boardPrice}>{money(x.price)}</span>
+              <button className={s.boardRemove} onClick={() => p.onRemove(x.id)} aria-label={`Remove ${x.name}`}>×</button>
             </li>
           ))}
         </ul>
-      ) : <p className={s.empty}>Nothing kept yet. Tap a pin you love.</p>}
-      {p.inline ? (
+      ) : <p className={s.empty}>Nothing saved yet. Tap Save on anything you love.</p>}
+      {p.sending ? (
         <SendSlip saved={p.saved} spent={p.spent} budget={p.budget} notes={p.notes} onNotes={p.onNotes} onSend={p.onSend} sent={p.sent} copied={p.copied} compact />
-      ) : (
-        p.saved.length > 0 && <button className={s.primary} onClick={p.onSend}>Send my picks to Samuel</button>
-      )}
+      ) : p.saved.length > 0 && <button className={s.primary} onClick={p.onStartSend}>Send my picks to Samuel</button>}
     </div>
   );
 }
@@ -502,7 +517,7 @@ function SendSlip(p: { saved: Pin[]; spent: number; budget: number; notes: strin
     <div className={s.slip}>
       {!p.compact && (
         <>
-          <h2 className={s.slipTitle}>Your order slip</h2>
+          <h2 className={s.slipTitle}>Your picks</h2>
           <ul className={s.slipList}>
             {p.saved.map(x => <li key={x.id}><span>{x.name}</span><span>{money(x.price)}</span></li>)}
             <li className={s.slipTotal}><span>Total</span><span>{money(p.spent)} of {money(p.budget)}</span></li>
@@ -510,7 +525,7 @@ function SendSlip(p: { saved: Pin[]; spent: number; budget: number; notes: strin
         </>
       )}
       <label className={s.notesLabel}>
-        Notes for Samuel <span>(colors, requests, anything)</span>
+        Notes for Samuel <span>colors, requests, anything</span>
         <textarea className={s.notes} value={p.notes} onChange={e => p.onNotes(e.target.value)} rows={3} placeholder="Optional" />
       </label>
       {p.sent ? (
@@ -532,6 +547,11 @@ export function Monogram({ className }: { className?: string }) {
   );
 }
 
+const SearchIcon = () => (<svg className={s.icon} viewBox="0 0 24 24" aria-hidden><circle cx="10.5" cy="10.5" r="6.5" /><path d="M15.5 15.5 21 21" /></svg>);
+const HomeIcon = () => (<svg className={s.icon} viewBox="0 0 24 24" aria-hidden><path d="M3.5 10.5 12 3.5l8.5 7V20a.5.5 0 0 1-.5.5h-5v-6h-6v6H4a.5.5 0 0 1-.5-.5z" /></svg>);
+const BoardIcon = () => (<svg className={s.icon} viewBox="0 0 24 24" aria-hidden><rect x="3.5" y="3.5" width="7" height="10" rx="2" /><rect x="13.5" y="3.5" width="7" height="6" rx="2" /><rect x="3.5" y="16.5" width="7" height="4" rx="2" /><rect x="13.5" y="12.5" width="7" height="8" rx="2" /></svg>);
+const BackIcon = () => (<svg className={s.icon} viewBox="0 0 24 24" aria-hidden><path d="M15 4.5 7.5 12l7.5 7.5" /></svg>);
+
 // Our own little duck (not anyone's logo).
 function Duck() {
   return (
@@ -542,9 +562,7 @@ function Duck() {
       <circle cx="90" cy="30" r="3.4" fill="#1d1d1b" />
       <circle cx="91.2" cy="28.8" r="1" fill="#fff" />
       <path d="M40 52c6 8 20 10 30 4" stroke="#e8b400" strokeWidth="4" fill="none" strokeLinecap="round" />
-      <g fill="#bfe7ff">
-        <circle cx="16" cy="30" r="5" /><circle cx="26" cy="18" r="3.2" /><circle cx="10" cy="44" r="2.6" />
-      </g>
+      <g fill="#bfe7ff"><circle cx="16" cy="30" r="5" /><circle cx="26" cy="18" r="3.2" /><circle cx="10" cy="44" r="2.6" /></g>
     </svg>
   );
 }
