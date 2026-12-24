@@ -2,12 +2,12 @@
 // No site nav, nothing links here, and it's kept out of search.
 import type { Metadata, Viewport } from 'next';
 import type { ReactNode } from 'react';
-import { Fraunces, DM_Serif_Display, Instrument_Serif, DM_Sans } from 'next/font/google';
+import { Cormorant_Garamond, Bodoni_Moda, IBM_Plex_Mono, Instrument_Sans } from 'next/font/google';
 
-const fraunces = Fraunces({ subsets: ['latin'], variable: '--an-book', display: 'swap', axes: ['SOFT', 'WONK', 'opsz'] });
-const dmSerif = DM_Serif_Display({ subsets: ['latin'], weight: '400', style: ['normal', 'italic'], variable: '--an-present', display: 'swap' });
-const instrument = Instrument_Serif({ subsets: ['latin'], weight: '400', style: ['normal', 'italic'], variable: '--an-gallery', display: 'swap' });
-const dmSans = DM_Sans({ subsets: ['latin'], variable: '--an-sans', display: 'swap' });
+const cormorant = Cormorant_Garamond({ subsets: ['latin'], weight: ['400', '500', '600'], style: ['normal', 'italic'], variable: '--an-folio', display: 'swap' });
+const bodoni = Bodoni_Moda({ subsets: ['latin'], style: ['normal', 'italic'], variable: '--an-salon', display: 'swap', axes: ['opsz'] });
+const plexMono = IBM_Plex_Mono({ subsets: ['latin'], weight: ['400', '500'], variable: '--an-mono', display: 'swap' });
+const sans = Instrument_Sans({ subsets: ['latin'], variable: '--an-sans', display: 'swap' });
 
 export const metadata: Metadata = {
   title: 'Anthalogy',
@@ -20,5 +20,5 @@ export const metadata: Metadata = {
 export const viewport: Viewport = { width: 'device-width', initialScale: 1, viewportFit: 'cover', themeColor: '#efe6d6' };
 
 export default function AnthalogyLayout({ children }: { children: ReactNode }) {
-  return <div className={`${fraunces.variable} ${dmSerif.variable} ${instrument.variable} ${dmSans.variable}`} style={{ flex: 1 }}>{children}</div>;
+  return <div className={`${cormorant.variable} ${bodoni.variable} ${plexMono.variable} ${sans.variable}`} style={{ flex: 1 }}>{children}</div>;
 }

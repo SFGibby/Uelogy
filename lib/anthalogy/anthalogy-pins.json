@@ -5,7 +5,14 @@
   "hiddenPins": 3,
   "from": "Samuel",
   "checked": "2026-12-24",
-  "boards": ["Cozy", "Storybook", "Make something", "Adventure", "Kitchen", "Out the door"],
+  "boards": [
+    "Cozy",
+    "Storybook",
+    "Make something",
+    "Adventure",
+    "Kitchen",
+    "Out the door"
+  ],
   "pins": [
     {
       "id": "wrap",
@@ -14,9 +21,14 @@
       "board": "Cozy",
       "url": "https://www.whiteandwarren.com/products/cashmere-travel-wrap-20",
       "caption": "Nearly seven feet of pure cashmere. Scarf on the way out, blanket once you sit down.",
-      "image": "/anthalogy/pins/wrap.jpg", "w": 752, "h": 1000,
+      "image": "/anthalogy/pins/wrap.jpg",
+      "w": 752,
+      "h": 1000,
       "status": "ok",
-      "note": "In stock in most colors. Some colors on sale ($225 to $315). Sold out: Sangria, Garnet Red, Soft Shale."
+      "note": "In stock in most colors. Some colors on sale ($225 to $315). Sold out: Sangria, Garnet Red, Soft Shale.",
+      "maker": "White + Warren",
+      "item": "Cashmere travel wrap",
+      "material": "Pure cashmere, nearly seven feet"
     },
     {
       "id": "coach-maple",
@@ -25,9 +37,14 @@
       "board": "Out the door",
       "url": "https://www.coach.com/products/brooklyn-shoulder-bag-28/CU068-B4MPL.html",
       "caption": "The everyday hobo. Soft grained leather, one wide strap, room for the whole day.",
-      "image": "/anthalogy/pins/coach-maple.jpg", "w": 900, "h": 1125,
+      "image": "/anthalogy/pins/coach-maple.jpg",
+      "w": 900,
+      "h": 1125,
       "status": "ok",
-      "note": "In stock, $295 (checked in Chrome)."
+      "note": "In stock, $295 (checked in Chrome).",
+      "maker": "Coach",
+      "item": "Brooklyn shoulder bag 28",
+      "material": "Grained leather, Maple"
     },
     {
       "id": "grimm",
@@ -36,9 +53,14 @@
       "board": "Storybook",
       "url": "https://www.foliosociety.com/usa/grimms-fairy-tales",
       "caption": "Fifty tales with linocut pictures full of mischief and dark woods.",
-      "image": "/anthalogy/pins/grimm.jpg", "w": 750, "h": 1000,
+      "image": "/anthalogy/pins/grimm.jpg",
+      "w": 750,
+      "h": 1000,
       "status": "ok",
-      "note": "In stock, $115."
+      "note": "In stock, $115.",
+      "maker": "The Folio Society",
+      "item": "Grimms' Fairy Tales",
+      "material": "Clothbound, linocut illustrations"
     },
     {
       "id": "slippers",
@@ -47,9 +69,14 @@
       "board": "Cozy",
       "url": "https://www.overland.com/products/womens-emma-sheepskin-slippers-53106",
       "caption": "Merino sheepskin for cold floors and slow mornings.",
-      "image": "", "w": 0, "h": 0,
+      "image": "",
+      "w": 0,
+      "h": 0,
       "status": "ok",
-      "note": "In stock, $149 (checked in Chrome). Photo blocked by Overland."
+      "note": "In stock, $149 (checked in Chrome). Photo blocked by Overland.",
+      "maker": "Overland",
+      "item": "Emma sheepskin slippers",
+      "material": "Merino sheepskin"
     },
     {
       "id": "telescope",
@@ -58,9 +85,14 @@
       "board": "Adventure",
       "url": "https://www.seestar.com/products/seestar-s30-plus-smart-telescope",
       "caption": "It finds the nebula for you. Comes with one husband to carry it outside.",
-      "image": "/anthalogy/pins/telescope.jpg", "w": 1000, "h": 1000,
+      "image": "/anthalogy/pins/telescope.jpg",
+      "w": 1000,
+      "h": 1000,
       "status": "ok",
-      "note": "In stock at Seestar's own store, $474 sale ($499 regular)."
+      "note": "In stock at Seestar's own store, $474 sale ($499 regular).",
+      "maker": "Seestar",
+      "item": "S30 Plus smart telescope",
+      "material": "Finds the sky on its own"
     },
     {
       "id": "coach-loved",
@@ -69,9 +101,14 @@
       "board": "Out the door",
       "url": "https://www.coach.com/products/brooklyn-shoulder-bag-28-in-loved-leather/CFR11-B4T7J.html",
       "caption": "Leather rubbed back to look like you've carried it for years. You haven't. Yet.",
-      "image": "/anthalogy/pins/coach-loved.jpg", "w": 900, "h": 1125,
+      "image": "/anthalogy/pins/coach-loved.jpg",
+      "w": 900,
+      "h": 1125,
       "status": "ok",
-      "note": "In stock, $350 (checked in Chrome)."
+      "note": "In stock, $350 (checked in Chrome).",
+      "maker": "Coach",
+      "item": "Brooklyn 28 in loved leather",
+      "material": "Rub-off leather, Honey Brown"
     },
     {
       "id": "loom",
@@ -80,9 +117,14 @@
       "board": "Make something",
       "url": "https://www.iconfiberarts.com/products/schacht-flip-loom",
       "caption": "A real loom that folds away when company comes. Scarves, towels, whatever you want.",
-      "image": "/anthalogy/pins/loom.jpg", "w": 1000, "h": 569,
+      "image": "/anthalogy/pins/loom.jpg",
+      "w": 1000,
+      "h": 569,
       "status": "ok",
-      "note": "In stock, $408 (pick the 20 inch width on the page)."
+      "note": "In stock, $408 (pick the 20 inch width on the page).",
+      "maker": "Schacht",
+      "item": "Flip folding loom, 20 inch",
+      "material": "Rigid heddle, folds flat"
     },
     {
       "id": "robe",
@@ -91,9 +133,14 @@
       "board": "Cozy",
       "url": "https://thirstytowels.com/products/turkish-terry-hooded-bathrobe-24-oz-weight-luxury-line-turkish-robe",
       "caption": "Five-ish pounds of thick Turkish cotton for walking out of the sauna like you own the place.",
-      "image": "/anthalogy/pins/robe.jpg", "w": 664, "h": 1000,
+      "image": "/anthalogy/pins/robe.jpg",
+      "w": 664,
+      "h": 1000,
       "status": "ok",
-      "note": "$230. Stock is thin: White and Navy in a few sizes only; Black, Beige-Taupe and Natural sold out. Not L/XL-only."
+      "note": "$230. Stock is thin: White and Navy in a few sizes only; Black, Beige-Taupe and Natural sold out. Not L/XL-only.",
+      "maker": "Thirsty Towels",
+      "item": "Hooded Turkish terry robe",
+      "material": "24 oz Turkish cotton"
     },
     {
       "id": "coach-suede",
@@ -102,9 +149,14 @@
       "board": "Out the door",
       "url": "https://www.coach.com/products/brooklyn-shoulder-bag-28/CW637-B4Z5D.html",
       "caption": "Double-faced suede the color of the good chocolate.",
-      "image": "/anthalogy/pins/coach-suede.jpg", "w": 900, "h": 1125,
+      "image": "/anthalogy/pins/coach-suede.jpg",
+      "w": 900,
+      "h": 1125,
       "status": "ok",
-      "note": "The Warm Brown suede (CW637 B4WBR) is sold out; Dark Chocolate is the in-stock suede, $295."
+      "note": "The Warm Brown suede (CW637 B4WBR) is sold out; Dark Chocolate is the in-stock suede, $295.",
+      "maker": "Coach",
+      "item": "Brooklyn 28 in suede",
+      "material": "Double-faced suede, Dark Chocolate"
     },
     {
       "id": "slipper-boots",
@@ -113,9 +165,14 @@
       "board": "Cozy",
       "url": "https://www.overland.com/products/womens-elle-sheepskin-slipper-boots-53400",
       "caption": "Slippers, but they mean it.",
-      "image": "", "w": 0, "h": 0,
+      "image": "",
+      "w": 0,
+      "h": 0,
       "status": "ok",
-      "note": "In stock, $299 (checked in Chrome). Photo blocked by Overland."
+      "note": "In stock, $299 (checked in Chrome). Photo blocked by Overland.",
+      "maker": "Overland",
+      "item": "Elle sheepskin slipper boots",
+      "material": "Sheepskin, ankle height"
     },
     {
       "id": "camera",
@@ -124,9 +181,14 @@
       "board": "Make something",
       "url": "https://www.target.com/p/instax-mini-evo-instant-film-camera-black/-/A-85725124",
       "caption": "Looks old, prints your photos on the spot, and does the ones on your phone too.",
-      "image": "/anthalogy/pins/camera.jpg", "w": 1000, "h": 640,
+      "image": "/anthalogy/pins/camera.jpg",
+      "w": 1000,
+      "h": 640,
       "status": "unchecked",
-      "note": "Target page. Search showed $199.99 sale vs $234.99; Target blocks checks, confirm by hand. Not the Evo 2 or Evo Cinema."
+      "note": "Target page. Search showed $199.99 sale vs $234.99; Target blocks checks, confirm by hand. Not the Evo 2 or Evo Cinema.",
+      "maker": "Fujifilm",
+      "item": "instax mini Evo",
+      "material": "Instant camera and phone printer"
     },
     {
       "id": "coach-maple-39",
@@ -135,9 +197,14 @@
       "board": "Out the door",
       "url": "https://www.coach.com/products/brooklyn-shoulder-bag-39/CU044-B4MPL.html",
       "caption": "The big one. Fits a book, a sweater and whatever you pick up on the way home.",
-      "image": "/anthalogy/pins/coach-maple-39.jpg", "w": 900, "h": 1125,
+      "image": "/anthalogy/pins/coach-maple-39.jpg",
+      "w": 900,
+      "h": 1125,
       "status": "ok",
-      "note": "In stock, $495 (checked in Chrome)."
+      "note": "In stock, $495 (checked in Chrome).",
+      "maker": "Coach",
+      "item": "Brooklyn shoulder bag 39",
+      "material": "Grained leather, Maple"
     },
     {
       "id": "loom-small",
@@ -146,9 +213,14 @@
       "board": "Make something",
       "url": "https://woolery.com/products/schacht-cricket-rigid-heddle-loom",
       "caption": "The little sister. Same magic, smaller table.",
-      "image": "/anthalogy/pins/loom-small.jpg", "w": 1000, "h": 1000,
+      "image": "/anthalogy/pins/loom-small.jpg",
+      "w": 1000,
+      "h": 1000,
       "status": "ok",
-      "note": "10 inch is $241 and in stock at Woolery. The 15 inch is $265 and sold out."
+      "note": "10 inch is $241 and in stock at Woolery. The 15 inch is $265 and sold out.",
+      "maker": "Schacht",
+      "item": "Cricket loom, 10 inch",
+      "material": "Rigid heddle, tabletop"
     },
     {
       "id": "boots",
@@ -157,9 +229,14 @@
       "board": "Cozy",
       "url": "https://www.overland.com/products/womens-reese-sheepskin-and-leather-boots-51625",
       "caption": "Leather outside, sheepskin inside. Good for snow and minor quests.",
-      "image": "", "w": 0, "h": 0,
+      "image": "",
+      "w": 0,
+      "h": 0,
       "status": "ok",
-      "note": "In stock, $559 (checked in Chrome). Photo blocked by Overland."
+      "note": "In stock, $559 (checked in Chrome). Photo blocked by Overland.",
+      "maker": "Overland",
+      "item": "Reese boots",
+      "material": "Leather and sheepskin"
     },
     {
       "id": "caraway",
@@ -168,9 +245,14 @@
       "board": "Kitchen",
       "url": "https://www.target.com/p/caraway-home-9pc-stainless-steel-cookware-set/-/A-90719484",
       "caption": "Four gleaming pans, their lids, and a tidy place to keep them.",
-      "image": "/anthalogy/pins/caraway.jpg", "w": 1000, "h": 1000,
+      "image": "/anthalogy/pins/caraway.jpg",
+      "w": 1000,
+      "h": 1000,
       "status": "unchecked",
-      "note": "$595 regular. Search showed $446 (25% off) at Target and Macy's; confirm by hand."
+      "note": "$595 regular. Search showed $446 (25% off) at Target and Macy's; confirm by hand.",
+      "maker": "Caraway",
+      "item": "Stainless cookware set",
+      "material": "Four pans, lids and storage"
     },
     {
       "id": "allclad",
@@ -179,9 +261,14 @@
       "board": "Kitchen",
       "url": "https://www.macys.com/shop/product/all-clad-d3-stainless-steel-cookware-set-exclusively-at-macys-7-piece?ID=568147",
       "caption": "The pans we'd still have in thirty years.",
-      "image": "", "w": 0, "h": 0,
+      "image": "",
+      "w": 0,
+      "h": 0,
       "status": "unchecked",
-      "note": "Macy's blocks checks. Regular $599.99; sale snapshots $349.99 to $449.99. Confirm by hand."
+      "note": "Macy's blocks checks. Regular $599.99; sale snapshots $349.99 to $449.99. Confirm by hand.",
+      "maker": "All-Clad",
+      "item": "D3 cookware, 7 pieces",
+      "material": "Tri-ply stainless"
     },
     {
       "id": "grimm-limited",
@@ -190,9 +277,14 @@
       "board": "Storybook",
       "url": "https://www.foliosociety.com/usa/grimms-fairy-tales-limited-edition",
       "caption": "Only 500 copies in the world. One could live on your shelf.",
-      "image": "", "w": 0, "h": 0,
+      "image": "",
+      "w": 0,
+      "h": 0,
       "status": "out",
-      "note": "Out of stock on Dec 24. Hidden from the board (status out)."
+      "note": "Out of stock on Dec 24. Hidden from the board (status out).",
+      "maker": "The Folio Society",
+      "item": "Grimms', limited edition",
+      "material": "One of 500"
     }
   ]
 }

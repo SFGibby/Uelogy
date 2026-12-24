@@ -1,8 +1,11 @@
-export type Look = 'book' | 'present' | 'gallery';
+export type Look = 'folio' | 'salon';
 
 export interface Pin {
   id: string;
   name: string;
+  maker: string;
+  item: string;
+  material: string;
   price: number;
   board: string;
   url: string;

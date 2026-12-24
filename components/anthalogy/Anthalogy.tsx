@@ -17,14 +17,14 @@ const SPREAD = '(min-width: 900px) and (min-height: 420px)';
 const REDUCED = '(prefers-reduced-motion: reduce)';
 const QUACK_AFTER_MS = 20_000;
 
-type Cell = { kind: 'pin'; pin: Pin } | { kind: 'golden'; id: GoldenId };
+type Cell = { kind: 'pin'; pin: Pin; n: number } | { kind: 'golden'; id: GoldenId } | { kind: 'note'; id: string; text: string; sub: string };
 // Masonry that reads left to right: each pin goes to the shortest column so far
 // (height estimated from the photo's shape plus the caption).
 function columns(cells: Cell[], n: number) {
   const cols: { c: Cell; i: number }[][] = Array.from({ length: n }, () => []);
   const h = Array(n).fill(0);
   cells.forEach((c, i) => {
-    const est = c.kind === 'golden' ? 0.6 : (c.pin.image ? c.pin.h / c.pin.w : 1.25) + 0.42;
+    const est = c.kind === 'golden' ? 0.7 : c.kind === 'note' ? 0.55 : (c.pin.image ? c.pin.h / c.pin.w : 1.25) + 0.5;
     const k = h.indexOf(Math.min(...h));
     cols[k].push({ c, i });
     h[k] += est;
@@ -192,7 +192,12 @@ export default function Anthalogy({ data, look }: { data: ShopData; look: Look }
 
   // Board order: golden pins are tucked into the grid like any other pin.
   const cells: Cell[] = useMemo(() => {
-    const list: Cell[] = data.pins.filter(p => filter === 'All' || p.board === filter).map(pin => ({ kind: 'pin', pin }));
+    const list: Cell[] = data.pins.map((pin, k) => ({ kind: 'pin' as const, pin, n: k + 1 })).filter(c => filter === 'All' || c.pin.board === filter);
+    // Editorial pauses between pins, like a catalogue (only on the full board).
+    if (filter === 'All') {
+      list.splice(Math.min(3, list.length), 0, { kind: 'note', id: 'n1', text: 'Everything here was picked for you.', sub: 'One big thing, or a few small ones.' });
+      list.splice(Math.min(12, list.length), 0, { kind: 'note', id: 'n2', text: 'Look closely. Some of this shop is gold.', sub: 'Three pins, fifty dollars each.' });
+    }
     if (filter === 'All' && !st.found.includes('g-board')) list.splice(Math.min(10, list.length), 0, { kind: 'golden', id: 'g-board' });
     if (filter === 'Storybook' && !st.found.includes('g-story')) list.push({ kind: 'golden', id: 'g-story' });
     return list;
@@ -222,10 +227,13 @@ export default function Anthalogy({ data, look }: { data: ShopData; look: Look }
             <header className={s.head}>
               <div className={s.brand}>
                 <Monogram className={s.monoSmall} />
-                <span className={s.title}>{data.title}</span>
+                <span className={s.titleWrap}>
+                  <span className={s.title}>{data.title}</span>
+                  <span className={s.edition}>{look === 'salon' ? 'An exhibition for one' : 'Vol. I · Christmas MMXXVI'}</span>
+                </span>
               </div>
               <div className={`${s.purse} ${shake ? s.shake : ''}`} aria-live="polite">
-                <span className={s.purseLabel}>left to spend</span>
+                <span className={s.purseLabel}>{look === 'salon' ? 'Acquisitions' : 'Left to spend'}</span>
                 <span className={s.purseAmount}>{money(left)}</span>
               </div>
             </header>
@@ -249,7 +257,13 @@ export default function Anthalogy({ data, look }: { data: ShopData; look: Look }
                 <div className={s.masonry}>
                   {columns(cells, cols).map((col, ci) => (
                     <div key={ci} className={s.col}>
-                      {col.map(({ c, i }) => c.kind === 'golden' ? (
+                      {col.map(({ c, i }) => c.kind === 'note' ? (
+                    <div key={c.id} className={s.note}>
+                      <span className={s.noteOrn} aria-hidden>{look === 'salon' ? '—' : '⁂'}</span>
+                      <p className={s.noteText}>{c.text}</p>
+                      <p className={s.noteSub}>{c.sub}</p>
+                    </div>
+                  ) : c.kind === 'golden' ? (
                     <button key={c.id} className={s.golden} style={{ '--tilt': `${tilt(i)}deg` } as CSSProperties} onClick={() => findGolden(c.id)} aria-label="A golden pin">
                       <span className={s.goldenPin} aria-hidden />
                       <span className={s.goldenFace}>
@@ -257,7 +271,7 @@ export default function Anthalogy({ data, look }: { data: ShopData; look: Look }
                       </span>
                     </button>
                   ) : (
-                    <PinCard key={c.pin.id} pin={c.pin} i={i} saved={st.saved.includes(c.pin.id)} onOpen={() => setOpenPin(c.pin.id)} />
+                    <PinCard key={c.pin.id} pin={c.pin} i={i} n={c.n} look={look} saved={st.saved.includes(c.pin.id)} onOpen={() => setOpenPin(c.pin.id)} />
                   ))}
                     </div>
                   ))}
@@ -304,8 +318,8 @@ export default function Anthalogy({ data, look }: { data: ShopData; look: Look }
             <button className={s.x} onClick={() => setOpenPin(null)} aria-label="Close">×</button>
             <Photo pin={pin} big />
             <div className={s.modalBody}>
-              <span className={s.boardTag}>{pin.board}</span>
-              <h2 className={s.modalName}>{pin.name}</h2>
+              <span className={s.boardTag}>{pin.maker} · {pin.board}</span>
+              <h2 className={s.modalName}>{pin.item}</h2>
               <p className={s.modalCaption}>{pin.caption}</p>
               <div className={s.modalRow}>
                 <span className={s.price}>{money(pin.price)}</span>
@@ -372,12 +386,28 @@ export default function Anthalogy({ data, look }: { data: ShopData; look: Look }
       {phase !== 'shop' && (
         <div className={`${s.cover} ${phase === 'opening' ? s.opening : ''}`}>
           <div className={s.coverArt}>
-            <div className={s.coverBoard}>
-              <Monogram className={s.monoBig} />
-              <div className={s.coverTitle}>{data.title}</div>
-              <div className={s.coverRule} aria-hidden />
-              <div className={s.coverFrom}>for one customer only</div>
-            </div>
+            {look === 'salon' ? (
+              <div className={s.coverBoard}>
+                <div className={s.posterTop}><span>Anthalogy</span><span>No. 1 of 1</span></div>
+                <div className={s.posterTitle}><span>Antha</span><span>logy</span></div>
+                <div className={s.posterMeta}>
+                  <span>An exhibition for one</span>
+                  <span>Opens 25 December 2026</span>
+                  <span>Admission by invitation</span>
+                </div>
+                <span className={s.posterDot} aria-hidden />
+              </div>
+            ) : (
+              <div className={s.coverBoard}>
+                <span className={s.coverFrame} aria-hidden />
+                <span className={s.coverSmall}>Volume I</span>
+                <Monogram className={s.monoBig} />
+                <div className={s.coverTitle}>{data.title}</div>
+                <div className={s.coverRule} aria-hidden />
+                <div className={s.coverFrom}>a shop for one reader</div>
+                <span className={s.coverSmall}>MMXXVI</span>
+              </div>
+            )}
             {st.visited && !st.found.includes('g-cover') && (
               <button className={s.coverGolden} onClick={() => findGolden('g-cover')} aria-label="A golden pin">
                 <span className={s.goldenMark}>A</span>
@@ -395,16 +425,21 @@ export default function Anthalogy({ data, look }: { data: ShopData; look: Look }
 
 // ---------------------------------------------------------------------------
 
-function PinCard({ pin, i, saved, onOpen }: { pin: Pin; i: number; saved: boolean; onOpen: () => void }) {
+const ROMAN = ['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII', 'XIII', 'XIV', 'XV', 'XVI', 'XVII', 'XVIII', 'XIX', 'XX'];
+
+function PinCard({ pin, i, n, look, saved, onOpen }: { pin: Pin; i: number; n: number; look: Look; saved: boolean; onOpen: () => void }) {
   return (
-    <button className={`${s.pin} ${saved ? s.pinSaved : ''}`} style={{ '--tilt': `${tilt(i)}deg` } as CSSProperties} onClick={onOpen}>
+    <button className={`${s.pin} ${saved ? s.pinSaved : ''}`} style={{ '--tilt': `${tilt(i)}deg`, '--d': `${Math.min(i, 10) * 60}ms` } as CSSProperties} onClick={onOpen}>
       <span className={s.tack} aria-hidden />
-      <Photo pin={pin} />
+      <span className={s.plate}>{look === 'salon' ? String(n).padStart(2, '0') : `Plate ${ROMAN[n] ?? n}`}</span>
+      <span className={s.frame}><Photo pin={pin} /></span>
       <span className={s.pinBody}>
-        <span className={s.pinName}>{pin.name}</span>
+        <span className={s.maker}>{pin.maker}</span>
+        <span className={s.pinName}>{pin.item}</span>
+        <span className={s.material}>{pin.material}</span>
         <span className={s.pinFoot}>
           <span className={s.tag}>{money(pin.price)}</span>
-          {saved && <span className={s.kept}>Kept</span>}
+          {saved && <span className={s.kept}>{look === 'salon' ? 'Reserved' : 'Kept'}</span>}
         </span>
       </span>
     </button>
