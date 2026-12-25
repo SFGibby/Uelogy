@@ -195,6 +195,9 @@ export default function Anthalogy({ data, look, preview }: { data: ShopData; loo
     return () => window.clearTimeout(t);
   }, [toast]);
 
+  // The donation lives behind its own button, not on the board.
+  const listed = useMemo(() => data.pins.filter(p => !p.donation), [data.pins]);
+  const donationPin = data.pins.find(p => p.donation);
   const rawById = useMemo(() => new Map(data.pins.map(p => [p.id, p])), [data.pins]);
   const isSaved = (id: string) => st.saved.includes(id);
   // Every choice is kept as she makes it (saved or not), so a reload or a later visit picks up where she was.
@@ -286,26 +289,26 @@ export default function Anthalogy({ data, look, preview }: { data: ShopData; loo
   const cells: Cell[] = useMemo(() => {
     const words = (p: Pin) => `${p.name} ${p.maker} ${p.board} ${p.caption} ${p.material} ${(p.options ?? []).flatMap(g => g.choices.map(c => c.label)).join(' ')}`.toLowerCase();
     const match = (p: Pin) => (filter === 'All' || p.board === filter) && (!q || words(p).includes(q));
-    const list: Cell[] = data.pins.filter(match).map(pin => ({ kind: 'pin', pin }));
+    const list: Cell[] = listed.filter(match).map(pin => ({ kind: 'pin', pin }));
     if (filter === 'All' && !q) {
       list.splice(Math.min(3, list.length), 0, { kind: 'note', id: 'n1', text: 'Everything here was picked for you.', sub: 'One big thing, or a few small ones.' });
       if (!st.found.includes('g-board')) list.splice(Math.min(10, list.length), 0, { kind: 'golden', id: 'g-board' });
     }
     if (filter === 'Storybook' && !q && !st.found.includes('g-story')) list.push({ kind: 'golden', id: 'g-story' });
     return list;
-  }, [data.pins, filter, q, st.found]);
+  }, [listed, filter, q, st.found]);
 
   const layout = spread ? 'spread' : foldWide ? 'upright' : 'narrow';
   const cols = layout === 'upright' ? 3 : tiny ? 1 : 2;
   const pin = openPin ? pinsById.get(openPin) ?? null : null;
-  const more = pin ? data.pins.filter(p => p.board === pin.board && p.id !== pin.id).concat(data.pins.filter(p => p.board !== pin.board && p.id !== pin.id)).slice(0, 6) : [];
+  const more = pin ? listed.filter(p => p.board === pin.board && p.id !== pin.id).concat(listed.filter(p => p.board !== pin.board && p.id !== pin.id)).slice(0, 6) : [];
 
   const tile = (raw: Pin, i: number) => {
     const p = priced(raw);
     const on = isSaved(p.id);
     return (
       <PinTile
-        key={p.id} pin={p} i={i} n={data.pins.indexOf(raw) + 1} look={look} saved={on} locked={isLocked(p.id)} houseTag={!!p.house && !st.house ? data.houseBonus : 0} shake={shake === p.id}
+        key={p.id} pin={p} i={i} n={listed.indexOf(raw) + 1} look={look} saved={on} locked={isLocked(p.id)} houseTag={!!p.house && !st.house ? data.houseBonus : 0} shake={shake === p.id}
         image={p.bonus ? p.image : imageOf(p, cfg(p))} price={on ? cost(p, cfg(p), per) : fromCost(p, per)} from={!on && !!p.options?.length}
         onOpen={() => setOpenPin(p.id)} onSave={() => ((p.options?.length || p.donation) && !on ? setOpenPin(p.id) : toggle(p))}
       />
@@ -351,9 +354,9 @@ export default function Anthalogy({ data, look, preview }: { data: ShopData; loo
   ) : (
     <>
       <nav className={s.filters} aria-label="Boards">
-        {['All', ...data.boards.filter(b => data.pins.some(p => p.board === b))].map(b => (
+        {['All', ...data.boards.filter(b => listed.some(p => p.board === b))].map(b => (
           <button key={b} className={`${s.chip} ${filter === b ? s.chipOn : ''}`} onClick={() => setFilter(b)}>
-            {b}<sup className={s.chipN}>{b === 'All' ? data.pins.length : data.pins.filter(p => p.board === b).length}</sup>
+            {b}<sup className={s.chipN}>{b === 'All' ? listed.length : listed.filter(p => p.board === b).length}</sup>
           </button>
         ))}
       </nav>
@@ -398,6 +401,7 @@ export default function Anthalogy({ data, look, preview }: { data: ShopData; loo
                   {query && <button className={s.clear} onClick={() => setQuery('')} aria-label="Clear">×</button>}
                 </label>
               ) : <span className={s.title}>{data.title}</span>}
+              {donationPin && <button className={s.donateBtn} onClick={() => setOpenPin(donationPin.id)}>Donate</button>}
               <div className={`${s.purse} ${shake ? s.shakeIt : ''}`} aria-live="polite">
                 <span className={s.purseAmount}><Coin />{left}</span>
                 <span className={s.purseLabel}>tokens left</span>
