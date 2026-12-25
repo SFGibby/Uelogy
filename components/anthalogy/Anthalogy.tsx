@@ -207,7 +207,7 @@ export default function Anthalogy({ data, look }: { data: ShopData; look: Look }
   const more = pin ? data.pins.filter(p => p.board === pin.board && p.id !== pin.id).concat(data.pins.filter(p => p.board !== pin.board && p.id !== pin.id)).slice(0, 6) : [];
 
   const tile = (p: Pin, i: number) => (
-    <PinTile key={p.id} pin={p} i={i} look={look} saved={isSaved(p.id)} shake={shake === p.id} onOpen={() => setOpenPin(p.id)} onSave={() => toggle(p)} />
+    <PinTile key={p.id} pin={p} i={i} n={data.pins.indexOf(p) + 1} look={look} saved={isSaved(p.id)} shake={shake === p.id} onOpen={() => setOpenPin(p.id)} onSave={() => toggle(p)} />
   );
 
   const closeup = pin && (
@@ -238,7 +238,7 @@ export default function Anthalogy({ data, look }: { data: ShopData; look: Look }
     <>
       <nav className={s.filters} aria-label="Boards">
         {['All', ...data.boards].map(b => (
-          <button key={b} className={`${s.chip} ${filter === b ? s.chipOn : ''}`} onClick={() => setFilter(b)}>{b}</button>
+          <button key={b} className={`${s.chip} ${filter === b ? s.chipOn : ''}`} onClick={() => setFilter(b)}>{b}<sup className={s.chipN}>{b === 'All' ? data.pins.length : data.pins.filter(p => p.board === b).length}</sup></button>
         ))}
       </nav>
       {cells.length ? (
@@ -397,7 +397,7 @@ export default function Anthalogy({ data, look }: { data: ShopData; look: Look }
 
 // ---------------------------------------------------------------------------
 
-function PinTile({ pin, i, look, saved, shake, onOpen, onSave }: { pin: Pin; i: number; look: Look; saved: boolean; shake: boolean; onOpen: () => void; onSave: () => void }) {
+function PinTile({ pin, i, n, look, saved, shake, onOpen, onSave }: { pin: Pin; i: number; n: number; look: Look; saved: boolean; shake: boolean; onOpen: () => void; onSave: () => void }) {
   return (
     <div className={`${s.tile} ${saved ? s.tileSaved : ''}`} style={{ '--d': `${Math.min(i, 10) * 50}ms` } as CSSProperties}>
       <div className={s.tileImg}>
@@ -407,6 +407,7 @@ function PinTile({ pin, i, look, saved, shake, onOpen, onSave }: { pin: Pin; i: 
         {saved && look === 'salon' && <span className={s.redDot} aria-hidden />}
       </div>
       <button className={s.tileMeta} onClick={onOpen} tabIndex={-1}>
+        <span className={s.tileTop}><span className={s.tileNo}>No. {String(n).padStart(2, '0')}</span><span className={s.tilePrice}>{money(pin.price)}</span></span>
         <span className={s.tileName}>{pin.item}</span>
         <span className={s.tileMaker}>{pin.maker}</span>
       </button>

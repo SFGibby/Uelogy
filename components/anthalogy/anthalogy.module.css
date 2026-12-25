@@ -459,3 +459,86 @@
 @media (prefers-reduced-motion: reduce) {
   .root *, .root *::before, .root *::after { animation: none !important; transition: none !important; }
 }
+
+/* ================================================================= folio, squared off
+   Catalogue, not app: square photos with a hairline mat, index numbers, small caps,
+   hairline rules, flat bars. Only the seal and the golden disc stay round. */
+
+.root[data-look='folio'] { --r: 0; --r-big: 0; --gap: 14px; --rule: rgba(34, 25, 19, 0.28); }
+.chipN, .tileTop { display: none; }
+
+/* masthead: underline search set in italic serif, hairline double rule below */
+.root[data-look='folio'] .head { padding-bottom: 12px; border-bottom: 3px double var(--rule); margin-bottom: 0; }
+.root[data-look='folio'] .search { border-radius: 0; background: none; border-bottom: 1px solid var(--rule); padding: 0 2px; height: 40px; }
+.root[data-look='folio'] .search:focus-within { box-shadow: none; border-bottom-color: var(--ink); }
+.root[data-look='folio'] .search input { font-family: var(--display); font-style: italic; font-size: 19px; }
+.root[data-look='folio'] .purseAmount { font-variant-numeric: oldstyle-nums tabular-nums; font-weight: 500; font-size: 28px; }
+
+/* filters: an index, not pills */
+.root[data-look='folio'] .filters { gap: 20px; padding: 12px 2px 12px; top: calc(env(safe-area-inset-top) + 66px); border-bottom: 1px solid var(--rule); margin-bottom: 16px; }
+.root[data-look='folio'] .chip { height: auto; padding: 2px 0; border-radius: 0; background: none; font-family: var(--display); font-weight: 500; font-size: 19px; color: var(--ink-2); }
+.root[data-look='folio'] .chipOn { color: var(--ink) !important; font-style: italic; text-decoration: underline; text-decoration-color: var(--accent); text-decoration-thickness: 1.5px; text-underline-offset: 6px; }
+.root[data-look='folio'] .chipN { display: inline-block; text-decoration: none; font-family: var(--label); font-size: 9px; font-weight: 600; margin-left: 3px; vertical-align: 7px; letter-spacing: 0.05em; color: var(--accent); }
+
+/* tiles: photo on a white mat with a hairline, caption block like a catalogue entry */
+.root[data-look='folio'] .col { gap: 22px; }
+.root[data-look='folio'] .tileImg { padding: 6px; background: #fff; box-shadow: 0 0 0 1px var(--line), 0 18px 24px -22px rgba(60, 35, 15, 0.6); }
+.root[data-look='folio'] .tileImg::after { display: none; }
+.root[data-look='folio'] .tileOpen:active { transform: none; opacity: 0.85; }
+.root[data-look='folio'] .priceChip { display: none; }
+.root[data-look='folio'] .save {
+  top: 6px; right: 6px; height: 28px; padding: 0 10px; border-radius: 0; box-shadow: none;
+  font-size: 10px; font-weight: 700; letter-spacing: 0.18em; text-transform: uppercase;
+}
+.root[data-look='folio'] .saveOn { background: var(--card) !important; color: var(--accent) !important; box-shadow: inset 0 0 0 1px var(--accent); }
+.root[data-look='folio'] .tileMeta { padding: 9px 0 0; gap: 3px; }
+.root[data-look='folio'] .tileTop { display: flex; justify-content: space-between; align-items: baseline; padding-bottom: 6px; margin-bottom: 2px; border-bottom: 1px solid var(--rule); }
+.root[data-look='folio'] .tileNo { font-family: var(--label); font-size: 9.5px; font-weight: 600; letter-spacing: 0.16em; text-transform: uppercase; color: var(--ink-2); }
+.root[data-look='folio'] .tilePrice { font-family: var(--display); font-size: 17px; font-weight: 600; font-variant-numeric: oldstyle-nums; }
+.root[data-look='folio'] .tileName { font-family: var(--display); font-size: 18px; font-weight: 500; line-height: 1.12; }
+.root[data-look='folio'] .tileMaker { font-family: var(--display); font-style: italic; font-size: 14px; }
+.root[data-look='folio'] .tileSaved .tileTop { border-bottom-color: var(--accent); }
+
+/* pauses: oxblood plates with an inset gilt rule */
+.root[data-look='folio'] .note { box-shadow: inset 0 0 0 6px var(--accent), inset 0 0 0 7px rgba(240, 217, 152, 0.55); padding: 28px 18px 30px; }
+.root[data-look='folio'] .noteSub { font-weight: 500; letter-spacing: 0.18em; font-size: 10px; }
+.root[data-look='folio'] .golden { aspect-ratio: 1 / 1.15; }
+
+/* dock: a flat colophon bar across the foot of the page */
+.root[data-look='folio'] .dock {
+  left: 0; right: 0; bottom: 0; transform: none; border-radius: 0; padding: 0 10px calc(env(safe-area-inset-bottom)); gap: 0;
+  background: var(--accent); color: var(--accent-ink); box-shadow: 0 -1px 0 rgba(240, 217, 152, 0.4), 0 -12px 30px -18px rgba(60, 20, 10, 0.6);
+}
+.root[data-look='folio'] .dockBtn { width: 54px; height: 56px; border-radius: 0; color: rgba(251, 241, 223, 0.55) !important; }
+.root[data-look='folio'] .dockOn { background: none; color: var(--gold-1) !important; box-shadow: inset 0 -2px 0 var(--gold-1); }
+.root[data-look='folio'] .badge { background: var(--gold-1); color: var(--accent-2); border-radius: 0; top: 9px; }
+.root[data-look='folio'] .dockMeta { margin-left: auto; font-family: var(--display); font-size: 19px; font-weight: 600; font-variant-numeric: oldstyle-nums; }
+.root[data-look='folio'] .dockMeta span { color: rgba(251, 241, 223, 0.6); font-weight: 400; font-style: italic; }
+.root[data-look='folio'] .toast { bottom: calc(env(safe-area-inset-bottom) + 76px); border-radius: 0; }
+
+/* buttons: letterpress bars */
+.root[data-look='folio'] .primary { border-radius: 0; height: 54px; font-size: 11.5px; letter-spacing: 0.22em; text-transform: uppercase; box-shadow: inset 0 0 0 1px rgba(240, 217, 152, 0.35), inset 0 0 0 4px var(--accent), inset 0 0 0 5px rgba(240, 217, 152, 0.25); }
+
+/* closeup: plate on a mat, square everything */
+.root[data-look='folio'] .back { border-radius: 0; box-shadow: 0 0 0 1px var(--line); }
+.root[data-look='folio'] .saveBig { border-radius: 0; height: 44px; font-size: 11px; letter-spacing: 0.2em; text-transform: uppercase; box-shadow: none; }
+.root[data-look='folio'] .closeImg { margin-top: -50px; padding: 10px; box-shadow: 0 0 0 1px var(--line), 0 30px 40px -30px rgba(60, 35, 15, 0.6); }
+.root[data-look='folio'] .makerRow { padding-bottom: 12px; border-bottom: 1px solid var(--rule); }
+.root[data-look='folio'] .avatar { font-style: italic; }
+.root[data-look='folio'] .visit { border-radius: 0; background: none; box-shadow: inset 0 0 0 1px var(--ink); font-size: 10.5px; letter-spacing: 0.18em; text-transform: uppercase; height: 34px; }
+.root[data-look='folio'] .closeTitle { font-weight: 500; font-size: 38px; }
+.root[data-look='folio'] .closeFacts { border-top: 3px double var(--rule); }
+.root[data-look='folio'] .closePrice { font-variant-numeric: oldstyle-nums; font-weight: 500; }
+.root[data-look='folio'] .closeMaterial { font-family: var(--display); font-style: italic; font-size: 16px; }
+.root[data-look='folio'] .need { border-radius: 0; background: none; padding: 0; border-left: 2px solid var(--accent); padding-left: 12px; font-family: var(--display); font-style: italic; font-size: 18px; color: var(--accent); }
+.root[data-look='folio'] .moreTitle { font-family: var(--display); font-style: italic; font-weight: 500; font-size: 24px; border-top: 3px double var(--rule); padding-top: 16px; }
+
+/* board: square collage, ledger rows */
+.root[data-look='folio'] .collage { gap: 4px; padding: 6px; background: #fff; box-shadow: 0 0 0 1px var(--line); }
+.root[data-look='folio'] .boardRow { border-radius: 0; background: none !important; border-bottom: 1px solid var(--rule); padding: 10px 0; }
+.root[data-look='folio'] .boardThumb { border-radius: 0; box-shadow: 0 0 0 1px var(--line); }
+.root[data-look='folio'] .boardText strong { font-family: var(--display); font-weight: 500; font-size: 18px; }
+.root[data-look='folio'] .boardText span { font-family: var(--display); font-style: italic; font-size: 14px; }
+.root[data-look='folio'] .boardPrice { font-family: var(--display); font-size: 19px; font-weight: 600; font-variant-numeric: oldstyle-nums; }
+.root[data-look='folio'] .boardRemove { border-radius: 0; background: none; box-shadow: inset 0 0 0 1px var(--rule); }
+.root[data-look='folio'] .notes, .root[data-look='folio'] .modal, .root[data-look='folio'] .x { border-radius: 0; }
