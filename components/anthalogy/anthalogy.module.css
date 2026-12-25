@@ -759,3 +759,5 @@
 .root[data-look='folio'] .opening .coverArt::before { content: ''; background: var(--paper); }
 .opening { animation: coverOut 1.15s ease-in forwards; background: var(--paper); transition: background 0.6s; }
 @keyframes coverOut { 0%, 70% { opacity: 1; } 100% { opacity: 0; } }
+.boardNote { margin: 18px 0 6px; text-align: center; font-family: var(--display); font-style: italic; font-size: 19px; color: var(--ink-2); }
+.head .title { flex: 1; }

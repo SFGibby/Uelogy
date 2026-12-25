@@ -165,7 +165,7 @@ export default function Anthalogy({ data, look, preview, opensAt }: { data: Shop
   const [phase, setPhase] = useState<'cover' | 'opening' | 'shop'>('cover');
   const [manual, setManual] = useState(false);
   const [filter, setFilter] = useState<string>('All');
-  const [query, setQuery] = useState('');
+  const query = '';
   const [openPin, setOpenPin] = useState<string | null>(null);
   // The left page jumps to the top for a closeup, and back to where she was in the shop after.
   const leftPage = useRef<HTMLElement>(null);
@@ -304,6 +304,11 @@ export default function Anthalogy({ data, look, preview, opensAt }: { data: Shop
   ].join('\n');
   const send = async () => {
     const text = shareText();
+    // Straight to Samuel's inbox; the share sheet is only the backup if that fails.
+    try {
+      const r = await fetch('/api/anthalogy/picks', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ text }), keepalive: true });
+      if (r.ok) { update({ sent: true }); setToast('Sent to Samuel. Merry Christmas, bum.'); return; }
+    } catch { /* fall through to sharing */ }
     try {
       if (navigator.share) { await navigator.share({ title: 'My Anthalogy picks', text }); update({ sent: true }); return; }
     } catch (e) {
@@ -360,14 +365,12 @@ export default function Anthalogy({ data, look, preview, opensAt }: { data: Shop
 
   const shop = !st.letterRead ? (
     <div className={s.letter}>
-      <Monogram className={s.monoIntro} />
       <p className={s.letterHi}>Well my love,</p>
       {LETTER.map((t, i) => <p key={i} className={s.letterP}>{t}</p>)}
       <button className={s.primary} onClick={() => update({ letterRead: true })}>Open the shop</button>
     </div>
   ) : !st.started ? (
     <div className={s.intro}>
-      <Monogram className={s.monoIntro} />
       <p className={s.introLine}>A little shop with only one customer.</p>
       <p className={s.introSub}>Everything here was picked for you.</p>
       <p className={s.introRules}>
@@ -419,13 +422,7 @@ export default function Anthalogy({ data, look, preview, opensAt }: { data: Shop
           <section className={s.page} ref={leftPage} onScroll={e => { if (!openPin) shopScroll.current = e.currentTarget.scrollTop; }}>
             <header className={s.head}>
               <Monogram className={s.monoSmall} />
-              {st.started ? (
-                <label className={s.search}>
-                  <SearchIcon />
-                  <input value={query} onChange={e => setQuery(e.target.value)} placeholder="Search the shop" aria-label="Search the shop" enterKeyHint="search" />
-                  {query && <button className={s.clear} onClick={() => setQuery('')} aria-label="Clear">×</button>}
-                </label>
-              ) : <span className={s.title}>{data.title}</span>}
+              <span className={s.title}>{data.title}</span>
               {donationPin && <button className={s.donateBtn} onClick={() => setOpenPin(donationPin.id)}><span>Donate</span></button>}
               <div className={`${s.purse} ${shake ? s.shakeIt : ''}`} aria-live="polite">
                 <span className={s.purseAmount}><Coin />{left}</span>
@@ -828,6 +825,7 @@ function BoardView(p: {
       </div>}
       <h2 className={s.boardTitle}>My locks</h2>
       <p className={s.boardSub}>{p.saved.length} {p.saved.length === 1 ? 'lock' : 'locks'} · {p.spent} of {p.budget} tokens · secrets {p.found} of {p.total}</p>
+      <p className={s.boardNote}>Here are the things you like so far, ticaboo.</p>
       {p.saved.length ? (
         <ul className={s.boardList}>
           {p.saved.map(x => {
@@ -847,7 +845,7 @@ function BoardView(p: {
             );
           })}
         </ul>
-      ) : <p className={s.empty}>Nothing locked in yet.</p>}
+      ) : null}
       {p.saved.length > 0 && !p.unlocked && <SecretPassword onUnlock={p.onUnlock} />}
       <div className={s.london}>
         <span className={s.londonLabel}>London fund</span>
@@ -914,7 +912,6 @@ export function Monogram({ className }: { className?: string }) {
   );
 }
 
-const SearchIcon = () => (<svg className={s.icon} viewBox="0 0 24 24" aria-hidden><circle cx="10.5" cy="10.5" r="6.5" /><path d="M15.5 15.5 21 21" /></svg>);
 const HomeIcon = () => (<svg className={s.icon} viewBox="0 0 24 24" aria-hidden><path d="M3.5 10.5 12 3.5l8.5 7V20a.5.5 0 0 1-.5.5h-5v-6h-6v6H4a.5.5 0 0 1-.5-.5z" /></svg>);
 const BoardIcon = () => (<svg className={s.icon} viewBox="0 0 24 24" aria-hidden><rect x="3.5" y="3.5" width="7" height="10" rx="2" /><rect x="13.5" y="3.5" width="7" height="6" rx="2" /><rect x="3.5" y="16.5" width="7" height="4" rx="2" /><rect x="13.5" y="12.5" width="7" height="8" rx="2" /></svg>);
 const BackIcon = () => (<svg className={s.icon} viewBox="0 0 24 24" aria-hidden><path d="M15 4.5 7.5 12l7.5 7.5" /></svg>);

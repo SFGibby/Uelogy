@@ -1,4 +1,9 @@
-.form { margin-top: 14px; display: flex; gap: 8px; width: min(84vw, 320px); }
+.form { margin-top: 0; display: flex; gap: 8px; width: min(84vw, 320px); }
 .input { flex: 1; min-width: 0; padding: 12px; font-size: 16px; border: 1px solid #d6c7ae; background: #fffdf8; color: #2a1a14; }
 .btn { padding: 0 20px; border: 0; background: #7a1f1a; color: #f6e7c4 !important; font-family: var(--an-sans), system-ui, sans-serif; font-size: 12px; font-weight: 700; letter-spacing: .2em; text-transform: uppercase; }
 .nope { margin: 0; font-style: italic; color: #7a1f1a; }
+.gate { display: flex; flex-direction: column; align-items: center; gap: 22px; }
+.summary { list-style: none; cursor: pointer; display: block; }
+.summary::-webkit-details-marker { display: none; }
+.form { animation: gateIn 0.5s ease both; }
+@keyframes gateIn { from { opacity: 0; transform: translateY(8px); } }

@@ -16,8 +16,7 @@ export default async function AnthalogyPage({ searchParams }: PageProps) {
   const { look, preview, nope } = await searchParams;
   if (await stillShut()) {
     const has = (await cookies()).get('anthalogy_gate')?.value;
-    const okKey = !!process.env.ANTHALOGY_PREVIEW_KEY && preview === process.env.ANTHALOGY_PREVIEW_KEY;
-    if (!okKey && has !== (await gateToken())) return <Gate wrong={nope === '1'} />;
+    if (has !== (await gateToken())) return <Gate wrong={nope === '1'} />;
   }
   // Samuel's way in from any screen: ?preview=<ANTHALOGY_PREVIEW_KEY>. Everyone else needs an unfolded phone.
   const key = process.env.ANTHALOGY_PREVIEW_KEY;
@@ -44,21 +43,20 @@ export default async function AnthalogyPage({ searchParams }: PageProps) {
   return <AnthalogyClient data={data} look={l} preview={canPreview} opensAt={await opensAt()} />;
 }
 
-// Same book cover she'd see anyway, with the password where the hint usually sits.
+// Until 8 AM: just the book. Tapping it is the only way to the password.
 function Gate({ wrong }: { wrong: boolean }) {
   return (
     <div className={s.root} data-look="folio">
       <div className={s.cover}>
-        <div className={s.coverArt}>
-          <CoverBook />
-        </div>
-        <p className={s.coverFund}>Funded by love, side hustles and tennis cards</p>
-        <p className={s.coverHint}>Opens Christmas morning at 8.</p>
-        <form action={enterShop} className={g.form}>
-          <input name="password" type="password" placeholder="Password" autoCapitalize="none" autoCorrect="off" aria-label="Password" className={g.input} />
-          <button type="submit" className={g.btn}>Open</button>
-        </form>
-        {wrong && <p className={g.nope}>Not yet. Go back to sleep.</p>}
+        <details className={g.gate} open={wrong}>
+          <summary className={g.summary} aria-label="Anthalogy">
+            <div className={s.coverArt}><CoverBook /></div>
+          </summary>
+          <form action={enterShop} className={g.form}>
+            <input name="password" type="password" placeholder="Password" autoCapitalize="none" autoCorrect="off" aria-label="Password" className={g.input} autoFocus />
+            <button type="submit" className={g.btn}>Open</button>
+          </form>
+        </details>
       </div>
     </div>
   );

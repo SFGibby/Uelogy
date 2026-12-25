@@ -38,56 +38,83 @@
               "label": "Striped Frost",
               "price": 10,
               "image": "/anthalogy/pins/robe-striped-frost.jpg",
-              "url": "https://www.brooklinen.com/products/super-plush-robe"
+              "url": "https://www.brooklinen.com/products/super-plush-robe",
+              "photos": []
             },
             {
               "id": "white",
               "label": "White",
               "price": 0,
               "image": "/anthalogy/pins/robe-white.jpg",
-              "url": "https://www.brooklinen.com/products/super-plush-robe"
+              "url": "https://www.brooklinen.com/products/super-plush-robe",
+              "photos": [
+                "/anthalogy/gal/robe-white-1.jpg",
+                "/anthalogy/gal/robe-white-2.jpg"
+              ]
             },
             {
               "id": "slate",
               "label": "Slate",
               "price": 0,
               "image": "/anthalogy/pins/robe-slate.jpg",
-              "url": "https://www.brooklinen.com/products/super-plush-robe"
+              "url": "https://www.brooklinen.com/products/super-plush-robe",
+              "photos": [
+                "/anthalogy/gal/robe-slate-1.jpg"
+              ]
             },
             {
               "id": "storm",
               "label": "Storm",
               "price": 0,
               "image": "/anthalogy/pins/robe-storm.jpg",
-              "url": "https://www.brooklinen.com/products/super-plush-robe"
+              "url": "https://www.brooklinen.com/products/super-plush-robe",
+              "photos": []
             },
             {
               "id": "striped-abyss",
               "label": "Striped Abyss",
               "price": 10,
               "image": "/anthalogy/pins/robe-striped-abyss.jpg",
-              "url": "https://www.brooklinen.com/products/super-plush-robe"
+              "url": "https://www.brooklinen.com/products/super-plush-robe",
+              "photos": [
+                "/anthalogy/gal/robe-striped-abyss-1.jpg",
+                "/anthalogy/gal/robe-striped-abyss-2.jpg",
+                "/anthalogy/gal/robe-striped-abyss-3.jpg"
+              ]
             },
             {
               "id": "striped-oak",
               "label": "Striped Oak",
               "price": 10,
               "image": "/anthalogy/pins/robe-striped-oak.jpg",
-              "url": "https://www.brooklinen.com/products/super-plush-robe"
+              "url": "https://www.brooklinen.com/products/super-plush-robe",
+              "photos": [
+                "/anthalogy/gal/robe-striped-oak-1.jpg"
+              ]
             },
             {
               "id": "striped-botanical-green",
               "label": "Striped Botanical Green",
               "price": 10,
               "image": "/anthalogy/pins/robe-striped-botanical-green.jpg",
-              "url": "https://www.brooklinen.com/products/super-plush-robe"
+              "url": "https://www.brooklinen.com/products/super-plush-robe",
+              "photos": [
+                "/anthalogy/gal/robe-striped-botanical-green-1.jpg",
+                "/anthalogy/gal/robe-striped-botanical-green-2.jpg",
+                "/anthalogy/gal/robe-striped-botanical-green-3.jpg"
+              ]
             },
             {
               "id": "striped-menthe",
               "label": "Striped Menthe",
               "price": 10,
               "image": "/anthalogy/pins/robe-striped-menthe.jpg",
-              "url": "https://www.brooklinen.com/products/super-plush-robe"
+              "url": "https://www.brooklinen.com/products/super-plush-robe",
+              "photos": [
+                "/anthalogy/gal/robe-striped-menthe-1.jpg",
+                "/anthalogy/gal/robe-striped-menthe-2.jpg",
+                "/anthalogy/gal/robe-striped-menthe-3.jpg"
+              ]
             }
           ]
         }
@@ -396,6 +423,11 @@
               "id": "28-maple",
               "requires": [
                 "b28"
+              ],
+              "photos": [
+                "/anthalogy/gal/brooklyn-28-maple-3.jpg",
+                "/anthalogy/gal/brooklyn-28-maple-5.jpg",
+                "/anthalogy/gal/brooklyn-28-maple-6.jpg"
               ]
             },
             {
@@ -416,6 +448,11 @@
               "id": "28-scarlet",
               "requires": [
                 "b28"
+              ],
+              "photos": [
+                "/anthalogy/gal/brooklyn-28-scarlet-3.jpg",
+                "/anthalogy/gal/brooklyn-28-scarlet-5.jpg",
+                "/anthalogy/gal/brooklyn-28-scarlet-6.jpg"
               ]
             },
             {
@@ -426,6 +463,11 @@
               "url": "https://www.coach.com/products/brooklyn-shoulder-bag-28-in-loved-leather/CFR11-B4T7J.html",
               "requires": [
                 "loved"
+              ],
+              "photos": [
+                "/anthalogy/gal/brooklyn-loved-honey-3.jpg",
+                "/anthalogy/gal/brooklyn-loved-honey-5.jpg",
+                "/anthalogy/gal/brooklyn-loved-honey-6.jpg"
               ]
             },
             {
@@ -436,6 +478,11 @@
               "url": "https://www.coach.com/products/brooklyn-shoulder-bag-28/CW637-B4Z5D.html",
               "requires": [
                 "suede"
+              ],
+              "photos": [
+                "/anthalogy/gal/brooklyn-suede-choc-3.jpg",
+                "/anthalogy/gal/brooklyn-suede-choc-5.jpg",
+                "/anthalogy/gal/brooklyn-suede-choc-6.jpg"
               ]
             },
             {
@@ -446,6 +493,11 @@
               "id": "39-maple",
               "requires": [
                 "b39"
+              ],
+              "photos": [
+                "/anthalogy/gal/brooklyn-39-maple-3.jpg",
+                "/anthalogy/gal/brooklyn-39-maple-5.jpg",
+                "/anthalogy/gal/brooklyn-39-maple-6.jpg"
               ]
             },
             {
@@ -466,6 +518,11 @@
               "id": "39-stone",
               "requires": [
                 "b39"
+              ],
+              "photos": [
+                "/anthalogy/gal/brooklyn-39-stone-3.jpg",
+                "/anthalogy/gal/brooklyn-39-stone-5.jpg",
+                "/anthalogy/gal/brooklyn-39-stone-6.jpg"
               ]
             }
           ]
@@ -486,7 +543,13 @@
       "note": "In stock, $795 (checked in Chrome 2026-12-24).",
       "maker": "Coach",
       "item": "Soft Empire Carryall 40",
-      "material": "Loved leather, Honey Brown, brass hardware"
+      "material": "Loved leather, Honey Brown, brass hardware",
+      "photos": [
+        "/anthalogy/gal/carryall-1.jpg",
+        "/anthalogy/gal/carryall-4.jpg",
+        "/anthalogy/gal/carryall-6.jpg",
+        "/anthalogy/gal/carryall-7.jpg"
+      ]
     },
     {
       "id": "clothes",
@@ -609,7 +672,14 @@
       "note": "In stock, $115.",
       "maker": "The Folio Society",
       "item": "Grimms' Fairy Tales",
-      "material": "Clothbound, linocut illustrations"
+      "material": "Clothbound, linocut illustrations",
+      "photos": [
+        "/anthalogy/gal/grimm-1.jpg",
+        "/anthalogy/gal/grimm-2.jpg",
+        "/anthalogy/gal/grimm-3.jpg",
+        "/anthalogy/gal/grimm-4.jpg",
+        "/anthalogy/gal/grimm-5.jpg"
+      ]
     },
     {
       "id": "secret-garden",
@@ -625,7 +695,10 @@
       "w": 1000,
       "h": 1000,
       "status": "ok",
-      "note": "$407 on 2026-12-24, add-to-cart live. Hand-numbered, 250 copies, certificate, scarf."
+      "note": "$407 on 2026-12-24, add-to-cart live. Hand-numbered, 250 copies, certificate, scarf.",
+      "photos": [
+        "/anthalogy/gal/secret-garden-1.jpg"
+      ]
     },
     {
       "id": "easton-enders-game",
@@ -641,7 +714,12 @@
       "note": "In stock, $147 (checked in Chrome 2026-12-24).",
       "maker": "Easton Press",
       "item": "Ender's Game, signed edition",
-      "material": "Genuine leather, 22k gold accents, signed"
+      "material": "Genuine leather, 22k gold accents, signed",
+      "photos": [
+        "/anthalogy/gal/easton-1.jpg",
+        "/anthalogy/gal/easton-2.jpg",
+        "/anthalogy/gal/easton-3.jpg"
+      ]
     },
     {
       "id": "the-book",
@@ -840,7 +918,11 @@
       "note": "In stock, $408 (pick the 20 inch width on the page).",
       "maker": "Schacht",
       "item": "Flip folding loom, 20 inch",
-      "material": "Rigid heddle, folds flat"
+      "material": "Rigid heddle, folds flat",
+      "photos": [
+        "/anthalogy/gal/loom-1.jpg",
+        "/anthalogy/gal/loom-2.jpg"
+      ]
     },
     {
       "id": "piano",
@@ -1330,7 +1412,11 @@
       "note": "10 inch is $241 and in stock at Woolery. The 15 inch is $265 and sold out.",
       "maker": "Schacht",
       "item": "Cricket loom, 10 inch",
-      "material": "Rigid heddle, tabletop"
+      "material": "Rigid heddle, tabletop",
+      "photos": [
+        "/anthalogy/gal/loom-small-1.jpg",
+        "/anthalogy/gal/loom-small-2.jpg"
+      ]
     },
     {
       "id": "donation",
@@ -1377,7 +1463,6 @@
       },
       "photos": [
         "/anthalogy/gal/mailbox-1.jpg",
-        "/anthalogy/gal/mailbox-2.jpg",
         "/anthalogy/gal/mailbox-3.jpg",
         "/anthalogy/gal/mailbox-4.jpg",
         "/anthalogy/gal/mailbox-5.jpg",
@@ -1404,8 +1489,7 @@
         "/anthalogy/gal/shower-2.jpg",
         "/anthalogy/gal/shower-3.jpg",
         "/anthalogy/gal/shower-4.jpg",
-        "/anthalogy/gal/shower-5.jpg",
-        "/anthalogy/gal/shower-6.jpg"
+        "/anthalogy/gal/shower-5.jpg"
       ]
     },
     {
@@ -1468,7 +1552,6 @@
               "image": "/anthalogy/pins/allclad-d3.jpg",
               "url": "https://www.amazon.com/dp/B07H13PSLJ",
               "photos": [
-                "/anthalogy/gal/allclad-1.jpg",
                 "/anthalogy/gal/allclad-2.jpg",
                 "/anthalogy/gal/allclad-3.jpg",
                 "/anthalogy/gal/allclad-4.jpg",
