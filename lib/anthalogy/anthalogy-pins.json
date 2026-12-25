@@ -257,13 +257,13 @@
       "maker": "Islander, Edinburgh",
       "item": "Make your own bag in Edinburgh",
       "material": "About an hour, Candlemaker Row, Old Town",
-      "price": 97,
+      "price": 100,
       "board": "Treat yourself",
       "url": "https://islanderuk.com/pages/islander-workshop-experience-1",
       "caption": "Sit at their workbench in the Old Town and make your own Harris Tweed bag. You pick the cloth, the straps and the details, and you walk out carrying it.",
       "image": "/anthalogy/pins/islander-workshop.jpg",
       "status": "ok",
-      "note": "Islander site 2026-12-24: £70/£80/£115/£125, ~1 hr, 42 Candlemaker Row. $1.38/£ cushion; same-price within 5 tokens.",
+      "note": "Islander site 2026-12-24: £70/£80/£115/£125, ~1 hr, 42 Candlemaker Row. $1.38/£ cushion; same-price within 5 tokens. Sam 2026-12-24: flat 10 tokens, any bag.",
       "options": [
         {
           "id": "bag",
@@ -289,14 +289,14 @@
               "id": "mini-leather",
               "label": "Mini Leather Satchel",
               "note": "Tweed and real leather",
-              "price": 62,
+              "price": 0,
               "image": "/anthalogy/pins/islander-the-mini-bar.jpg"
             },
             {
               "id": "medium-leather",
               "label": "Medium Leather Satchel",
               "note": "Tweed and real leather",
-              "price": 75,
+              "price": 0,
               "image": "/anthalogy/pins/islander-genuine-leat.jpg"
             }
           ]
