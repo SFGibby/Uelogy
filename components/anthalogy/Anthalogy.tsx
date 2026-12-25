@@ -346,8 +346,8 @@ export default function Anthalogy({ data, look, preview }: { data: ShopData; loo
       <p className={s.introLine}>A little shop with only one customer.</p>
       <p className={s.introSub}>Everything here was picked for you.</p>
       <p className={s.introRules}>
-        You have <Tok n={data.startingTokens} /> tokens to spend. Three golden pins are hidden in here, each worth {data.goldenTokens} more.
-        Whatever you don&apos;t spend goes to the London fund.
+        You have <Tok n={data.startingTokens} /> tokens to spend. Three golden pins are hidden in here, each worth {data.goldenTokens}&nbsp;more.
+        Whatever you don&apos;t spend goes to the London fund. Or, if you don&apos;t get anything, it all goes to me.
       </p>
       <button className={s.primary} onClick={() => update({ started: true })}>Start pinning</button>
     </div>

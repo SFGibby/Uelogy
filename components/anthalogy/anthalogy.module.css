@@ -662,3 +662,5 @@
 .idea .notes { margin-top: 8px; width: 100%; }
 .donateBtn { margin-left: 8px; margin-right: 10px; padding: 6px 8px; background: none; border: 1px solid var(--ink); color: var(--ink); font-size: 10px; font-weight: 700; letter-spacing: 0.12em; flex: none; text-transform: uppercase; }
 .donateBtn + .purse { margin-left: 0; }
+.tokInline { display: inline-flex; align-items: center; gap: 3px; vertical-align: -0.12em; }
+.tokInline .coin { display: inline-block; width: 1.05em; height: 1.05em; margin: 0; flex: none; }
