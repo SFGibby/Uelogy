@@ -527,15 +527,18 @@ export default function Anthalogy({ data, look, preview }: { data: ShopData; loo
                 <span className={s.posterDot} aria-hidden />
               </div>
             ) : (
-              <div className={s.coverBoard}>
-                <span className={s.coverFrame} aria-hidden />
-                <span className={s.coverSmall}>Volume I</span>
-                <Monogram className={s.monoBig} />
-                <div className={s.coverTitle}>{data.title}</div>
-                <div className={s.coverRule} aria-hidden />
-                <div className={s.coverFrom}>a shop for one reader</div>
-                <span className={s.coverSmall}>MMXXVI</span>
-              </div>
+              <>
+                <div className={`${s.coverBoard} ${s.cloth}`}>
+                  <span className={s.bigA} aria-hidden>A</span>
+                  <span className={s.spineTitle} aria-hidden>{data.title}</span>
+                  <div className={s.label}>
+                    <Monogram className={s.labelMono} />
+                    <div className={s.labelTitle}>{data.title}</div>
+                    <div className={s.labelSub}>a shop for one reader</div>
+                  </div>
+                </div>
+                <span className={s.ribbon} aria-hidden />
+              </>
             )}
             {st.visited && !st.found.includes('g-cover') && (
               <button className={s.coverGolden} onClick={e => { e.stopPropagation(); findGolden('g-cover'); }} aria-label="A secret">
