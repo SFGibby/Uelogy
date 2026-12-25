@@ -22,6 +22,7 @@ const SPREAD = '(min-width: 900px) and (min-height: 420px)';
 const REDUCED = '(prefers-reduced-motion: reduce)';
 const QUACK_AFTER_MS = 20_000;
 const LOCK_WARNING = "Once you lock in, you're locked in. No changing it later unless you come to me or find the secret password, which I will not give out without a good reason and probably a blowjob.";
+const KISS = 'Exactly zero. You owe me a kiss.';
 const DONE_WARNING = 'You calling it? Final answer? Speak now or forever hold my penis. Love you bum, hope you enjoyed your choices.';
 // Samuel's letter, in his words.
 const LETTER = [
@@ -280,8 +281,9 @@ export default function Anthalogy({ data, look, preview, opensAt }: { data: Shop
       house: p.house && !(prev.house && prev.saved.includes(prev.house)) ? p.id : prev.house,
       locks: p.bonus ? [...(prev.locks ?? []).filter(x => x !== p.id), p.id] : prev.locks,
     }));
-    if (surprise) setBonusNote({ pin: p, tokens: surprise, text: (p.bonus ? p.bonus.said : data.houseSaid) ?? `${surprise} bonus tokens.` });
-    else setToast('Locked in.');
+    const zero = left + surprise - cost(p, c, per) === 0;
+    if (surprise) setBonusNote({ pin: p, tokens: surprise, text: `${(p.bonus ? p.bonus.said : data.houseSaid) ?? `${surprise} bonus tokens.`}${zero ? ` ${KISS}` : ''}` });
+    else setToast(zero ? `Locked in. ${KISS}` : 'Locked in.');
     setFresh(p.id); window.setTimeout(() => setFresh(f => (f === p.id ? null : f)), 2400);
   };
   // Options can change until it's locked.
@@ -314,6 +316,7 @@ export default function Anthalogy({ data, look, preview, opensAt }: { data: Shop
       return `• ${p.name}${d ? ` (${d})` : ''}, ${tokens(cost(p, c, per))}${p.other && st.ideas?.[p.id]?.trim() ? `\n  Her idea: ${st.ideas[p.id].trim()}` : ''}${(p.ask ?? []).map(f => st.ideas?.[`${p.id}.${f.id}`]?.trim() ? `\n  ${f.label}: ${st.ideas[`${p.id}.${f.id}`].trim()}` : '').join('')}${urlOf(p, c) ? `\n  ${urlOf(p, c)}` : ''}`;
     }),
     '', `Spent: ${spent} of ${budget} tokens`, `London fund: ${tokens(left)}`,
+    ...(left === 0 && saved.length ? ['She ended at exactly zero, so she owes you a kiss.'] : []),
     ...(st.notes.trim() ? ['', `Notes: ${st.notes.trim()}`] : []),
   ].join('\n');
   const send = async () => {
@@ -897,7 +900,7 @@ function BoardView(p: {
       <div className={s.london}>
         <span className={s.londonLabel}>London fund</span>
         <span className={s.londonAmount}><Coin />{p.left}</span>
-        <span className={s.londonNote}>Whatever you don&apos;t spend goes here.</span>
+        <span className={s.londonNote}>{p.left === 0 && p.saved.length ? KISS : <>Whatever you don&apos;t spend goes here.</>}</span>
       </div>
       {p.saved.length > 0 && (
         <SendSlip saved={p.saved} cfg={p.cfg} per={p.per} spent={p.spent} budget={p.budget} left={p.left} notes={p.notes} onNotes={p.onNotes} onSend={p.onSend} sent={p.sent} copied={p.copied} compact />
