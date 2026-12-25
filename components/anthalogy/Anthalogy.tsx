@@ -273,7 +273,7 @@ export default function Anthalogy({ data, look, preview }: { data: ShopData; loo
     'My Anthalogy picks', '',
     ...saved.map(p => {
       const c = cfg(p), d = describe(p, c);
-      return `• ${p.name}${d ? ` (${d})` : ''}, ${tokens(cost(p, c, per))}${p.other && st.ideas?.[p.id]?.trim() ? `\n  Her idea: ${st.ideas[p.id].trim()}` : ''}${urlOf(p, c) ? `\n  ${urlOf(p, c)}` : ''}`;
+      return `• ${p.name}${d ? ` (${d})` : ''}, ${tokens(cost(p, c, per))}${p.other && st.ideas?.[p.id]?.trim() ? `\n  Her idea: ${st.ideas[p.id].trim()}` : ''}${(p.ask ?? []).map(f => st.ideas?.[`${p.id}.${f.id}`]?.trim() ? `\n  ${f.label}: ${st.ideas[`${p.id}.${f.id}`].trim()}` : '').join('')}${urlOf(p, c) ? `\n  ${urlOf(p, c)}` : ''}`;
     }),
     '', `Spent: ${spent} of ${budget} tokens`, `London fund: ${tokens(left)}`,
     ...(st.notes.trim() ? ['', `Notes: ${st.notes.trim()}`] : []),
@@ -321,7 +321,7 @@ export default function Anthalogy({ data, look, preview }: { data: ShopData; loo
   const closeup = pin && (
     <Closeup
       pin={pin} look={look} saved={isSaved(pin.id)} tucked={pin.id === TUCKED_IN && !st.found.includes('g-board') ? () => findGolden('g-board') : undefined} left={left} per={per} cfg={cfg(pin)} shake={shake === pin.id}
-      onCfg={c => setCfg(pin, c)} onClose={() => setOpenPin(null)} onSave={() => lockIn(pin)} locked={isLocked(pin.id)} onDonate={n => donate(pin, n)} idea={st.ideas?.[pin.id] ?? ''} onIdea={t => update(prev => ({ ideas: { ...(prev.ideas ?? {}), [pin.id]: t }, sent: false }))}
+      onCfg={c => setCfg(pin, c)} onClose={() => setOpenPin(null)} onSave={() => lockIn(pin)} locked={isLocked(pin.id)} onDonate={n => donate(pin, n)} idea={st.ideas?.[pin.id] ?? ''} onIdea={t => update(prev => ({ ideas: { ...(prev.ideas ?? {}), [pin.id]: t }, sent: false }))} answers={Object.fromEntries((pin.ask ?? []).map(f => [f.id, st.ideas?.[`${pin.id}.${f.id}`] ?? '']))} onAnswer={(k, t) => update(prev => ({ ideas: { ...(prev.ideas ?? {}), [`${pin.id}.${k}`]: t }, sent: false }))}
       more={more} renderMore={(p, i) => tile(p, i)}
     />
   );
@@ -595,9 +595,9 @@ function DonateBox({ saved, left, onDonate }: { saved: number; left: number; onD
   );
 }
 
-function Closeup({ pin, tucked, locked, saved, left, per, cfg, shake, onCfg, onClose, onSave, onDonate, idea, onIdea, more, renderMore }: {
+function Closeup({ pin, tucked, locked, answers, onAnswer, saved, left, per, cfg, shake, onCfg, onClose, onSave, onDonate, idea, onIdea, more, renderMore }: {
   pin: Pin; look: Look; saved: boolean; left: number; per: number; cfg: Config; shake: boolean;
-  onCfg: (c: Config) => void; onClose: () => void; onSave: () => void; onDonate: (n: number) => void; idea: string; onIdea: (t: string) => void; tucked?: () => void; locked: boolean;
+  onCfg: (c: Config) => void; onClose: () => void; onSave: () => void; onDonate: (n: number) => void; idea: string; onIdea: (t: string) => void; tucked?: () => void; locked: boolean; answers: Record<string, string>; onAnswer: (k: string, t: string) => void;
   more: Pin[]; renderMore: (p: Pin, i: number) => ReactNode;
 }) {
   const total = cost(pin, cfg, per);
@@ -694,6 +694,12 @@ function Closeup({ pin, tucked, locked, saved, left, per, cfg, shake, onCfg, onC
           );
         })}
 
+        {pin.ask?.map(f => (
+          <label key={f.id} className={s.idea}>
+            <span className={s.optLabel}>{f.label}</span>
+            <input className={s.secretInput} value={answers[f.id] ?? ''} onChange={e => onAnswer(f.id, e.target.value)} placeholder={f.placeholder} disabled={locked} />
+          </label>
+        ))}
         {pin.other && (
           <label className={s.idea}>
             <span className={s.optLabel}>{pin.other.prompt}</span>

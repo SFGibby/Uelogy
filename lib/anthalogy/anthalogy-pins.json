@@ -307,6 +307,35 @@
       "keepTile": true
     },
     {
+      "id": "camping",
+      "name": "A camping trip",
+      "maker": "Samuel",
+      "item": "A camping trip",
+      "material": "You pick where and when. Photo: Paxson Woelber, CC BY 2.0",
+      "price": 100,
+      "board": "Treat yourself",
+      "url": "",
+      "caption": "Somewhere outside, the two of us. You tell me where and when, and I'll make it happen.",
+      "image": "/anthalogy/pins/camping.jpg",
+      "w": 900,
+      "h": 1125,
+      "status": "ok",
+      "note": "Sam 2026-12-24. Photo Schroff Lake AK, Paxson Woelber CC BY 2.0.",
+      "fromSamuel": "Idk why I'm charging for this. I'll probably borrow a tent. But I just assume I'll be doing a lot of the work to get this going, and I'd like to be compensated somehow.",
+      "ask": [
+        {
+          "id": "where",
+          "label": "Where to?",
+          "placeholder": "A destination"
+        },
+        {
+          "id": "when",
+          "label": "What time of year?",
+          "placeholder": "Spring, fall, a month"
+        }
+      ]
+    },
+    {
       "id": "coach-brooklyn",
       "name": "Coach Brooklyn shoulder bag",
       "price": 295,
