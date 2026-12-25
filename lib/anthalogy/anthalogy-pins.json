@@ -1536,26 +1536,67 @@
     },
     {
       "id": "cookware",
-      "name": "Hammered copper cookware set",
-      "maker": "Viking",
-      "item": "Hammered copper cookware set",
-      "material": "3-ply copper clad, 10 pieces",
-      "price": 600,
+      "name": "Cookware set",
+      "maker": "Viking, All-Clad or Caraway",
+      "item": "Cookware set",
+      "material": "Fully clad",
+      "price": 450,
       "board": "Home",
       "url": "https://www.wayfair.com/Viking--Viking-Hammered-Copper-Clad-10-Piece-Cookware-Set-405819990C-L749-K~VIK10036.html",
-      "caption": "The pans we'd still have in thirty years. Hammered copper outside, stainless inside, glass lids on everything. Two fry pans, two saucepans, a saute pan and a big stock pot.",
+      "caption": "The pans we'd still have in thirty years. Pick the set you like.",
       "image": "/anthalogy/pins/viking.jpg",
       "w": 1100,
       "h": 1100,
       "status": "ok",
       "house": true,
-      "note": "Swapped 2026-12-25 per Samuel: Viking Hammered Copper Clad 10-piece only. Wayfair $599.99.",
-      "photos": [
-        "/anthalogy/gal/viking-1.jpg",
-        "/anthalogy/gal/viking-2.jpg",
-        "/anthalogy/gal/viking-3.jpg",
-        "/anthalogy/gal/viking-4.jpg",
-        "/anthalogy/gal/viking-5.jpg"
+      "note": "2026-12-25: Viking hammered copper (Wayfair $599.99) added as default; All-Clad D3 and Caraway kept at $450.",
+      "options": [
+        {
+          "id": "set",
+          "label": "Set",
+          "kind": "one",
+          "default": "viking",
+          "choices": [
+            {
+              "id": "viking",
+              "label": "Viking hammered copper, 10 pieces",
+              "note": "3-ply copper clad, glass lids",
+              "price": 150,
+              "image": "/anthalogy/pins/viking.jpg",
+              "url": "https://www.wayfair.com/Viking--Viking-Hammered-Copper-Clad-10-Piece-Cookware-Set-405819990C-L749-K~VIK10036.html",
+              "photos": [
+                "/anthalogy/gal/viking-1.jpg",
+                "/anthalogy/gal/viking-2.jpg",
+                "/anthalogy/gal/viking-3.jpg",
+                "/anthalogy/gal/viking-4.jpg",
+                "/anthalogy/gal/viking-5.jpg"
+              ]
+            },
+            {
+              "id": "allclad",
+              "label": "All-Clad D3, 7 pieces",
+              "note": "Tri-ply, fully clad",
+              "price": 0,
+              "image": "/anthalogy/pins/allclad-d3.jpg",
+              "url": "https://www.amazon.com/dp/B07H13PSLJ",
+              "photos": [
+                "/anthalogy/gal/allclad-2.jpg",
+                "/anthalogy/gal/allclad-3.jpg",
+                "/anthalogy/gal/allclad-4.jpg",
+                "/anthalogy/gal/allclad-5.jpg",
+                "/anthalogy/gal/allclad-6.jpg"
+              ]
+            },
+            {
+              "id": "caraway",
+              "label": "Caraway 5-ply",
+              "note": "5-ply, fully clad, with storage",
+              "price": 0,
+              "image": "/anthalogy/pins/caraway.jpg",
+              "url": "https://www.carawayhome.com/products/stainless-steel-cookware-set"
+            }
+          ]
+        }
       ]
     },
     {

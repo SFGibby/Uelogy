@@ -99,8 +99,9 @@ interface Saved {
   ideas?: Record<string, string>; // what she wrote on the Other pin
   warned?: boolean; // saw the lock warning
   unlocked?: boolean; // used the secret password; the next lock locks everything again
+  muted?: boolean; // turned the carols off
 }
-const EMPTY: Saved = { house: null, locks: [], saved: [], config: {}, found: [], notes: '', visited: false, started: false, quackSeen: false, sent: false };
+const EMPTY: Saved = { house: null, locks: [], saved: [], config: {}, found: [...GOLDEN], notes: '', visited: false, started: false, quackSeen: false, sent: false };
 // Anything saved before the shop opens (Samuel testing) is wiped once it opens.
 let OPENS_AT = 0;
 const era = () => (Date.now() >= OPENS_AT ? 'open' : 'pre');
@@ -109,9 +110,8 @@ function load(): Saved {
     const raw = localStorage.getItem(KEY);
     if (!raw) return EMPTY;
     const v = JSON.parse(raw);
-    // Before opening (Samuel testing) every reload starts clean; after, anything from before is dropped.
-    if (era() === 'pre' || v.era !== 'open') return EMPTY;
-    return { ...EMPTY, ...v, config: v.config ?? {}, found: (v.found ?? []).filter((g: string) => GOLDEN.includes(g as GoldenId)) };
+    // All three secrets are hers for good, whatever got saved or lost.
+    return { ...EMPTY, ...v, config: v.config ?? {}, found: [...GOLDEN] };
   } catch {
     return EMPTY;
   }
@@ -414,6 +414,7 @@ export default function Anthalogy({ data, look, preview, opensAt }: { data: Shop
         Golden pins found: {found} of {data.hiddenPins}
       </p>
       <p className={s.colophon}>Funded by love, side hustles and tennis cards</p>
+      <p className={s.credits}>Piano carols by Kevin MacLeod (CC BY) and Bernd Krueger (CC BY-SA), and public domain recordings, from Wikimedia Commons.</p>
       <button className={s.closeBook} onClick={() => setPhase('cover')}>{look === 'salon' ? 'Back to the poster' : 'Close the book'}</button>
     </>
   );
@@ -426,6 +427,7 @@ export default function Anthalogy({ data, look, preview, opensAt }: { data: Shop
             <header className={s.head}>
               <Monogram className={s.monoSmall} />
               <span className={s.title}>{data.title}</span>
+              <Carols muted={!!st.muted} onToggle={() => update(prev => ({ muted: !prev.muted }))} />
               {donationPin && <button className={s.donateBtn} onClick={() => setOpenPin(donationPin.id)}><span>Donate</span></button>}
               <div className={`${s.purse} ${shake ? s.shakeIt : ''}`} aria-live="polite">
                 <span className={s.purseAmount}><Coin />{left}</span>
@@ -909,6 +911,45 @@ function SendSlip(p: { saved: Pin[]; cfg: (x: Pin) => Config; per: number; spent
         <button className={s.primary} onClick={p.onSend} disabled={!p.saved.length}>I&apos;m Done Bum</button>
       )}
     </div>
+  );
+}
+
+// Piano carols, quietly, on a loop. Phones only allow sound after a tap, so the first tap anywhere starts them.
+const CAROLS = ['angels', 'silent', 'tree', 'joy'].map(n => `/anthalogy/music/${n}.m4a`);
+function Carols({ muted, onToggle }: { muted: boolean; onToggle: () => void }) {
+  const audio = useRef<HTMLAudioElement>(null);
+  const track = useRef(0);
+  const [playing, setPlaying] = useState(false);
+  useEffect(() => {
+    const a = audio.current; if (!a) return;
+    a.volume = 0.45;
+    if (muted) { a.pause(); return; }
+    const start = () => { a.play().catch(() => {}); };
+    start(); // works if she's already tapped once
+    window.addEventListener('pointerdown', start, { once: true, capture: true });
+    const away = () => { if (document.hidden) a.pause(); else start(); };
+    document.addEventListener('visibilitychange', away);
+    return () => { window.removeEventListener('pointerdown', start, { capture: true }); document.removeEventListener('visibilitychange', away); };
+  }, [muted]);
+  const next = () => {
+    const a = audio.current; if (!a) return;
+    track.current = (track.current + 1) % CAROLS.length;
+    a.src = CAROLS[track.current];
+    a.play().catch(() => {});
+  };
+  const on = !muted && playing;
+  return (
+    <>
+      <audio ref={audio} src={CAROLS[0]} preload="none" onEnded={next} onPlay={() => setPlaying(true)} onPause={() => setPlaying(false)} />
+      <button className={`${s.carols} ${on ? s.carolsOn : ''}`} onClick={e => { e.stopPropagation(); onToggle(); }} aria-label={muted ? 'Play the carols' : 'Mute the carols'} aria-pressed={!muted}>
+        <svg viewBox="0 0 24 24" aria-hidden>
+          <path d="M9 17.5V5.5l10-2v12" />
+          <circle cx="6.5" cy="17.5" r="2.5" />
+          <circle cx="16.5" cy="15.5" r="2.5" />
+          {muted && <path d="M3.5 3.5l17 17" />}
+        </svg>
+      </button>
+    </>
   );
 }
 
