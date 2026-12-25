@@ -7,3 +7,6 @@
 .summary::-webkit-details-marker { display: none; }
 .form { animation: gateIn 0.5s ease both; }
 @keyframes gateIn { from { opacity: 0; transform: translateY(8px); } }
+.count { margin: 0; text-align: center; font-family: var(--display), Georgia, serif; color: #5a4636; }
+.digits { font-size: 30px; letter-spacing: 0.04em; font-variant-numeric: tabular-nums; }
+.digits i { font-style: italic; font-size: 0.55em; margin: 0 0.12em 0 0.06em; color: #8a7360; }
