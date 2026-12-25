@@ -10,6 +10,7 @@
     "Storybook",
     "Make something",
     "Adventure",
+    "Home",
     "Kitchen",
     "Out the door"
   ],
@@ -431,6 +432,22 @@
       "maker": "Easton Press",
       "item": "Ender's Game, signed edition",
       "material": "Genuine leather, 22k gold accents, signed"
+    },
+    {
+      "id": "the-book",
+      "name": "The Book: The Ultimate Guide to Rebuilding a Civilization",
+      "price": 119,
+      "board": "Storybook",
+      "url": "https://www.amazon.com/dp/B0CJCKGRW1",
+      "caption": "How to start over from nothing: farming, medicine, metal, glass, paper. Cloth-bound, silver-stamped, and enormous.",
+      "image": "/anthalogy/pins/the-book-civilization.jpg",
+      "w": 1000,
+      "h": 1000,
+      "status": "ok",
+      "note": "Amazon hardcover $119, read 2026-12-24.",
+      "maker": "Hungry Minds",
+      "item": "The Book",
+      "material": "Clothbound hardcover, silver foil"
     },
     {
       "id": "bn",
@@ -960,6 +977,45 @@
       "maker": "Schacht",
       "item": "Cricket loom, 10 inch",
       "material": "Rigid heddle, tabletop"
+    },
+    {
+      "id": "mailbox",
+      "name": "Whitehall locking wall mailbox, black with gold numbers",
+      "price": 250,
+      "board": "Home",
+      "url": "https://www.amazon.com/dp/B001DSIH44",
+      "caption": "A heavy cast-aluminum mailbox for the front of the house, with our numbers in gold. It locks.",
+      "image": "/anthalogy/pins/mailbox-whitehall.jpg",
+      "w": 1000,
+      "h": 978,
+      "status": "ok",
+      "note": "Amazon $249.99, read 2026-12-24.",
+      "maker": "Whitehall",
+      "item": "Locking wall mailbox",
+      "material": "Cast aluminum, black, gold house numbers, made in USA"
+    },
+    {
+      "id": "grain-mill",
+      "name": "KitchenAid all-metal grain mill attachment",
+      "price": 117,
+      "board": "Kitchen",
+      "url": "https://www.amazon.com/dp/B003DVP1V6",
+      "caption": "Fresh flour from whole wheat, rice or corn, right on the mixer. Coarse for bread, fine for pastry.",
+      "image": "/anthalogy/pins/kitchenaid-grain-mill.jpg",
+      "w": 1000,
+      "h": 853,
+      "status": "ok",
+      "note": "Amazon $116.99, read 2026-12-24.",
+      "maker": "KitchenAid",
+      "item": "All-metal grain mill",
+      "material": "Fits every KitchenAid stand mixer",
+      "bonus": {
+        "tokens": 5,
+        "tag": "Bonus",
+        "head": "A little bonus",
+        "text": "Choose this one and lock it in for 5 bonus tokens. Once it's locked, it stays.",
+        "done": "Locked in."
+      }
     },
     {
       "id": "caraway",
