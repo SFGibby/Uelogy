@@ -312,6 +312,7 @@ export default function Anthalogy({ data, look }: { data: ShopData; look: Look }
         Golden pins found: {found} of {data.hiddenPins}
         {hint && <><br /><em>One is hiding where you started.</em></>}
       </p>
+      <p className={s.colophon}>Funded by love, side hustles and tennis cards</p>
       <button className={s.closeBook} onClick={() => setPhase('cover')}>{look === 'salon' ? 'Back to the poster' : 'Close the book'}</button>
     </>
   );
@@ -433,6 +434,7 @@ export default function Anthalogy({ data, look }: { data: ShopData; look: Look }
               </button>
             )}
           </div>
+          <p className={s.coverFund}>Funded by love, side hustles and tennis cards</p>
           <p className={s.coverHint}>{foldOpen ? 'Opening…' : 'Open your phone to open the shop'}</p>
           <button className={s.coverHere} onClick={() => { setManual(true); open(); }}>Open it here instead</button>
           {toast && <div className={s.toast} role="status">{toast}</div>}
