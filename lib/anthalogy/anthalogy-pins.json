@@ -4,15 +4,10 @@
   "from": "Samuel",
   "checked": "2026-12-24",
   "boards": [
-    "Spring trip",
-    "Cozy",
-    "Pampered",
+    "Treat yourself",
+    "Out the door",
     "Storybook",
-    "Make something",
-    "Adventure",
-    "Home",
-    "Kitchen",
-    "Out the door"
+    "Home"
   ],
   "pins": [
     {
@@ -22,7 +17,7 @@
       "item": "Super-Plush robe",
       "material": "Turkish cotton terry, waffle lining",
       "price": 139,
-      "board": "Cozy",
+      "board": "Out the door",
       "url": "https://www.brooklinen.com/products/super-plush-robe?variant=42833990516826",
       "caption": "Plush terry outside, soft waffle inside. The robe you steal every morning, finally in your own color.",
       "image": "/anthalogy/pins/robe-striped-frost.jpg",
@@ -102,7 +97,7 @@
       "id": "castle",
       "name": "A night in an English castle, for the two of us",
       "price": 0,
-      "board": "Spring trip",
+      "board": "Treat yourself",
       "url": "https://www.lumleycastle.com/",
       "caption": "Four real castles on our spring trip. Pick one, then pick your room. One night, the two of us.",
       "image": "/anthalogy/pins/castles.jpg",
@@ -326,7 +321,7 @@
       "item": "Custom massage",
       "material": "Orem, with Maria J.",
       "price": 0,
-      "board": "Pampered",
+      "board": "Treat yourself",
       "url": "https://www.massagebook.com/business/13022380/booking",
       "caption": "Swedish, Thai yoga, trigger point, craniosacral, whatever your shoulders are asking for. You pick the length and the extras.",
       "image": "/anthalogy/pins/massage.jpg",
@@ -344,22 +339,26 @@
             {
               "id": "30",
               "label": "30 minutes",
-              "price": 60
+              "price": 60,
+              "about": "A quick reset for the back and shoulders."
             },
             {
               "id": "60",
               "label": "60 minutes",
-              "price": 100
+              "price": 100,
+              "about": "A full-body massage."
             },
             {
               "id": "80",
               "label": "80 minutes",
-              "price": 115
+              "price": 115,
+              "about": "Full body, with time for problem spots."
             },
             {
               "id": "110",
               "label": "110 minutes",
-              "price": 170
+              "price": 170,
+              "about": "The long one. Head to toe, no rushing."
             }
           ],
           "default": "60"
@@ -578,7 +577,7 @@
       "id": "loom",
       "name": "Schacht Flip folding loom, 20 inch",
       "price": 408,
-      "board": "Make something",
+      "board": "Home",
       "url": "https://www.iconfiberarts.com/products/schacht-flip-loom",
       "caption": "A real loom that folds away when company comes. Scarves, towels, whatever you want.",
       "image": "/anthalogy/pins/loom.jpg",
@@ -594,7 +593,7 @@
       "id": "piano",
       "name": "Donner DDP-80 digital piano, 88 weighted keys",
       "price": 475,
-      "board": "Make something",
+      "board": "Home",
       "url": "https://www.amazon.com/dp/B094N1H2DL",
       "caption": "A real-feeling piano in a wood cabinet on slim legs, with three pedals and a music stand. Headphones in for late-night practice.",
       "image": "/anthalogy/pins/piano-retro.jpg",
@@ -652,7 +651,7 @@
       "item": "A treatment, your pick",
       "material": "Facials, Hydrafacial, SkinPen",
       "price": 0,
-      "board": "Pampered",
+      "board": "Treat yourself",
       "url": "https://www.joinblvd.com/b/cloverskinbar/widget#/cart/menu",
       "caption": "Their whole menu, right here. Pick the treatment, then whatever extras it can take.",
       "image": "/anthalogy/pins/clover.jpg",
@@ -673,119 +672,136 @@
               "label": "BioRePeel",
               "price": 250,
               "note": "45 min",
-              "section": "Facials"
+              "section": "Facials",
+              "about": "A no-downtime peel that brightens and smooths."
             },
             {
               "id": "acne",
               "label": "Acne facial",
               "price": 125,
               "note": "45 min",
-              "section": "Facials"
+              "section": "Facials",
+              "about": "Deep cleansing and extractions for breakouts."
             },
             {
               "id": "chem",
               "label": "Chemical peel",
               "price": 100,
               "note": "45 min",
-              "section": "Facials"
+              "section": "Facials",
+              "about": "A classic peel for texture and tone."
             },
             {
               "id": "clover",
               "label": "Clover facial",
               "price": 140,
               "note": "60 min",
-              "section": "Facials"
+              "section": "Facials",
+              "about": "Their signature facial, tailored to your skin that day."
             },
             {
               "id": "dermaplane",
               "label": "Dermaplane facial",
               "price": 100,
               "note": "45 min",
-              "section": "Facials"
+              "section": "Facials",
+              "about": "Dermaplaning plus a facial. Very smooth after."
             },
             {
               "id": "exfol",
               "label": "Exfoliation facial",
               "price": 165,
               "note": "70 min",
-              "section": "Facials"
+              "section": "Facials",
+              "about": "Their longest facial, focused on resurfacing."
             },
             {
               "id": "forever",
               "label": "Forever facial",
               "price": 145,
               "note": "45 min",
-              "section": "Facials"
+              "section": "Facials",
+              "about": "A results facial with a peel and a mask."
             },
             {
               "id": "perfect",
               "label": "The Perfect Derma Peel",
               "price": 290,
               "note": "30 min",
-              "section": "Facials"
+              "section": "Facials",
+              "about": "A medical-grade peel. Some flaking for a few days."
             },
             {
               "id": "rds",
               "label": "RDS peel",
               "price": 225,
               "note": "30 min",
-              "section": "Facials"
+              "section": "Facials",
+              "about": "A resurfacing peel for spots and fine lines."
             },
             {
               "id": "hf-sig",
               "label": "Signature Hydrafacial",
               "price": 180,
               "note": "30 min",
-              "section": "Hydrafacial"
+              "section": "Hydrafacial",
+              "about": "Cleanse, extract and hydrate. The classic Hydrafacial."
             },
             {
               "id": "hf-deluxe",
               "label": "Deluxe Hydrafacial",
               "price": 250,
               "note": "60 min",
-              "section": "Hydrafacial"
+              "section": "Hydrafacial",
+              "about": "The Hydrafacial plus a booster and LED."
             },
             {
               "id": "hf-clover",
               "label": "Clover Hydrafacial",
               "price": 250,
               "note": "75 min",
-              "section": "Hydrafacial"
+              "section": "Hydrafacial",
+              "about": "Their full Hydrafacial with extra steps."
             },
             {
               "id": "hf-ult",
               "label": "Ultimate Hydrafacial",
               "price": 305,
               "note": "80 min",
-              "section": "Hydrafacial"
+              "section": "Hydrafacial",
+              "about": "Every Hydrafacial step plus lymphatic work."
             },
             {
               "id": "sp",
               "label": "SkinPen microneedling",
               "price": 325,
               "note": "60 min",
-              "section": "SkinPen microneedling"
+              "section": "SkinPen microneedling",
+              "about": "Microneedling for texture, scars and firmness."
             },
             {
               "id": "sp-exo",
               "label": "SkinPen + plated exosomes",
               "price": 425,
               "note": "70 min",
-              "section": "SkinPen microneedling"
+              "section": "SkinPen microneedling",
+              "about": "Microneedling with a regenerative serum."
             },
             {
               "id": "sp-co2",
               "label": "SkinPen + CO2Lift",
               "price": 425,
               "note": "70 min",
-              "section": "SkinPen microneedling"
+              "section": "SkinPen microneedling",
+              "about": "Microneedling followed by a CO2 mask."
             },
             {
               "id": "lipflip",
               "label": "Lip flip",
               "price": 125,
               "note": "15 min",
-              "section": "Injections"
+              "section": "Injections",
+              "about": "A little Botox for a fuller-looking upper lip."
             }
           ]
         },
@@ -803,7 +819,8 @@
                 "chem",
                 "clover",
                 "exfol"
-              ]
+              ],
+              "note": "A gentle current that calms breakouts"
             },
             {
               "id": "led-light-therapy",
@@ -820,7 +837,8 @@
                 "sp",
                 "sp-exo",
                 "sp-co2"
-              ]
+              ],
+              "note": "Red and blue light, calming and clearing"
             },
             {
               "id": "jelly-mask",
@@ -836,7 +854,8 @@
                 "hf-deluxe",
                 "hf-sig",
                 "sp-co2"
-              ]
+              ],
+              "note": "A cool, rubbery mask that seals in hydration"
             },
             {
               "id": "dermaplaning",
@@ -853,7 +872,8 @@
                 "sp",
                 "sp-exo",
                 "sp-co2"
-              ]
+              ],
+              "note": "Peach fuzz and dead skin, gently shaved off"
             },
             {
               "id": "epicutis-lipid-mask",
@@ -870,7 +890,8 @@
                 "sp",
                 "sp-exo",
                 "sp-co2"
-              ]
+              ],
+              "note": "A rich mask that repairs dry skin"
             },
             {
               "id": "custom-booster",
@@ -879,7 +900,8 @@
               "requires": [
                 "hf-clover",
                 "hf-sig"
-              ]
+              ],
+              "note": "A serum boost picked for your skin"
             },
             {
               "id": "eye-perk",
@@ -890,7 +912,8 @@
                 "hf-deluxe",
                 "hf-sig",
                 "hf-ult"
-              ]
+              ],
+              "note": "De-puffs and brightens under the eyes"
             },
             {
               "id": "lip-perk",
@@ -901,7 +924,8 @@
                 "hf-deluxe",
                 "hf-sig",
                 "hf-ult"
-              ]
+              ],
+              "note": "Exfoliates and plumps the lips"
             },
             {
               "id": "peel",
@@ -913,7 +937,8 @@
                 "sp",
                 "sp-exo",
                 "sp-co2"
-              ]
+              ],
+              "note": "A light peel for glow and even tone"
             },
             {
               "id": "lymphatic-drainage",
@@ -924,7 +949,8 @@
                 "hf-deluxe",
                 "hf-sig",
                 "hf-ult"
-              ]
+              ],
+              "note": "Facial massage that drains puffiness"
             },
             {
               "id": "neck-microneedling",
@@ -934,7 +960,8 @@
                 "sp",
                 "sp-exo",
                 "sp-co2"
-              ]
+              ],
+              "note": "Microneedling for the neck"
             },
             {
               "id": "neck-and-decollete",
@@ -945,7 +972,8 @@
                 "hf-deluxe",
                 "hf-sig",
                 "hf-ult"
-              ]
+              ],
+              "note": "Facial-style care for the neck and chest"
             },
             {
               "id": "neck-biorepeel",
@@ -953,7 +981,8 @@
               "price": 100,
               "requires": [
                 "biorepeel"
-              ]
+              ],
+              "note": "The BioRePeel, on the neck"
             },
             {
               "id": "co2-mask",
@@ -974,7 +1003,8 @@
                 "hf-ult",
                 "sp",
                 "sp-exo"
-              ]
+              ],
+              "note": "A fizzing mask that leaves skin flushed and bright"
             },
             {
               "id": "plated-exosomes",
@@ -983,7 +1013,8 @@
               "requires": [
                 "sp",
                 "sp-co2"
-              ]
+              ],
+              "note": "A regenerative serum after the treatment"
             },
             {
               "id": "take-home-plated-bottle",
@@ -993,7 +1024,8 @@
                 "sp",
                 "sp-exo",
                 "sp-co2"
-              ]
+              ],
+              "note": "A bottle of the Plated serum to keep using at home"
             }
           ]
         }
@@ -1019,7 +1051,7 @@
       "id": "camera",
       "name": "Fujifilm instax mini Evo camera",
       "price": 235,
-      "board": "Make something",
+      "board": "Home",
       "url": "https://www.target.com/p/instax-mini-evo-instant-film-camera-black/-/A-85725124",
       "caption": "Looks old, prints your photos on the spot, and does the ones on your phone too.",
       "image": "/anthalogy/pins/camera.jpg",
@@ -1082,7 +1114,7 @@
       "id": "loom-small",
       "name": "Schacht Cricket loom, 10 inch",
       "price": 241,
-      "board": "Make something",
+      "board": "Home",
       "url": "https://woolery.com/products/schacht-cricket-rigid-heddle-loom",
       "caption": "The little sister. Same magic, smaller table.",
       "image": "/anthalogy/pins/loom-small.jpg",
@@ -1098,7 +1130,7 @@
       "id": "donation",
       "name": "A donation to a great cause",
       "price": 10,
-      "board": "Pampered",
+      "board": "Treat yourself",
       "url": "",
       "caption": "This will go to a great cause. You will be blessed if you donate here.",
       "image": "/anthalogy/pins/donation.jpg",
@@ -1158,7 +1190,7 @@
       "id": "grain-mill",
       "name": "KitchenAid all-metal grain mill attachment",
       "price": 117,
-      "board": "Kitchen",
+      "board": "Home",
       "url": "https://www.amazon.com/dp/B003DVP1V6",
       "caption": "Fresh flour from whole wheat, rice or corn, right on the mixer. Coarse for bread, fine for pastry.",
       "image": "/anthalogy/pins/kitchenaid-grain-mill.jpg",
@@ -1184,7 +1216,7 @@
       "item": "Stainless cookware set",
       "material": "Fully clad stainless",
       "price": 450,
-      "board": "Kitchen",
+      "board": "Home",
       "url": "https://www.amazon.com/dp/B07H13PSLJ",
       "caption": "The pans we'd still have in thirty years. Pick the set you like.",
       "image": "/anthalogy/pins/allclad-d3.jpg",
@@ -1241,20 +1273,39 @@
       "name": "Something else",
       "maker": "Your own idea",
       "item": "Something else",
-      "material": "Costs a quarter of all your tokens",
+      "material": "25 or 50 tokens",
       "price": 0,
-      "board": "Pampered",
+      "board": "Treat yourself",
       "url": "",
       "image": "/anthalogy/pins/other.jpg",
       "w": 900,
       "h": 1125,
       "status": "ok",
       "note": "Sam 2026-12-24: costs 25% of all her tokens.",
-      "caption": "Your husband curated this list with a lot of work and tiresome labor. His bots helped compile it, but he carefully checked everything. You may choose to get something else that isn't listed because you think you had a \"better\" idea, but if you do, it'll cost 25% of all your tokens. And if your locked-in items now add up to more than you have left, you'll have to unselect something and choose again.",
+      "caption": "Your husband curated this list with a lot of work and tiresome labor. His bots helped compile it, but he carefully checked everything. You may choose to get something else that isn't listed because you think you had a \"better\" idea, but if you do, it'll cost you 25 or 50 tokens, your pick. And if your locked-in items now add up to more than you have left, you'll have to unselect something and choose again.",
       "other": {
-        "share": 0.25,
         "prompt": "What's the better idea?"
-      }
+      },
+      "options": [
+        {
+          "id": "amount",
+          "label": "How much",
+          "kind": "one",
+          "default": "t25",
+          "choices": [
+            {
+              "id": "t25",
+              "label": "25 tokens",
+              "price": 250
+            },
+            {
+              "id": "t50",
+              "label": "50 tokens",
+              "price": 500
+            }
+          ]
+        }
+      ]
     }
   ],
   "tokenValue": 10,

@@ -21,6 +21,7 @@ const SPREAD = '(min-width: 900px) and (min-height: 420px)';
 const REDUCED = '(prefers-reduced-motion: reduce)';
 const QUACK_AFTER_MS = 20_000;
 const LOCK_WARNING = "Once you lock in, you're locked in. No changing it later unless you come to me or find the secret password, which I will not give out without a good reason and probably a blowjob.";
+const DONE_WARNING = 'You calling it? Final answer? Speak now or forever hold my penis. Love you bum, hope you enjoyed your choices.';
 // Samuel's letter, in his words.
 const LETTER = [
   "I was trying to think of how to spoil you this Christmas without doing an early Christmas, opening crazy gifts in front of your family, and also telling you to say fuck it to the budget. So don't really tell your family what this is.",
@@ -155,6 +156,8 @@ export default function Anthalogy({ data, look, preview }: { data: ShopData; loo
   const [toast, setToast] = useState<string | null>(null);
   const [thanks, setThanks] = useState<Pin | null>(null);
   const [warnFor, setWarnFor] = useState<Pin | null>(null);
+  const [fresh, setFresh] = useState<string | null>(null);
+  const [askDone, setAskDone] = useState(false);
   const [quack, setQuack] = useState(false);
   const [shake, setShake] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
@@ -213,8 +216,7 @@ export default function Anthalogy({ data, look, preview }: { data: ShopData; loo
   const isLocked = (id: string) => isSaved(id) && !st.unlocked;
   const lockBonus = locks.filter(isSaved).reduce((n, id) => n + (rawById.get(id)?.bonus?.tokens ?? 0), 0);
   const budget = data.startingTokens + st.found.length * data.goldenTokens + (st.house && isSaved(st.house) ? data.houseBonus : 0) + lockBonus;
-  // The Other pin costs a share of all her tokens.
-  const priced = (p: Pin): Pin => (p.other ? { ...p, price: Math.round(budget * p.other.share) * per } : p);
+  const priced = (p: Pin): Pin => p;
   const pinsById = new Map(data.pins.map(p => [p.id, priced(p)]));
   const saved = st.saved.map(id => pinsById.get(id)).filter((p): p is Pin => !!p);
   const spent = saved.reduce((n, p) => n + cost(p, cfg(p), per), 0);
@@ -226,7 +228,7 @@ export default function Anthalogy({ data, look, preview }: { data: ShopData; loo
     if (st.found.includes(g)) return;
     const n = st.found.length + 1;
     update(p => ({ found: [...p.found, g] }));
-    setToast(n >= data.hiddenPins ? "That's all three. Spend it, or save it for London." : `You found a golden pin. ${data.goldenTokens} more tokens to spend.`);
+    setToast(n >= data.hiddenPins ? "That's all three. Spend it, or save it for London." : `You found a secret. ${data.goldenTokens} more tokens to spend.`);
   };
   // Lock from a tile or the closeup. The first time, Samuel's warning comes first.
   const lockIn = (p: Pin, confirmed = false) => {
@@ -241,6 +243,7 @@ export default function Anthalogy({ data, look, preview }: { data: ShopData; loo
       locks: p.bonus ? [...(prev.locks ?? []).filter(x => x !== p.id), p.id] : prev.locks,
     }));
     setToast(surprise ? `Locked in. Surprise: ${surprise} bonus tokens.` : 'Locked in.');
+    setFresh(p.id); window.setTimeout(() => setFresh(f => (f === p.id ? null : f)), 2400);
   };
   // Options can change until it's locked.
   const setCfg = (p: Pin, next: Config) => {
@@ -326,7 +329,7 @@ export default function Anthalogy({ data, look, preview }: { data: ShopData; loo
     <BoardView
       saved={saved} isLocked={isLocked} cfg={cfg} per={per} spent={spent} budget={budget} left={left} found={found} total={data.hiddenPins}
       notes={st.notes} onNotes={notes => update({ notes })} onRemove={remove} onOpen={setOpenPin} onUnlock={unlock} unlocked={!!st.unlocked}
-      onSend={send} sent={st.sent} copied={copied} sending={sending || layout === 'spread'} onStartSend={() => setSending(true)}
+      onSend={() => setAskDone(true)} sent={st.sent} copied={copied} fresh={fresh}
     />
   );
 
@@ -343,10 +346,10 @@ export default function Anthalogy({ data, look, preview }: { data: ShopData; loo
       <p className={s.introLine}>A little shop with only one customer.</p>
       <p className={s.introSub}>Everything here was picked for you.</p>
       <p className={s.introRules}>
-        You have <Tok n={data.startingTokens} /> tokens to spend. Three golden pins are hidden in here.
+        You have <Tok n={data.startingTokens} /> tokens to spend. Three secrets are hidden in here.
         Whatever you don&apos;t spend goes to the London fund. Or, if you don&apos;t get anything, it all goes to me.
       </p>
-      <button className={s.primary} onClick={() => update({ started: true })}>Start pinning</button>
+      <button className={s.primary} onClick={() => update({ started: true })}>Start looking</button>
     </div>
   ) : (
     <>
@@ -368,7 +371,7 @@ export default function Anthalogy({ data, look, preview }: { data: ShopData; loo
                   <p className={s.noteSub}>{c.sub}</p>
                 </div>
               ) : c.kind === 'golden' ? (
-                <button key={c.id} className={s.golden} onClick={() => findGolden(c.id)} aria-label="A golden pin" style={{ '--d': `${Math.min(i, 10) * 50}ms` } as CSSProperties}>
+                <button key={c.id} className={s.golden} onClick={() => findGolden(c.id)} aria-label="A secret" style={{ '--d': `${Math.min(i, 10) * 50}ms` } as CSSProperties}>
                   <span className={s.goldenFace}><span className={s.goldenMark}>A</span></span>
                 </button>
               ) : tile(c.pin, i))}
@@ -398,19 +401,19 @@ export default function Anthalogy({ data, look, preview }: { data: ShopData; loo
                   {query && <button className={s.clear} onClick={() => setQuery('')} aria-label="Clear">×</button>}
                 </label>
               ) : <span className={s.title}>{data.title}</span>}
-              {donationPin && <button className={s.donateBtn} onClick={() => setOpenPin(donationPin.id)}>Donate</button>}
+              {donationPin && <button className={s.donateBtn} onClick={() => setOpenPin(donationPin.id)}><Coin /><span>Donate</span></button>}
               <div className={`${s.purse} ${shake ? s.shakeIt : ''}`} aria-live="polite">
                 <span className={s.purseAmount}><Coin />{left}</span>
                 <span className={s.purseLabel}>tokens left</span>
               </div>
             </header>
-            {layout !== 'spread' && view === 'board' ? <div className={s.boardPage}>{boardView}</div> : shop}
+            {layout === 'spread' ? (pin ? closeup : shop) : view === 'board' ? <div className={s.boardPage}>{boardView}</div> : shop}
           </section>
 
           {layout === 'spread' && (
             <>
               <div className={s.gutter} aria-hidden />
-              <section className={`${s.page} ${s.right}`}>{pin ? closeup : boardView}</section>
+              <section className={`${s.page} ${s.right}`}>{boardView}</section>
             </>
           )}
         </div>
@@ -453,6 +456,18 @@ export default function Anthalogy({ data, look, preview }: { data: ShopData; loo
       )}
 
       {toast && <div className={`${s.toast} ${layout === 'spread' ? s.toastLeft : ''}`} role="status">{toast}</div>}
+
+      {askDone && (
+        <div className={s.modalWrap} onClick={() => setAskDone(false)}>
+          <div className={`${s.modal} ${s.thanks}`} onClick={e => e.stopPropagation()} role="dialog" aria-label="All done?">
+            <button className={s.x} onClick={() => setAskDone(false)} aria-label="Close">×</button>
+            <p className={s.warnKicker}>All done?</p>
+            <p className={s.thanksText}>{DONE_WARNING}</p>
+            <button className={s.primary} onClick={() => { setAskDone(false); send(); }}>Final answer</button>
+            <button className={s.closeBook} onClick={() => setAskDone(false)}>Not yet</button>
+          </div>
+        </div>
+      )}
 
       {warnFor && (
         <div className={s.modalWrap} onClick={() => setWarnFor(null)}>
@@ -522,7 +537,7 @@ export default function Anthalogy({ data, look, preview }: { data: ShopData; loo
               </div>
             )}
             {st.visited && !st.found.includes('g-cover') && (
-              <button className={s.coverGolden} onClick={e => { e.stopPropagation(); findGolden('g-cover'); }} aria-label="A golden pin">
+              <button className={s.coverGolden} onClick={e => { e.stopPropagation(); findGolden('g-cover'); }} aria-label="A secret">
                 <span className={s.goldenMark}>A</span>
               </button>
             )}
@@ -611,13 +626,12 @@ function Closeup({ pin, tucked, locked, saved, left, per, cfg, shake, onCfg, onC
       </div>
       <div className={s.closeImg}>
         <Photo pin={pin} image={imageOf(pin, cfg)} big />
-        {tucked && <button className={s.tucked} onClick={tucked} aria-label="A golden pin" />}
+        {tucked && <button className={s.tucked} onClick={tucked} aria-label="A secret" />}
       </div>
       <div className={s.closeBody}>
         <div className={s.makerRow}>
           <span className={s.avatar}>{pin.maker.replace(/^The /, '')[0]}</span>
           <span className={s.makerText}><strong>{pin.maker}</strong><span>{pin.board}</span></span>
-          {urlOf(pin, cfg) && <a className={s.visit} href={urlOf(pin, cfg)} target="_blank" rel="noopener noreferrer">Visit site</a>}
         </div>
         <h2 className={s.closeTitle}>{pin.item}</h2>
         <p className={s.closeCaption}>{pin.caption}</p>
@@ -627,11 +641,11 @@ function Closeup({ pin, tucked, locked, saved, left, per, cfg, shake, onCfg, onC
             {pin.galleryTitle && <p className={s.galleryHead}>{pin.galleryTitle}</p>}
             <div className={s.galleryGrid}>
               {pin.gallery.map(g => (
-                <a key={g.url} className={s.galleryItem} href={g.url} target="_blank" rel="noopener noreferrer">
+                <div key={g.url} className={s.galleryItem}>
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img src={g.image} alt="" loading="lazy" />
                   <span>{g.title}</span>
-                </a>
+                </div>
               ))}
             </div>
           </div>
@@ -752,9 +766,9 @@ function SecretPassword({ onUnlock }: { onUnlock: (pw: string) => Promise<boolea
 }
 
 function BoardView(p: {
-  saved: Pin[]; isLocked: (id: string) => boolean; cfg: (x: Pin) => Config; per: number; spent: number; budget: number; left: number; found: number; total: number; notes: string; sent: boolean; copied: boolean; sending: boolean;
-  onNotes: (v: string) => void; onRemove: (id: string) => void; onOpen: (id: string) => void; onSend: () => void; onStartSend: () => void;
-  onUnlock: (pw: string) => Promise<boolean>; unlocked: boolean;
+  saved: Pin[]; isLocked: (id: string) => boolean; cfg: (x: Pin) => Config; per: number; spent: number; budget: number; left: number; found: number; total: number; notes: string; sent: boolean; copied: boolean;
+  onNotes: (v: string) => void; onRemove: (id: string) => void; onOpen: (id: string) => void; onSend: () => void;
+  onUnlock: (pw: string) => Promise<boolean>; unlocked: boolean; fresh: string | null;
 }) {
   const pics = p.saved.map(x => imageOf(x, p.cfg(x))).filter(Boolean).slice(0, 3);
   return (
@@ -767,14 +781,14 @@ function BoardView(p: {
           </span>
         ))}
       </div>
-      <h2 className={s.boardTitle}>My board</h2>
-      <p className={s.boardSub}>{p.saved.length} {p.saved.length === 1 ? 'pin' : 'pins'} · {p.spent} of {p.budget} tokens · golden pins {p.found} of {p.total}</p>
+      <h2 className={s.boardTitle}>My locks</h2>
+      <p className={s.boardSub}>{p.saved.length} {p.saved.length === 1 ? 'lock' : 'locks'} · {p.spent} of {p.budget} tokens · secrets {p.found} of {p.total}</p>
       {p.saved.length ? (
         <ul className={s.boardList}>
           {p.saved.map(x => {
             const c = p.cfg(x), img = imageOf(x, c), d = describe(x, c);
             return (
-              <li key={x.id} className={s.boardRow}>
+              <li key={x.id} className={`${s.boardRow} ${p.fresh === x.id ? s.boardRowNew : ''}`}>
                 <button className={s.boardThumb} onClick={() => p.onOpen(x.id)} aria-label={`Open ${x.name}`}>
                   {img ? (
                     // eslint-disable-next-line @next/next/no-img-element
@@ -795,9 +809,9 @@ function BoardView(p: {
         <span className={s.londonAmount}><Coin />{p.left}</span>
         <span className={s.londonNote}>Whatever you don&apos;t spend goes here.</span>
       </div>
-      {p.sending ? (
+      {p.saved.length > 0 && (
         <SendSlip saved={p.saved} cfg={p.cfg} per={p.per} spent={p.spent} budget={p.budget} left={p.left} notes={p.notes} onNotes={p.onNotes} onSend={p.onSend} sent={p.sent} copied={p.copied} compact />
-      ) : p.saved.length > 0 && <button className={s.primary} onClick={p.onStartSend}>Send my picks to Samuel</button>}
+      )}
     </div>
   );
 }
@@ -822,7 +836,7 @@ function SendSlip(p: { saved: Pin[]; cfg: (x: Pin) => Config; per: number; spent
       {p.sent ? (
         <p className={s.sent}>{p.copied ? 'Copied. Paste it to Samuel. ' : ''}Sent. I&apos;ll take it from here. Merry Christmas.</p>
       ) : (
-        <button className={s.primary} onClick={p.onSend} disabled={!p.saved.length}>Send my picks to Samuel</button>
+        <button className={s.primary} onClick={p.onSend} disabled={!p.saved.length}>I&apos;m Done Bum</button>
       )}
     </div>
   );
