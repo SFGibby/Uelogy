@@ -4,10 +4,13 @@ import type { ShopData, Look } from '../../components/anthalogy/types';
 
 export const dynamic = 'force-dynamic';
 
-interface PageProps { searchParams: Promise<{ look?: string }> }
+interface PageProps { searchParams: Promise<{ look?: string; preview?: string }> }
 
 export default async function AnthalogyPage({ searchParams }: PageProps) {
-  const { look } = await searchParams;
+  const { look, preview } = await searchParams;
+  // Samuel's way in from any screen: ?preview=<ANTHALOGY_PREVIEW_KEY>. Everyone else needs an unfolded phone.
+  const key = process.env.ANTHALOGY_PREVIEW_KEY;
+  const canPreview = !!key && preview === key;
   const l: Look = look === 'salon' ? 'salon' : 'folio';
   // Only what the page needs: Samuel's stock notes stay on the server.
   const data: ShopData = {
@@ -27,5 +30,5 @@ export default async function AnthalogyPage({ searchParams }: PageProps) {
         return { id, name, maker, item, material, price, board, url, caption, image, w, h, options: extra.options, maxQty: extra.maxQty, house: extra.house, fromSamuel: extra.fromSamuel };
       }),
   };
-  return <AnthalogyClient data={data} look={l} />;
+  return <AnthalogyClient data={data} look={l} preview={canPreview} />;
 }

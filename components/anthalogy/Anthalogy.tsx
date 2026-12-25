@@ -104,7 +104,13 @@ function useMedia(q: string) {
 
 const tokens = (n: number) => `${n} ${n === 1 ? 'token' : 'tokens'}`;
 
-export default function Anthalogy({ data, look }: { data: ShopData; look: Look }) {
+// A phone (or a fold-out phone in desktop mode), not a laptop. Desktop Safari reports no touch points.
+function isPhoneLike() {
+  const ua = navigator.userAgent;
+  return /iPhone|Android/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+}
+
+export default function Anthalogy({ data, look, preview }: { data: ShopData; look: Look; preview: boolean }) {
   const per = data.tokenValue;
   const [st, setSt] = useState<Saved>(load);
   const update = useCallback((patch: Partial<Saved> | ((p: Saved) => Partial<Saved>)) => {
@@ -115,7 +121,10 @@ export default function Anthalogy({ data, look }: { data: ShopData; look: Look }
     });
   }, []);
 
-  const foldOpen = useMedia(FOLD_OPEN);
+  const foldWide = useMedia(FOLD_OPEN);
+  const [phone] = useState(isPhoneLike);
+  // The shop only opens on her phone, unfolded (or for Samuel's preview link).
+  const foldOpen = preview || (phone && foldWide);
   const spread = useMedia(SPREAD);
   const reduced = useMedia(REDUCED);
   const tiny = useMedia('(max-width: 330px)');
@@ -147,7 +156,7 @@ export default function Anthalogy({ data, look }: { data: ShopData; look: Look }
   const wasOpen = useRef(foldOpen);
   useEffect(() => {
     if (foldOpen && !wasOpen.current) open();
-    if (!foldOpen && wasOpen.current && !manual) setPhase('cover');
+    if (!foldOpen && wasOpen.current && !manual) { setPhase('cover'); setOpenPin(null); }
     wasOpen.current = foldOpen;
   }, [foldOpen, manual, open]);
   useEffect(() => {
@@ -332,7 +341,7 @@ export default function Anthalogy({ data, look }: { data: ShopData; look: Look }
 
   return (
     <div className={s.root} data-look={look} data-layout={layout} data-phase={phase}>
-      <div className={s.shop} aria-hidden={phase !== 'shop'}>
+      {(phone || preview) && <div className={s.shop} aria-hidden={phase !== 'shop'}>
         <div className={layout === 'spread' ? s.spread : s.single}>
           <section className={s.page}>
             <header className={s.head}>
@@ -370,7 +379,7 @@ export default function Anthalogy({ data, look }: { data: ShopData; look: Look }
             <span className={s.dockMeta}><Coin />{spent} <span>of {budget}</span></span>
           </nav>
         )}
-      </div>
+      </div>}
 
       {pin && phase === 'shop' && layout !== 'spread' && <div className={s.closeupWrap}>{closeup}</div>}
 
@@ -419,7 +428,7 @@ export default function Anthalogy({ data, look }: { data: ShopData; look: Look }
 
       {phase !== 'shop' && (
         <div className={`${s.cover} ${phase === 'opening' ? s.opening : ''}`}>
-          <div className={s.coverArt}>
+          <div className={s.coverArt} onClick={() => { if (foldOpen) open(); }}>
             {look === 'salon' ? (
               <div className={s.coverBoard}>
                 <div className={s.posterTop}><span>Anthalogy</span><span>No. 1 of 1</span></div>
@@ -442,15 +451,15 @@ export default function Anthalogy({ data, look }: { data: ShopData; look: Look }
                 <span className={s.coverSmall}>MMXXVI</span>
               </div>
             )}
-            {st.visited && !st.found.includes('g-cover') && (
-              <button className={s.coverGolden} onClick={() => findGolden('g-cover')} aria-label="A golden pin">
+            {(phone || preview) && st.visited && !st.found.includes('g-cover') && (
+              <button className={s.coverGolden} onClick={e => { e.stopPropagation(); findGolden('g-cover'); }} aria-label="A golden pin">
                 <span className={s.goldenMark}>A</span>
               </button>
             )}
           </div>
           <p className={s.coverFund}>Funded by love, side hustles and tennis cards</p>
-          <p className={s.coverHint}>{foldOpen ? 'Opening…' : 'Open your phone to open the shop'}</p>
-          <button className={s.coverHere} onClick={() => { setManual(true); open(); }}>Open it here instead</button>
+          <p className={s.coverHint}>{foldOpen ? (phase === 'opening' ? 'Opening…' : 'Tap the book to open it') : phone ? 'Open your phone to open the shop' : 'This shop only opens on your phone. Unfold it.'}</p>
+          {preview && <button className={s.coverHere} onClick={() => { setManual(true); open(); }}>Open it here instead</button>}
           {toast && <div className={s.toast} role="status">{toast}</div>}
         </div>
       )}
