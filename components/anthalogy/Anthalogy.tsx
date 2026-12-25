@@ -30,6 +30,8 @@ const LETTER = [
 
 type GoldenId = 'g-board' | 'g-story' | 'g-cover';
 const GOLDEN: GoldenId[] = ['g-board', 'g-story', 'g-cover'];
+// The board's golden pin is a tiny coin tucked into one pin's photo, not a tile.
+const TUCKED_IN = 'mailbox';
 type Cell = { kind: 'pin'; pin: Pin } | { kind: 'golden'; id: GoldenId } | { kind: 'note'; id: string; text: string; sub: string };
 
 // ------------------------------------------------------------ options + tokens
@@ -292,7 +294,6 @@ export default function Anthalogy({ data, look, preview }: { data: ShopData; loo
     const list: Cell[] = listed.filter(match).map(pin => ({ kind: 'pin', pin }));
     if (filter === 'All' && !q) {
       list.splice(Math.min(3, list.length), 0, { kind: 'note', id: 'n1', text: 'Everything here was picked for you.', sub: 'One big thing, or a few small ones.' });
-      if (!st.found.includes('g-board')) list.splice(Math.min(10, list.length), 0, { kind: 'golden', id: 'g-board' });
     }
     if (filter === 'Storybook' && !q && !st.found.includes('g-story')) list.push({ kind: 'golden', id: 'g-story' });
     return list;
@@ -317,7 +318,7 @@ export default function Anthalogy({ data, look, preview }: { data: ShopData; loo
 
   const closeup = pin && (
     <Closeup
-      pin={pin} look={look} saved={isSaved(pin.id)} left={left} per={per} cfg={cfg(pin)} shake={shake === pin.id}
+      pin={pin} look={look} saved={isSaved(pin.id)} tucked={pin.id === TUCKED_IN && !st.found.includes('g-board') ? () => findGolden('g-board') : undefined} left={left} per={per} cfg={cfg(pin)} shake={shake === pin.id}
       house={pin.house ? { head: 'House choice', text: `Lock this in for the house and get ${data.houseBonus} bonus tokens. Once it's locked, it stays.`, done: `Locked in for the house. ${data.houseBonus} bonus tokens are yours.`, bonus: data.houseBonus, locked: st.house === pin.id, taken: !!st.house && st.house !== pin.id, onLock: () => lockHouse(pin) }
         : pin.bonus ? { head: pin.bonus.head, text: pin.bonus.text, done: `${pin.bonus.done} ${pin.bonus.tokens} bonus tokens are yours.`, bonus: pin.bonus.tokens, locked: locks.includes(pin.id), taken: false, onLock: () => lockBonusPin(pin) } : undefined}
       onCfg={c => setCfg(pin, c)} onClose={() => setOpenPin(null)} onSave={() => toggle(pin)} onDonate={n => donate(pin, n)} idea={st.ideas?.[pin.id] ?? ''} onIdea={t => update(prev => ({ ideas: { ...(prev.ideas ?? {}), [pin.id]: t }, sent: false }))}
@@ -572,10 +573,10 @@ function DonateBox({ saved, left, onDonate }: { saved: number; left: number; onD
   );
 }
 
-function Closeup({ pin, look, saved, left, per, cfg, shake, house, onCfg, onClose, onSave, onDonate, idea, onIdea, more, renderMore }: {
+function Closeup({ pin, tucked, look, saved, left, per, cfg, shake, house, onCfg, onClose, onSave, onDonate, idea, onIdea, more, renderMore }: {
   pin: Pin; look: Look; saved: boolean; left: number; per: number; cfg: Config; shake: boolean;
   house?: { head: string; text: string; done: string; bonus: number; locked: boolean; taken: boolean; onLock: () => void };
-  onCfg: (c: Config) => void; onClose: () => void; onSave: () => void; onDonate: (n: number) => void; idea: string; onIdea: (t: string) => void;
+  onCfg: (c: Config) => void; onClose: () => void; onSave: () => void; onDonate: (n: number) => void; idea: string; onIdea: (t: string) => void; tucked?: () => void;
   more: Pin[]; renderMore: (p: Pin, i: number) => ReactNode;
 }) {
   const total = cost(pin, cfg, per);
@@ -605,7 +606,10 @@ function Closeup({ pin, look, saved, left, per, cfg, shake, house, onCfg, onClos
           {house?.locked ? 'Locked in' : saved ? 'Saved' : 'Save'}
         </button>}
       </div>
-      <div className={s.closeImg}><Photo pin={pin} image={imageOf(pin, cfg)} big /></div>
+      <div className={s.closeImg}>
+        <Photo pin={pin} image={imageOf(pin, cfg)} big />
+        {tucked && <button className={s.tucked} onClick={tucked} aria-label="A golden pin" />}
+      </div>
       <div className={s.closeBody}>
         <div className={s.makerRow}>
           <span className={s.avatar}>{pin.maker.replace(/^The /, '')[0]}</span>

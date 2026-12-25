@@ -559,22 +559,6 @@
       ]
     },
     {
-      "id": "slippers",
-      "name": "Overland Emma sheepskin slippers",
-      "price": 149,
-      "board": "Cozy",
-      "url": "https://www.overland.com/products/womens-emma-sheepskin-slippers-53106",
-      "caption": "Merino sheepskin for cold floors and slow mornings.",
-      "image": "",
-      "w": 0,
-      "h": 0,
-      "status": "ok",
-      "note": "In stock, $149 (checked in Chrome). Photo blocked by Overland.",
-      "maker": "Overland",
-      "item": "Emma sheepskin slippers",
-      "material": "Merino sheepskin"
-    },
-    {
       "id": "coach-loved",
       "name": "Coach Brooklyn 28 in loved leather, Honey Brown",
       "price": 350,
