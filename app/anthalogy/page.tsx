@@ -15,6 +15,7 @@ export default async function AnthalogyPage({ searchParams }: PageProps) {
     tokenValue: RAW.tokenValue,
     startingTokens: RAW.startingTokens,
     goldenTokens: RAW.goldenTokens,
+    houseBonus: RAW.houseBonus,
     hiddenPins: RAW.hiddenPins,
     from: RAW.from,
     boards: RAW.boards,
@@ -22,8 +23,8 @@ export default async function AnthalogyPage({ searchParams }: PageProps) {
       .filter(p => p.status !== 'out')
       .map(p => {
         const { id, name, maker, item, material, price, board, url, caption, image, w, h } = p;
-        const extra = p as unknown as { options?: ShopData['pins'][number]['options']; maxQty?: number };
-        return { id, name, maker, item, material, price, board, url, caption, image, w, h, options: extra.options, maxQty: extra.maxQty };
+        const extra = p as unknown as { options?: ShopData['pins'][number]['options']; maxQty?: number; house?: boolean; fromSamuel?: string };
+        return { id, name, maker, item, material, price, board, url, caption, image, w, h, options: extra.options, maxQty: extra.maxQty, house: extra.house, fromSamuel: extra.fromSamuel };
       }),
   };
   return <AnthalogyClient data={data} look={l} />;

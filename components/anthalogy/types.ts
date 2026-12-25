@@ -35,6 +35,8 @@ export interface Pin {
   h: number;
   options?: OptionGroup[];
   maxQty?: number;
+  fromSamuel?: string; // a note from Samuel on this pin
+  house?: boolean; // a house choice: locking one in earns the house bonus
 }
 
 export interface ShopData {
@@ -42,6 +44,7 @@ export interface ShopData {
   tokenValue: number; // dollars per token; never shown
   startingTokens: number;
   goldenTokens: number;
+  houseBonus: number;
   hiddenPins: number;
   from: string;
   boards: string[];

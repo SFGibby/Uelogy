@@ -14,20 +14,87 @@
   ],
   "pins": [
     {
-      "id": "wrap",
-      "name": "White + Warren cashmere travel wrap",
-      "price": 385,
+      "id": "brooklinen-robe",
+      "name": "Brooklinen Super-Plush robe",
+      "maker": "Brooklinen",
+      "item": "Super-Plush robe",
+      "material": "Turkish cotton terry, waffle lining",
+      "price": 139,
       "board": "Cozy",
-      "url": "https://www.whiteandwarren.com/products/cashmere-travel-wrap-20",
-      "caption": "Nearly seven feet of pure cashmere. Scarf on the way out, blanket once you sit down.",
-      "image": "/anthalogy/pins/wrap.jpg",
-      "w": 752,
-      "h": 1000,
+      "url": "https://www.brooklinen.com/products/super-plush-robe?variant=42833990516826",
+      "caption": "Plush terry outside, soft waffle inside. The robe you steal every morning, finally in your own color.",
+      "image": "/anthalogy/pins/robe-striped-frost.jpg",
+      "w": 900,
+      "h": 900,
       "status": "ok",
-      "note": "In stock in most colors. Some colors on sale ($225 to $315). Sold out: Sangria, Garnet Red, Soft Shale.",
-      "maker": "White + Warren",
-      "item": "Cashmere travel wrap",
-      "material": "Pure cashmere, nearly seven feet"
+      "note": "Sam linked Striped Frost (variant 42833990516826). $139 solids, $149 stripes, 2026-12-24. Size: Sam unsure; ask her (sizes never shown).",
+      "fromSamuel": "This is the one I have. If it isn't quite right, we'll find one that is.",
+      "options": [
+        {
+          "id": "color",
+          "label": "Color",
+          "kind": "one",
+          "default": "striped-frost",
+          "choices": [
+            {
+              "id": "striped-frost",
+              "label": "Striped Frost",
+              "price": 10,
+              "image": "/anthalogy/pins/robe-striped-frost.jpg",
+              "url": "https://www.brooklinen.com/products/super-plush-robe"
+            },
+            {
+              "id": "white",
+              "label": "White",
+              "price": 0,
+              "image": "/anthalogy/pins/robe-white.jpg",
+              "url": "https://www.brooklinen.com/products/super-plush-robe"
+            },
+            {
+              "id": "slate",
+              "label": "Slate",
+              "price": 0,
+              "image": "/anthalogy/pins/robe-slate.jpg",
+              "url": "https://www.brooklinen.com/products/super-plush-robe"
+            },
+            {
+              "id": "storm",
+              "label": "Storm",
+              "price": 0,
+              "image": "/anthalogy/pins/robe-storm.jpg",
+              "url": "https://www.brooklinen.com/products/super-plush-robe"
+            },
+            {
+              "id": "striped-abyss",
+              "label": "Striped Abyss",
+              "price": 10,
+              "image": "/anthalogy/pins/robe-striped-abyss.jpg",
+              "url": "https://www.brooklinen.com/products/super-plush-robe"
+            },
+            {
+              "id": "striped-oak",
+              "label": "Striped Oak",
+              "price": 10,
+              "image": "/anthalogy/pins/robe-striped-oak.jpg",
+              "url": "https://www.brooklinen.com/products/super-plush-robe"
+            },
+            {
+              "id": "striped-botanical-green",
+              "label": "Striped Botanical Green",
+              "price": 10,
+              "image": "/anthalogy/pins/robe-striped-botanical-green.jpg",
+              "url": "https://www.brooklinen.com/products/super-plush-robe"
+            },
+            {
+              "id": "striped-menthe",
+              "label": "Striped Menthe",
+              "price": 10,
+              "image": "/anthalogy/pins/robe-striped-menthe.jpg",
+              "url": "https://www.brooklinen.com/products/super-plush-robe"
+            }
+          ]
+        }
+      ]
     },
     {
       "id": "coach-maple",
@@ -159,6 +226,22 @@
       "material": "Clothbound, linocut illustrations"
     },
     {
+      "id": "secret-garden",
+      "name": "The Secret Garden Art Novel, collector’s edition",
+      "maker": "Bond & Grace",
+      "item": "The Secret Garden, collector’s edition",
+      "material": "Hand-numbered, one of 250",
+      "price": 407,
+      "board": "Storybook",
+      "url": "https://www.bondandgrace.com/art-novels/the-secret-garden-art-novel-collectors-edition",
+      "caption": "Oversized, hand-sewn, in a cloth clamshell box with a silk scarf that matches the endpapers. Only 250 exist.",
+      "image": "/anthalogy/pins/secret-garden.jpg",
+      "w": 1000,
+      "h": 1000,
+      "status": "ok",
+      "note": "$407 on 2026-12-24, add-to-cart live. Hand-numbered, 250 copies, certificate, scarf."
+    },
+    {
       "id": "bn",
       "name": "Barnes & Noble shopping spree",
       "maker": "Barnes & Noble",
@@ -189,22 +272,6 @@
       "maker": "Overland",
       "item": "Emma sheepskin slippers",
       "material": "Merino sheepskin"
-    },
-    {
-      "id": "telescope",
-      "name": "Seestar S30 Plus smart telescope",
-      "price": 474,
-      "board": "Adventure",
-      "url": "https://www.seestar.com/products/seestar-s30-plus-smart-telescope",
-      "caption": "It finds the nebula for you. Comes with one husband to carry it outside.",
-      "image": "/anthalogy/pins/telescope.jpg",
-      "w": 1000,
-      "h": 1000,
-      "status": "ok",
-      "note": "In stock at Seestar's own store, $474 sale ($499 regular).",
-      "maker": "Seestar",
-      "item": "S30 Plus smart telescope",
-      "material": "Finds the sky on its own"
     },
     {
       "id": "coach-loved",
@@ -625,22 +692,6 @@
       "material": "Double-faced suede, Dark Chocolate"
     },
     {
-      "id": "slipper-boots",
-      "name": "Overland Elle sheepskin slipper boots",
-      "price": 299,
-      "board": "Cozy",
-      "url": "https://www.overland.com/products/womens-elle-sheepskin-slipper-boots-53400",
-      "caption": "Slippers, but they mean it.",
-      "image": "",
-      "w": 0,
-      "h": 0,
-      "status": "ok",
-      "note": "In stock, $299 (checked in Chrome). Photo blocked by Overland.",
-      "maker": "Overland",
-      "item": "Elle sheepskin slipper boots",
-      "material": "Sheepskin, ankle height"
-    },
-    {
       "id": "camera",
       "name": "Fujifilm instax mini Evo camera",
       "price": 235,
@@ -720,22 +771,6 @@
       "material": "Rigid heddle, tabletop"
     },
     {
-      "id": "boots",
-      "name": "Overland Reese sheepskin and leather boots",
-      "price": 559,
-      "board": "Cozy",
-      "url": "https://www.overland.com/products/womens-reese-sheepskin-and-leather-boots-51625",
-      "caption": "Leather outside, sheepskin inside. Good for snow and minor quests.",
-      "image": "",
-      "w": 0,
-      "h": 0,
-      "status": "ok",
-      "note": "In stock, $559 (checked in Chrome). Photo blocked by Overland.",
-      "maker": "Overland",
-      "item": "Reese boots",
-      "material": "Leather and sheepskin"
-    },
-    {
       "id": "caraway",
       "name": "Caraway stainless steel cookware set",
       "price": 595,
@@ -746,10 +781,11 @@
       "w": 1000,
       "h": 1000,
       "status": "unchecked",
-      "note": "$595 regular. Search showed $446 (25% off) at Target and Macy's; confirm by hand.",
+      "note": "$595 regular. Search showed $446 (25% off) at Target and Macy's; confirm by hand. 5-ply fully clad (no disc bottom) but heavy: Dutch oven ~6.6 lb.",
       "maker": "Caraway",
       "item": "Stainless cookware set",
-      "material": "Four pans, lids and storage"
+      "material": "5-ply, fully clad",
+      "house": true
     },
     {
       "id": "allclad",
@@ -762,10 +798,11 @@
       "w": 0,
       "h": 0,
       "status": "unchecked",
-      "note": "Macy's blocks checks. Regular $599.99; sale snapshots $349.99 to $449.99. Confirm by hand.",
+      "note": "Macy's blocks checks. Regular $599.99; sale snapshots $349.99 to $449.99. Confirm by hand. Tri-ply fully clad, no disc bottom, lighter than Caraway 5-ply.",
       "maker": "All-Clad",
       "item": "D3 cookware, 7 pieces",
-      "material": "Tri-ply stainless"
+      "material": "Tri-ply stainless, fully clad",
+      "house": true
     },
     {
       "id": "grimm-limited",
@@ -786,5 +823,6 @@
   ],
   "tokenValue": 10,
   "startingTokens": 85,
-  "goldenTokens": 5
+  "goldenTokens": 5,
+  "houseBonus": 15
 }

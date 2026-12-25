@@ -612,3 +612,16 @@
 .colophon::before, .coverFund::before { content: ''; display: block; width: 36px; height: 1px; margin: 0 auto 12px; background: var(--gold-2); }
 .coverFund { margin: -4px 0 0; max-width: 28ch; text-align: center; font-family: var(--display); font-style: italic; font-size: 15px; color: var(--ink-2); animation: rise 1s 0.2s both; }
 .opening .coverFund { opacity: 0; transition: opacity 0.3s; }
+
+/* ================================================================= house choice */
+.houseTag { position: absolute; left: 6px; bottom: 6px; z-index: 2; padding: 4px 7px; background: var(--gold-1); color: var(--accent-2); font-size: 9px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; }
+.house { padding: 16px 16px 14px; background: #fff; box-shadow: inset 0 0 0 1px var(--gold-2), inset 0 0 0 4px #fff, inset 0 0 0 5px rgba(196, 154, 69, 0.45); }
+.houseDone { background: var(--accent); color: var(--accent-ink); box-shadow: inset 0 0 0 5px var(--accent), inset 0 0 0 6px rgba(240, 217, 152, 0.5); }
+.houseHead { margin: 0 0 4px; font-family: var(--label); font-size: 10px; font-weight: 700; letter-spacing: 0.2em; text-transform: uppercase; color: var(--gold-3); }
+.houseDone .houseHead { color: var(--gold-1); }
+.houseText { margin: 0; font-family: var(--display); font-size: 18px; line-height: 1.3; }
+.lock { display: block; width: 100%; margin-top: 12px; height: 46px; border: 0; background: linear-gradient(170deg, var(--gold-1), var(--gold-2) 60%, var(--gold-3)); color: #33240a !important; font-size: 11px; font-weight: 700; letter-spacing: 0.2em; text-transform: uppercase; }
+.boardLock { font-size: 9.5px; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; color: var(--accent); padding: 0 4px; }
+
+.fromSam { margin: 2px 0 0; padding: 14px 16px; background: #fffdf6; box-shadow: 0 0 0 1px var(--line), 0 10px 18px -14px rgba(60, 35, 15, 0.45); transform: rotate(-0.6deg); font-family: var(--display); font-style: italic; font-size: 19px; line-height: 1.35; }
+.fromSam span { display: block; margin-bottom: 4px; font-family: var(--label); font-style: normal; font-size: 9.5px; font-weight: 700; letter-spacing: 0.2em; text-transform: uppercase; color: var(--accent); }
