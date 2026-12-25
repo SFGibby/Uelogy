@@ -144,6 +144,22 @@
       ]
     },
     {
+      "id": "coach-carryall",
+      "name": "Coach Soft Empire Carryall 40 in loved leather, Honey Brown",
+      "price": 795,
+      "board": "Out the door",
+      "url": "https://www.coach.com/products/soft-empire-carryall-bag-40-in-loved-leather/CFR37-B4T7J.html",
+      "caption": "The big one. Soft leather that already looks well-travelled, with room for a book, a sweater and everything else.",
+      "image": "/anthalogy/pins/coach-cfr37.jpg",
+      "w": 900,
+      "h": 1125,
+      "status": "ok",
+      "note": "In stock, $795 (checked in Chrome 2026-12-24).",
+      "maker": "Coach",
+      "item": "Soft Empire Carryall 40",
+      "material": "Loved leather, Honey Brown, brass hardware"
+    },
+    {
       "id": "massage",
       "name": "Seven Elements custom massage",
       "maker": "Seven Elements Massage",
@@ -240,6 +256,22 @@
       "h": 1000,
       "status": "ok",
       "note": "$407 on 2026-12-24, add-to-cart live. Hand-numbered, 250 copies, certificate, scarf."
+    },
+    {
+      "id": "easton-enders-game",
+      "name": "Easton Press Ender's Game, signed edition",
+      "price": 147,
+      "board": "Storybook",
+      "url": "https://www.eastonpress.com/signed-editions/orson-scott-card-ender%E2%80%99s-game-a-signed-edition-3129.html",
+      "caption": "Full leather, gold-stamped, and signed by Orson Scott Card.",
+      "image": "/anthalogy/pins/easton-enders-game.jpg",
+      "w": 800,
+      "h": 847,
+      "status": "ok",
+      "note": "In stock, $147 (checked in Chrome 2026-12-24).",
+      "maker": "Easton Press",
+      "item": "Ender's Game, signed edition",
+      "material": "Genuine leather, 22k gold accents, signed"
     },
     {
       "id": "bn",

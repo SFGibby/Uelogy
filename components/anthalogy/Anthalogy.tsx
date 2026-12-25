@@ -257,7 +257,7 @@ export default function Anthalogy({ data, look, preview }: { data: ShopData; loo
     return list;
   }, [data.pins, data.goldenTokens, filter, q, st.found]);
 
-  const layout = spread ? 'spread' : foldOpen ? 'upright' : 'narrow';
+  const layout = spread ? 'spread' : foldWide ? 'upright' : 'narrow';
   const cols = layout === 'upright' ? 3 : tiny ? 1 : 2;
   const pin = openPin ? pinsById.get(openPin) ?? null : null;
   const hint = found === 2 && !st.found.includes('g-cover');
