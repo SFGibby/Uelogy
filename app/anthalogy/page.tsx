@@ -5,6 +5,7 @@ import { cookies } from 'next/headers';
 import { enterShop, gateToken, opensAt, stillShut } from './gate';
 import g from './gate.module.css';
 import s from '../../components/anthalogy/anthalogy.module.css';
+import CoverBook from '../../components/anthalogy/CoverBook';
 
 
 export const dynamic = 'force-dynamic';
@@ -49,9 +50,7 @@ function Gate({ wrong }: { wrong: boolean }) {
     <div className={s.root} data-look="folio">
       <div className={s.cover}>
         <div className={s.coverArt}>
-          <div className={`${s.coverBoard} ${s.cloth}`}>
-            <div className={s.label}><div className={s.labelTitle}>Anthalogy</div></div>
-          </div>
+          <CoverBook />
         </div>
         <p className={s.coverFund}>Funded by love, side hustles and tennis cards</p>
         <p className={s.coverHint}>Opens Christmas morning at 8.</p>

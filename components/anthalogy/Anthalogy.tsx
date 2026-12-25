@@ -12,6 +12,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { CSSProperties, ReactNode } from 'react';
+import CoverBook from './CoverBook';
 import type { Choice, Look, OptionGroup, Pin, ShopData } from './types';
 import s from './anthalogy.module.css';
 
@@ -166,6 +167,13 @@ export default function Anthalogy({ data, look, preview, opensAt }: { data: Shop
   const [filter, setFilter] = useState<string>('All');
   const [query, setQuery] = useState('');
   const [openPin, setOpenPin] = useState<string | null>(null);
+  // The left page jumps to the top for a closeup, and back to where she was in the shop after.
+  const leftPage = useRef<HTMLElement>(null);
+  const shopScroll = useRef(0);
+  useEffect(() => {
+    const el = leftPage.current; if (!el) return;
+    if (openPin) { el.scrollTop = 0; } else { el.scrollTop = shopScroll.current; }
+  }, [openPin]);
   const [view, setView] = useState<'shop' | 'board'>('shop');
   const [sending, setSending] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
@@ -204,6 +212,8 @@ export default function Anthalogy({ data, look, preview, opensAt }: { data: Shop
   useEffect(() => { if (phase === 'shop' && !st.visited) update({ visited: true }); }, [phase, st.visited, update]);
 
   // Samuel's letter is the first page; the clock for the car wash "ad" starts when it shows.
+  // Nothing scrolls behind the closed book.
+  useEffect(() => { const h = document.documentElement; h.style.overflow = phase === 'shop' ? '' : 'hidden'; return () => { h.style.overflow = ''; }; }, [phase]);
   const showLetter = phase === 'shop' && !st.letterRead;
   useEffect(() => { if (showLetter && !st.letterAt) update({ letterAt: Date.now() }); }, [showLetter, st.letterAt, update]);
   // The car wash "ad": 20 seconds after the letter first appears.
@@ -404,9 +414,9 @@ export default function Anthalogy({ data, look, preview, opensAt }: { data: Shop
 
   return (
     <div className={s.root} data-look={look} data-layout={layout} data-phase={phase}>
-      <div className={s.shop} aria-hidden={phase !== 'shop'}>
+      <div className={s.shop} aria-hidden={phase !== 'shop'} style={phase === 'cover' ? { display: 'none' } : undefined}>
         <div className={layout === 'spread' ? s.spread : s.single}>
-          <section className={s.page}>
+          <section className={s.page} ref={leftPage} onScroll={e => { if (!openPin) shopScroll.current = e.currentTarget.scrollTop; }}>
             <header className={s.head}>
               <Monogram className={s.monoSmall} />
               {st.started ? (
@@ -541,13 +551,7 @@ export default function Anthalogy({ data, look, preview, opensAt }: { data: Shop
                 <span className={s.posterDot} aria-hidden />
               </div>
             ) : (
-              <>
-                <div className={`${s.coverBoard} ${s.cloth}`}>
-                  <div className={s.label}>
-                    <div className={s.labelTitle}>{data.title}</div>
-                  </div>
-                </div>
-              </>
+              <CoverBook title={data.title} />
             )}
             {st.visited && !st.found.includes('g-cover') && (
               <button className={s.coverGolden} onClick={e => { e.stopPropagation(); findGolden('g-cover'); }} aria-label="A secret">
@@ -814,14 +818,14 @@ function BoardView(p: {
   const pics = p.saved.map(x => imageOf(x, p.cfg(x))).filter(Boolean).slice(0, 3);
   return (
     <div className={s.board}>
-      <div className={s.collage}>
+      {pics.length > 0 && <div className={s.collage}>
         {[0, 1, 2].map(k => (
           <span key={k} className={s.collageCell}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
             {pics[k] && <img src={pics[k]} alt="" />}
           </span>
         ))}
-      </div>
+      </div>}
       <h2 className={s.boardTitle}>My locks</h2>
       <p className={s.boardSub}>{p.saved.length} {p.saved.length === 1 ? 'lock' : 'locks'} · {p.spent} of {p.budget} tokens · secrets {p.found} of {p.total}</p>
       {p.saved.length ? (
