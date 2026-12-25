@@ -667,3 +667,9 @@
 .closeImg { position: relative; }
 .tucked { position: absolute; right: 9%; bottom: 11%; width: 15px; height: 15px; padding: 0; border: 0; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff6d8, var(--gold-2) 55%, var(--gold-3)); box-shadow: 0 1px 3px rgba(60, 40, 10, 0.45); opacity: 0.92; z-index: 2; }
 .tucked::after { content: ''; position: absolute; inset: -14px; }
+
+.warnKicker { font-size: 11px; font-weight: 700; letter-spacing: 0.2em; text-transform: uppercase; color: var(--ink-2); margin: 6px 0 14px; }
+.secret { display: flex; flex-wrap: wrap; gap: 10px; margin: 18px 0 6px; }
+.secretInput { flex: 1 1 60%; min-width: 0; padding: 12px; border: 1px solid var(--line); background: var(--card); font-size: 16px; color: var(--ink); }
+.secret .primary { flex: 0 0 auto; width: auto; padding-left: 22px; padding-right: 22px; }
+.secret .need { flex-basis: 100%; margin: 0; }

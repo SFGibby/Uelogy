@@ -20,6 +20,7 @@ const FOLD_OPEN = '(min-width: 640px) and (min-height: 500px)';
 const SPREAD = '(min-width: 900px) and (min-height: 420px)';
 const REDUCED = '(prefers-reduced-motion: reduce)';
 const QUACK_AFTER_MS = 20_000;
+const LOCK_WARNING = "Once you lock in, you're locked in. No changing it later unless you come to me or find the secret password, which I will not give out without a good reason and probably a blowjob.";
 // Samuel's letter, in his words.
 const LETTER = [
   "I was trying to think of how to spoil you this Christmas without doing an early Christmas, opening crazy gifts in front of your family, and also telling you to say fuck it to the budget. So don't really tell your family what this is.",
@@ -88,6 +89,8 @@ interface Saved {
   letterAt?: number; // when Samuel's letter first showed
   letterRead?: boolean;
   ideas?: Record<string, string>; // what she wrote on the Other pin
+  warned?: boolean; // saw the lock warning
+  unlocked?: boolean; // used the secret password; the next lock locks everything again
 }
 const EMPTY: Saved = { house: null, locks: [], saved: [], config: {}, found: [], notes: '', visited: false, started: false, quackSeen: false, sent: false };
 function load(): Saved {
@@ -151,6 +154,7 @@ export default function Anthalogy({ data, look, preview }: { data: ShopData; loo
   const [sending, setSending] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
   const [thanks, setThanks] = useState<Pin | null>(null);
+  const [warnFor, setWarnFor] = useState<Pin | null>(null);
   const [quack, setQuack] = useState(false);
   const [shake, setShake] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
@@ -205,9 +209,10 @@ export default function Anthalogy({ data, look, preview }: { data: ShopData; loo
   // Every choice is kept as she makes it (saved or not), so a reload or a later visit picks up where she was.
   const cfg = (p: Pin): Config => st.config[p.id] ?? defaults(p);
   const locks = st.locks ?? [];
-  const isLocked = (id: string) => st.house === id || locks.includes(id);
-  const lockBonus = locks.reduce((n, id) => n + (rawById.get(id)?.bonus?.tokens ?? 0), 0);
-  const budget = data.startingTokens + st.found.length * data.goldenTokens + (st.house ? data.houseBonus : 0) + lockBonus;
+  // Every pin she picks is locked in, unless she has the secret password.
+  const isLocked = (id: string) => isSaved(id) && !st.unlocked;
+  const lockBonus = locks.filter(isSaved).reduce((n, id) => n + (rawById.get(id)?.bonus?.tokens ?? 0), 0);
+  const budget = data.startingTokens + st.found.length * data.goldenTokens + (st.house && isSaved(st.house) ? data.houseBonus : 0) + lockBonus;
   // The Other pin costs a share of all her tokens.
   const priced = (p: Pin): Pin => (p.other ? { ...p, price: Math.round(budget * p.other.share) * per } : p);
   const pinsById = new Map(data.pins.map(p => [p.id, priced(p)]));
@@ -223,38 +228,31 @@ export default function Anthalogy({ data, look, preview }: { data: ShopData; loo
     update(p => ({ found: [...p.found, g] }));
     setToast(n >= data.hiddenPins ? "That's all three. Spend it, or save it for London." : `You found a golden pin. ${data.goldenTokens} more tokens to spend.`);
   };
-  // Save from a tile or the closeup. Too much: shake and open the pin so she sees why.
-  const toggle = (p: Pin) => {
-    if (isLocked(p.id)) { nope(p.id); return; }
-    if (isSaved(p.id)) { update(prev => ({ saved: prev.saved.filter(x => x !== p.id), sent: false })); return; }
+  // Lock from a tile or the closeup. The first time, Samuel's warning comes first.
+  const lockIn = (p: Pin, confirmed = false) => {
+    if (isSaved(p.id)) { if (!st.unlocked) nope(p.id); return; }
     const c = cfg(p);
-    if (cost(p, c, per) > left) { nope(p.id); setOpenPin(p.id); return; }
-    update(prev => ({ saved: [...prev.saved, p.id], config: { ...prev.config, [p.id]: c }, sent: false }));
+    const surprise = p.house && !(st.house && isSaved(st.house)) ? data.houseBonus : p.bonus ? p.bonus.tokens : 0;
+    if (cost(p, c, per) > left + surprise) { nope(p.id); setOpenPin(p.id); return; }
+    if (!st.warned && !confirmed) { setWarnFor(p); return; }
+    update(prev => ({
+      saved: [...prev.saved, p.id], config: { ...prev.config, [p.id]: c }, sent: false, warned: true, unlocked: false,
+      house: p.house && !(prev.house && prev.saved.includes(prev.house)) ? p.id : prev.house,
+      locks: p.bonus ? [...(prev.locks ?? []).filter(x => x !== p.id), p.id] : prev.locks,
+    }));
+    setToast(surprise ? `Locked in. Surprise: ${surprise} bonus tokens.` : 'Locked in.');
   };
-  // Changing options on a saved pin can't take her past her tokens.
+  // Options can change until it's locked.
   const setCfg = (p: Pin, next: Config) => {
     if (isLocked(p.id)) return;
     if (!isSaved(p.id)) { update(prev => ({ config: { ...prev.config, [p.id]: next } })); return; }
     if (cost(p, next, per) - cost(p, cfg(p), per) > left) { nope(p.id); return; }
     update(prev => ({ config: { ...prev.config, [p.id]: next }, sent: false }));
   };
-  // A house choice, locked in: it stays on her board for good and the bonus joins her tokens.
-  const lockHouse = (p: Pin) => {
-    if (st.house) return;
-    const c = cfg(p);
-    const extra = isSaved(p.id) ? 0 : cost(p, c, per);
-    if (extra > left + data.houseBonus) { nope(p.id); return; }
-    update(prev => ({ house: p.id, saved: prev.saved.includes(p.id) ? prev.saved : [...prev.saved, p.id], config: { ...prev.config, [p.id]: c }, sent: false }));
-    setToast(`Locked in for the house. ${data.houseBonus} bonus tokens.`);
-  };
-  // A bonus pin (the castle night), locked in: same deal, its own bonus.
-  const lockBonusPin = (p: Pin) => {
-    if (!p.bonus || locks.includes(p.id)) return;
-    const c = cfg(p);
-    const extra = isSaved(p.id) ? 0 : cost(p, c, per);
-    if (extra > left + p.bonus.tokens) { nope(p.id); return; }
-    update(prev => ({ locks: [...(prev.locks ?? []), p.id], saved: prev.saved.includes(p.id) ? prev.saved : [...prev.saved, p.id], config: { ...prev.config, [p.id]: c }, sent: false }));
-    setToast(`${p.bonus.done} ${p.bonus.tokens} bonus tokens.`);
+  const unlock = async (password: string) => {
+    const res = await fetch('/api/anthalogy/unlock', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ password }) }).then(r => r.json()).catch(() => ({ ok: false }));
+    if (res.ok) { update({ unlocked: true }); setToast('Unlocked. Change what you like, then lock it back in.'); }
+    return !!res.ok;
   };
   // A donation: the amount she types is the token count.
   const donate = (p: Pin, n: number) => {
@@ -271,7 +269,7 @@ export default function Anthalogy({ data, look, preview }: { data: ShopData; loo
     'My Anthalogy picks', '',
     ...saved.map(p => {
       const c = cfg(p), d = describe(p, c);
-      return `• ${p.name}${d ? ` (${d})` : ''}${st.house === p.id ? ' [house choice, locked in]' : locks.includes(p.id) ? ' [locked in]' : ''}, ${tokens(cost(p, c, per))}${p.other && st.ideas?.[p.id]?.trim() ? `\n  Her idea: ${st.ideas[p.id].trim()}` : ''}${urlOf(p, c) ? `\n  ${urlOf(p, c)}` : ''}`;
+      return `• ${p.name}${d ? ` (${d})` : ''}, ${tokens(cost(p, c, per))}${p.other && st.ideas?.[p.id]?.trim() ? `\n  Her idea: ${st.ideas[p.id].trim()}` : ''}${urlOf(p, c) ? `\n  ${urlOf(p, c)}` : ''}`;
     }),
     '', `Spent: ${spent} of ${budget} tokens`, `London fund: ${tokens(left)}`,
     ...(st.notes.trim() ? ['', `Notes: ${st.notes.trim()}`] : []),
@@ -309,9 +307,9 @@ export default function Anthalogy({ data, look, preview }: { data: ShopData; loo
     const on = isSaved(p.id);
     return (
       <PinTile
-        key={p.id} pin={p} i={i} n={listed.indexOf(raw) + 1} look={look} saved={on} locked={isLocked(p.id)} houseTag={!!p.house && !st.house ? data.houseBonus : 0} shake={shake === p.id}
+        key={p.id} pin={p} i={i} n={listed.indexOf(raw) + 1} look={look} saved={on} locked={isLocked(p.id)} shake={shake === p.id}
         image={p.bonus ? p.image : imageOf(p, cfg(p))} price={on ? cost(p, cfg(p), per) : fromCost(p, per)} from={!on && !!p.options?.length}
-        onOpen={() => setOpenPin(p.id)} onSave={() => ((p.options?.length || p.donation) && !on ? setOpenPin(p.id) : toggle(p))}
+        onOpen={() => setOpenPin(p.id)} onSave={() => ((p.options?.length || p.donation || p.other) && !on ? setOpenPin(p.id) : lockIn(p))}
       />
     );
   };
@@ -319,9 +317,7 @@ export default function Anthalogy({ data, look, preview }: { data: ShopData; loo
   const closeup = pin && (
     <Closeup
       pin={pin} look={look} saved={isSaved(pin.id)} tucked={pin.id === TUCKED_IN && !st.found.includes('g-board') ? () => findGolden('g-board') : undefined} left={left} per={per} cfg={cfg(pin)} shake={shake === pin.id}
-      house={pin.house ? { head: 'House choice', text: `Lock this in for the house and get ${data.houseBonus} bonus tokens. Once it's locked, it stays.`, done: `Locked in for the house. ${data.houseBonus} bonus tokens are yours.`, bonus: data.houseBonus, locked: st.house === pin.id, taken: !!st.house && st.house !== pin.id, onLock: () => lockHouse(pin) }
-        : pin.bonus ? { head: pin.bonus.head, text: pin.bonus.text, done: `${pin.bonus.done} ${pin.bonus.tokens} bonus tokens are yours.`, bonus: pin.bonus.tokens, locked: locks.includes(pin.id), taken: false, onLock: () => lockBonusPin(pin) } : undefined}
-      onCfg={c => setCfg(pin, c)} onClose={() => setOpenPin(null)} onSave={() => toggle(pin)} onDonate={n => donate(pin, n)} idea={st.ideas?.[pin.id] ?? ''} onIdea={t => update(prev => ({ ideas: { ...(prev.ideas ?? {}), [pin.id]: t }, sent: false }))}
+      onCfg={c => setCfg(pin, c)} onClose={() => setOpenPin(null)} onSave={() => lockIn(pin)} locked={isLocked(pin.id)} onDonate={n => donate(pin, n)} idea={st.ideas?.[pin.id] ?? ''} onIdea={t => update(prev => ({ ideas: { ...(prev.ideas ?? {}), [pin.id]: t }, sent: false }))}
       more={more} renderMore={(p, i) => tile(p, i)}
     />
   );
@@ -329,7 +325,7 @@ export default function Anthalogy({ data, look, preview }: { data: ShopData; loo
   const boardView = (
     <BoardView
       saved={saved} isLocked={isLocked} cfg={cfg} per={per} spent={spent} budget={budget} left={left} found={found} total={data.hiddenPins}
-      notes={st.notes} onNotes={notes => update({ notes })} onRemove={remove} onOpen={setOpenPin}
+      notes={st.notes} onNotes={notes => update({ notes })} onRemove={remove} onOpen={setOpenPin} onUnlock={unlock} unlocked={!!st.unlocked}
       onSend={send} sent={st.sent} copied={copied} sending={sending || layout === 'spread'} onStartSend={() => setSending(true)}
     />
   );
@@ -347,7 +343,7 @@ export default function Anthalogy({ data, look, preview }: { data: ShopData; loo
       <p className={s.introLine}>A little shop with only one customer.</p>
       <p className={s.introSub}>Everything here was picked for you.</p>
       <p className={s.introRules}>
-        You have <Tok n={data.startingTokens} /> tokens to spend. Three golden pins are hidden in here, each worth {data.goldenTokens}&nbsp;more.
+        You have <Tok n={data.startingTokens} /> tokens to spend. Three golden pins are hidden in here.
         Whatever you don&apos;t spend goes to the London fund. Or, if you don&apos;t get anything, it all goes to me.
       </p>
       <button className={s.primary} onClick={() => update({ started: true })}>Start pinning</button>
@@ -458,6 +454,18 @@ export default function Anthalogy({ data, look, preview }: { data: ShopData; loo
 
       {toast && <div className={`${s.toast} ${layout === 'spread' ? s.toastLeft : ''}`} role="status">{toast}</div>}
 
+      {warnFor && (
+        <div className={s.modalWrap} onClick={() => setWarnFor(null)}>
+          <div className={`${s.modal} ${s.thanks}`} onClick={e => e.stopPropagation()} role="dialog" aria-label="Before you lock it in">
+            <button className={s.x} onClick={() => setWarnFor(null)} aria-label="Close">×</button>
+            <p className={s.warnKicker}>Before you lock it in</p>
+            <p className={s.thanksText}>{LOCK_WARNING}</p>
+            <button className={s.primary} onClick={() => { const p = warnFor; setWarnFor(null); lockIn(p, true); }}>Lock it in</button>
+            <button className={s.closeBook} onClick={() => setWarnFor(null)}>Not yet</button>
+          </div>
+        </div>
+      )}
+
       {thanks?.donation && (
         <div className={s.modalWrap} onClick={() => setThanks(null)}>
           <div className={`${s.modal} ${s.thanks}`} onClick={e => e.stopPropagation()}>
@@ -531,17 +539,15 @@ export default function Anthalogy({ data, look, preview }: { data: ShopData; loo
 
 // ---------------------------------------------------------------------------
 
-function PinTile({ pin, i, n, look, saved, locked, houseTag, shake, image, price, from, onOpen, onSave }: {
-  pin: Pin; i: number; n: number; look: Look; saved: boolean; locked: boolean; houseTag: number; shake: boolean; image: string; price: number; from: boolean; onOpen: () => void; onSave: () => void;
+function PinTile({ pin, i, n, look, saved, locked, shake, image, price, from, onOpen, onSave }: {
+  pin: Pin; i: number; n: number; look: Look; saved: boolean; locked: boolean; shake: boolean; image: string; price: number; from: boolean; onOpen: () => void; onSave: () => void;
 }) {
   return (
     <div className={`${s.tile} ${saved ? s.tileSaved : ''}`} style={{ '--d': `${Math.min(i, 10) * 50}ms` } as CSSProperties}>
       <div className={s.tileImg}>
         <button className={s.tileOpen} onClick={onOpen} aria-label={`Open ${pin.name}`}><Photo pin={pin} image={image} /></button>
-        <button className={`${s.save} ${saved ? s.saveOn : ''} ${shake ? s.shakeIt : ''}`} onClick={onSave}>{locked ? 'Locked in' : saved ? 'Saved' : from ? 'Choose' : 'Save'}</button>
-        {houseTag > 0 && <span className={s.houseTag}>House choice +{houseTag}</span>}
+        <button className={`${s.save} ${saved ? s.saveOn : ''} ${shake ? s.shakeIt : ''}`} onClick={onSave}>{saved ? (locked ? 'Locked' : 'Unlocked') : 'Lock'}</button>
         {pin.fromSamuel && <span className={s.houseTag}>A note from Samuel</span>}
-        {pin.bonus && !locked && <span className={s.houseTag}>{pin.bonus.tag} +{pin.bonus.tokens}</span>}
         <span className={s.priceChip}><Coin />{price}</span>
         {saved && look === 'salon' && <span className={s.redDot} aria-hidden />}
       </div>
@@ -573,16 +579,13 @@ function DonateBox({ saved, left, onDonate }: { saved: number; left: number; onD
   );
 }
 
-function Closeup({ pin, tucked, look, saved, left, per, cfg, shake, house, onCfg, onClose, onSave, onDonate, idea, onIdea, more, renderMore }: {
+function Closeup({ pin, tucked, locked, saved, left, per, cfg, shake, onCfg, onClose, onSave, onDonate, idea, onIdea, more, renderMore }: {
   pin: Pin; look: Look; saved: boolean; left: number; per: number; cfg: Config; shake: boolean;
-  house?: { head: string; text: string; done: string; bonus: number; locked: boolean; taken: boolean; onLock: () => void };
-  onCfg: (c: Config) => void; onClose: () => void; onSave: () => void; onDonate: (n: number) => void; idea: string; onIdea: (t: string) => void; tucked?: () => void;
+  onCfg: (c: Config) => void; onClose: () => void; onSave: () => void; onDonate: (n: number) => void; idea: string; onIdea: (t: string) => void; tucked?: () => void; locked: boolean;
   more: Pin[]; renderMore: (p: Pin, i: number) => ReactNode;
 }) {
   const total = cost(pin, cfg, per);
   const short = !saved && total > left;
-  const [armedFor, setArmedFor] = useState<string | null>(null);
-  const arming = armedFor === pin.id;
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => { ref.current?.scrollTo({ top: 0 }); }, [pin.id]);
   const pick = (g: OptionGroup, id: string) => {
@@ -603,7 +606,7 @@ function Closeup({ pin, tucked, look, saved, left, per, cfg, shake, house, onCfg
       <div className={s.closeBar}>
         <button className={s.back} onClick={onClose} aria-label="Back"><BackIcon /></button>
         {!pin.donation && <button className={`${s.saveBig} ${saved ? s.saveOn : ''} ${short ? s.saveShort : ''} ${shake ? s.shakeIt : ''}`} onClick={onSave}>
-          {house?.locked ? 'Locked in' : saved ? 'Saved' : 'Save'}
+          {saved ? (locked ? 'Locked' : 'Unlocked') : 'Lock'}
         </button>}
       </div>
       <div className={s.closeImg}>
@@ -700,25 +703,8 @@ function Closeup({ pin, tucked, look, saved, left, per, cfg, shake, house, onCfg
           <span className={s.closeMaterial}>{pin.options?.length ? describe(pin, cfg) : pin.material}</span>
         </div>
         )}
-        {house && (
-          <div className={`${s.house} ${house.locked ? s.houseDone : ''}`}>
-            <p className={s.houseHead}>{house.head}</p>
-            {house.locked ? (
-              <p className={s.houseText}>{house.done}</p>
-            ) : house.taken ? (
-              <p className={s.houseText}>You already locked in a house choice.</p>
-            ) : (
-              <>
-                <p className={s.houseText}>{house.text}</p>
-                <button className={s.lock} onClick={() => (arming ? house.onLock() : setArmedFor(pin.id))}>
-                  {arming ? 'Tap again to lock it in' : `Lock it in · +${house.bonus}`}
-                </button>
-              </>
-            )}
-          </div>
-        )}
-        {short && !(house && !house.taken && !house.locked && total <= left + house.bonus) && <p className={s.need}>You need {total - left} more {total - left === 1 ? 'token' : 'tokens'}. Find a golden pin or remove something.</p>}
-        {saved && <p className={s.savedNote}>{look === 'salon' ? 'Reserved for you.' : 'Kept on your board.'}{pin.options?.length && !house?.locked ? ' Change anything above and it updates.' : ''}</p>}
+        {short && <p className={s.need}>You need {total - left} more {total - left === 1 ? 'token' : 'tokens'}.</p>}
+        {saved && <p className={s.savedNote}>{locked ? 'Locked in. It\'s on your board.' : 'Unlocked for now. Change anything above.'}</p>}
       </div>
       {more.length > 0 && (
         <div className={s.more}>
@@ -751,9 +737,24 @@ function Photo({ pin, image, big }: { pin: Pin; image?: string; big?: boolean })
   );
 }
 
+function SecretPassword({ onUnlock }: { onUnlock: (pw: string) => Promise<boolean> }) {
+  const [open, setOpen] = useState(false);
+  const [v, setV] = useState('');
+  const [bad, setBad] = useState(false);
+  if (!open) return <button className={s.closeBook} onClick={() => setOpen(true)}>Know the secret password?</button>;
+  return (
+    <form className={s.secret} onSubmit={async e => { e.preventDefault(); setBad(!(await onUnlock(v))); }}>
+      <input className={s.secretInput} value={v} onChange={e => { setV(e.target.value); setBad(false); }} placeholder="Secret password" autoCapitalize="none" autoCorrect="off" aria-label="Secret password" />
+      <button className={s.primary} type="submit" disabled={!v.trim()}>Unlock</button>
+      {bad && <p className={s.need}>Nope. Go ask Samuel.</p>}
+    </form>
+  );
+}
+
 function BoardView(p: {
   saved: Pin[]; isLocked: (id: string) => boolean; cfg: (x: Pin) => Config; per: number; spent: number; budget: number; left: number; found: number; total: number; notes: string; sent: boolean; copied: boolean; sending: boolean;
   onNotes: (v: string) => void; onRemove: (id: string) => void; onOpen: (id: string) => void; onSend: () => void; onStartSend: () => void;
+  onUnlock: (pw: string) => Promise<boolean>; unlocked: boolean;
 }) {
   const pics = p.saved.map(x => imageOf(x, p.cfg(x))).filter(Boolean).slice(0, 3);
   return (
@@ -787,7 +788,8 @@ function BoardView(p: {
             );
           })}
         </ul>
-      ) : <p className={s.empty}>Nothing saved yet. Tap Save on anything you love.</p>}
+      ) : <p className={s.empty}>Nothing locked in yet.</p>}
+      {p.saved.length > 0 && !p.unlocked && <SecretPassword onUnlock={p.onUnlock} />}
       <div className={s.london}>
         <span className={s.londonLabel}>London fund</span>
         <span className={s.londonAmount}><Coin />{p.left}</span>
