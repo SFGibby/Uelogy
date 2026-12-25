@@ -411,6 +411,7 @@ export default function Anthalogy({ data, look }: { data: ShopData; look: Look }
             <p className={s.adKicker}>A word from our sponsor</p>
             <h3 className={s.adHead}>1 Free Month of Quick Quack Ceramic Wash</h3>
             <p className={s.adSub}>Already paid for. Shiny car through January 23.</p>
+            <p className={s.adNote}><span>From Samuel</span>I know this barely counts, but normally I wouldn&apos;t pay for a membership. It was an intentional choice I thought you&apos;d appreciate, since it&apos;s going to be salty and snowy for at least a month.</p>
             <button className={s.adBtn} onClick={() => { setQuack(false); update({ quackSeen: true }); }}>Quack. Got it.</button>
           </div>
         </div>

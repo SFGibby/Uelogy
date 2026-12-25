@@ -625,3 +625,10 @@
 
 .fromSam { margin: 2px 0 0; padding: 14px 16px; background: #fffdf6; box-shadow: 0 0 0 1px var(--line), 0 10px 18px -14px rgba(60, 35, 15, 0.45); transform: rotate(-0.6deg); font-family: var(--display); font-style: italic; font-size: 19px; line-height: 1.35; }
 .fromSam span { display: block; margin-bottom: 4px; font-family: var(--label); font-style: normal; font-size: 9.5px; font-weight: 700; letter-spacing: 0.2em; text-transform: uppercase; color: var(--accent); }
+
+.adNote { margin: -4px 22px 18px; padding: 12px 14px; text-align: left; background: #fff8dc; border-left: 3px solid #FFCF42; font-size: 14px; line-height: 1.45; font-style: italic; color: #1d3a2c; }
+.adNote span { display: block; margin-bottom: 3px; font-style: normal; font-size: 10px; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; color: #007550; }
+.ad { max-height: 92dvh; overflow-y: auto; }
+.adLogo { padding: 30px 34px 14px; margin-bottom: 14px; }
+.adHead { font-size: 24px; }
+.adSub { margin-bottom: 14px; }
