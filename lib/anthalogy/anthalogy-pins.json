@@ -1161,7 +1161,14 @@
       "note": "Amazon $249.99, read 2026-12-24.",
       "maker": "Whitehall",
       "item": "Locking wall mailbox",
-      "material": "Cast aluminum, black, gold house numbers, made in USA"
+      "material": "Cast aluminum, black, gold house numbers, made in USA",
+      "bonus": {
+        "tokens": 5,
+        "tag": "Bonus",
+        "head": "A little bonus",
+        "text": "Choose this one and lock it in for 5 bonus tokens. Once it's locked, it stays.",
+        "done": "Locked in."
+      }
     },
     {
       "id": "shower",
@@ -1251,6 +1258,26 @@
       "maker": "The Folio Society",
       "item": "Grimms', limited edition",
       "material": "One of 500"
+    },
+    {
+      "id": "other",
+      "name": "Something else",
+      "maker": "Your own idea",
+      "item": "Something else",
+      "material": "Costs a quarter of all your tokens",
+      "price": 0,
+      "board": "Pampered",
+      "url": "",
+      "image": "/anthalogy/pins/other.jpg",
+      "w": 900,
+      "h": 1125,
+      "status": "ok",
+      "note": "Sam 2026-12-24: costs 25% of all her tokens.",
+      "caption": "Your husband curated this list with a lot of work and tiresome labor. His bots helped compile it, but he carefully checked everything. You may choose to get something else that isn't listed because you think you had a \"better\" idea, but if you do, it'll cost 25% of all your tokens. And if your locked-in items now add up to more than you have left, you'll have to unselect something and choose again.",
+      "other": {
+        "share": 0.25,
+        "prompt": "What's the better idea?"
+      }
     }
   ],
   "tokenValue": 10,

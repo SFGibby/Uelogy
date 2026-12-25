@@ -658,3 +658,5 @@
 .thanks { padding: 30px 22px 26px; text-align: center; }
 .thanksPhoto { width: 72%; max-width: 300px; aspect-ratio: 4 / 5; object-fit: cover; display: block; margin: 8px auto 18px; box-shadow: 0 0 0 8px #fff, 0 0 0 9px var(--line); }
 .thanksText { font-family: var(--display); font-style: italic; font-size: 26px; line-height: 1.25; margin: 0 auto 22px; max-width: 18ch; }
+.idea { display: block; margin: 18px 0 6px; }
+.idea .notes { margin-top: 8px; width: 100%; }
