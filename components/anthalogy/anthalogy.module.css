@@ -542,3 +542,67 @@
 .root[data-look='folio'] .boardPrice { font-family: var(--display); font-size: 19px; font-weight: 600; font-variant-numeric: oldstyle-nums; }
 .root[data-look='folio'] .boardRemove { border-radius: 0; background: none; box-shadow: inset 0 0 0 1px var(--rule); }
 .root[data-look='folio'] .notes, .root[data-look='folio'] .modal, .root[data-look='folio'] .x { border-radius: 0; }
+
+/* ================================================================= tokens */
+
+.coin { width: 0.82em; height: 0.82em; margin-right: 0.14em; vertical-align: -0.06em; flex: none; }
+.coinFace { fill: var(--gold-2); }
+.coinRing { fill: none; stroke: var(--gold-1); stroke-width: 0.9; }
+.coinA { font-family: var(--an-folio), Georgia, serif; font-size: 10.5px; font-weight: 700; fill: #4a3210; }
+.tokInline { white-space: nowrap; font-weight: 600; color: var(--ink); }
+.purseAmount { display: inline-flex; align-items: center; }
+.purseAmount .coin { width: 0.7em; height: 0.7em; margin-right: 0.12em; }
+.dockMeta { display: inline-flex; align-items: center; gap: 0.25em; }
+.dockMeta .coin { margin-right: 0; }
+.priceChip { display: inline-flex; align-items: center; }
+.tilePrice em { font-size: 0.75em; color: var(--ink-2); margin-right: 0.15em; }
+.noPhotoMaker { font-family: var(--label); font-size: 9.5px; font-weight: 600; letter-spacing: 0.18em; text-transform: uppercase; color: var(--ink-2); }
+
+/* ================================================================= options (a color, a length, add-ons) */
+
+.optGroup { border: 0; margin: 6px 0 0; padding: 0; min-width: 0; }
+.optLabel { display: block; padding: 0 0 8px; font-family: var(--label); font-size: 10px; font-weight: 700; letter-spacing: 0.2em; text-transform: uppercase; color: var(--ink); }
+.optLabel span { font-weight: 500; letter-spacing: 0.06em; text-transform: none; font-family: var(--display); font-style: italic; font-size: 14px; color: var(--ink-2); margin-left: 6px; }
+.optSection { margin: 12px 0 4px; font-family: var(--display); font-style: italic; font-size: 16px; color: var(--accent); }
+.opt {
+  display: flex; align-items: center; gap: 12px; width: 100%; padding: 11px 2px; text-align: left;
+  border: 0; border-top: 1px solid var(--line); background: none; transition: background 0.15s;
+}
+.opt:active { background: rgba(122, 31, 26, 0.05); }
+.radio, .check { width: 18px; height: 18px; flex: none; border: 1.5px solid var(--ink-2); position: relative; }
+.radio { border-radius: 50%; }
+.optOn .radio, .optOn .check { border-color: var(--accent); }
+.optOn .radio::after { content: ''; position: absolute; inset: 3px; border-radius: 50%; background: var(--accent); }
+.optOn .check { background: var(--accent); }
+.optOn .check::after { content: ''; position: absolute; left: 5px; top: 1px; width: 5px; height: 10px; border: solid var(--accent-ink); border-width: 0 2px 2px 0; transform: rotate(45deg); }
+.optText { flex: 1; min-width: 0; display: flex; flex-direction: column; line-height: 1.25; }
+.optText strong { font-family: var(--display); font-weight: 500; font-size: 18px; }
+.optText span { font-size: 12.5px; color: var(--ink-2); margin-top: 1px; }
+.optPrice { display: inline-flex; align-items: center; font-family: var(--display); font-size: 18px; font-weight: 600; font-variant-numeric: oldstyle-nums; white-space: nowrap; }
+.optOn .optText strong { color: var(--accent); }
+
+.swatches { display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 10px; }
+.swatch { display: flex; flex-direction: column; gap: 6px; padding: 4px 4px 8px; border: 0; background: #fff; box-shadow: 0 0 0 1px var(--line); text-align: center; }
+.swatch img { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; display: block; }
+.swatch span { font-family: var(--display); font-size: 15px; }
+.swatch.optOn { box-shadow: 0 0 0 2px var(--accent); }
+.swatch.optOn span { color: var(--accent); font-style: italic; }
+
+.qty { display: flex; align-items: center; gap: 14px; padding-top: 10px; border-top: 1px solid var(--line); }
+.qty .optLabel { padding: 0; flex: 1; }
+.qty button { width: 38px; height: 38px; border: 0; background: none; box-shadow: inset 0 0 0 1px var(--ink); font-size: 20px; line-height: 1; }
+.qty button:disabled { opacity: 0.3; }
+.qty strong { font-family: var(--display); font-size: 24px; font-weight: 600; min-width: 1ch; text-align: center; }
+.closePrice { display: inline-flex; align-items: center; }
+
+/* ================================================================= London fund */
+
+.london {
+  display: grid; grid-template-columns: 1fr auto; align-items: baseline; gap: 2px 12px; padding: 16px 18px;
+  background: var(--accent); color: var(--accent-ink); box-shadow: inset 0 0 0 5px var(--accent), inset 0 0 0 6px rgba(240, 217, 152, 0.5);
+}
+.londonLabel { font-family: var(--display); font-style: italic; font-size: 24px; }
+.londonAmount { display: inline-flex; align-items: center; font-family: var(--display); font-size: 30px; font-weight: 600; color: var(--gold-1); }
+.londonNote { grid-column: 1 / -1; font-size: 12.5px; opacity: 0.75; }
+
+.tilePrice, .boardPrice, .slipList li > span:last-child { display: inline-flex; align-items: center; white-space: nowrap; }

@@ -1,5 +1,25 @@
 export type Look = 'folio' | 'salon';
 
+export interface Choice {
+  id: string;
+  label: string;
+  price: number; // dollars, added to the pin's price
+  note?: string;
+  image?: string; // swaps the photo (a bag color)
+  url?: string; // that choice's own page on the maker's site
+  section?: string; // subheading inside a long list
+  requires?: string[]; // only offered when one of these is picked in the group named by requiresGroup
+}
+
+export interface OptionGroup {
+  id: string;
+  label: string;
+  kind: 'one' | 'many';
+  default?: string;
+  requiresGroup?: string;
+  choices: Choice[];
+}
+
 export interface Pin {
   id: string;
   name: string;
@@ -13,12 +33,15 @@ export interface Pin {
   image: string;
   w: number;
   h: number;
+  options?: OptionGroup[];
+  maxQty?: number;
 }
 
 export interface ShopData {
   title: string;
-  startingBudget: number;
-  hiddenPinBonus: number;
+  tokenValue: number; // dollars per token; never shown
+  startingTokens: number;
+  goldenTokens: number;
   hiddenPins: number;
   from: string;
   boards: string[];

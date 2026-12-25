@@ -1,12 +1,11 @@
 {
   "title": "Anthalogy",
-  "startingBudget": 450,
-  "hiddenPinBonus": 50,
   "hiddenPins": 3,
   "from": "Samuel",
   "checked": "2026-12-24",
   "boards": [
     "Cozy",
+    "Pampered",
     "Storybook",
     "Make something",
     "Adventure",
@@ -32,7 +31,7 @@
     },
     {
       "id": "coach-maple",
-      "name": "Coach Brooklyn shoulder bag 28, Maple",
+      "name": "Coach Brooklyn shoulder bag 28",
       "price": 295,
       "board": "Out the door",
       "url": "https://www.coach.com/products/brooklyn-shoulder-bag-28/CU068-B4MPL.html",
@@ -41,10 +40,106 @@
       "w": 900,
       "h": 1125,
       "status": "ok",
-      "note": "In stock, $295 (checked in Chrome).",
+      "note": "In stock, $295 (checked in Chrome). Colors in stock 2026-12-24: Maple, Black, Scarlet.",
       "maker": "Coach",
       "item": "Brooklyn shoulder bag 28",
-      "material": "Grained leather, Maple"
+      "material": "Grained leather, three colors",
+      "options": [
+        {
+          "id": "color",
+          "label": "Color",
+          "kind": "one",
+          "choices": [
+            {
+              "id": "maple",
+              "label": "Maple",
+              "price": 0,
+              "image": "/anthalogy/pins/coach-maple.jpg",
+              "url": "https://www.coach.com/products/brooklyn-shoulder-bag-28/CU068-B4MPL.html"
+            },
+            {
+              "id": "black",
+              "label": "Black",
+              "price": 0,
+              "image": "/anthalogy/pins/coach-cu068_b4bk.jpg",
+              "url": "https://www.coach.com/products/brooklyn-shoulder-bag-28/CU068-B4%2FBK.html"
+            },
+            {
+              "id": "scarlet",
+              "label": "Scarlet",
+              "price": 0,
+              "image": "/anthalogy/pins/coach-cu068_b4sca.jpg",
+              "url": "https://www.coach.com/products/brooklyn-shoulder-bag-28/CU068-B4SCA.html"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "massage",
+      "name": "Seven Elements custom massage",
+      "maker": "Seven Elements Massage",
+      "item": "Custom massage",
+      "material": "Orem, with Maria J.",
+      "price": 0,
+      "board": "Pampered",
+      "url": "https://www.massagebook.com/business/13022380/booking",
+      "caption": "Swedish, Thai yoga, trigger point, craniosacral, whatever your shoulders are asking for. You pick the length and the extras.",
+      "image": "",
+      "w": 4,
+      "h": 5,
+      "status": "ok",
+      "note": "Menu read 2026-12-24 from massagebook. Pre/post-natal version same prices (no 110 min).",
+      "maxQty": 4,
+      "options": [
+        {
+          "id": "length",
+          "label": "Length",
+          "kind": "one",
+          "choices": [
+            {
+              "id": "30",
+              "label": "30 minutes",
+              "price": 60
+            },
+            {
+              "id": "60",
+              "label": "60 minutes",
+              "price": 100
+            },
+            {
+              "id": "80",
+              "label": "80 minutes",
+              "price": 115
+            },
+            {
+              "id": "110",
+              "label": "110 minutes",
+              "price": 170
+            }
+          ],
+          "default": "60"
+        },
+        {
+          "id": "extras",
+          "label": "Add-ons",
+          "kind": "many",
+          "choices": [
+            {
+              "id": "stone",
+              "label": "Hot stone",
+              "price": 20,
+              "note": "Warm stones and oil, for muscles that need more convincing"
+            },
+            {
+              "id": "deep",
+              "label": "Deep tissue",
+              "price": 10,
+              "note": "Extra deep work"
+            }
+          ]
+        }
+      ]
     },
     {
       "id": "grimm",
@@ -61,6 +156,22 @@
       "maker": "The Folio Society",
       "item": "Grimms' Fairy Tales",
       "material": "Clothbound, linocut illustrations"
+    },
+    {
+      "id": "bn",
+      "name": "Barnes & Noble shopping spree",
+      "maker": "Barnes & Noble",
+      "item": "A shopping spree",
+      "material": "Any shelf, any section",
+      "price": 250,
+      "board": "Storybook",
+      "url": "https://www.barnesandnoble.com/",
+      "caption": "One afternoon, one basket, no putting anything back.",
+      "image": "",
+      "w": 4,
+      "h": 5,
+      "status": "ok",
+      "note": "$250 spree (Sam 2026-12-24)."
     },
     {
       "id": "slippers",
@@ -125,6 +236,360 @@
       "maker": "Schacht",
       "item": "Flip folding loom, 20 inch",
       "material": "Rigid heddle, folds flat"
+    },
+    {
+      "id": "clover",
+      "name": "Clover Skin Bar treatment",
+      "maker": "Clover Skin Bar",
+      "item": "A treatment, your pick",
+      "material": "Facials, Hydrafacial, SkinPen",
+      "price": 0,
+      "board": "Pampered",
+      "url": "https://www.joinblvd.com/b/cloverskinbar/widget#/cart/menu",
+      "caption": "Their whole menu, right here. Pick the treatment, then whatever extras it can take.",
+      "image": "/anthalogy/pins/clover.jpg",
+      "w": 600,
+      "h": 200,
+      "status": "ok",
+      "note": "Menu + prices read from Boulevard 2026-12-24. Skipped returning-client, back, scalp, consults, TOX (per unit).",
+      "maxQty": 3,
+      "options": [
+        {
+          "id": "treatment",
+          "label": "Treatment",
+          "kind": "one",
+          "default": "hf-sig",
+          "choices": [
+            {
+              "id": "biorepeel",
+              "label": "BioRePeel",
+              "price": 250,
+              "note": "45 min",
+              "section": "Facials"
+            },
+            {
+              "id": "acne",
+              "label": "Acne facial",
+              "price": 125,
+              "note": "45 min",
+              "section": "Facials"
+            },
+            {
+              "id": "chem",
+              "label": "Chemical peel",
+              "price": 100,
+              "note": "45 min",
+              "section": "Facials"
+            },
+            {
+              "id": "clover",
+              "label": "Clover facial",
+              "price": 140,
+              "note": "60 min",
+              "section": "Facials"
+            },
+            {
+              "id": "dermaplane",
+              "label": "Dermaplane facial",
+              "price": 100,
+              "note": "45 min",
+              "section": "Facials"
+            },
+            {
+              "id": "exfol",
+              "label": "Exfoliation facial",
+              "price": 165,
+              "note": "70 min",
+              "section": "Facials"
+            },
+            {
+              "id": "forever",
+              "label": "Forever facial",
+              "price": 145,
+              "note": "45 min",
+              "section": "Facials"
+            },
+            {
+              "id": "perfect",
+              "label": "The Perfect Derma Peel",
+              "price": 290,
+              "note": "30 min",
+              "section": "Facials"
+            },
+            {
+              "id": "rds",
+              "label": "RDS peel",
+              "price": 225,
+              "note": "30 min",
+              "section": "Facials"
+            },
+            {
+              "id": "hf-sig",
+              "label": "Signature Hydrafacial",
+              "price": 180,
+              "note": "30 min",
+              "section": "Hydrafacial"
+            },
+            {
+              "id": "hf-deluxe",
+              "label": "Deluxe Hydrafacial",
+              "price": 250,
+              "note": "60 min",
+              "section": "Hydrafacial"
+            },
+            {
+              "id": "hf-clover",
+              "label": "Clover Hydrafacial",
+              "price": 250,
+              "note": "75 min",
+              "section": "Hydrafacial"
+            },
+            {
+              "id": "hf-ult",
+              "label": "Ultimate Hydrafacial",
+              "price": 305,
+              "note": "80 min",
+              "section": "Hydrafacial"
+            },
+            {
+              "id": "sp",
+              "label": "SkinPen microneedling",
+              "price": 325,
+              "note": "60 min",
+              "section": "SkinPen microneedling"
+            },
+            {
+              "id": "sp-exo",
+              "label": "SkinPen + plated exosomes",
+              "price": 425,
+              "note": "70 min",
+              "section": "SkinPen microneedling"
+            },
+            {
+              "id": "sp-co2",
+              "label": "SkinPen + CO2Lift",
+              "price": 425,
+              "note": "70 min",
+              "section": "SkinPen microneedling"
+            },
+            {
+              "id": "lipflip",
+              "label": "Lip flip",
+              "price": 125,
+              "note": "15 min",
+              "section": "Injections"
+            }
+          ]
+        },
+        {
+          "id": "addons",
+          "label": "Add-ons",
+          "kind": "many",
+          "requiresGroup": "treatment",
+          "choices": [
+            {
+              "id": "high-frequency",
+              "label": "High frequency",
+              "price": 15,
+              "requires": [
+                "chem",
+                "clover",
+                "exfol"
+              ]
+            },
+            {
+              "id": "led-light-therapy",
+              "label": "LED light therapy",
+              "price": 30,
+              "requires": [
+                "biorepeel",
+                "clover",
+                "dermaplane",
+                "perfect",
+                "rds",
+                "hf-clover",
+                "hf-sig",
+                "sp",
+                "sp-exo",
+                "sp-co2"
+              ]
+            },
+            {
+              "id": "jelly-mask",
+              "label": "Jelly mask",
+              "price": 30,
+              "requires": [
+                "biorepeel",
+                "acne",
+                "chem",
+                "dermaplane",
+                "forever",
+                "rds",
+                "hf-deluxe",
+                "hf-sig",
+                "sp-co2"
+              ]
+            },
+            {
+              "id": "dermaplaning",
+              "label": "Dermaplaning",
+              "price": 35,
+              "requires": [
+                "biorepeel",
+                "acne",
+                "chem",
+                "perfect",
+                "rds",
+                "hf-deluxe",
+                "hf-sig",
+                "sp",
+                "sp-exo",
+                "sp-co2"
+              ]
+            },
+            {
+              "id": "epicutis-lipid-mask",
+              "label": "Epicutis lipid mask",
+              "price": 35,
+              "requires": [
+                "biorepeel",
+                "acne",
+                "chem",
+                "dermaplane",
+                "exfol",
+                "rds",
+                "hf-sig",
+                "sp",
+                "sp-exo",
+                "sp-co2"
+              ]
+            },
+            {
+              "id": "custom-booster",
+              "label": "Custom booster",
+              "price": 35,
+              "requires": [
+                "hf-clover",
+                "hf-sig"
+              ]
+            },
+            {
+              "id": "eye-perk",
+              "label": "Eye perk",
+              "price": 40,
+              "requires": [
+                "hf-clover",
+                "hf-deluxe",
+                "hf-sig",
+                "hf-ult"
+              ]
+            },
+            {
+              "id": "lip-perk",
+              "label": "Lip perk",
+              "price": 40,
+              "requires": [
+                "hf-clover",
+                "hf-deluxe",
+                "hf-sig",
+                "hf-ult"
+              ]
+            },
+            {
+              "id": "peel",
+              "label": "Peel",
+              "price": 50,
+              "requires": [
+                "clover",
+                "dermaplane",
+                "sp",
+                "sp-exo",
+                "sp-co2"
+              ]
+            },
+            {
+              "id": "lymphatic-drainage",
+              "label": "Lymphatic drainage",
+              "price": 50,
+              "requires": [
+                "hf-clover",
+                "hf-deluxe",
+                "hf-sig",
+                "hf-ult"
+              ]
+            },
+            {
+              "id": "neck-microneedling",
+              "label": "Neck microneedling",
+              "price": 75,
+              "requires": [
+                "sp",
+                "sp-exo",
+                "sp-co2"
+              ]
+            },
+            {
+              "id": "neck-and-decollete",
+              "label": "Neck & décolleté",
+              "price": 99,
+              "requires": [
+                "hf-clover",
+                "hf-deluxe",
+                "hf-sig",
+                "hf-ult"
+              ]
+            },
+            {
+              "id": "neck-biorepeel",
+              "label": "Neck BioRePeel",
+              "price": 100,
+              "requires": [
+                "biorepeel"
+              ]
+            },
+            {
+              "id": "co2-mask",
+              "label": "CO2 mask",
+              "price": 100,
+              "requires": [
+                "biorepeel",
+                "acne",
+                "chem",
+                "clover",
+                "dermaplane",
+                "exfol",
+                "forever",
+                "rds",
+                "hf-clover",
+                "hf-deluxe",
+                "hf-sig",
+                "hf-ult",
+                "sp",
+                "sp-exo"
+              ]
+            },
+            {
+              "id": "plated-exosomes",
+              "label": "Plated exosomes",
+              "price": 100,
+              "requires": [
+                "sp",
+                "sp-co2"
+              ]
+            },
+            {
+              "id": "take-home-plated-bottle",
+              "label": "Take-home Plated bottle",
+              "price": 160,
+              "requires": [
+                "sp",
+                "sp-exo",
+                "sp-co2"
+              ]
+            }
+          ]
+        }
+      ]
     },
     {
       "id": "robe",
@@ -192,7 +657,7 @@
     },
     {
       "id": "coach-maple-39",
-      "name": "Coach Brooklyn shoulder bag 39, Maple",
+      "name": "Coach Brooklyn shoulder bag 39",
       "price": 495,
       "board": "Out the door",
       "url": "https://www.coach.com/products/brooklyn-shoulder-bag-39/CU044-B4MPL.html",
@@ -201,10 +666,40 @@
       "w": 900,
       "h": 1125,
       "status": "ok",
-      "note": "In stock, $495 (checked in Chrome).",
+      "note": "In stock, $495 (checked in Chrome). Colors in stock 2026-12-24: Black, Maple, Dark Stone.",
       "maker": "Coach",
       "item": "Brooklyn shoulder bag 39",
-      "material": "Grained leather, Maple"
+      "material": "Grained leather, three colors",
+      "options": [
+        {
+          "id": "color",
+          "label": "Color",
+          "kind": "one",
+          "choices": [
+            {
+              "id": "maple",
+              "label": "Maple",
+              "price": 0,
+              "image": "/anthalogy/pins/coach-maple-39.jpg",
+              "url": "https://www.coach.com/products/brooklyn-shoulder-bag-39/CU044-B4MPL.html"
+            },
+            {
+              "id": "black",
+              "label": "Black",
+              "price": 0,
+              "image": "/anthalogy/pins/coach-cu044_b4bk.jpg",
+              "url": "https://www.coach.com/products/brooklyn-shoulder-bag-39/CU044-B4%2FBK.html"
+            },
+            {
+              "id": "stone",
+              "label": "Dark Stone",
+              "price": 0,
+              "image": "/anthalogy/pins/coach-cu044_b4cbd.jpg",
+              "url": "https://www.coach.com/products/brooklyn-shoulder-bag-39/CU044-B4CBD.html"
+            }
+          ]
+        }
+      ]
     },
     {
       "id": "loom-small",
@@ -286,5 +781,8 @@
       "item": "Grimms', limited edition",
       "material": "One of 500"
     }
-  ]
+  ],
+  "tokenValue": 10,
+  "startingTokens": 85,
+  "goldenTokens": 5
 }

@@ -12,14 +12,19 @@ export default async function AnthalogyPage({ searchParams }: PageProps) {
   // Only what the page needs: Samuel's stock notes stay on the server.
   const data: ShopData = {
     title: RAW.title,
-    startingBudget: RAW.startingBudget,
-    hiddenPinBonus: RAW.hiddenPinBonus,
+    tokenValue: RAW.tokenValue,
+    startingTokens: RAW.startingTokens,
+    goldenTokens: RAW.goldenTokens,
     hiddenPins: RAW.hiddenPins,
     from: RAW.from,
     boards: RAW.boards,
     pins: RAW.pins
       .filter(p => p.status !== 'out')
-      .map(({ id, name, maker, item, material, price, board, url, caption, image, w, h }) => ({ id, name, maker, item, material, price, board, url, caption, image, w, h })),
+      .map(p => {
+        const { id, name, maker, item, material, price, board, url, caption, image, w, h } = p;
+        const extra = p as unknown as { options?: ShopData['pins'][number]['options']; maxQty?: number };
+        return { id, name, maker, item, material, price, board, url, caption, image, w, h, options: extra.options, maxQty: extra.maxQty };
+      }),
   };
   return <AnthalogyClient data={data} look={l} />;
 }
