@@ -517,6 +517,7 @@ function Closeup({ pin, look, saved, left, per, cfg, shake, onCfg, onClose, onSa
                         {/* eslint-disable-next-line @next/next/no-img-element */}
                         <img src={c.image} alt="" />
                         <span>{c.label}</span>
+                        {c.note && <em className={s.swatchNote}>{c.note}</em>}
                       </button>
                     );
                   })}

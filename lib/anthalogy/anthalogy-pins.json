@@ -55,7 +55,8 @@
               "label": "Maple",
               "price": 0,
               "image": "/anthalogy/pins/coach-maple.jpg",
-              "url": "https://www.coach.com/products/brooklyn-shoulder-bag-28/CU068-B4MPL.html"
+              "url": "https://www.coach.com/products/brooklyn-shoulder-bag-28/CU068-B4MPL.html",
+              "note": "Samuel's pick"
             },
             {
               "id": "black",
@@ -71,7 +72,8 @@
               "image": "/anthalogy/pins/coach-cu068_b4sca.jpg",
               "url": "https://www.coach.com/products/brooklyn-shoulder-bag-28/CU068-B4SCA.html"
             }
-          ]
+          ],
+          "default": "maple"
         }
       ]
     },
@@ -681,7 +683,8 @@
               "label": "Maple",
               "price": 0,
               "image": "/anthalogy/pins/coach-maple-39.jpg",
-              "url": "https://www.coach.com/products/brooklyn-shoulder-bag-39/CU044-B4MPL.html"
+              "url": "https://www.coach.com/products/brooklyn-shoulder-bag-39/CU044-B4MPL.html",
+              "note": "Samuel's pick"
             },
             {
               "id": "black",
@@ -697,7 +700,8 @@
               "image": "/anthalogy/pins/coach-cu044_b4cbd.jpg",
               "url": "https://www.coach.com/products/brooklyn-shoulder-bag-39/CU044-B4CBD.html"
             }
-          ]
+          ],
+          "default": "maple"
         }
       ]
     },
