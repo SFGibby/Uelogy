@@ -713,3 +713,4 @@
 @keyframes sway { 0%, 100% { transform: rotate(-3deg); } 50% { transform: rotate(4deg); } }
 .opening .ribbon { opacity: 0; transition: opacity 0.3s; }
 @media (prefers-reduced-motion: reduce) { .ribbon { animation: none; } }
+.donateBtn { padding: 6px 14px; }

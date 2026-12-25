@@ -402,7 +402,7 @@ export default function Anthalogy({ data, look, preview }: { data: ShopData; loo
                   {query && <button className={s.clear} onClick={() => setQuery('')} aria-label="Clear">×</button>}
                 </label>
               ) : <span className={s.title}>{data.title}</span>}
-              {donationPin && <button className={s.donateBtn} onClick={() => setOpenPin(donationPin.id)}><Coin /><span>Donate</span></button>}
+              {donationPin && <button className={s.donateBtn} onClick={() => setOpenPin(donationPin.id)}><span>Donate</span></button>}
               <div className={`${s.purse} ${shake ? s.shakeIt : ''}`} aria-live="polite">
                 <span className={s.purseAmount}><Coin />{left}</span>
                 <span className={s.purseLabel}>tokens left</span>
