@@ -252,6 +252,61 @@
       ]
     },
     {
+      "id": "bag-workshop",
+      "name": "Islander bag-making workshop, Edinburgh",
+      "maker": "Islander, Edinburgh",
+      "item": "Make your own bag in Edinburgh",
+      "material": "About an hour, Candlemaker Row, Old Town",
+      "price": 97,
+      "board": "Treat yourself",
+      "url": "https://islanderuk.com/pages/islander-workshop-experience-1",
+      "caption": "Sit at their workbench in the Old Town and make your own Harris Tweed bag. You pick the cloth, the straps and the details, and you walk out carrying it.",
+      "image": "/anthalogy/pins/islander-workshop.jpg",
+      "status": "ok",
+      "note": "Islander site 2026-12-24: £70/£80/£115/£125, ~1 hr, 42 Candlemaker Row. $1.38/£ cushion; same-price within 5 tokens.",
+      "options": [
+        {
+          "id": "bag",
+          "label": "Bag",
+          "kind": "one",
+          "default": "mini",
+          "choices": [
+            {
+              "id": "mini",
+              "label": "Mini Satchel",
+              "note": "Harris Tweed, 20 × 14 cm",
+              "price": 0,
+              "image": "/anthalogy/pins/islander-mini-satchel.jpg"
+            },
+            {
+              "id": "medium",
+              "label": "Medium Satchel",
+              "note": "Harris Tweed, 24 × 16 cm",
+              "price": 0,
+              "image": "/anthalogy/pins/islander-the-medium-s.jpg"
+            },
+            {
+              "id": "mini-leather",
+              "label": "Mini Leather Satchel",
+              "note": "Tweed and real leather",
+              "price": 62,
+              "image": "/anthalogy/pins/islander-the-mini-bar.jpg"
+            },
+            {
+              "id": "medium-leather",
+              "label": "Medium Leather Satchel",
+              "note": "Tweed and real leather",
+              "price": 75,
+              "image": "/anthalogy/pins/islander-genuine-leat.jpg"
+            }
+          ]
+        }
+      ],
+      "w": 900,
+      "h": 1125,
+      "keepTile": true
+    },
+    {
       "id": "coach-brooklyn",
       "name": "Coach Brooklyn shoulder bag",
       "price": 295,
@@ -413,6 +468,43 @@
       "maker": "Coach",
       "item": "Soft Empire Carryall 40",
       "material": "Loved leather, Honey Brown, brass hardware"
+    },
+    {
+      "id": "clothes",
+      "name": "Clothing shopping spree",
+      "maker": "Wherever you like",
+      "item": "A clothing shopping spree",
+      "material": "25 or 50 tokens, six months to use it",
+      "price": 0,
+      "board": "Out the door",
+      "url": "",
+      "caption": "Clothes, your pick, on me.",
+      "image": "/anthalogy/pins/clothing-spree.jpg",
+      "status": "ok",
+      "note": "Sam 2026-12-24.",
+      "fromSamuel": "You can use this now to get some stuff you want, or later if you'd like to wait. Six months is the limit. Anthro, Madewell, Old Navy, the world is your oyster. But have some fun with it. Don't just get socks and stuff. Get a fun dress or sexy boots or something.",
+      "options": [
+        {
+          "id": "amount",
+          "label": "How much",
+          "kind": "one",
+          "default": "t25",
+          "choices": [
+            {
+              "id": "t25",
+              "label": "25 tokens",
+              "price": 250
+            },
+            {
+              "id": "t50",
+              "label": "50 tokens",
+              "price": 500
+            }
+          ]
+        }
+      ],
+      "w": 900,
+      "h": 1125
     },
     {
       "id": "massage",
@@ -656,6 +748,53 @@
           "url": "https://www.barnesandnoble.com/w/the-glamour-of-grammar-roy-peter-clark/1100259223"
         }
       ]
+    },
+    {
+      "id": "throw",
+      "name": "Faribault Northfield Plaid wool throw",
+      "maker": "Faribault Mill",
+      "item": "Northfield plaid wool throw",
+      "material": "Wool, woven in Minnesota, 50 × 72 in",
+      "price": 169,
+      "board": "Home",
+      "url": "https://www.faribaultmill.com/products/northfield-plaid-wool-throw-blanket-heritage-beige",
+      "caption": "A real wool blanket for the couch, the kind that gets better every winter.",
+      "image": "/anthalogy/pins/throw-beige.jpg",
+      "status": "ok",
+      "note": "Faribault site $169 each color, 2026-12-24.",
+      "options": [
+        {
+          "id": "color",
+          "label": "Color",
+          "kind": "one",
+          "default": "beige",
+          "choices": [
+            {
+              "id": "beige",
+              "label": "Heritage Beige",
+              "price": 0,
+              "image": "/anthalogy/pins/throw-beige.jpg",
+              "url": "https://www.faribaultmill.com/products/northfield-plaid-wool-throw-blanket-heritage-beige"
+            },
+            {
+              "id": "sage",
+              "label": "Sage Green",
+              "price": 0,
+              "image": "/anthalogy/pins/throw-sage.jpg",
+              "url": "https://www.faribaultmill.com/products/northfield-plaid-wool-throw-blanket-sage-green"
+            },
+            {
+              "id": "red",
+              "label": "Red",
+              "price": 0,
+              "image": "/anthalogy/pins/throw-red.jpg",
+              "url": "https://www.faribaultmill.com/products/northfield-plaid-wool-throw-blanket-red"
+            }
+          ]
+        }
+      ],
+      "w": 1100,
+      "h": 1100
     },
     {
       "id": "loom",

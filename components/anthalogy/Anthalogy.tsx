@@ -312,7 +312,7 @@ export default function Anthalogy({ data, look, preview }: { data: ShopData; loo
     return (
       <PinTile
         key={p.id} pin={p} i={i} n={listed.indexOf(raw) + 1} look={look} saved={on} locked={isLocked(p.id)} shake={shake === p.id}
-        image={p.bonus ? p.image : imageOf(p, cfg(p))} price={on ? cost(p, cfg(p), per) : fromCost(p, per)} from={!on && !!p.options?.length}
+        image={p.bonus || (p.keepTile && !on) ? p.image : imageOf(p, cfg(p))} price={on ? cost(p, cfg(p), per) : fromCost(p, per)} from={!on && !!p.options?.length}
         onOpen={() => setOpenPin(p.id)} onSave={() => ((p.options?.length || p.donation || p.other) && !on ? setOpenPin(p.id) : lockIn(p))}
       />
     );

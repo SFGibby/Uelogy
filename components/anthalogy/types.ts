@@ -40,6 +40,7 @@ export interface Pin {
   house?: boolean; // a house choice: locking one in earns the house bonus
   gallery?: { title: string; image: string; url: string }[]; // pictures shown in the closeup, each linking out
   galleryTitle?: string;
+  keepTile?: boolean; // the tile keeps its own picture until she locks
   other?: { prompt: string }; // she writes her idea
   donation?: { photo: string; thanks: string }; // she types an amount; tokens = qty
   bonus?: { tokens: number; tag: string; head: string; text: string; done: string }; // lock this pin in for extra tokens

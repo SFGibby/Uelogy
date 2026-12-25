@@ -681,3 +681,4 @@
 .donateBtn:active { transform: scale(0.97); }
 .boardRowNew { animation: lockIn 2.2s ease-out both; }
 @keyframes lockIn { 0% { background: rgba(217, 180, 106, 0.55); transform: translateX(18px); opacity: 0; } 18% { transform: none; opacity: 1; } 100% { background: transparent; } }
+.donateBtn, .donateBtn span { color: #f6e7c4 !important; }
