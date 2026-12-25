@@ -788,50 +788,53 @@
     },
     {
       "id": "throw",
-      "name": "Faribault Northfield Plaid wool throw",
-      "maker": "Faribault Mill",
-      "item": "Northfield plaid wool throw",
-      "material": "Wool, woven in Minnesota, 50 × 72 in",
-      "price": 169,
+      "name": "Overland mohair throw",
+      "maker": "Overland",
+      "item": "Mohair throw blanket",
+      "material": "70% mohair, 30% merino, 72 × 54 in",
+      "price": 272,
       "board": "Home",
-      "url": "https://www.faribaultmill.com/products/northfield-plaid-wool-throw-blanket-heritage-beige",
-      "caption": "A real wool blanket for the couch, the kind that gets better every winter.",
-      "image": "/anthalogy/pins/throw-beige.jpg",
+      "url": "https://www.overland.com/products/bray-mohair-throw-blanket-80041?cl=oliv",
+      "caption": "A brushed mohair throw, light and very warm. For the couch, the reading chair, or you.",
+      "image": "/anthalogy/pins/mohair-oliv.jpg",
+      "w": 918,
+      "h": 1224,
       "status": "ok",
-      "note": "Faribault site $169 each color, 2026-12-24.",
+      "note": "Overland 2026-12-24: Bray $389 (Olive, Natural); Newpark $389 on sale $272.30 (Currant). Replaced Faribault.",
       "options": [
         {
-          "id": "color",
-          "label": "Color",
+          "id": "style",
+          "label": "Which one",
           "kind": "one",
-          "default": "beige",
+          "default": "bray-olive",
           "choices": [
             {
-              "id": "beige",
-              "label": "Heritage Beige",
-              "price": 0,
-              "image": "/anthalogy/pins/throw-beige.jpg",
-              "url": "https://www.faribaultmill.com/products/northfield-plaid-wool-throw-blanket-heritage-beige"
+              "id": "bray-olive",
+              "label": "Bray, Olive",
+              "note": "Olive, charcoal and blush stripes",
+              "price": 117,
+              "image": "/anthalogy/pins/mohair-oliv.jpg",
+              "url": "https://www.overland.com/products/bray-mohair-throw-blanket-80041?cl=oliv"
             },
             {
-              "id": "sage",
-              "label": "Sage Green",
-              "price": 0,
-              "image": "/anthalogy/pins/throw-sage.jpg",
-              "url": "https://www.faribaultmill.com/products/northfield-plaid-wool-throw-blanket-sage-green"
+              "id": "bray-natural",
+              "label": "Bray, Natural",
+              "note": "Gray, charcoal and blush stripes",
+              "price": 117,
+              "image": "/anthalogy/pins/mohair-natr.jpg",
+              "url": "https://www.overland.com/products/bray-mohair-throw-blanket-80041?cl=natr"
             },
             {
-              "id": "red",
-              "label": "Red",
+              "id": "newpark",
+              "label": "Newpark, Currant",
+              "note": "Cream with currant stripes",
               "price": 0,
-              "image": "/anthalogy/pins/throw-red.jpg",
-              "url": "https://www.faribaultmill.com/products/northfield-plaid-wool-throw-blanket-red"
+              "image": "/anthalogy/pins/mohair-curr.jpg",
+              "url": "https://www.overland.com/products/newpark-mohair-throw-blanket-80042"
             }
           ]
         }
-      ],
-      "w": 1100,
-      "h": 1100
+      ]
     },
     {
       "id": "loom",
