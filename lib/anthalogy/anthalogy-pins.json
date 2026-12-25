@@ -514,6 +514,61 @@
       "material": "Rigid heddle, folds flat"
     },
     {
+      "id": "piano",
+      "name": "Donner DDP-80 digital piano, 88 weighted keys",
+      "price": 475,
+      "board": "Make something",
+      "url": "https://www.amazon.com/dp/B094N1H2DL",
+      "caption": "A real-feeling piano in a wood cabinet on slim legs, with three pedals and a music stand. Headphones in for late-night practice.",
+      "image": "/anthalogy/pins/piano-retro.jpg",
+      "w": 1000,
+      "h": 717,
+      "status": "ok",
+      "note": "Amazon 2026-12-24: Retro Wood $474.99, Natural $509.98, Walnut $527.98, PLUS $599.98. All in stock.",
+      "maker": "Donner",
+      "item": "DDP-80 digital piano",
+      "material": "88 weighted keys, three pedals",
+      "options": [
+        {
+          "id": "finish",
+          "label": "Finish",
+          "kind": "one",
+          "default": "retro",
+          "choices": [
+            {
+              "id": "retro",
+              "label": "Retro Wood",
+              "price": 0,
+              "image": "/anthalogy/pins/piano-retro.jpg",
+              "url": "https://www.amazon.com/dp/B094N1H2DL"
+            },
+            {
+              "id": "natural",
+              "label": "Natural Wood",
+              "price": 35,
+              "image": "/anthalogy/pins/piano-natural.jpg",
+              "url": "https://www.amazon.com/dp/B0CDL6SXKT"
+            },
+            {
+              "id": "walnut",
+              "label": "Walnut",
+              "price": 53,
+              "image": "/anthalogy/pins/piano-walnut.jpg",
+              "url": "https://www.amazon.com/dp/B0CDLDL35Z"
+            },
+            {
+              "id": "plus",
+              "label": "PLUS, with a lid",
+              "note": "Full cabinet, folding cover",
+              "price": 125,
+              "image": "/anthalogy/pins/piano-plus.jpg",
+              "url": "https://www.amazon.com/dp/B0C3QNYRRJ"
+            }
+          ]
+        }
+      ]
+    },
+    {
       "id": "clover",
       "name": "Clover Skin Bar treatment",
       "maker": "Clover Skin Bar",
@@ -993,6 +1048,22 @@
       "maker": "Whitehall",
       "item": "Locking wall mailbox",
       "material": "Cast aluminum, black, gold house numbers, made in USA"
+    },
+    {
+      "id": "shower",
+      "name": "Gotonovo exposed brass shower set with handheld",
+      "price": 166,
+      "board": "Home",
+      "url": "https://www.amazon.com/dp/B07CPQMKWX",
+      "caption": "An old-fashioned exposed shower in antique brass, cross handles and all. Rain head on top, handheld on the rail.",
+      "image": "/anthalogy/pins/shower-brass.jpg",
+      "w": 818,
+      "h": 1000,
+      "status": "ok",
+      "note": "Amazon $166.24, read 2026-12-24.",
+      "maker": "Gotonovo",
+      "item": "Exposed brass shower set",
+      "material": "Solid brass, antique finish, 8-inch rain head"
     },
     {
       "id": "grain-mill",
