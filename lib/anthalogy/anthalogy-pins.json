@@ -882,7 +882,10 @@
               "note": "Olive, charcoal and blush stripes",
               "price": 117,
               "image": "/anthalogy/pins/mohair-oliv.jpg",
-              "url": "https://www.overland.com/products/bray-mohair-throw-blanket-80041?cl=oliv"
+              "url": "https://www.overland.com/products/bray-mohair-throw-blanket-80041?cl=oliv",
+              "photos": [
+                "/anthalogy/gal/mohair-oliv-2.jpg"
+              ]
             },
             {
               "id": "bray-natural",
@@ -890,7 +893,10 @@
               "note": "Gray, charcoal and blush stripes",
               "price": 117,
               "image": "/anthalogy/pins/mohair-natr.jpg",
-              "url": "https://www.overland.com/products/bray-mohair-throw-blanket-80041?cl=natr"
+              "url": "https://www.overland.com/products/bray-mohair-throw-blanket-80041?cl=natr",
+              "photos": [
+                "/anthalogy/gal/mohair-natr-2.jpg"
+              ]
             },
             {
               "id": "newpark",
@@ -898,7 +904,10 @@
               "note": "Cream with currant stripes",
               "price": 0,
               "image": "/anthalogy/pins/mohair-curr.jpg",
-              "url": "https://www.overland.com/products/newpark-mohair-throw-blanket-80042"
+              "url": "https://www.overland.com/products/newpark-mohair-throw-blanket-80042",
+              "photos": [
+                "/anthalogy/gal/mohair-curr-2.jpg"
+              ]
             }
           ]
         }
