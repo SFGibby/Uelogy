@@ -155,9 +155,8 @@ export default function Anthalogy({ data, look, preview, opensAt }: { data: Shop
   const [phone] = useState(isPhoneLike);
   // On a phone the shop only opens unfolded; a laptop just opens it.
   const spreadWide = useMedia(SPREAD);
-  // On her phone the shop only opens unfolded AND sideways; unfolded portrait shows the cover again.
-  // Until she's clicked through the letter and intro, turning the phone doesn't close the book on her.
-  const foldOpen = preview || !phone || (foldWide && (spreadWide || !st.started));
+  // On her phone the shop opens whenever it's unfolded, sideways or upright; only the closed phone shows the cover.
+  const foldOpen = preview || !phone || foldWide;
   const spread = spreadWide;
   const reduced = useMedia(REDUCED);
   const tiny = useMedia('(max-width: 330px)');
@@ -178,6 +177,8 @@ export default function Anthalogy({ data, look, preview, opensAt }: { data: Shop
   const [sending, setSending] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
   const [thanks, setThanks] = useState<Pin | null>(null);
+  // Samuel's bonus notes only show once she's actually locked the thing in.
+  const [bonusNote, setBonusNote] = useState<{ pin: Pin; tokens: number; text: string } | null>(null);
   const [warnFor, setWarnFor] = useState<Pin | null>(null);
   const [fresh, setFresh] = useState<string | null>(null);
   const [askDone, setAskDone] = useState(false);
@@ -267,7 +268,8 @@ export default function Anthalogy({ data, look, preview, opensAt }: { data: Shop
       house: p.house && !(prev.house && prev.saved.includes(prev.house)) ? p.id : prev.house,
       locks: p.bonus ? [...(prev.locks ?? []).filter(x => x !== p.id), p.id] : prev.locks,
     }));
-    setToast(surprise ? `Locked in. Surprise: ${surprise} bonus tokens.` : 'Locked in.');
+    if (surprise) setBonusNote({ pin: p, tokens: surprise, text: (p.bonus ? p.bonus.said : data.houseSaid) ?? `${surprise} bonus tokens.` });
+    else setToast('Locked in.');
     setFresh(p.id); window.setTimeout(() => setFresh(f => (f === p.id ? null : f)), 2400);
   };
   // Options can change until it's locked.
@@ -347,13 +349,14 @@ export default function Anthalogy({ data, look, preview, opensAt }: { data: Shop
     );
   };
 
-  const closeup = pin && (
-    <Closeup
+  const closeupFor = (part?: 'media' | 'info') => pin && (
+    <Closeup part={part}
       pin={pin} look={look} saved={isSaved(pin.id)} tucked={pin.id === TUCKED_IN && !st.found.includes('g-board') ? () => findGolden('g-board') : undefined} left={left} per={per} cfg={cfg(pin)} shake={shake === pin.id}
       onCfg={c => setCfg(pin, c)} onClose={() => setOpenPin(null)} onSave={() => lockIn(pin)} locked={isLocked(pin.id)} onDonate={n => donate(pin, n)} idea={st.ideas?.[pin.id] ?? ''} onIdea={t => update(prev => ({ ideas: { ...(prev.ideas ?? {}), [pin.id]: t }, sent: false }))} answers={Object.fromEntries((pin.ask ?? []).map(f => [f.id, st.ideas?.[`${pin.id}.${f.id}`] ?? '']))} onAnswer={(k, t) => update(prev => ({ ideas: { ...(prev.ideas ?? {}), [`${pin.id}.${k}`]: t }, sent: false }))}
       more={more} renderMore={(p, i) => tile(p, i)}
     />
   );
+  const closeup = closeupFor();
 
   const boardView = (
     <BoardView
@@ -429,13 +432,13 @@ export default function Anthalogy({ data, look, preview, opensAt }: { data: Shop
                 <span className={s.purseLabel}>tokens left</span>
               </div>
             </header>
-            {layout === 'spread' ? (pin ? closeup : shop) : view === 'board' ? <div className={s.boardPage}>{boardView}</div> : shop}
+            {layout === 'spread' ? (pin ? closeupFor('media') : shop) : view === 'board' ? <div className={s.boardPage}>{boardView}</div> : shop}
           </section>
 
           {layout === 'spread' && (
             <>
               <div className={s.gutter} aria-hidden />
-              <section className={`${s.page} ${s.right}`}>{boardView}</section>
+              <section className={`${s.page} ${s.right}`} key={pin ? `pin-${pin.id}` : 'board'}>{pin ? closeupFor('info') : boardView}</section>
             </>
           )}
         </div>
@@ -499,6 +502,19 @@ export default function Anthalogy({ data, look, preview, opensAt }: { data: Shop
             <p className={s.thanksText}>{LOCK_WARNING}</p>
             <button className={s.primary} onClick={() => { const p = warnFor; setWarnFor(null); lockIn(p, true); }}>Lock it in</button>
             <button className={s.closeBook} onClick={() => setWarnFor(null)}>Not yet</button>
+          </div>
+        </div>
+      )}
+
+      {bonusNote && (
+        <div className={s.modalWrap} onClick={() => setBonusNote(null)}>
+          <div className={`${s.modal} ${s.thanks}`} onClick={e => e.stopPropagation()} role="dialog" aria-label="Surprise">
+            <button className={s.x} onClick={() => setBonusNote(null)} aria-label="Close">×</button>
+            <p className={s.warnKicker}>Locked in. Surprise.</p>
+            <p className={s.bonusBig}><Coin />+{bonusNote.tokens}</p>
+            <p className={s.thanksText}>{bonusNote.text}</p>
+            {bonusNote.pin.bonus && bonusNote.pin.fromSamuel && <p className={s.fromSam}><span>From Samuel</span>{bonusNote.pin.fromSamuel}</p>}
+            <button className={s.primary} onClick={() => setBonusNote(null)}>Thanks, bum</button>
           </div>
         </div>
       )}
@@ -607,8 +623,8 @@ function DonateBox({ saved, left, onDonate }: { saved: number; left: number; onD
   );
 }
 
-function Closeup({ pin, tucked, locked, answers, onAnswer, saved, left, per, cfg, shake, onCfg, onClose, onSave, onDonate, idea, onIdea, more, renderMore }: {
-  pin: Pin; look: Look; saved: boolean; left: number; per: number; cfg: Config; shake: boolean;
+function Closeup({ part, pin, tucked, locked, answers, onAnswer, saved, left, per, cfg, shake, onCfg, onClose, onSave, onDonate, idea, onIdea, more, renderMore }: {
+  part?: 'media' | 'info'; pin: Pin; look: Look; saved: boolean; left: number; per: number; cfg: Config; shake: boolean;
   onCfg: (c: Config) => void; onClose: () => void; onSave: () => void; onDonate: (n: number) => void; idea: string; onIdea: (t: string) => void; tucked?: () => void; locked: boolean; answers: Record<string, string>; onAnswer: (k: string, t: string) => void;
   more: Pin[]; renderMore: (p: Pin, i: number) => ReactNode;
 }) {
@@ -629,26 +645,35 @@ function Closeup({ pin, tucked, locked, answers, onAnswer, saved, left, per, cfg
     onCfg(c);
   };
   const max = pin.maxQty ?? 1;
+  const media = part !== 'info', info = part !== 'media';
+  const lockBtn = !pin.donation && (
+    <button className={`${s.saveBig} ${saved ? s.saveOn : ''} ${short ? s.saveShort : ''} ${shake ? s.shakeIt : ''}`} onClick={onSave}>
+      {saved ? (locked ? 'Locked' : 'Unlocked') : 'Lock'}
+    </button>
+  );
+  // A note tied to bonus tokens waits until it's locked in.
+  const note = pin.fromSamuel && (!pin.bonus || saved) ? pin.fromSamuel : null;
   return (
-    <div className={s.closeup} ref={ref} role="dialog" aria-label={pin.name}>
+    <div className={`${s.closeup} ${part === 'info' ? s.closeInfo : ''}`} ref={ref} role="dialog" aria-label={pin.name}>
+      {media && <>
       <div className={s.closeBar}>
         <button className={s.back} onClick={onClose} aria-label="Back"><BackIcon /></button>
-        {!pin.donation && <button className={`${s.saveBig} ${saved ? s.saveOn : ''} ${short ? s.saveShort : ''} ${shake ? s.shakeIt : ''}`} onClick={onSave}>
-          {saved ? (locked ? 'Locked' : 'Unlocked') : 'Lock'}
-        </button>}
+        {!part && lockBtn}
       </div>
       <div className={s.closeImg}>
         <Gallery key={photosOf(pin, cfg).join('|')} pin={pin} photos={photosOf(pin, cfg)} />
         {tucked && <button className={s.tucked} onClick={tucked} aria-label="A secret" />}
       </div>
-      <div className={s.closeBody}>
+      </>}
+      {info && <div className={s.closeBody}>
         <div className={s.makerRow}>
           <span className={s.avatar}>{pin.maker.replace(/^The /, '')[0]}</span>
           <span className={s.makerText}><strong>{pin.maker}</strong><span>{pin.board}</span></span>
         </div>
         <h2 className={s.closeTitle}>{pin.item}</h2>
         <p className={s.closeCaption}>{pin.caption}</p>
-        {pin.fromSamuel && <p className={s.fromSam}><span>From Samuel</span>{pin.fromSamuel}</p>}
+        {note && <p className={s.fromSam}><span>From Samuel</span>{note}</p>}
+        {saved && pin.bonus?.said && <p className={s.fromSam}><span>Bonus</span>{pin.bonus.said}</p>}
         {pin.gallery?.length ? (
           <div className={s.gallery}>
             {pin.galleryTitle && <p className={s.galleryHead}>{pin.galleryTitle}</p>}
@@ -734,12 +759,14 @@ function Closeup({ pin, tucked, locked, answers, onAnswer, saved, left, per, cfg
         <div className={s.closeFacts}>
           <span className={s.closePrice}><Coin />{total}</span>
           <span className={s.closeMaterial}>{pin.options?.length ? describe(pin, cfg) : pin.material}</span>
+          {part === 'info' && lockBtn}
         </div>
         )}
         {short && <p className={s.need}>You need {total - left} more {total - left === 1 ? 'token' : 'tokens'}.</p>}
         {saved && <p className={s.savedNote}>{locked ? 'Locked in. It\'s on your board.' : 'Unlocked for now. Change anything above.'}</p>}
-      </div>
-      {more.length > 0 && (
+        {part === 'info' && <button className={s.closeBook} onClick={onClose}>Back to my locks</button>}
+      </div>}
+      {media && more.length > 0 && (
         <div className={s.more}>
           <h3 className={s.moreTitle}>More like this</h3>
           <div className={s.masonry}>

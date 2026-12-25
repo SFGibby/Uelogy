@@ -761,3 +761,12 @@
 @keyframes coverOut { 0%, 70% { opacity: 1; } 100% { opacity: 0; } }
 .boardNote { margin: 18px 0 6px; text-align: center; font-family: var(--display); font-style: italic; font-size: 19px; color: var(--ink-2); }
 .head .title { flex: 1; }
+
+/* The spread: pictures on the left page, the words and the lock on the right */
+.spread .closeInfo { padding: calc(env(safe-area-inset-top) + 22px) 4px 40px; }
+.closeInfo .closeBody { padding-top: 0; }
+.closeInfo .closeFacts { align-items: center; flex-wrap: wrap; }
+.closeInfo .closeFacts .saveBig { margin-left: auto; }
+.bonusBig { display: inline-flex; align-items: center; gap: 8px; font-family: var(--display); font-size: 44px; font-weight: 600; color: var(--accent, #7a1f1f); margin: 0 0 8px; }
+.bonusBig .coin { width: 30px; height: 30px; }
+.thanks .fromSam { text-align: left; margin: 4px 0 16px; }

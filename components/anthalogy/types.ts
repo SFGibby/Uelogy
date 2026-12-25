@@ -47,7 +47,7 @@ export interface Pin {
   keepTile?: boolean; // the tile keeps its own picture until she locks
   other?: { prompt: string }; // she writes her idea
   donation?: { photo: string; thanks: string }; // she types an amount; tokens = qty
-  bonus?: { tokens: number; tag: string; head: string; text: string; done: string }; // lock this pin in for extra tokens
+  bonus?: { tokens: number; tag: string; head: string; text: string; done: string; said?: string }; // lock this pin in for extra tokens
 }
 
 export interface ShopData {
@@ -56,6 +56,7 @@ export interface ShopData {
   startingTokens: number;
   goldenTokens: number;
   houseBonus: number;
+  houseSaid?: string; // shown after she locks in a house choice
   hiddenPins: number;
   from: string;
   boards: string[];

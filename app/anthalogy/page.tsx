@@ -20,6 +20,7 @@ export default async function AnthalogyPage({ searchParams }: PageProps) {
     startingTokens: RAW.startingTokens,
     goldenTokens: RAW.goldenTokens,
     houseBonus: RAW.houseBonus,
+    houseSaid: RAW.houseSaid,
     hiddenPins: RAW.hiddenPins,
     from: RAW.from,
     boards: RAW.boards,

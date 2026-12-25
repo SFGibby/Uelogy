@@ -140,7 +140,8 @@
         "tag": "For the two of us",
         "head": "For the two of us",
         "text": "Pick a castle for our trip and lock it in: 10 bonus tokens for planning that far ahead. Once it's locked, it stays.",
-        "done": "Locked in for spring."
+        "done": "Locked in for spring.",
+        "said": "10 bonus tokens for planning that far ahead. Locked in for spring."
       },
       "options": [
         {
@@ -319,7 +320,8 @@
         "tag": "",
         "head": "",
         "text": "",
-        "done": "Locked in."
+        "done": "Locked in.",
+        "said": "5 bonus tokens for it."
       },
       "fromSamuel": "Hey, I'm being nice because I understand you don't necessarily think of this as a gift in the same way as something you can open up or order right now."
     },
@@ -1468,7 +1470,8 @@
         "tag": "Bonus",
         "head": "A little bonus",
         "text": "Choose this one and lock it in for 5 bonus tokens. Once it's locked, it stays.",
-        "done": "Locked in."
+        "done": "Locked in.",
+        "said": "5 bonus tokens for picking this one."
       },
       "photos": [
         "/anthalogy/gal/mailbox-1.jpg",
@@ -1521,7 +1524,8 @@
         "tag": "Bonus",
         "head": "A little bonus",
         "text": "Choose this one and lock it in for 5 bonus tokens. Once it's locked, it stays.",
-        "done": "Locked in."
+        "done": "Locked in.",
+        "said": "5 bonus tokens for picking this one."
       },
       "photos": [
         "/anthalogy/gal/grain-mill-1.jpg",
@@ -1532,52 +1536,26 @@
     },
     {
       "id": "cookware",
-      "name": "Stainless cookware set",
-      "maker": "All-Clad or Caraway",
-      "item": "Stainless cookware set",
-      "material": "Fully clad stainless",
-      "price": 450,
+      "name": "Hammered copper cookware set",
+      "maker": "Viking",
+      "item": "Hammered copper cookware set",
+      "material": "3-ply copper clad, 10 pieces",
+      "price": 600,
       "board": "Home",
-      "url": "https://www.amazon.com/dp/B07H13PSLJ",
-      "caption": "The pans we'd still have in thirty years. Pick the set you like.",
-      "image": "/anthalogy/pins/allclad-d3.jpg",
+      "url": "https://www.wayfair.com/Viking--Viking-Hammered-Copper-Clad-10-Piece-Cookware-Set-405819990C-L749-K~VIK10036.html",
+      "caption": "The pans we'd still have in thirty years. Hammered copper outside, stainless inside, glass lids on everything. Two fry pans, two saucepans, a saute pan and a big stock pot.",
+      "image": "/anthalogy/pins/viking.jpg",
       "w": 1100,
-      "h": 1073,
+      "h": 1100,
       "status": "ok",
       "house": true,
-      "note": "Merged 2026-12-24. All-Clad D3 Amazon $449.99, Caraway site $446 (sale). Within 5 tokens, so same price.",
-      "options": [
-        {
-          "id": "set",
-          "label": "Set",
-          "kind": "one",
-          "default": "allclad",
-          "choices": [
-            {
-              "id": "allclad",
-              "label": "All-Clad D3, 7 pieces",
-              "note": "Tri-ply, fully clad",
-              "price": 0,
-              "image": "/anthalogy/pins/allclad-d3.jpg",
-              "url": "https://www.amazon.com/dp/B07H13PSLJ",
-              "photos": [
-                "/anthalogy/gal/allclad-2.jpg",
-                "/anthalogy/gal/allclad-3.jpg",
-                "/anthalogy/gal/allclad-4.jpg",
-                "/anthalogy/gal/allclad-5.jpg",
-                "/anthalogy/gal/allclad-6.jpg"
-              ]
-            },
-            {
-              "id": "caraway",
-              "label": "Caraway 5-ply",
-              "note": "5-ply, fully clad, with storage",
-              "price": 0,
-              "image": "/anthalogy/pins/caraway.jpg",
-              "url": "https://www.carawayhome.com/products/stainless-steel-cookware-set"
-            }
-          ]
-        }
+      "note": "Swapped 2026-12-25 per Samuel: Viking Hammered Copper Clad 10-piece only. Wayfair $599.99.",
+      "photos": [
+        "/anthalogy/gal/viking-1.jpg",
+        "/anthalogy/gal/viking-2.jpg",
+        "/anthalogy/gal/viking-3.jpg",
+        "/anthalogy/gal/viking-4.jpg",
+        "/anthalogy/gal/viking-5.jpg"
       ]
     },
     {
@@ -1639,5 +1617,6 @@
   "tokenValue": 10,
   "startingTokens": 85,
   "goldenTokens": 5,
-  "houseBonus": 15
+  "houseBonus": 15,
+  "houseSaid": "15 bonus tokens for picking something for the house."
 }
