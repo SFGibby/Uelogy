@@ -563,7 +563,6 @@ function PinTile({ pin, i, n, look, saved, locked, shake, image, price, from, on
       <div className={s.tileImg}>
         <button className={s.tileOpen} onClick={onOpen} aria-label={`Open ${pin.name}`}><Photo pin={pin} image={image} /></button>
         <button className={`${s.save} ${saved ? s.saveOn : ''} ${shake ? s.shakeIt : ''}`} onClick={onSave}>{saved ? (locked ? 'Locked' : 'Unlocked') : 'Lock'}</button>
-        {pin.fromSamuel && <span className={s.houseTag}>A note from Samuel</span>}
         <span className={s.priceChip}><Coin />{price}</span>
         {saved && look === 'salon' && <span className={s.redDot} aria-hidden />}
       </div>
