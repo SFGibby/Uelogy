@@ -304,7 +304,15 @@
       ],
       "w": 900,
       "h": 1125,
-      "keepTile": true
+      "keepTile": true,
+      "bonus": {
+        "tokens": 5,
+        "tag": "",
+        "head": "",
+        "text": "",
+        "done": "Locked in."
+      },
+      "fromSamuel": "Hey, I'm being nice because I understand you don't necessarily think of this as a gift in the same way as something you can open up or order right now."
     },
     {
       "id": "camping",
