@@ -714,3 +714,11 @@
 .opening .ribbon { opacity: 0; transition: opacity 0.3s; }
 @media (prefers-reduced-motion: reduce) { .ribbon { animation: none; } }
 .donateBtn { padding: 6px 14px; }
+/* Light only: stops phone browsers from auto-darkening the paper. */
+.root { color-scheme: only light; }
+/* The header runs edge to edge on its page and fades into it instead of stopping short. */
+.spread .head { margin: 0 -14px; padding-left: 16px; padding-right: 16px; background: linear-gradient(180deg, var(--paper) 78%, rgba(245, 238, 226, 0)); border-bottom: 0; }
+.spread .right { padding: 0 18px 40px; }
+.collageCell { background: linear-gradient(135deg, var(--paper-2), #e4d8c3); }
+.spread .filters { margin: 0 -14px; padding-left: 16px; padding-right: 16px; background: linear-gradient(180deg, var(--paper) 80%, rgba(245, 238, 226, 0)); }
+.spread .page { background: var(--paper); }

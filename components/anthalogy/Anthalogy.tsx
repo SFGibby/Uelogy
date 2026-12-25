@@ -142,8 +142,10 @@ export default function Anthalogy({ data, look, preview }: { data: ShopData; loo
   const foldWide = useMedia(FOLD_OPEN);
   const [phone] = useState(isPhoneLike);
   // On a phone the shop only opens unfolded; a laptop just opens it.
-  const foldOpen = preview || !phone || foldWide;
-  const spread = useMedia(SPREAD);
+  const spreadWide = useMedia(SPREAD);
+  // On her phone the shop only opens unfolded AND sideways; unfolded portrait shows the cover again.
+  const foldOpen = preview || !phone || (foldWide && spreadWide);
+  const spread = spreadWide;
   const reduced = useMedia(REDUCED);
   const tiny = useMedia('(max-width: 330px)');
 
@@ -546,7 +548,7 @@ export default function Anthalogy({ data, look, preview }: { data: ShopData; loo
             )}
           </div>
           <p className={s.coverFund}>Funded by love, side hustles and tennis cards</p>
-          <p className={s.coverHint}>{foldOpen ? (phase === 'opening' ? 'Opening…' : 'Tap the book to open it') : 'Open your phone to open the shop'}</p>
+          <p className={s.coverHint}>{foldOpen ? (phase === 'opening' ? 'Opening…' : 'Tap the book to open it') : (foldWide ? 'Turn it sideways to open the shop' : 'Open your phone to open the shop')}</p>
           {preview && <button className={s.coverHere} onClick={() => { setManual(true); open(); }}>Open it here instead</button>}
           {toast && <div className={s.toast} role="status">{toast}</div>}
         </div>

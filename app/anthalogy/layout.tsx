@@ -20,8 +20,8 @@ export const metadata: Metadata = {
   twitter: { card: 'summary_large_image', title: 'Anthalogy', images: ['https://uelogy.com/anthalogy/og.jpg'] },
 };
 
-export const viewport: Viewport = { width: 'device-width', initialScale: 1, viewportFit: 'cover', themeColor: '#efe6d6' };
+export const viewport: Viewport = { width: 'device-width', initialScale: 1, viewportFit: 'cover', themeColor: '#efe6d6', colorScheme: 'only light' };
 
 export default function AnthalogyLayout({ children }: { children: ReactNode }) {
-  return <div className={`${cormorant.variable} ${bodoni.variable} ${plexMono.variable} ${sans.variable}`} style={{ flex: 1 }}>{children}</div>;
+  return <div className={`${cormorant.variable} ${bodoni.variable} ${plexMono.variable} ${sans.variable}`} style={{ flex: 1, colorScheme: 'only light', background: '#efe6d6' }}>{children}</div>;
 }
