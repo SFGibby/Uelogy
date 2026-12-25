@@ -15,6 +15,9 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false, nocache: true, googleBot: { index: false, follow: false } },
   icons: { icon: '/anthalogy/icon.svg', apple: '/anthalogy/apple-icon.png' },
   appleWebApp: { title: 'Anthalogy', capable: true, statusBarStyle: 'default' },
+  // The link preview she sees in Messages.
+  openGraph: { title: 'Anthalogy', description: 'A little shop with only one customer.', url: 'https://uelogy.com/anthalogy', type: 'website', images: [{ url: 'https://uelogy.com/anthalogy/og.jpg', width: 1200, height: 1200, alt: 'Anthalogy' }] },
+  twitter: { card: 'summary_large_image', title: 'Anthalogy', images: ['https://uelogy.com/anthalogy/og.jpg'] },
 };
 
 export const viewport: Viewport = { width: 'device-width', initialScale: 1, viewportFit: 'cover', themeColor: '#efe6d6' };

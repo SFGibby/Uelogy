@@ -534,7 +534,6 @@ export default function Anthalogy({ data, look, preview }: { data: ShopData; loo
                   <div className={s.label}>
                     <Monogram className={s.labelMono} />
                     <div className={s.labelTitle}>{data.title}</div>
-                    <div className={s.labelSub}>a shop for one reader</div>
                   </div>
                 </div>
                 <span className={s.ribbon} aria-hidden />
