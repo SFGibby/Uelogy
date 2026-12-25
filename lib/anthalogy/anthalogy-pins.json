@@ -459,11 +459,104 @@
       "board": "Storybook",
       "url": "https://www.barnesandnoble.com/",
       "caption": "One afternoon, one basket, no putting anything back.",
-      "image": "",
-      "w": 4,
-      "h": 5,
+      "image": "/anthalogy/pins/bn-shelf.jpg",
+      "w": 900,
+      "h": 1125,
       "status": "ok",
-      "note": "$250 spree (Sam 2026-12-24)."
+      "note": "$250 spree (Sam 2026-12-24). Gallery: her Books board titles found on B&N 2026-12-24 (Fairy Tales for Fearless Girls out of stock, left off).",
+      "galleryTitle": "A few you've had your eye on. All of them are at Barnes & Noble.",
+      "gallery": [
+        {
+          "title": "Medieval Europe",
+          "image": "/anthalogy/bn/b0.jpg",
+          "url": "https://www.barnesandnoble.com/w/medieval-europe-chris-wickham/1123594007"
+        },
+        {
+          "title": "The Fairy Tellers",
+          "image": "/anthalogy/bn/b2.jpg",
+          "url": "https://www.barnesandnoble.com/w/fairy-tellers-nicholas-jubber/1141704425"
+        },
+        {
+          "title": "Wildwood Dancing",
+          "image": "/anthalogy/bn/b5.jpg",
+          "url": "https://www.barnesandnoble.com/w/wildwood-dancing-juliet-marillier/1100293637"
+        },
+        {
+          "title": "The Secret Staircase",
+          "image": "/anthalogy/bn/b34.jpg",
+          "url": "https://www.barnesandnoble.com/w/the-secret-staircase-jill-barklem/1001881435"
+        },
+        {
+          "title": "Mountainfell",
+          "image": "/anthalogy/bn/b13.jpg",
+          "url": "https://www.barnesandnoble.com/w/mountainfell-katharine-orton/1142327023"
+        },
+        {
+          "title": "Medieval Bodies",
+          "image": "/anthalogy/bn/b19.jpg",
+          "url": "https://www.barnesandnoble.com/w/medieval-bodies-jack-hartnell/1130420284"
+        },
+        {
+          "title": "The Goose Girl",
+          "image": "/anthalogy/bn/b4.jpg",
+          "url": "https://www.barnesandnoble.com/w/the-goose-girl-shannon-hale/1100390273"
+        },
+        {
+          "title": "Saint George and the Dragon",
+          "image": "/anthalogy/bn/b18.jpg",
+          "url": "https://www.barnesandnoble.com/w/saint-george-and-the-dragon-margaret-hodges/1102584663"
+        },
+        {
+          "title": "Religion and the Decline of Magic",
+          "image": "/anthalogy/bn/b16.jpg",
+          "url": "https://www.barnesandnoble.com/w/religion-and-the-decline-of-magic-keith-thomas/1119573927"
+        },
+        {
+          "title": "Folktales for Fearless Girls",
+          "image": "/anthalogy/bn/b21.jpg",
+          "url": "https://www.barnesandnoble.com/w/folktales-for-fearless-girls-myriam-sayalero/1132611113"
+        },
+        {
+          "title": "The Elements of a Home",
+          "image": "/anthalogy/bn/b11.jpg",
+          "url": "https://www.barnesandnoble.com/w/the-elements-of-a-home-amy-azzarito/1131303969"
+        },
+        {
+          "title": "Mushroom Rain",
+          "image": "/anthalogy/bn/b33.jpg",
+          "url": "https://www.barnesandnoble.com/w/mushroom-rain-laura-k-zimmermann/1139869524"
+        },
+        {
+          "title": "Poetry as Spellcasting",
+          "image": "/anthalogy/bn/b14.jpg",
+          "url": "https://www.barnesandnoble.com/w/poetry-as-spellcasting-tamiko-beyer/1142017301"
+        },
+        {
+          "title": "Wednesday's Child",
+          "image": "/anthalogy/bn/b20.jpg",
+          "url": "https://www.barnesandnoble.com/w/wednesdays-child-yiyun-li/1142827330"
+        },
+        {
+          "title": "The Fairy Atlas",
+          "image": "/anthalogy/bn/b31.jpg",
+          "url": "https://www.barnesandnoble.com/w/the-fairy-atlas-anna-claybourne/1138791843"
+        },
+        {
+          "title": "A Madeline Treasury",
+          "image": "/anthalogy/bn/b25.jpg",
+          "url": "https://www.barnesandnoble.com/w/a-madeline-treasury-ludwig-bemelmans/1117163778"
+        },
+        {
+          "title": "House of Leaves",
+          "image": "/anthalogy/bn/b9.jpg",
+          "url": "https://www.barnesandnoble.com/w/house-of-leaves-mark-z-danielewski/1103027816"
+        },
+        {
+          "title": "The Glamour of Grammar",
+          "image": "/anthalogy/bn/b8.jpg",
+          "url": "https://www.barnesandnoble.com/w/the-glamour-of-grammar-roy-peter-clark/1100259223"
+        }
+      ]
     },
     {
       "id": "slippers",

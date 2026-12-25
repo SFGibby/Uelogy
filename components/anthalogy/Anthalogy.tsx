@@ -552,6 +552,20 @@ function Closeup({ pin, look, saved, left, per, cfg, shake, house, onCfg, onClos
         <h2 className={s.closeTitle}>{pin.item}</h2>
         <p className={s.closeCaption}>{pin.caption}</p>
         {pin.fromSamuel && <p className={s.fromSam}><span>From Samuel</span>{pin.fromSamuel}</p>}
+        {pin.gallery?.length ? (
+          <div className={s.gallery}>
+            {pin.galleryTitle && <p className={s.galleryHead}>{pin.galleryTitle}</p>}
+            <div className={s.galleryGrid}>
+              {pin.gallery.map(g => (
+                <a key={g.url} className={s.galleryItem} href={g.url} target="_blank" rel="noopener noreferrer">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={g.image} alt="" loading="lazy" />
+                  <span>{g.title}</span>
+                </a>
+              ))}
+            </div>
+          </div>
+        ) : null}
 
         {(pin.options ?? []).map(g => {
           const list = offered(g, cfg);

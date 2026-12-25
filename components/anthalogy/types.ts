@@ -38,6 +38,8 @@ export interface Pin {
   maxQty?: number;
   fromSamuel?: string; // a note from Samuel on this pin
   house?: boolean; // a house choice: locking one in earns the house bonus
+  gallery?: { title: string; image: string; url: string }[]; // pictures shown in the closeup, each linking out
+  galleryTitle?: string;
   bonus?: { tokens: number; tag: string; head: string; text: string; done: string }; // lock this pin in for extra tokens
 }
 
