@@ -1178,38 +1178,47 @@
       }
     },
     {
-      "id": "caraway",
-      "name": "Caraway stainless steel cookware set",
-      "price": 595,
-      "board": "Kitchen",
-      "url": "https://www.target.com/p/caraway-home-9pc-stainless-steel-cookware-set/-/A-90719484",
-      "caption": "Four gleaming pans, their lids, and a tidy place to keep them.",
-      "image": "/anthalogy/pins/caraway.jpg",
-      "w": 1000,
-      "h": 1000,
-      "status": "unchecked",
-      "note": "$595 regular. Search showed $446 (25% off) at Target and Macy's; confirm by hand. 5-ply fully clad (no disc bottom) but heavy: Dutch oven ~6.6 lb.",
-      "maker": "Caraway",
+      "id": "cookware",
+      "name": "Stainless cookware set",
+      "maker": "All-Clad or Caraway",
       "item": "Stainless cookware set",
-      "material": "5-ply, fully clad",
-      "house": true
-    },
-    {
-      "id": "allclad",
-      "name": "All-Clad D3 7-piece cookware set",
+      "material": "Fully clad stainless",
       "price": 450,
       "board": "Kitchen",
-      "url": "https://www.macys.com/shop/product/all-clad-d3-stainless-steel-cookware-set-exclusively-at-macys-7-piece?ID=568147",
-      "caption": "The pans we'd still have in thirty years.",
+      "url": "https://www.amazon.com/dp/B07H13PSLJ",
+      "caption": "The pans we'd still have in thirty years. Pick the set you like.",
       "image": "/anthalogy/pins/allclad-d3.jpg",
-      "w": 898,
-      "h": 1100,
-      "status": "unchecked",
-      "note": "Macy's blocks checks. Regular $599.99; sale snapshots $349.99 to $449.99. Confirm by hand. Tri-ply fully clad, no disc bottom, lighter than Caraway 5-ply.",
-      "maker": "All-Clad",
-      "item": "D3 cookware, 7 pieces",
-      "material": "Tri-ply stainless, fully clad",
-      "house": true
+      "w": 1100,
+      "h": 1073,
+      "status": "ok",
+      "house": true,
+      "note": "Merged 2026-12-24. All-Clad D3 Amazon $449.99, Caraway site $446 (sale). Within 5 tokens, so same price.",
+      "options": [
+        {
+          "id": "set",
+          "label": "Set",
+          "kind": "one",
+          "default": "allclad",
+          "choices": [
+            {
+              "id": "allclad",
+              "label": "All-Clad D3, 7 pieces",
+              "note": "Tri-ply, fully clad",
+              "price": 0,
+              "image": "/anthalogy/pins/allclad-d3.jpg",
+              "url": "https://www.amazon.com/dp/B07H13PSLJ"
+            },
+            {
+              "id": "caraway",
+              "label": "Caraway 5-ply",
+              "note": "5-ply, fully clad, with storage",
+              "price": 0,
+              "image": "/anthalogy/pins/caraway.jpg",
+              "url": "https://www.carawayhome.com/products/stainless-steel-cookware-set"
+            }
+          ]
+        }
+      ]
     },
     {
       "id": "grimm-limited",
