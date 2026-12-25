@@ -26,8 +26,8 @@ export default async function AnthalogyPage({ searchParams }: PageProps) {
       .filter(p => p.status !== 'out')
       .map(p => {
         const { id, name, maker, item, material, price, board, url, caption, image, w, h } = p;
-        const extra = p as unknown as { options?: ShopData['pins'][number]['options']; maxQty?: number; house?: boolean; fromSamuel?: string };
-        return { id, name, maker, item, material, price, board, url, caption, image, w, h, options: extra.options, maxQty: extra.maxQty, house: extra.house, fromSamuel: extra.fromSamuel };
+        const extra = p as unknown as { options?: ShopData['pins'][number]['options']; maxQty?: number; house?: boolean; fromSamuel?: string; bonus?: ShopData['pins'][number]['bonus'] };
+        return { id, name, maker, item, material, price, board, url, caption, image, w, h, options: extra.options, maxQty: extra.maxQty, house: extra.house, fromSamuel: extra.fromSamuel, bonus: extra.bonus };
       }),
   };
   return <AnthalogyClient data={data} look={l} preview={canPreview} />;

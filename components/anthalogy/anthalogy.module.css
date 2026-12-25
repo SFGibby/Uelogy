@@ -632,3 +632,7 @@
 .adLogo { padding: 30px 34px 14px; margin-bottom: 14px; }
 .adHead { font-size: 24px; }
 .adSub { margin-bottom: 14px; }
+
+.optAbout { margin: 12px 0 0; padding: 12px 14px; border-left: 2px solid var(--gold, #b8893a); background: rgba(255,255,255,0.55); font-style: italic; font-size: 15px; line-height: 1.5; }
+.swatches2 { grid-template-columns: repeat(2, 1fr) !important; }
+.swatches2 .swatch img { aspect-ratio: 4 / 3; }

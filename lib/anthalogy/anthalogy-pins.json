@@ -4,6 +4,7 @@
   "from": "Samuel",
   "checked": "2026-12-24",
   "boards": [
+    "Spring trip",
     "Cozy",
     "Pampered",
     "Storybook",
@@ -91,6 +92,164 @@
               "price": 10,
               "image": "/anthalogy/pins/robe-striped-menthe.jpg",
               "url": "https://www.brooklinen.com/products/super-plush-robe"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "castle",
+      "name": "A night in an English castle, for the two of us",
+      "price": 0,
+      "board": "Spring trip",
+      "url": "https://www.lumleycastle.com/",
+      "caption": "Four real castles on our spring trip. Pick one, then pick your room. One night, the two of us.",
+      "image": "/anthalogy/pins/castles.jpg",
+      "w": 900,
+      "h": 1200,
+      "status": "ok",
+      "note": "Lumley rates read live from its booking calendar 2026-12-24 (May 10 2027: Castle Classic £184.50, Castle Feature £238.50, Queen Anne £328.50, room only). Others from Sawdays/Kayak/Momondo ranges. Tokens set high: ~£ x1.1 seasonal, $1.38/£.",
+      "maker": "Spring in England",
+      "item": "A night in a castle",
+      "material": "One night for two, late April to early June",
+      "bonus": {
+        "tokens": 10,
+        "tag": "For the two of us",
+        "head": "For the two of us",
+        "text": "Pick a castle for our trip and lock it in: 10 bonus tokens for planning that far ahead. Once it's locked, it stays.",
+        "done": "Locked in for spring."
+      },
+      "options": [
+        {
+          "id": "castle",
+          "label": "Castle",
+          "kind": "one",
+          "default": "lumley",
+          "choices": [
+            {
+              "id": "lumley",
+              "label": "Lumley",
+              "note": "Durham",
+              "price": 0,
+              "image": "/anthalogy/pins/castle-lumley.jpg",
+              "url": "https://www.lumleycastle.com/",
+              "about": "Lumley Castle, County Durham. Built in 1389 above the River Wear, ten minutes from Durham Cathedral. Elizabethan banquets in the old hall, and a ghost the staff call Lily."
+            },
+            {
+              "id": "augill",
+              "label": "Augill",
+              "note": "Cumbria",
+              "price": 0,
+              "image": "/anthalogy/pins/castle-augill.jpg",
+              "url": "https://www.augillcastle.co.uk/",
+              "about": "Augill Castle, Cumbria. A Victorian folly with turrets, run by a family, between the Lake District and the Yorkshire Dales. Every room is decorated differently."
+            },
+            {
+              "id": "langley",
+              "label": "Langley",
+              "note": "Northumberland",
+              "price": 0,
+              "image": "/anthalogy/pins/castle-langley.jpg",
+              "url": "https://www.langleycastle.com/",
+              "about": "Langley Castle, Northumberland. A real tower castle from about 1350, with walls seven feet thick, close to Hadrian's Wall. Dinner by the fire in the great hall."
+            },
+            {
+              "id": "hever",
+              "label": "Hever",
+              "note": "Kent",
+              "price": 0,
+              "image": "/anthalogy/pins/castle-hever.jpg",
+              "url": "https://www.hevercastle.co.uk/stay/bed-breakfast/",
+              "about": "Hever Castle, Kent, an hour from London. Anne Boleyn's childhood home, with a moat, a maze and huge gardens. You stay in the Tudor-style wings beside the castle."
+            }
+          ]
+        },
+        {
+          "id": "room",
+          "label": "Room",
+          "kind": "one",
+          "requiresGroup": "castle",
+          "choices": [
+            {
+              "id": "lumley-classic",
+              "label": "Castle room",
+              "note": "Inside the castle itself",
+              "price": 280,
+              "requires": [
+                "lumley"
+              ]
+            },
+            {
+              "id": "lumley-feature",
+              "label": "Four-poster room",
+              "note": "A carved four-poster bed",
+              "price": 370,
+              "requires": [
+                "lumley"
+              ]
+            },
+            {
+              "id": "lumley-suite",
+              "label": "Queen Anne Suite",
+              "note": "Four-poster and a roll-top bath",
+              "price": 500,
+              "requires": [
+                "lumley"
+              ]
+            },
+            {
+              "id": "augill-classic",
+              "label": "Castle room",
+              "note": "Each one different",
+              "price": 330,
+              "requires": [
+                "augill"
+              ]
+            },
+            {
+              "id": "augill-grand",
+              "label": "Grand room",
+              "note": "The biggest rooms, some with four-posters",
+              "price": 470,
+              "requires": [
+                "augill"
+              ]
+            },
+            {
+              "id": "langley-classic",
+              "label": "Castle room",
+              "note": "Inside the 14th-century walls",
+              "price": 390,
+              "requires": [
+                "langley"
+              ]
+            },
+            {
+              "id": "langley-feature",
+              "label": "Four-poster room",
+              "note": "Window seats in the thick walls",
+              "price": 550,
+              "requires": [
+                "langley"
+              ]
+            },
+            {
+              "id": "hever-double",
+              "label": "Double room",
+              "note": "In the Astor or Anne Boleyn wing",
+              "price": 400,
+              "requires": [
+                "hever"
+              ]
+            },
+            {
+              "id": "hever-suite",
+              "label": "Suite",
+              "note": "The largest rooms",
+              "price": 580,
+              "requires": [
+                "hever"
+              ]
             }
           ]
         }
