@@ -343,7 +343,10 @@ export default function Anthalogy({ data, look }: { data: ShopData; look: Look }
           <div className={s.ad} role="dialog" aria-label="An ad">
             <span className={s.adTag}>Ad</span>
             <button className={s.x} onClick={() => { setQuack(false); update({ quackSeen: true }); }} aria-label="Close">×</button>
-            <Duck />
+            <span className={s.adLogo}>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src="/anthalogy/quickquack.svg" alt="Quick Quack Car Wash" />
+            </span>
             <p className={s.adKicker}>A word from our sponsor</p>
             <h3 className={s.adHead}>1 Free Month of Quick Quack Ceramic Wash</h3>
             <p className={s.adSub}>Already paid for. Shiny car through January 23.</p>
@@ -551,18 +554,3 @@ const SearchIcon = () => (<svg className={s.icon} viewBox="0 0 24 24" aria-hidde
 const HomeIcon = () => (<svg className={s.icon} viewBox="0 0 24 24" aria-hidden><path d="M3.5 10.5 12 3.5l8.5 7V20a.5.5 0 0 1-.5.5h-5v-6h-6v6H4a.5.5 0 0 1-.5-.5z" /></svg>);
 const BoardIcon = () => (<svg className={s.icon} viewBox="0 0 24 24" aria-hidden><rect x="3.5" y="3.5" width="7" height="10" rx="2" /><rect x="13.5" y="3.5" width="7" height="6" rx="2" /><rect x="3.5" y="16.5" width="7" height="4" rx="2" /><rect x="13.5" y="12.5" width="7" height="8" rx="2" /></svg>);
 const BackIcon = () => (<svg className={s.icon} viewBox="0 0 24 24" aria-hidden><path d="M15 4.5 7.5 12l7.5 7.5" /></svg>);
-
-// Our own little duck (not anyone's logo).
-function Duck() {
-  return (
-    <svg className={s.duck} viewBox="0 0 120 90" aria-hidden>
-      <ellipse cx="60" cy="80" rx="46" ry="6" fill="rgba(0,0,0,0.12)" />
-      <path d="M22 54c0-14 14-22 30-22h10c4-10 13-17 24-17 12 0 21 9 21 20 0 7-3 12-8 16 4 8-2 23-25 23H46C32 74 22 66 22 54z" fill="#ffd23f" />
-      <path d="M100 30c6-1 12 1 15 4-4 3-10 4-16 3z" fill="#ff8a1e" />
-      <circle cx="90" cy="30" r="3.4" fill="#1d1d1b" />
-      <circle cx="91.2" cy="28.8" r="1" fill="#fff" />
-      <path d="M40 52c6 8 20 10 30 4" stroke="#e8b400" strokeWidth="4" fill="none" strokeLinecap="round" />
-      <g fill="#bfe7ff"><circle cx="16" cy="30" r="5" /><circle cx="26" cy="18" r="3.2" /><circle cx="10" cy="44" r="2.6" /></g>
-    </svg>
-  );
-}
