@@ -252,49 +252,149 @@
       ]
     },
     {
-      "id": "coach-maple",
-      "name": "Coach Brooklyn shoulder bag 28",
+      "id": "coach-brooklyn",
+      "name": "Coach Brooklyn shoulder bag",
       "price": 295,
       "board": "Out the door",
       "url": "https://www.coach.com/products/brooklyn-shoulder-bag-28/CU068-B4MPL.html",
-      "caption": "The everyday hobo. Soft grained leather, one wide strap, room for the whole day.",
+      "caption": "The everyday hobo. Pick the size and the leather, then the color.",
       "image": "/anthalogy/pins/coach-maple.jpg",
       "w": 900,
       "h": 1125,
       "status": "ok",
-      "note": "In stock, $295 (checked in Chrome). Colors in stock 2026-12-24: Maple, Black, Scarlet.",
+      "note": "Merged 2026-12-24 from coach-maple, coach-loved, coach-suede, coach-maple-39.",
       "maker": "Coach",
-      "item": "Brooklyn shoulder bag 28",
-      "material": "Grained leather, three colors",
+      "item": "Brooklyn shoulder bag",
+      "material": "Four styles, a few colors each",
       "options": [
+        {
+          "id": "style",
+          "label": "Style",
+          "kind": "one",
+          "default": "b28",
+          "choices": [
+            {
+              "id": "b28",
+              "label": "Brooklyn 28",
+              "note": "Grained leather",
+              "price": 0,
+              "image": "/anthalogy/pins/coach-maple.jpg",
+              "about": "The everyday hobo. Soft grained leather, one wide strap, room for the whole day."
+            },
+            {
+              "id": "loved",
+              "label": "Brooklyn 28, loved leather",
+              "note": "Rubbed-back leather",
+              "price": 55,
+              "image": "/anthalogy/pins/coach-loved.jpg",
+              "about": "Leather rubbed back to look like you've carried it for years. You haven't. Yet."
+            },
+            {
+              "id": "suede",
+              "label": "Brooklyn 28, suede",
+              "note": "Double-faced suede",
+              "price": 0,
+              "image": "/anthalogy/pins/coach-suede.jpg",
+              "about": "Double-faced suede the color of the good chocolate."
+            },
+            {
+              "id": "b39",
+              "label": "Brooklyn 39",
+              "note": "The bigger one",
+              "price": 200,
+              "image": "/anthalogy/pins/coach-maple-39.jpg",
+              "about": "The big one. Fits a book, a sweater and whatever you pick up on the way home."
+            }
+          ]
+        },
         {
           "id": "color",
           "label": "Color",
           "kind": "one",
+          "requiresGroup": "style",
+          "default": "28-maple",
           "choices": [
             {
-              "id": "maple",
               "label": "Maple",
               "price": 0,
               "image": "/anthalogy/pins/coach-maple.jpg",
-              "url": "https://www.coach.com/products/brooklyn-shoulder-bag-28/CU068-B4MPL.html"
+              "url": "https://www.coach.com/products/brooklyn-shoulder-bag-28/CU068-B4MPL.html",
+              "id": "28-maple",
+              "requires": [
+                "b28"
+              ]
             },
             {
-              "id": "black",
               "label": "Black",
               "price": 0,
               "image": "/anthalogy/pins/coach-cu068_b4bk.jpg",
-              "url": "https://www.coach.com/products/brooklyn-shoulder-bag-28/CU068-B4%2FBK.html"
+              "url": "https://www.coach.com/products/brooklyn-shoulder-bag-28/CU068-B4%2FBK.html",
+              "id": "28-black",
+              "requires": [
+                "b28"
+              ]
             },
             {
-              "id": "scarlet",
               "label": "Scarlet",
               "price": 0,
               "image": "/anthalogy/pins/coach-cu068_b4sca.jpg",
-              "url": "https://www.coach.com/products/brooklyn-shoulder-bag-28/CU068-B4SCA.html"
+              "url": "https://www.coach.com/products/brooklyn-shoulder-bag-28/CU068-B4SCA.html",
+              "id": "28-scarlet",
+              "requires": [
+                "b28"
+              ]
+            },
+            {
+              "id": "loved-honey",
+              "label": "Honey Brown",
+              "price": 0,
+              "image": "/anthalogy/pins/coach-loved.jpg",
+              "url": "https://www.coach.com/products/brooklyn-shoulder-bag-28-in-loved-leather/CFR11-B4T7J.html",
+              "requires": [
+                "loved"
+              ]
+            },
+            {
+              "id": "suede-choc",
+              "label": "Dark Chocolate",
+              "price": 0,
+              "image": "/anthalogy/pins/coach-suede.jpg",
+              "url": "https://www.coach.com/products/brooklyn-shoulder-bag-28/CW637-B4Z5D.html",
+              "requires": [
+                "suede"
+              ]
+            },
+            {
+              "label": "Maple",
+              "price": 0,
+              "image": "/anthalogy/pins/coach-maple-39.jpg",
+              "url": "https://www.coach.com/products/brooklyn-shoulder-bag-39/CU044-B4MPL.html",
+              "id": "39-maple",
+              "requires": [
+                "b39"
+              ]
+            },
+            {
+              "label": "Black",
+              "price": 0,
+              "image": "/anthalogy/pins/coach-cu044_b4bk.jpg",
+              "url": "https://www.coach.com/products/brooklyn-shoulder-bag-39/CU044-B4%2FBK.html",
+              "id": "39-black",
+              "requires": [
+                "b39"
+              ]
+            },
+            {
+              "label": "Dark Stone",
+              "price": 0,
+              "image": "/anthalogy/pins/coach-cu044_b4cbd.jpg",
+              "url": "https://www.coach.com/products/brooklyn-shoulder-bag-39/CU044-B4CBD.html",
+              "id": "39-stone",
+              "requires": [
+                "b39"
+              ]
             }
-          ],
-          "default": "maple"
+          ]
         }
       ]
     },
@@ -556,22 +656,6 @@
           "url": "https://www.barnesandnoble.com/w/the-glamour-of-grammar-roy-peter-clark/1100259223"
         }
       ]
-    },
-    {
-      "id": "coach-loved",
-      "name": "Coach Brooklyn 28 in loved leather, Honey Brown",
-      "price": 350,
-      "board": "Out the door",
-      "url": "https://www.coach.com/products/brooklyn-shoulder-bag-28-in-loved-leather/CFR11-B4T7J.html",
-      "caption": "Leather rubbed back to look like you've carried it for years. You haven't. Yet.",
-      "image": "/anthalogy/pins/coach-loved.jpg",
-      "w": 900,
-      "h": 1125,
-      "status": "ok",
-      "note": "In stock, $350 (checked in Chrome).",
-      "maker": "Coach",
-      "item": "Brooklyn 28 in loved leather",
-      "material": "Rub-off leather, Honey Brown"
     },
     {
       "id": "loom",
@@ -1028,85 +1112,6 @@
               "note": "A bottle of the Plated serum to keep using at home"
             }
           ]
-        }
-      ]
-    },
-    {
-      "id": "coach-suede",
-      "name": "Coach Brooklyn 28 in suede, Dark Chocolate",
-      "price": 295,
-      "board": "Out the door",
-      "url": "https://www.coach.com/products/brooklyn-shoulder-bag-28/CW637-B4Z5D.html",
-      "caption": "Double-faced suede the color of the good chocolate.",
-      "image": "/anthalogy/pins/coach-suede.jpg",
-      "w": 900,
-      "h": 1125,
-      "status": "ok",
-      "note": "The Warm Brown suede (CW637 B4WBR) is sold out; Dark Chocolate is the in-stock suede, $295.",
-      "maker": "Coach",
-      "item": "Brooklyn 28 in suede",
-      "material": "Double-faced suede, Dark Chocolate"
-    },
-    {
-      "id": "camera",
-      "name": "Fujifilm instax mini Evo camera",
-      "price": 235,
-      "board": "Home",
-      "url": "https://www.target.com/p/instax-mini-evo-instant-film-camera-black/-/A-85725124",
-      "caption": "Looks old, prints your photos on the spot, and does the ones on your phone too.",
-      "image": "/anthalogy/pins/camera.jpg",
-      "w": 1000,
-      "h": 640,
-      "status": "unchecked",
-      "note": "Target page. Search showed $199.99 sale vs $234.99; Target blocks checks, confirm by hand. Not the Evo 2 or Evo Cinema.",
-      "maker": "Fujifilm",
-      "item": "instax mini Evo",
-      "material": "Instant camera and phone printer"
-    },
-    {
-      "id": "coach-maple-39",
-      "name": "Coach Brooklyn shoulder bag 39",
-      "price": 495,
-      "board": "Out the door",
-      "url": "https://www.coach.com/products/brooklyn-shoulder-bag-39/CU044-B4MPL.html",
-      "caption": "The big one. Fits a book, a sweater and whatever you pick up on the way home.",
-      "image": "/anthalogy/pins/coach-maple-39.jpg",
-      "w": 900,
-      "h": 1125,
-      "status": "ok",
-      "note": "In stock, $495 (checked in Chrome). Colors in stock 2026-12-24: Black, Maple, Dark Stone.",
-      "maker": "Coach",
-      "item": "Brooklyn shoulder bag 39",
-      "material": "Grained leather, three colors",
-      "options": [
-        {
-          "id": "color",
-          "label": "Color",
-          "kind": "one",
-          "choices": [
-            {
-              "id": "maple",
-              "label": "Maple",
-              "price": 0,
-              "image": "/anthalogy/pins/coach-maple-39.jpg",
-              "url": "https://www.coach.com/products/brooklyn-shoulder-bag-39/CU044-B4MPL.html"
-            },
-            {
-              "id": "black",
-              "label": "Black",
-              "price": 0,
-              "image": "/anthalogy/pins/coach-cu044_b4bk.jpg",
-              "url": "https://www.coach.com/products/brooklyn-shoulder-bag-39/CU044-B4%2FBK.html"
-            },
-            {
-              "id": "stone",
-              "label": "Dark Stone",
-              "price": 0,
-              "image": "/anthalogy/pins/coach-cu044_b4cbd.jpg",
-              "url": "https://www.coach.com/products/brooklyn-shoulder-bag-39/CU044-B4CBD.html"
-            }
-          ],
-          "default": "maple"
         }
       ]
     },

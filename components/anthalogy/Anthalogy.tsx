@@ -58,7 +58,8 @@ function picks(p: Pin, c: Config): Choice[] {
 const tk = (dollars: number, per: number) => Math.round(dollars / per);
 const cost = (p: Pin, c: Config, per: number) => (tk(p.price, per) + picks(p, c).reduce((n, x) => n + tk(x.price, per), 0)) * c.qty;
 const fromCost = (p: Pin, per: number) => tk(p.price, per) + (p.options ?? []).filter(g => g.kind === 'one').reduce((n, g) => n + Math.min(...g.choices.map(x => tk(x.price, per))), 0);
-const imageOf = (p: Pin, c: Config) => picks(p, c).find(x => x.image)?.image ?? p.image;
+// The most specific pick wins (a color beats the style it belongs to).
+const imageOf = (p: Pin, c: Config) => [...picks(p, c)].reverse().find(x => x.image)?.image ?? p.image;
 const urlOf = (p: Pin, c: Config) => picks(p, c).find(x => x.url)?.url ?? p.url;
 const describe = (p: Pin, c: Config) => [...picks(p, c).map(x => x.label), ...(c.qty > 1 ? [`× ${c.qty}`] : [])].join(', ');
 
