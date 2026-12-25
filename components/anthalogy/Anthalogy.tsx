@@ -26,7 +26,7 @@ const DONE_WARNING = 'You calling it? Final answer? Speak now or forever hold my
 const LETTER = [
   "I was trying to think of how to spoil you this Christmas without doing an early Christmas, opening crazy gifts in front of your family, and also telling you to say fuck it to the budget. So don't really tell your family what this is.",
   'Now I know what you might be thinking: "Was Sam just too indecisive and didn\'t plan ahead enough to get me one of these things, and is now making me make the decision?" And to that I\'ll say, no? Kind\'ve? No, not really. I was a bit indecisive and wasn\'t sure where we were gonna land on budget with a few things. So ignore the budget and go hard as hell, ok?',
-  'Maybe you\'re also thinking, "Did he pull this out of his ass completely last minute?" And to that I\'ll say, no? Kind\'ve? No, not really. I am a bit of a procrastinator, like you, my darling. But I was mostly letting my brain cook and trying to find out what everyone was getting you.',
+  'Maybe you\'re also thinking, "Did he pull this out of his ass completely last minute?" And to that I\'ll say, no? Kind\'ve? No, not really. I am a bit of a procrastinator, like you, my darling. But I was mostly letting my brain percolate instead of cook and trying to find out what everyone was getting you.',
   "The nicest thing about this is you can do this stuff after you know everything you got. At least for Christmas, this link expires at the end of the day, at which time, if you haven't used any of your tokens, everything will be spent on either Magic or Tennis cards.",
 ];
 
@@ -155,7 +155,8 @@ export default function Anthalogy({ data, look, preview, opensAt }: { data: Shop
   // On a phone the shop only opens unfolded; a laptop just opens it.
   const spreadWide = useMedia(SPREAD);
   // On her phone the shop only opens unfolded AND sideways; unfolded portrait shows the cover again.
-  const foldOpen = preview || !phone || (foldWide && spreadWide);
+  // Until she's clicked through the letter and intro, turning the phone doesn't close the book on her.
+  const foldOpen = preview || !phone || (foldWide && (spreadWide || !st.started));
   const spread = spreadWide;
   const reduced = useMedia(REDUCED);
   const tiny = useMedia('(max-width: 330px)');
