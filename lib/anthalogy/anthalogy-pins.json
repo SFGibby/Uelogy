@@ -1617,6 +1617,6 @@
   "tokenValue": 10,
   "startingTokens": 85,
   "goldenTokens": 5,
-  "houseBonus": 15,
-  "houseSaid": "15 bonus tokens for picking something for the house."
+  "houseBonus": 10,
+  "houseSaid": "10 bonus tokens for picking the pans."
 }

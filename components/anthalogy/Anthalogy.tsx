@@ -241,7 +241,7 @@ export default function Anthalogy({ data, look, preview, opensAt }: { data: Shop
   // Every pin she picks is locked in, unless she has the secret password.
   const isLocked = (id: string) => isSaved(id) && !st.unlocked;
   const lockBonus = locks.filter(isSaved).reduce((n, id) => n + (rawById.get(id)?.bonus?.tokens ?? 0), 0);
-  const budget = data.startingTokens + st.found.length * data.goldenTokens + (st.house && isSaved(st.house) ? data.houseBonus : 0) + lockBonus;
+  const budget = data.startingTokens + st.found.length * data.goldenTokens + (st.house && isSaved(st.house) && rawById.get(st.house)?.house ? data.houseBonus : 0) + lockBonus;
   const priced = (p: Pin): Pin => p;
   const pinsById = new Map(data.pins.map(p => [p.id, priced(p)]));
   const saved = st.saved.map(id => pinsById.get(id)).filter((p): p is Pin => !!p);
