@@ -20,6 +20,13 @@ const FOLD_OPEN = '(min-width: 640px) and (min-height: 500px)';
 const SPREAD = '(min-width: 900px) and (min-height: 420px)';
 const REDUCED = '(prefers-reduced-motion: reduce)';
 const QUACK_AFTER_MS = 20_000;
+// Samuel's letter, in his words.
+const LETTER = [
+  "I was trying to think of how to spoil you this Christmas without doing an early Christmas, opening crazy gifts in front of your family, and also telling you to say fuck it to the budget. So don't really tell your family what this is.",
+  'Now I know what you might be thinking: "Was Sam just too indecisive and didn\'t plan ahead enough to get me one of these things, and is now making me make the decision?" And to that I\'ll say, no? Kind\'ve? No, not really. I was a bit indecisive and wasn\'t sure where we were gonna land on budget with a few things. So ignore the budget and go hard as hell, ok?',
+  'Maybe you\'re also thinking, "Did he pull this out of his ass completely last minute?" And to that I\'ll say, no? Kind\'ve? No, not really. I am a bit of a procrastinator, like you, my darling. But I was mostly letting my brain cook and trying to find out what everyone was getting you.',
+  "The nicest thing about this is you can do this stuff after you know everything you got. At least for Christmas, this link expires at the end of the day, at which time, if you haven't used any of your tokens, everything will be spent on either Magic or Tennis cards.",
+];
 
 type GoldenId = 'g-board' | 'g-story' | 'g-cover';
 const GOLDEN: GoldenId[] = ['g-board', 'g-story', 'g-cover'];
@@ -76,6 +83,8 @@ interface Saved {
   sent: boolean;
   house: string | null; // the house choice she locked in
   locks?: string[]; // bonus pins she locked in (the castle night)
+  letterAt?: number; // when Samuel's letter first showed
+  letterRead?: boolean;
 }
 const EMPTY: Saved = { house: null, locks: [], saved: [], config: {}, found: [], notes: '', visited: false, started: false, quackSeen: false, sent: false };
 function load(): Saved {
@@ -139,6 +148,7 @@ export default function Anthalogy({ data, look, preview }: { data: ShopData; loo
   const [view, setView] = useState<'shop' | 'board'>('shop');
   const [sending, setSending] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
+  const [thanks, setThanks] = useState<Pin | null>(null);
   const [quack, setQuack] = useState(false);
   const [shake, setShake] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
@@ -169,12 +179,15 @@ export default function Anthalogy({ data, look, preview }: { data: ShopData; loo
 
   useEffect(() => { if (phase === 'shop' && !st.visited) update({ visited: true }); }, [phase, st.visited, update]);
 
-  // The car wash "ad", 20 seconds into her first time in the shop.
+  // Samuel's letter is the first page; the clock for the car wash "ad" starts when it shows.
+  const showLetter = phase === 'shop' && !st.letterRead;
+  useEffect(() => { if (showLetter && !st.letterAt) update({ letterAt: Date.now() }); }, [showLetter, st.letterAt, update]);
+  // The car wash "ad": 20 seconds after the letter first appears.
   useEffect(() => {
-    if (phase !== 'shop' || st.quackSeen) return;
-    const t = window.setTimeout(() => setQuack(true), QUACK_AFTER_MS);
+    if (phase !== 'shop' || st.quackSeen || !st.letterAt) return;
+    const t = window.setTimeout(() => setQuack(true), Math.max(0, st.letterAt + QUACK_AFTER_MS - Date.now()));
     return () => window.clearTimeout(t);
-  }, [phase, st.quackSeen]);
+  }, [phase, st.quackSeen, st.letterAt]);
 
   useEffect(() => {
     if (!toast) return;
@@ -234,6 +247,15 @@ export default function Anthalogy({ data, look, preview }: { data: ShopData; loo
     update(prev => ({ locks: [...(prev.locks ?? []), p.id], saved: prev.saved.includes(p.id) ? prev.saved : [...prev.saved, p.id], config: { ...prev.config, [p.id]: c }, sent: false }));
     setToast(`${p.bonus.done} ${p.bonus.tokens} bonus tokens.`);
   };
+  // A donation: the amount she types is the token count.
+  const donate = (p: Pin, n: number) => {
+    const amount = Math.floor(n);
+    if (!(amount >= 1)) { nope(p.id); return; }
+    const already = isSaved(p.id) ? cost(p, cfg(p), per) : 0;
+    if (amount - already > left) { nope(p.id); return; }
+    update(prev => ({ saved: prev.saved.includes(p.id) ? prev.saved : [...prev.saved, p.id], config: { ...prev.config, [p.id]: { sel: {}, qty: amount } }, sent: false }));
+    setThanks(p);
+  };
   const remove = (id: string) => isLocked(id) ? undefined : update(prev => ({ saved: prev.saved.filter(x => x !== id), sent: false }));
 
   const shareText = () => [
@@ -282,7 +304,7 @@ export default function Anthalogy({ data, look, preview }: { data: ShopData; loo
       <PinTile
         key={p.id} pin={p} i={i} n={data.pins.indexOf(p) + 1} look={look} saved={on} locked={isLocked(p.id)} houseTag={!!p.house && !st.house ? data.houseBonus : 0} shake={shake === p.id}
         image={p.bonus ? p.image : imageOf(p, cfg(p))} price={on ? cost(p, cfg(p), per) : fromCost(p, per)} from={!on && !!p.options?.length}
-        onOpen={() => setOpenPin(p.id)} onSave={() => (p.options?.length && !on ? setOpenPin(p.id) : toggle(p))}
+        onOpen={() => setOpenPin(p.id)} onSave={() => ((p.options?.length || p.donation) && !on ? setOpenPin(p.id) : toggle(p))}
       />
     );
   };
@@ -292,7 +314,7 @@ export default function Anthalogy({ data, look, preview }: { data: ShopData; loo
       pin={pin} look={look} saved={isSaved(pin.id)} left={left} per={per} cfg={cfg(pin)} shake={shake === pin.id}
       house={pin.house ? { head: 'House choice', text: `Lock this in for the house and get ${data.houseBonus} bonus tokens. Once it's locked, it stays.`, done: `Locked in for the house. ${data.houseBonus} bonus tokens are yours.`, bonus: data.houseBonus, locked: st.house === pin.id, taken: !!st.house && st.house !== pin.id, onLock: () => lockHouse(pin) }
         : pin.bonus ? { head: pin.bonus.head, text: pin.bonus.text, done: `${pin.bonus.done} ${pin.bonus.tokens} bonus tokens are yours.`, bonus: pin.bonus.tokens, locked: locks.includes(pin.id), taken: false, onLock: () => lockBonusPin(pin) } : undefined}
-      onCfg={c => setCfg(pin, c)} onClose={() => setOpenPin(null)} onSave={() => toggle(pin)}
+      onCfg={c => setCfg(pin, c)} onClose={() => setOpenPin(null)} onSave={() => toggle(pin)} onDonate={n => donate(pin, n)}
       more={more} renderMore={(p, i) => tile(p, i)}
     />
   );
@@ -305,7 +327,14 @@ export default function Anthalogy({ data, look, preview }: { data: ShopData; loo
     />
   );
 
-  const shop = !st.started ? (
+  const shop = !st.letterRead ? (
+    <div className={s.letter}>
+      <Monogram className={s.monoIntro} />
+      <p className={s.letterHi}>Well my love,</p>
+      {LETTER.map((t, i) => <p key={i} className={s.letterP}>{t}</p>)}
+      <button className={s.primary} onClick={() => update({ letterRead: true })}>Open the shop</button>
+    </div>
+  ) : !st.started ? (
     <div className={s.intro}>
       <Monogram className={s.monoIntro} />
       <p className={s.introLine}>A little shop with only one customer.</p>
@@ -422,6 +451,18 @@ export default function Anthalogy({ data, look, preview }: { data: ShopData; loo
 
       {toast && <div className={`${s.toast} ${layout === 'spread' ? s.toastLeft : ''}`} role="status">{toast}</div>}
 
+      {thanks?.donation && (
+        <div className={s.modalWrap} onClick={() => setThanks(null)}>
+          <div className={`${s.modal} ${s.thanks}`} onClick={e => e.stopPropagation()}>
+            <button className={s.x} onClick={() => setThanks(null)} aria-label="Close">×</button>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img className={s.thanksPhoto} src={thanks.donation.photo} alt="Samuel" />
+            <p className={s.thanksText}>{thanks.donation.thanks}</p>
+            <button className={s.primary} onClick={() => setThanks(null)}>You&apos;re welcome</button>
+          </div>
+        </div>
+      )}
+
       {quack && phase === 'shop' && (
         <div className={`${s.modalWrap} ${layout === 'spread' ? s.halfRight : ''}`}>
           <div className={s.ad} role="dialog" aria-label="An ad">
@@ -509,10 +550,26 @@ function PinTile({ pin, i, n, look, saved, locked, houseTag, shake, image, price
   );
 }
 
-function Closeup({ pin, look, saved, left, per, cfg, shake, house, onCfg, onClose, onSave, more, renderMore }: {
+function DonateBox({ saved, left, onDonate }: { saved: number; left: number; onDonate: (n: number) => void }) {
+  const [v, setV] = useState(saved ? String(saved) : '');
+  const n = Number(v);
+  return (
+    <form className={s.donate} onSubmit={e => { e.preventDefault(); onDonate(n); }}>
+      <label className={s.optLabel} htmlFor="donate-amount">How many tokens?</label>
+      <div className={s.donateRow}>
+        <span className={s.donateCoin}><Coin /></span>
+        <input id="donate-amount" className={s.donateInput} inputMode="numeric" pattern="[0-9]*" placeholder="0" value={v} onChange={e => setV(e.target.value.replace(/[^0-9]/g, '').slice(0, 3))} />
+        <button className={s.primary} type="submit" disabled={!(n >= 1) || n - saved > left}>{saved ? 'Update' : 'Donate'}</button>
+      </div>
+      {n - saved > left && <p className={s.need}>You only have {left + saved} to give.</p>}
+    </form>
+  );
+}
+
+function Closeup({ pin, look, saved, left, per, cfg, shake, house, onCfg, onClose, onSave, onDonate, more, renderMore }: {
   pin: Pin; look: Look; saved: boolean; left: number; per: number; cfg: Config; shake: boolean;
   house?: { head: string; text: string; done: string; bonus: number; locked: boolean; taken: boolean; onLock: () => void };
-  onCfg: (c: Config) => void; onClose: () => void; onSave: () => void;
+  onCfg: (c: Config) => void; onClose: () => void; onSave: () => void; onDonate: (n: number) => void;
   more: Pin[]; renderMore: (p: Pin, i: number) => ReactNode;
 }) {
   const total = cost(pin, cfg, per);
@@ -538,16 +595,16 @@ function Closeup({ pin, look, saved, left, per, cfg, shake, house, onCfg, onClos
     <div className={s.closeup} ref={ref} role="dialog" aria-label={pin.name}>
       <div className={s.closeBar}>
         <button className={s.back} onClick={onClose} aria-label="Back"><BackIcon /></button>
-        <button className={`${s.saveBig} ${saved ? s.saveOn : ''} ${short ? s.saveShort : ''} ${shake ? s.shakeIt : ''}`} onClick={onSave}>
+        {!pin.donation && <button className={`${s.saveBig} ${saved ? s.saveOn : ''} ${short ? s.saveShort : ''} ${shake ? s.shakeIt : ''}`} onClick={onSave}>
           {house?.locked ? 'Locked in' : saved ? 'Saved' : 'Save'}
-        </button>
+        </button>}
       </div>
       <div className={s.closeImg}><Photo pin={pin} image={imageOf(pin, cfg)} big /></div>
       <div className={s.closeBody}>
         <div className={s.makerRow}>
           <span className={s.avatar}>{pin.maker.replace(/^The /, '')[0]}</span>
           <span className={s.makerText}><strong>{pin.maker}</strong><span>{pin.board}</span></span>
-          <a className={s.visit} href={urlOf(pin, cfg)} target="_blank" rel="noopener noreferrer">Visit site</a>
+          {urlOf(pin, cfg) && <a className={s.visit} href={urlOf(pin, cfg)} target="_blank" rel="noopener noreferrer">Visit site</a>}
         </div>
         <h2 className={s.closeTitle}>{pin.item}</h2>
         <p className={s.closeCaption}>{pin.caption}</p>
@@ -609,7 +666,10 @@ function Closeup({ pin, look, saved, left, per, cfg, shake, house, onCfg, onClos
           );
         })}
 
-        {max > 1 && (
+        {pin.donation && (
+          <DonateBox key={pin.id} saved={saved ? cfg.qty : 0} left={left} onDonate={onDonate} />
+        )}
+        {max > 1 && !pin.donation && (
           <div className={s.qty}>
             <span className={s.optLabel}>How many</span>
             <button onClick={() => onCfg({ ...cfg, qty: Math.max(1, cfg.qty - 1) })} disabled={cfg.qty <= 1} aria-label="One fewer">−</button>
@@ -618,10 +678,12 @@ function Closeup({ pin, look, saved, left, per, cfg, shake, house, onCfg, onClos
           </div>
         )}
 
+        {!pin.donation && (
         <div className={s.closeFacts}>
           <span className={s.closePrice}><Coin />{total}</span>
           <span className={s.closeMaterial}>{pin.options?.length ? describe(pin, cfg) : pin.material}</span>
         </div>
+        )}
         {house && (
           <div className={`${s.house} ${house.locked ? s.houseDone : ''}`}>
             <p className={s.houseHead}>{house.head}</p>

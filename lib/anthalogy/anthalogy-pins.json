@@ -1127,6 +1127,27 @@
       "material": "Rigid heddle, tabletop"
     },
     {
+      "id": "donation",
+      "name": "A donation to a great cause",
+      "price": 10,
+      "board": "Pampered",
+      "url": "",
+      "caption": "This will go to a great cause. You will be blessed if you donate here.",
+      "image": "/anthalogy/pins/donation.jpg",
+      "w": 900,
+      "h": 1125,
+      "status": "ok",
+      "note": "Joke pin (Sam 2026-12-24). Typed amount = tokens.",
+      "maker": "A great cause",
+      "item": "Make a donation",
+      "material": "Any amount you like",
+      "maxQty": 999,
+      "donation": {
+        "photo": "/anthalogy/sam.jpg",
+        "thanks": "This money has been donated to your lovely husband, thank you."
+      }
+    },
+    {
       "id": "mailbox",
       "name": "Whitehall locking wall mailbox, black with gold numbers",
       "price": 250,

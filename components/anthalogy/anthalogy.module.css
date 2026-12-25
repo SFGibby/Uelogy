@@ -643,3 +643,18 @@
 .galleryItem { display: flex; flex-direction: column; gap: 6px; padding: 4px 4px 8px; background: #fff; box-shadow: 0 0 0 1px var(--line); color: inherit; text-decoration: none; }
 .galleryItem img { width: 100%; aspect-ratio: 3 / 4; object-fit: cover; display: block; }
 .galleryItem span { font-family: var(--display); font-size: 14px; line-height: 1.2; text-align: center; }
+
+.letter { max-width: 34ch; margin: 7vh auto 40px; padding: 0 14px; animation: rise 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) both; text-align: left; }
+.letter .monoIntro { display: block; margin: 0 auto 18px; }
+.letterHi { font-family: var(--display); font-style: italic; font-size: clamp(30px, 8vw, 42px); line-height: 1.05; margin: 0 0 16px; }
+.letterP { font-family: var(--display); font-size: 19px; line-height: 1.5; margin: 0 0 14px; }
+.letter .primary { display: block; margin: 26px auto 0; }
+
+.donate { margin: 18px 0 8px; }
+.donateRow { display: flex; align-items: center; gap: 10px; margin-top: 8px; }
+.donateCoin { display: inline-flex; }
+.donateInput { width: 5ch; flex: 0 0 auto; font-family: var(--display); font-size: 34px; padding: 4px 8px; border: 0; border-bottom: 2px solid var(--ink); background: transparent; color: var(--ink); }
+.donateRow .primary { flex: 1; }
+.thanks { padding: 30px 22px 26px; text-align: center; }
+.thanksPhoto { width: 72%; max-width: 300px; aspect-ratio: 4 / 5; object-fit: cover; display: block; margin: 8px auto 18px; box-shadow: 0 0 0 8px #fff, 0 0 0 9px var(--line); }
+.thanksText { font-family: var(--display); font-style: italic; font-size: 26px; line-height: 1.25; margin: 0 auto 22px; max-width: 18ch; }
