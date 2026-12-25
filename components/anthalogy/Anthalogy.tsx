@@ -63,7 +63,9 @@ const fromCost = (p: Pin, per: number) => tk(p.price, per) + (p.options ?? []).f
 const imageOf = (p: Pin, c: Config) => [...picks(p, c)].reverse().find(x => x.image)?.image ?? p.image;
 // Every picture for what she's looking at: the current pick's photo first, then the rest of its set.
 const photosOf = (p: Pin, c: Config) => {
-  const own = [...picks(p, c)].reverse().find(x => x.photos?.length)?.photos ?? p.photos ?? [];
+  // The room's photos, then its castle's: every pick with photos adds its own, most specific first.
+  const mine = [...picks(p, c)].reverse().flatMap(x => x.photos ?? []);
+  const own = mine.length ? mine : p.photos ?? [];
   return [...new Set([imageOf(p, c), ...own].filter(Boolean))];
 };
 const urlOf = (p: Pin, c: Config) => picks(p, c).find(x => x.url)?.url ?? p.url;
@@ -236,7 +238,17 @@ export default function Anthalogy({ data, look, preview, opensAt }: { data: Shop
   const rawById = useMemo(() => new Map(data.pins.map(p => [p.id, p])), [data.pins]);
   const isSaved = (id: string) => st.saved.includes(id);
   // Every choice is kept as she makes it (saved or not), so a reload or a later visit picks up where she was.
-  const cfg = (p: Pin): Config => st.config[p.id] ?? defaults(p);
+  // A saved pick that's no longer offered (a room that's gone) falls back to the first one that is.
+  const cfg = (p: Pin): Config => {
+    const c = st.config[p.id] ?? defaults(p);
+    let sel = c.sel;
+    for (const g of p.options ?? []) {
+      if (g.kind !== 'one') continue;
+      const fits = offered(g, { ...c, sel });
+      if (fits.length && !fits.some(x => (sel[g.id] ?? []).includes(x.id))) sel = { ...sel, [g.id]: [fits[0].id] };
+    }
+    return sel === c.sel ? c : { ...c, sel };
+  };
   const locks = st.locks ?? [];
   // Every pin she picks is locked in, unless she has the secret password.
   const isLocked = (id: string) => isSaved(id) && !st.unlocked;
@@ -729,6 +741,12 @@ function Closeup({ part, pin, tucked, locked, answers, onAnswer, saved, left, pe
                 );
               })}
               {list.filter(c => c.about && (cfg.sel[g.id] ?? []).includes(c.id)).map(c => <p key={c.id} className={s.optAbout}>{c.about}</p>)}
+              {list.filter(c => c.near?.length && (cfg.sel[g.id] ?? []).includes(c.id)).map(c => (
+                <div key={`${c.id}-near`} className={s.near}>
+                  <p className={s.nearHead}>Around it</p>
+                  <ul>{c.near!.map(n => <li key={n}>{n}</li>)}</ul>
+                </div>
+              ))}
             </fieldset>
           );
         })}
@@ -790,7 +808,7 @@ function Gallery({ pin, photos }: { pin: Pin; photos: string[] }) {
     <div className={s.gallerySwipe}>
       <div className={s.galleryTrack} ref={ref} onScroll={e => { const el = e.currentTarget; setAt(Math.round(el.scrollLeft / Math.max(1, el.clientWidth))); }}>
         {photos.map((src, i) => (
-          <span key={src} className={`${s.photo} ${s.photoBig} ${s.gallerySlide}`} style={{ aspectRatio: `${pin.w} / ${pin.h}` }}>
+          <span key={src} className={`${s.photo} ${s.photoBig} ${s.gallerySlide}`} style={{ aspectRatio: pin.galleryAspect ?? `${pin.w} / ${pin.h}` }}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={src} alt={`${pin.name}, photo ${i + 1}`} loading={i ? 'lazy' : 'eager'} />
           </span>

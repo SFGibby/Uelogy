@@ -126,12 +126,12 @@
       "price": 0,
       "board": "Treat yourself",
       "url": "https://www.lumleycastle.com/",
-      "caption": "Four real castles on our spring trip. Pick one, then pick your room. One night, the two of us.",
+      "caption": "Four real castles on our spring trip. Pick one, then pick your room. Every room here has a king bed. One night, the two of us.",
       "image": "/anthalogy/pins/castles.jpg",
       "w": 900,
       "h": 1125,
       "status": "ok",
-      "note": "Lumley rates read live from its booking calendar 2026-12-24 (May 10 2027: Castle Classic £184.50, Castle Feature £238.50, Queen Anne £328.50, room only). Others from Sawdays/Kayak/Momondo ranges. Tokens set high: ~£ x1.1 seasonal, $1.38/£.",
+      "note": "Rooms re-researched 2026-12-25: king or super king only (UK double excluded). Prices are typical spring B&B rates (booking engines blocked by Cloudflare), tokens = GBP x1.1 x1.38 / 10. Lumley kept at Samuel's 40 tokens. Queen Anne Suite dropped: no bed size published, booking sites call it a double. Augill moved to stayinacastle.com (old domain parked); castle reportedly for sale, confirm before booking. Hever Astor Wing books only 8 weeks ahead.",
       "maker": "Spring in England",
       "item": "A night in a castle",
       "material": "One night for two, late April to early June",
@@ -156,8 +156,21 @@
               "note": "Durham",
               "price": 0,
               "image": "/anthalogy/pins/castle-lumley.jpg",
-              "url": "https://www.lumleycastle.com/",
-              "about": "Lumley Castle, County Durham. Built in 1389 above the River Wear, ten minutes from Durham Cathedral. Elizabethan banquets in the old hall, and a ghost the staff call Lily."
+              "url": "https://www.lumleycastle.com/bishop-suite/",
+              "about": "Lumley Castle, County Durham. Built in 1389 above the River Wear. Candlelit dinner in the vaulted Knights Restaurant, a nightcap in the Library Bar, and a ghost the staff call Lily.",
+              "photos": [
+                "/anthalogy/gal/lumley-castle-1.jpg",
+                "/anthalogy/gal/lumley-castle-2.jpg",
+                "/anthalogy/gal/lumley-castle-3.jpg",
+                "/anthalogy/gal/lumley-castle-4.jpg"
+              ],
+              "near": [
+                "The River Wear and Riverside Park, right below the castle. An easy flat walk.",
+                "Durham Cathedral and Castle, about 15 minutes. Walk the riverbanks under the cathedral, then the old Market Place.",
+                "Beamish, the living museum, about 15 minutes. Old trams, a 1900s town and a pit village.",
+                "Finchale Priory, 13th-century ruins in a quiet bend of the river, about 15 minutes.",
+                "The Angel of the North, about 15 minutes, worth a stop on the way in or out."
+              ]
             },
             {
               "id": "augill",
@@ -165,8 +178,20 @@
               "note": "Cumbria",
               "price": 0,
               "image": "/anthalogy/pins/castle-augill.jpg",
-              "url": "https://www.augillcastle.co.uk/",
-              "about": "Augill Castle, Cumbria. A Victorian folly with turrets, run by a family, between the Lake District and the Yorkshire Dales. Every room is decorated differently."
+              "url": "https://stayinacastle.com/",
+              "about": "Augill Castle, Cumbria. A turreted Victorian folly in the Eden Valley, still a family home. Four-posters, a big shared breakfast and a relaxed, quirky feel.",
+              "photos": [
+                "/anthalogy/gal/augill-castle-1.jpg",
+                "/anthalogy/gal/augill-castle-2.jpg",
+                "/anthalogy/gal/augill-castle-3.jpg"
+              ],
+              "near": [
+                "Kirkby Stephen, a little market town about 5 minutes away, with cafes and walks along the River Eden.",
+                "The Settle to Carlisle railway from Kirkby Stephen, one of England's prettiest train rides, over the Ribblehead Viaduct.",
+                "The Yorkshire Dales start at the door. The Mallerstang valley is about 15 minutes.",
+                "The Tan Hill Inn, Britain's highest pub, about 25 minutes over wild moorland. A pint by the fire.",
+                "Ullswater in the Lake District, about 40 minutes. Take a lake steamer from Pooley Bridge."
+              ]
             },
             {
               "id": "langley",
@@ -174,8 +199,21 @@
               "note": "Northumberland",
               "price": 0,
               "image": "/anthalogy/pins/castle-langley.jpg",
-              "url": "https://www.langleycastle.com/",
-              "about": "Langley Castle, Northumberland. A real tower castle from about 1350, with walls seven feet thick, close to Hadrian's Wall. Dinner by the fire in the great hall."
+              "url": "https://langleycastle.com/rooms/",
+              "about": "Langley Castle, Northumberland. A real fortress from about 1350, with walls seven feet thick. You sleep inside the castle itself, with window seats cut into the stone and a battlements tour up to the rooftop chapel.",
+              "photos": [
+                "/anthalogy/gal/langley-castle-1.jpg",
+                "/anthalogy/gal/langley-castle-2.jpg",
+                "/anthalogy/gal/langley-castle-3.jpg",
+                "/anthalogy/gal/langley-castle-4.jpg"
+              ],
+              "near": [
+                "Hadrian's Wall at Housesteads Roman Fort, about 20 minutes. The best stretch of the Wall to walk.",
+                "Vindolanda, the Roman fort famous for its writing tablets, about 20 minutes.",
+                "Hexham Abbey and its old market town, about 15 minutes. The crypt is from around 674.",
+                "Allen Banks and Staward Gorge, about 10 minutes. Wooded river trails, full of bluebells in May.",
+                "The Twice Brewed Inn under the Wall, about 20 minutes. And on a clear night, real dark skies for stars."
+              ]
             },
             {
               "id": "hever",
@@ -183,8 +221,21 @@
               "note": "Kent",
               "price": 0,
               "image": "/anthalogy/pins/castle-hever.jpg",
-              "url": "https://www.hevercastle.co.uk/stay/bed-breakfast/",
-              "about": "Hever Castle, Kent, an hour from London. Anne Boleyn's childhood home, with a moat, a maze and huge gardens. You stay in the Tudor-style wings beside the castle."
+              "url": "https://www.hevercastle.co.uk/stay/bed-breakfast/rooms/",
+              "about": "Hever Castle, Kent, an hour from London. Anne Boleyn's childhood home, with a moat, a maze and huge gardens. You stay in the Edwardian wings beside the castle, and have the grounds almost to yourselves once the day visitors leave.",
+              "photos": [
+                "/anthalogy/gal/hever-castle-1.jpg",
+                "/anthalogy/gal/hever-castle-2.jpg",
+                "/anthalogy/gal/hever-castle-3.jpg",
+                "/anthalogy/gal/hever-castle-4.jpg"
+              ],
+              "near": [
+                "The castle, its 125 acres of gardens, the lake and the yew maze, open to guests.",
+                "The King Henry VIII pub, just across from the castle gate. An easy stroll for dinner.",
+                "Chiddingstone, a tiny Tudor village kept by the National Trust, about 5 minutes.",
+                "Chartwell, Churchill's family home and gardens, about 20 minutes. Penshurst Place is about 15.",
+                "Hever station is a mile away. London Bridge is about 50 minutes by train."
+              ]
             }
           ]
         },
@@ -195,71 +246,133 @@
           "requiresGroup": "castle",
           "choices": [
             {
-              "id": "lumley-suite",
-              "label": "Queen Anne Suite",
-              "note": "Four-poster and a roll-top bath",
+              "id": "lumley-bishop",
+              "label": "Bishop Suite",
+              "note": "King bed, fireplace, its own sitting room",
               "price": 400,
               "requires": [
                 "lumley"
+              ],
+              "photos": [
+                "/anthalogy/gal/lumley-bishop-1.jpg",
+                "/anthalogy/gal/lumley-bishop-2.jpg",
+                "/anthalogy/gal/lumley-bishop-3.jpg"
               ]
             },
             {
-              "id": "augill-classic",
-              "label": "Castle room",
-              "note": "Each one different",
+              "id": "augill-masterking",
+              "label": "Master four-poster room",
+              "note": "King four-poster in the oldest part of the castle, oak panelling",
+              "price": 300,
+              "requires": [
+                "augill"
+              ],
+              "photos": [
+                "/anthalogy/gal/augill-masterking-1.jpg",
+                "/anthalogy/gal/augill-masterking-2.jpg",
+                "/anthalogy/gal/augill-masterking-3.jpg",
+                "/anthalogy/gal/augill-masterking-4.jpg"
+              ]
+            },
+            {
+              "id": "augill-superking",
+              "label": "Master super king room",
+              "note": "Super king bed, a working fireplace",
               "price": 330,
               "requires": [
                 "augill"
+              ],
+              "photos": [
+                "/anthalogy/gal/augill-superking-1.jpg",
+                "/anthalogy/gal/augill-superking-2.jpg"
               ]
             },
             {
-              "id": "augill-grand",
-              "label": "Grand room",
-              "note": "The biggest rooms, some with four-posters",
-              "price": 470,
+              "id": "augill-orangery",
+              "label": "The Orangery",
+              "note": "Super king four-poster, Gothic windows onto your own garden",
+              "price": 360,
               "requires": [
                 "augill"
+              ],
+              "photos": [
+                "/anthalogy/gal/augill-orangery-1.jpg",
+                "/anthalogy/gal/augill-orangery-2.jpg"
               ]
             },
             {
-              "id": "langley-classic",
-              "label": "Castle room",
-              "note": "Inside the 14th-century walls",
-              "price": 390,
+              "id": "langley-cadwallader",
+              "label": "Cadwallader Room",
+              "note": "Super king four-poster, a window seat in the 7-foot walls",
+              "price": 500,
               "requires": [
                 "langley"
+              ],
+              "photos": [
+                "/anthalogy/gal/langley-cadwallader-1.jpg",
+                "/anthalogy/gal/langley-cadwallader-2.jpg",
+                "/anthalogy/gal/langley-cadwallader-3.jpg"
               ]
             },
             {
-              "id": "langley-feature",
-              "label": "Four-poster room",
-              "note": "Window seats in the thick walls",
-              "price": 550,
-              "requires": [
-                "langley"
-              ]
-            },
-            {
-              "id": "hever-double",
-              "label": "Double room",
-              "note": "In the Astor or Anne Boleyn wing",
-              "price": 400,
-              "requires": [
-                "hever"
-              ]
-            },
-            {
-              "id": "hever-suite",
-              "label": "Suite",
-              "note": "The largest rooms",
+              "id": "langley-derwentwater",
+              "label": "Derwentwater Room",
+              "note": "Super king four-poster, red silk walls, a stone fireplace",
               "price": 580,
               "requires": [
+                "langley"
+              ],
+              "photos": [
+                "/anthalogy/gal/langley-derwentwater-1.jpg",
+                "/anthalogy/gal/langley-derwentwater-2.jpg",
+                "/anthalogy/gal/langley-derwentwater-3.jpg"
+              ]
+            },
+            {
+              "id": "langley-radcliffe",
+              "label": "Radcliffe Room",
+              "note": "Super king four-poster, a sunken bath and a private sauna",
+              "price": 640,
+              "requires": [
+                "langley"
+              ],
+              "photos": [
+                "/anthalogy/gal/langley-radcliffe-1.jpg",
+                "/anthalogy/gal/langley-radcliffe-2.jpg",
+                "/anthalogy/gal/langley-radcliffe-3.jpg"
+              ]
+            },
+            {
+              "id": "hever-tulip",
+              "label": "Tulip",
+              "note": "King four-poster, views over the lawns and moat",
+              "price": 560,
+              "requires": [
                 "hever"
+              ],
+              "photos": [
+                "/anthalogy/gal/hever-tulip-1.jpg",
+                "/anthalogy/gal/hever-tulip-2.jpg",
+                "/anthalogy/gal/hever-tulip-3.jpg"
+              ]
+            },
+            {
+              "id": "hever-edward",
+              "label": "Edward VII Suite",
+              "note": "A 7-foot bed, a sitting room, the orchard and the castle out the window",
+              "price": 640,
+              "requires": [
+                "hever"
+              ],
+              "photos": [
+                "/anthalogy/gal/hever-edward-1.jpg",
+                "/anthalogy/gal/hever-edward-2.jpg"
               ]
             }
           ]
         }
-      ]
+      ],
+      "galleryAspect": "3 / 2"
     },
     {
       "id": "bag-workshop",

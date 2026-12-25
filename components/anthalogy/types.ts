@@ -11,6 +11,7 @@ export interface Choice {
   photos?: string[]; // more pictures of this pick, to swipe through
   requires?: string[]; // only offered when one of these is picked in the group named by requiresGroup
   about?: string; // a few lines shown under the group when this one is picked
+  near?: string[]; // what's around it, shown with the about
 }
 
 export interface OptionGroup {
@@ -38,6 +39,7 @@ export interface Pin {
   options?: OptionGroup[];
   maxQty?: number;
   fromSamuel?: string; // a note from Samuel on this pin
+  galleryAspect?: string; // shape of the closeup photos, when they differ from the tile
   house?: boolean; // a house choice: locking one in earns the house bonus
   gallery?: { title: string; image: string; url: string }[]; // pictures shown in the closeup, each linking out
   galleryTitle?: string;

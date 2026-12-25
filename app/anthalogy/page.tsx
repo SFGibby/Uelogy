@@ -28,8 +28,8 @@ export default async function AnthalogyPage({ searchParams }: PageProps) {
       .filter(p => p.status !== 'out')
       .map(p => {
         const { id, name, maker, item, material, price, board, url, caption, image, w, h } = p;
-        const extra = p as unknown as { options?: ShopData['pins'][number]['options']; maxQty?: number; house?: boolean; fromSamuel?: string; bonus?: ShopData['pins'][number]['bonus']; gallery?: ShopData['pins'][number]['gallery']; galleryTitle?: string; donation?: ShopData['pins'][number]['donation']; other?: ShopData['pins'][number]['other']; keepTile?: boolean; ask?: ShopData['pins'][number]['ask']; photos?: string[] };
-        return { id, name, maker, item, material, price, board, url, caption, image, w, h, options: extra.options, maxQty: extra.maxQty, house: extra.house, fromSamuel: extra.fromSamuel, bonus: extra.bonus, gallery: extra.gallery, galleryTitle: extra.galleryTitle, donation: extra.donation, other: extra.other, keepTile: extra.keepTile, ask: extra.ask, photos: extra.photos };
+        const extra = p as unknown as { options?: ShopData['pins'][number]['options']; maxQty?: number; house?: boolean; fromSamuel?: string; bonus?: ShopData['pins'][number]['bonus']; gallery?: ShopData['pins'][number]['gallery']; galleryTitle?: string; donation?: ShopData['pins'][number]['donation']; other?: ShopData['pins'][number]['other']; keepTile?: boolean; ask?: ShopData['pins'][number]['ask']; photos?: string[]; galleryAspect?: string };
+        return { id, name, maker, item, material, price, board, url, caption, image, w, h, options: extra.options, maxQty: extra.maxQty, house: extra.house, fromSamuel: extra.fromSamuel, bonus: extra.bonus, gallery: extra.gallery, galleryTitle: extra.galleryTitle, donation: extra.donation, other: extra.other, keepTile: extra.keepTile, ask: extra.ask, photos: extra.photos, galleryAspect: extra.galleryAspect };
       }),
   };
   return <AnthalogyClient data={data} look={l} preview={canPreview} opensAt={0} />;
