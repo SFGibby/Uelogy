@@ -2,8 +2,9 @@ import RAW from '../../lib/anthalogy/anthalogy-pins.json';
 import AnthalogyClient from '../../components/anthalogy/AnthalogyClient';
 import type { ShopData, Look } from '../../components/anthalogy/types';
 import { cookies } from 'next/headers';
-import { enterShop, gateToken, stillShut } from './gate';
+import { enterShop, gateToken, opensAt, stillShut } from './gate';
 import g from './gate.module.css';
+import s from '../../components/anthalogy/anthalogy.module.css';
 
 
 export const dynamic = 'force-dynamic';
@@ -39,24 +40,27 @@ export default async function AnthalogyPage({ searchParams }: PageProps) {
         return { id, name, maker, item, material, price, board, url, caption, image, w, h, options: extra.options, maxQty: extra.maxQty, house: extra.house, fromSamuel: extra.fromSamuel, bonus: extra.bonus, gallery: extra.gallery, galleryTitle: extra.galleryTitle, donation: extra.donation, other: extra.other, keepTile: extra.keepTile, ask: extra.ask, photos: extra.photos };
       }),
   };
-  return <AnthalogyClient data={data} look={l} preview={canPreview} />;
+  return <AnthalogyClient data={data} look={l} preview={canPreview} opensAt={await opensAt()} />;
 }
 
+// Same book cover she'd see anyway, with the password where the hint usually sits.
 function Gate({ wrong }: { wrong: boolean }) {
   return (
-    <main className={g.gate}>
-      <div className={g.book}>
-        <div className={g.label}>
-          <span className={g.seal}>A</span>
-          <span className={g.title}>Anthalogy</span>
+    <div className={s.root} data-look="folio">
+      <div className={s.cover}>
+        <div className={s.coverArt}>
+          <div className={`${s.coverBoard} ${s.cloth}`}>
+            <div className={s.label}><div className={s.labelTitle}>Anthalogy</div></div>
+          </div>
         </div>
+        <p className={s.coverFund}>Funded by love, side hustles and tennis cards</p>
+        <p className={s.coverHint}>Opens Christmas morning at 8.</p>
+        <form action={enterShop} className={g.form}>
+          <input name="password" type="password" placeholder="Password" autoCapitalize="none" autoCorrect="off" aria-label="Password" className={g.input} />
+          <button type="submit" className={g.btn}>Open</button>
+        </form>
+        {wrong && <p className={g.nope}>Not yet. Go back to sleep.</p>}
       </div>
-      <p className={g.when}>Opens Christmas morning at 8.</p>
-      <form action={enterShop} className={g.form}>
-        <input name="password" type="password" placeholder="Password" autoCapitalize="none" autoCorrect="off" aria-label="Password" className={g.input} />
-        <button type="submit" className={g.btn}>Open</button>
-      </form>
-      {wrong && <p className={g.nope}>Not yet. Go back to sleep.</p>}
-    </main>
+    </div>
   );
 }

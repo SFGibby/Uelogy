@@ -167,28 +167,10 @@
           "requiresGroup": "castle",
           "choices": [
             {
-              "id": "lumley-classic",
-              "label": "Castle room",
-              "note": "Inside the castle itself",
-              "price": 280,
-              "requires": [
-                "lumley"
-              ]
-            },
-            {
-              "id": "lumley-feature",
-              "label": "Four-poster room",
-              "note": "A carved four-poster bed",
-              "price": 370,
-              "requires": [
-                "lumley"
-              ]
-            },
-            {
               "id": "lumley-suite",
               "label": "Queen Anne Suite",
               "note": "Four-poster and a roll-top bath",
-              "price": 500,
+              "price": 400,
               "requires": [
                 "lumley"
               ]
@@ -675,7 +657,15 @@
       "note": "Amazon hardcover $119, read 2026-12-24.",
       "maker": "Hungry Minds",
       "item": "The Book",
-      "material": "Clothbound hardcover, silver foil"
+      "material": "Clothbound hardcover, silver foil",
+      "photos": [
+        "/anthalogy/gal/the-book-1.jpg",
+        "/anthalogy/gal/the-book-2.jpg",
+        "/anthalogy/gal/the-book-3.jpg",
+        "/anthalogy/gal/the-book-4.jpg",
+        "/anthalogy/gal/the-book-5.jpg",
+        "/anthalogy/gal/the-book-6.jpg"
+      ]
     },
     {
       "id": "bn",
@@ -879,21 +869,45 @@
               "label": "Retro Wood",
               "price": 0,
               "image": "/anthalogy/pins/piano-retro.jpg",
-              "url": "https://www.amazon.com/dp/B094N1H2DL"
+              "url": "https://www.amazon.com/dp/B094N1H2DL",
+              "photos": [
+                "/anthalogy/gal/piano-retro-1.jpg",
+                "/anthalogy/gal/piano-retro-2.jpg",
+                "/anthalogy/gal/piano-retro-3.jpg",
+                "/anthalogy/gal/piano-retro-4.jpg",
+                "/anthalogy/gal/piano-retro-5.jpg",
+                "/anthalogy/gal/piano-retro-6.jpg"
+              ]
             },
             {
               "id": "natural",
               "label": "Natural Wood",
               "price": 35,
               "image": "/anthalogy/pins/piano-natural.jpg",
-              "url": "https://www.amazon.com/dp/B0CDL6SXKT"
+              "url": "https://www.amazon.com/dp/B0CDL6SXKT",
+              "photos": [
+                "/anthalogy/gal/piano-natural-1.jpg",
+                "/anthalogy/gal/piano-natural-2.jpg",
+                "/anthalogy/gal/piano-natural-3.jpg",
+                "/anthalogy/gal/piano-natural-4.jpg",
+                "/anthalogy/gal/piano-natural-5.jpg",
+                "/anthalogy/gal/piano-natural-6.jpg"
+              ]
             },
             {
               "id": "walnut",
               "label": "Walnut",
               "price": 53,
               "image": "/anthalogy/pins/piano-walnut.jpg",
-              "url": "https://www.amazon.com/dp/B0CDLDL35Z"
+              "url": "https://www.amazon.com/dp/B0CDLDL35Z",
+              "photos": [
+                "/anthalogy/gal/piano-walnut-1.jpg",
+                "/anthalogy/gal/piano-walnut-2.jpg",
+                "/anthalogy/gal/piano-walnut-3.jpg",
+                "/anthalogy/gal/piano-walnut-4.jpg",
+                "/anthalogy/gal/piano-walnut-5.jpg",
+                "/anthalogy/gal/piano-walnut-6.jpg"
+              ]
             },
             {
               "id": "plus",
@@ -901,7 +915,15 @@
               "note": "Full cabinet, folding cover",
               "price": 125,
               "image": "/anthalogy/pins/piano-plus.jpg",
-              "url": "https://www.amazon.com/dp/B0C3QNYRRJ"
+              "url": "https://www.amazon.com/dp/B0C3QNYRRJ",
+              "photos": [
+                "/anthalogy/gal/piano-plus-1.jpg",
+                "/anthalogy/gal/piano-plus-2.jpg",
+                "/anthalogy/gal/piano-plus-3.jpg",
+                "/anthalogy/gal/piano-plus-4.jpg",
+                "/anthalogy/gal/piano-plus-5.jpg",
+                "/anthalogy/gal/piano-plus-6.jpg"
+              ]
             }
           ]
         }
@@ -1352,7 +1374,15 @@
         "head": "A little bonus",
         "text": "Choose this one and lock it in for 5 bonus tokens. Once it's locked, it stays.",
         "done": "Locked in."
-      }
+      },
+      "photos": [
+        "/anthalogy/gal/mailbox-1.jpg",
+        "/anthalogy/gal/mailbox-2.jpg",
+        "/anthalogy/gal/mailbox-3.jpg",
+        "/anthalogy/gal/mailbox-4.jpg",
+        "/anthalogy/gal/mailbox-5.jpg",
+        "/anthalogy/gal/mailbox-6.jpg"
+      ]
     },
     {
       "id": "shower",
@@ -1368,7 +1398,15 @@
       "note": "Amazon $166.24, read 2026-12-24.",
       "maker": "Gotonovo",
       "item": "Exposed brass shower set",
-      "material": "Solid brass, antique finish, 8-inch rain head"
+      "material": "Solid brass, antique finish, 8-inch rain head",
+      "photos": [
+        "/anthalogy/gal/shower-1.jpg",
+        "/anthalogy/gal/shower-2.jpg",
+        "/anthalogy/gal/shower-3.jpg",
+        "/anthalogy/gal/shower-4.jpg",
+        "/anthalogy/gal/shower-5.jpg",
+        "/anthalogy/gal/shower-6.jpg"
+      ]
     },
     {
       "id": "grain-mill",
@@ -1391,7 +1429,13 @@
         "head": "A little bonus",
         "text": "Choose this one and lock it in for 5 bonus tokens. Once it's locked, it stays.",
         "done": "Locked in."
-      }
+      },
+      "photos": [
+        "/anthalogy/gal/grain-mill-1.jpg",
+        "/anthalogy/gal/grain-mill-2.jpg",
+        "/anthalogy/gal/grain-mill-3.jpg",
+        "/anthalogy/gal/grain-mill-4.jpg"
+      ]
     },
     {
       "id": "cookware",
@@ -1422,7 +1466,15 @@
               "note": "Tri-ply, fully clad",
               "price": 0,
               "image": "/anthalogy/pins/allclad-d3.jpg",
-              "url": "https://www.amazon.com/dp/B07H13PSLJ"
+              "url": "https://www.amazon.com/dp/B07H13PSLJ",
+              "photos": [
+                "/anthalogy/gal/allclad-1.jpg",
+                "/anthalogy/gal/allclad-2.jpg",
+                "/anthalogy/gal/allclad-3.jpg",
+                "/anthalogy/gal/allclad-4.jpg",
+                "/anthalogy/gal/allclad-5.jpg",
+                "/anthalogy/gal/allclad-6.jpg"
+              ]
             },
             {
               "id": "caraway",

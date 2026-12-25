@@ -8,6 +8,7 @@ const GATE_COOKIE = 'anthalogy_gate';
 // Christmas morning, 8:00 AM Utah time.
 const OPENS_AT = Date.parse(process.env.ANTHALOGY_OPENS_AT ?? '2026-12-25T08:00:00-07:00');
 
+export async function opensAt() { return OPENS_AT; }
 export async function stillShut() { return Date.now() < OPENS_AT; }
 
 function token() {

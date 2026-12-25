@@ -100,18 +100,23 @@ interface Saved {
   unlocked?: boolean; // used the secret password; the next lock locks everything again
 }
 const EMPTY: Saved = { house: null, locks: [], saved: [], config: {}, found: [], notes: '', visited: false, started: false, quackSeen: false, sent: false };
+// Anything saved before the shop opens (Samuel testing) is wiped once it opens.
+let OPENS_AT = 0;
+const era = () => (Date.now() >= OPENS_AT ? 'open' : 'pre');
 function load(): Saved {
   try {
     const raw = localStorage.getItem(KEY);
     if (!raw) return EMPTY;
     const v = JSON.parse(raw);
+    // Before opening (Samuel testing) every reload starts clean; after, anything from before is dropped.
+    if (era() === 'pre' || v.era !== 'open') return EMPTY;
     return { ...EMPTY, ...v, config: v.config ?? {}, found: (v.found ?? []).filter((g: string) => GOLDEN.includes(g as GoldenId)) };
   } catch {
     return EMPTY;
   }
 }
 function store(v: Saved) {
-  try { localStorage.setItem(KEY, JSON.stringify(v)); } catch { /* private mode: it just won't remember */ }
+  try { localStorage.setItem(KEY, JSON.stringify({ ...v, era: era() })); } catch { /* private mode: it just won't remember */ }
 }
 
 function useMedia(q: string) {
@@ -133,7 +138,8 @@ function isPhoneLike() {
   return /iPhone|Android/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
 }
 
-export default function Anthalogy({ data, look, preview }: { data: ShopData; look: Look; preview: boolean }) {
+export default function Anthalogy({ data, look, preview, opensAt }: { data: ShopData; look: Look; preview: boolean; opensAt: number }) {
+  OPENS_AT = opensAt;
   const per = data.tokenValue;
   const [st, setSt] = useState<Saved>(load);
   const update = useCallback((patch: Partial<Saved> | ((p: Saved) => Partial<Saved>)) => {
@@ -536,14 +542,10 @@ export default function Anthalogy({ data, look, preview }: { data: ShopData; loo
             ) : (
               <>
                 <div className={`${s.coverBoard} ${s.cloth}`}>
-                  <span className={s.bigA} aria-hidden>A</span>
-                  <span className={s.spineTitle} aria-hidden>{data.title}</span>
                   <div className={s.label}>
-                    <Monogram className={s.labelMono} />
                     <div className={s.labelTitle}>{data.title}</div>
                   </div>
                 </div>
-                <span className={s.ribbon} aria-hidden />
               </>
             )}
             {st.visited && !st.found.includes('g-cover') && (
@@ -886,7 +888,7 @@ function Coin() {
     <svg className={s.coin} viewBox="0 0 20 20" aria-hidden>
       <circle cx="10" cy="10" r="9" className={s.coinFace} />
       <circle cx="10" cy="10" r="6.8" className={s.coinRing} />
-      <text x="10" y="13.6" textAnchor="middle" className={s.coinA}>A</text>
+      <path d={A_PATH} transform="translate(10 10) scale(0.2) translate(-32 -32.1)" className={s.coinA} />
     </svg>
   );
 }
@@ -894,12 +896,15 @@ function Tok({ n }: { n: number }) {
   return <span className={s.tokInline}><Coin />{n}</span>;
 }
 
+// One A, drawn to sit dead center in every seal and coin.
+const A_PATH = "M32 14.6 L45 48 H48 V49.6 H37.5 V48 H40.3 L37.2 39.8 H26.8 L23.7 48 H26.5 V49.6 H16 V48 H19 Z M28.3 36.2 H35.7 L32 26.2 Z";
+
 export function Monogram({ className }: { className?: string }) {
   return (
     <svg className={className} viewBox="0 0 64 64" aria-hidden>
       <circle cx="32" cy="32" r="30" className={s.sealOuter} />
       <circle cx="32" cy="32" r="25.5" className={s.sealRing} />
-      <text x="32" y="43.5" textAnchor="middle" className={s.sealA}>A</text>
+      <path d={A_PATH} className={s.sealA} />
     </svg>
   );
 }
