@@ -60,6 +60,11 @@ const cost = (p: Pin, c: Config, per: number) => (tk(p.price, per) + picks(p, c)
 const fromCost = (p: Pin, per: number) => tk(p.price, per) + (p.options ?? []).filter(g => g.kind === 'one').reduce((n, g) => n + Math.min(...g.choices.map(x => tk(x.price, per))), 0);
 // The most specific pick wins (a color beats the style it belongs to).
 const imageOf = (p: Pin, c: Config) => [...picks(p, c)].reverse().find(x => x.image)?.image ?? p.image;
+// Every picture for what she's looking at: the current pick's photo first, then the rest of its set.
+const photosOf = (p: Pin, c: Config) => {
+  const own = [...picks(p, c)].reverse().find(x => x.photos?.length)?.photos ?? p.photos ?? [];
+  return [...new Set([imageOf(p, c), ...own].filter(Boolean))];
+};
 const urlOf = (p: Pin, c: Config) => picks(p, c).find(x => x.url)?.url ?? p.url;
 const describe = (p: Pin, c: Config) => [...picks(p, c).map(x => x.label), ...(c.qty > 1 ? [`× ${c.qty}`] : [])].join(', ');
 
@@ -629,7 +634,7 @@ function Closeup({ pin, tucked, locked, answers, onAnswer, saved, left, per, cfg
         </button>}
       </div>
       <div className={s.closeImg}>
-        <Photo pin={pin} image={imageOf(pin, cfg)} big />
+        <Gallery key={photosOf(pin, cfg).join('|')} pin={pin} photos={photosOf(pin, cfg)} />
         {tucked && <button className={s.tucked} onClick={tucked} aria-label="A secret" />}
       </div>
       <div className={s.closeBody}>
@@ -738,6 +743,29 @@ function Closeup({ pin, tucked, locked, answers, onAnswer, saved, left, per, cfg
           </div>
         </div>
       )}
+    </div>
+  );
+}
+
+// Swipe through every photo of it, right here.
+function Gallery({ pin, photos }: { pin: Pin; photos: string[] }) {
+  const [at, setAt] = useState(0);
+  const ref = useRef<HTMLDivElement>(null);
+  if (photos.length < 2) return <Photo pin={pin} image={photos[0]} big />;
+  const go = (i: number) => { const el = ref.current; if (el) el.scrollTo({ left: i * el.clientWidth, behavior: 'smooth' }); };
+  return (
+    <div className={s.gallerySwipe}>
+      <div className={s.galleryTrack} ref={ref} onScroll={e => { const el = e.currentTarget; setAt(Math.round(el.scrollLeft / Math.max(1, el.clientWidth))); }}>
+        {photos.map((src, i) => (
+          <span key={src} className={`${s.photo} ${s.photoBig} ${s.gallerySlide}`} style={{ aspectRatio: `${pin.w} / ${pin.h}` }}>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={src} alt={`${pin.name}, photo ${i + 1}`} loading={i ? 'lazy' : 'eager'} />
+          </span>
+        ))}
+      </div>
+      {at > 0 && <button className={`${s.galleryArrow} ${s.galleryPrev}`} onClick={() => go(at - 1)} aria-label="Previous photo">‹</button>}
+      {at < photos.length - 1 && <button className={`${s.galleryArrow} ${s.galleryNext}`} onClick={() => go(at + 1)} aria-label="Next photo">›</button>}
+      <div className={s.galleryDots} aria-hidden>{photos.map((src, i) => <span key={src} className={i === at ? s.dotOn : ''} />)}</div>
     </div>
   );
 }

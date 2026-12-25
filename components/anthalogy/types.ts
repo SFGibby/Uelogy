@@ -8,6 +8,7 @@ export interface Choice {
   image?: string; // swaps the photo (a bag color)
   url?: string; // that choice's own page on the maker's site
   section?: string; // subheading inside a long list
+  photos?: string[]; // more pictures of this pick, to swipe through
   requires?: string[]; // only offered when one of these is picked in the group named by requiresGroup
   about?: string; // a few lines shown under the group when this one is picked
 }
@@ -42,6 +43,7 @@ export interface Pin {
   galleryTitle?: string;
   ask?: { id: string; label: string; placeholder?: string }[]; // short answers she types in
   credit?: string;
+  photos?: string[]; // more pictures of it, to swipe through
   keepTile?: boolean; // the tile keeps its own picture until she locks
   other?: { prompt: string }; // she writes her idea
   donation?: { photo: string; thanks: string }; // she types an amount; tokens = qty

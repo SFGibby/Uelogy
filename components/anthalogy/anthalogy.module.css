@@ -722,3 +722,14 @@
 .collageCell { background: linear-gradient(135deg, var(--paper-2), #e4d8c3); }
 .spread .filters { margin: 0 -14px; padding-left: 16px; padding-right: 16px; background: linear-gradient(180deg, var(--paper) 80%, rgba(245, 238, 226, 0)); }
 .spread .page { background: var(--paper); }
+
+.gallerySwipe { position: relative; }
+.galleryTrack { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; overscroll-behavior-x: contain; }
+.galleryTrack::-webkit-scrollbar { display: none; }
+.gallerySlide { flex: 0 0 100%; scroll-snap-align: center; background: #fff; }
+.galleryDots { position: absolute; left: 0; right: 0; bottom: 10px; display: flex; justify-content: center; gap: 6px; pointer-events: none; }
+.galleryDots span { width: 6px; height: 6px; border-radius: 50%; background: rgba(40, 25, 15, 0.25); box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.7); transition: background 0.2s, transform 0.2s; }
+.galleryDots .dotOn { background: #7a1f1a; transform: scale(1.25); }
+.galleryArrow { position: absolute; top: 50%; transform: translateY(-50%); z-index: 2; width: 34px; height: 34px; border-radius: 50%; border: 0; background: rgba(255, 253, 248, 0.88); color: var(--ink); font-size: 22px; line-height: 1; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.18); }
+.galleryPrev { left: 8px; }
+.galleryNext { right: 8px; }
