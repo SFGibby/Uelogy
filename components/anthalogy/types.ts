@@ -39,7 +39,9 @@ export interface Pin {
   options?: OptionGroup[];
   maxQty?: number;
   fromSamuel?: string; // a note from Samuel on this pin
-  galleryAspect?: string; // shape of the closeup photos, when they differ from the tile
+  galleryAspect?: string;
+  eta?: string; // delivery note on her board, e.g. "Arriving Thu, Jan 8"
+  returnable?: boolean; // she can unlock it from her board and get the tokens back // shape of the closeup photos, when they differ from the tile
   house?: boolean; // a house choice: locking one in earns the house bonus
   gallery?: { title: string; image: string; url: string }[]; // pictures shown in the closeup, each linking out
   galleryTitle?: string;

@@ -20,7 +20,6 @@ const KEY = 'anthalogy_v1';
 const FOLD_OPEN = '(min-width: 640px) and (min-height: 500px)';
 const SPREAD = '(min-width: 900px) and (min-height: 420px)';
 const REDUCED = '(prefers-reduced-motion: reduce)';
-const QUACK_AFTER_MS = 20_000;
 const LOCK_WARNING = "Once you lock in, you're locked in. No changing it later unless you come to me or find the secret password, which I will not give out without a good reason and probably a blowjob.";
 const KISS = 'Exactly zero. You owe me a kiss.';
 const DONE_WARNING = 'You calling it? Final answer? Speak now or forever hold my penis. Love you bum, hope you enjoyed your choices.';
@@ -185,7 +184,6 @@ export default function Anthalogy({ data, look, preview, opensAt }: { data: Shop
   const [warnFor, setWarnFor] = useState<Pin | null>(null);
   const [fresh, setFresh] = useState<string | null>(null);
   const [askDone, setAskDone] = useState(false);
-  const [quack, setQuack] = useState(false);
   const [shake, setShake] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
   const [fallback, setFallback] = useState<string | null>(null);
@@ -220,12 +218,6 @@ export default function Anthalogy({ data, look, preview, opensAt }: { data: Shop
   useEffect(() => { const h = document.documentElement; h.style.overflow = phase === 'shop' ? '' : 'hidden'; return () => { h.style.overflow = ''; }; }, [phase]);
   const showLetter = phase === 'shop' && !st.letterRead;
   useEffect(() => { if (showLetter && !st.letterAt) update({ letterAt: Date.now() }); }, [showLetter, st.letterAt, update]);
-  // The car wash "ad": 20 seconds after the letter first appears.
-  useEffect(() => {
-    if (phase !== 'shop' || st.quackSeen || !st.letterAt) return;
-    const t = window.setTimeout(() => setQuack(true), Math.max(0, st.letterAt + QUACK_AFTER_MS - Date.now()));
-    return () => window.clearTimeout(t);
-  }, [phase, st.quackSeen, st.letterAt]);
 
   useEffect(() => {
     if (!toast) return;
@@ -308,6 +300,12 @@ export default function Anthalogy({ data, look, preview, opensAt }: { data: Shop
     setThanks(p);
   };
   const remove = (id: string) => isLocked(id) ? undefined : update(prev => ({ saved: prev.saved.filter(x => x !== id), sent: false }));
+  // Samuel lets her hand back a returnable lock (the B&N spree): it comes off the board, even while locked, and the tokens go back.
+  const giveBack = (p: Pin) => {
+    const n = cost(p, cfg(p), per);
+    update(prev => ({ saved: prev.saved.filter(x => x !== p.id), locks: (prev.locks ?? []).filter(x => x !== p.id), sent: false }));
+    setToast(`Unlocked. ${n} tokens are back for you to spend.`);
+  };
 
   const shareText = () => [
     'My Anthalogy picks', '',
@@ -376,7 +374,7 @@ export default function Anthalogy({ data, look, preview, opensAt }: { data: Shop
   const boardView = (
     <BoardView
       saved={saved} isLocked={isLocked} cfg={cfg} per={per} spent={spent} budget={budget} left={left} found={found} total={data.hiddenPins}
-      notes={st.notes} onNotes={notes => update({ notes })} onRemove={remove} onOpen={setOpenPin} onUnlock={unlock} unlocked={!!st.unlocked}
+      notes={st.notes} onNotes={notes => update({ notes })} onRemove={remove} onGiveBack={giveBack} onOpen={setOpenPin} onUnlock={unlock} unlocked={!!st.unlocked}
       onSend={() => setAskDone(true)} sent={st.sent} copied={copied} fresh={fresh}
     />
   );
@@ -544,24 +542,6 @@ export default function Anthalogy({ data, look, preview, opensAt }: { data: Shop
             <img className={s.thanksPhoto} src={thanks.donation.photo} alt="Samuel" />
             <p className={s.thanksText}>{thanks.donation.thanks}</p>
             <button className={s.primary} onClick={() => setThanks(null)}>You&apos;re welcome</button>
-          </div>
-        </div>
-      )}
-
-      {quack && phase === 'shop' && (
-        <div className={`${s.modalWrap} ${layout === 'spread' ? s.halfRight : ''}`}>
-          <div className={s.ad} role="dialog" aria-label="An ad">
-            <span className={s.adTag}>Ad</span>
-            <button className={s.x} onClick={() => { setQuack(false); update({ quackSeen: true }); }} aria-label="Close">×</button>
-            <span className={s.adLogo}>
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="/anthalogy/quickquack.svg" alt="Quick Quack Car Wash" />
-            </span>
-            <p className={s.adKicker}>A word from our sponsor</p>
-            <h3 className={s.adHead}>1 Free Month of Quick Quack Ceramic Wash</h3>
-            <p className={s.adSub}>Already paid for. Shiny car through January 23.</p>
-            <p className={s.adNote}><span>From Samuel</span>I know this barely counts, but normally I wouldn&apos;t pay for a membership. It was an intentional choice I thought you&apos;d appreciate, since it&apos;s going to be salty and snowy for at least a month.</p>
-            <button className={s.adBtn} onClick={() => { setQuack(false); update({ quackSeen: true }); }}>Quack. Got it.</button>
           </div>
         </div>
       )}
@@ -859,7 +839,7 @@ function SecretPassword({ onUnlock }: { onUnlock: (pw: string) => Promise<boolea
 
 function BoardView(p: {
   saved: Pin[]; isLocked: (id: string) => boolean; cfg: (x: Pin) => Config; per: number; spent: number; budget: number; left: number; found: number; total: number; notes: string; sent: boolean; copied: boolean;
-  onNotes: (v: string) => void; onRemove: (id: string) => void; onOpen: (id: string) => void; onSend: () => void;
+  onNotes: (v: string) => void; onRemove: (id: string) => void; onGiveBack: (x: Pin) => void; onOpen: (id: string) => void; onSend: () => void;
   onUnlock: (pw: string) => Promise<boolean>; unlocked: boolean; fresh: string | null;
 }) {
   const pics = p.saved.map(x => imageOf(x, p.cfg(x))).filter(Boolean).slice(0, 3);
@@ -888,9 +868,10 @@ function BoardView(p: {
                     <img src={img} alt="" />
                   ) : <Monogram className={s.noPhotoMono} />}
                 </button>
-                <span className={s.boardText}><strong>{x.item}</strong><span>{d || x.maker}</span></span>
+                <span className={s.boardText}><strong>{x.item}</strong><span>{d || x.maker}</span>{x.eta && <span className={s.boardEta}>{x.eta}</span>}</span>
                 <span className={s.boardPrice}><Coin />{cost(x, c, p.per)}</span>
-                {p.isLocked(x.id) ? <span className={s.boardLock}>Locked</span> : <button className={s.boardRemove} onClick={() => p.onRemove(x.id)} aria-label={`Remove ${x.name}`}>×</button>}
+                {x.returnable && p.isLocked(x.id) ? <button className={s.boardGiveBack} onClick={() => p.onGiveBack(x)}>Unlock</button>
+                  : p.isLocked(x.id) ? <span className={s.boardLock}>Locked</span> : <button className={s.boardRemove} onClick={() => p.onRemove(x.id)} aria-label={`Remove ${x.name}`}>×</button>}
               </li>
             );
           })}
