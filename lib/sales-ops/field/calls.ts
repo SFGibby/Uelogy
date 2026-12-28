@@ -14,7 +14,7 @@ import type { CallLog, CallOutcome, FieldState, Home, Knock, Lead } from './type
 
 export const normPhone = (p: string | undefined | null) => (p ? toE164(p) : '');
 
-const knocksAt = (state: FieldState, home: Home) => state.knocks.filter(k => k.homeId === home.id);
+const knocksAt = (state: FieldState, home: Home) => state.knocks.filter(k => k.homeId === home.id && !k.undoneAt);
 
 // The lead a call belongs to: its leadId, or a lead with the number dialed.
 export function leadForCall(state: FieldState, call: Pick<CallLog, 'leadId' | 'phone'>): Lead | undefined {

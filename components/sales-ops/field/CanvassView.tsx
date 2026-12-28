@@ -5,6 +5,11 @@
 // to log a knock; tap any building or spot to add a home there (the address is
 // looked up automatically). Filter pins by result or rep, find yourself, and
 // outline campaign territories right on the map.
+// Managers also hand out areas to reps or crews (CanvassAreas.tsx) and can
+// replay a rep's day as a trail of doors (CanvassTrail.tsx). Door results can
+// change pin color on repeat knocks, nest a second pick, show only on fresh
+// homes or on leads, and stop after a set number of uses (CanvassRules.ts).
+// Undone knocks stay in the history but never count anywhere on this screen.
 
 import { useMemo, useRef, useState } from 'react';
 import type { ReactNode, TouchEvent } from 'react';
@@ -12,16 +17,20 @@ import { FIELD } from '../../../lib/sales-ops/reporting-design';
 import { FButton, FCard, FChip, FTable } from './primitives';
 import { newId, useField } from './FieldStore';
 import BookVisitForm from './BookVisitForm';
-import MapView from './MapView';
+import MapView, { type CanvassMapArea, type TrailPoint } from './MapView';
+import { useActor } from './Actor';
+import { canHandOut, childrenOf, colorSlots, homeContext, isLive, isMine, offered, orderedStatuses, pinColor, topLevel } from './CanvassRules';
+import { AREA_COLOR, AreaList, GiveAreaDrawer, MY_AREA_COLOR } from './CanvassAreas';
+import { RepDayPanel, repDays, trailStops, type TrailPick } from './CanvassTrail';
 import { AddressLink, CloseX, Drawer, Empty, Hint, Label, Muted, Mono, Segmented, Select, Toast, inputStyle, useToast } from './ui';
 import { DOOR_COLORS, dayKey, doorSetters, firstName, nameOf } from '../../../lib/sales-ops/field/mock-data';
 import { timeOf } from '../../../lib/sales-ops/field/labels';
 import { bounds, inRing, meters, type LngLat } from '../../../lib/sales-ops/field/geo';
-import { type Basemap, type MapArea, type MapFocus, type MapPin, type MapTap } from '../../../lib/sales-ops/field/map-provider';
+import { type Basemap, type MapFocus, type MapPin, type MapTap } from '../../../lib/sales-ops/field/map-provider';
 import { DEMO_CENTER } from '../../../lib/sales-ops/field/demo-homes';
 import { directionsUrl, homeAddress } from '../../../lib/sales-ops/field/directions';
 import { callsForHome, finishCall, leadsForHome, normPhone, phonesForHome, startCall } from '../../../lib/sales-ops/field/calls';
-import type { CallOutcome, Campaign, DoorAction, DoorStatus, FieldState, Home, Knock, Lead } from '../../../lib/sales-ops/field/types';
+import type { CallOutcome, Campaign, CanvassArea, DoorAction, DoorStatus, FieldState, Home, Knock, Lead } from '../../../lib/sales-ops/field/types';
 import { CALL_OUTCOME } from '../../../lib/sales-ops/field/labels';
 import { smsHref, telHref } from '../../../lib/sales-ops/field/dialer';
 import { useIsNarrow } from '../useBreakpoint';
@@ -41,10 +50,27 @@ function campaignAt(campaigns: Campaign[], p: LngLat): string {
   return campaigns.find(c => c.area && inRing(p, c.area))?.id ?? '';
 }
 
+// Undo a knock: it stays in the history, marked undone, and stops counting.
+// A visit booked with it is taken off the calendar, and a home that was added
+// with it (and has nothing else logged) goes away.
+function undoKnock(s: FieldState, k: Knock): FieldState {
+  const knocks = s.knocks.map(x => x.id === k.id ? { ...x, undoneAt: new Date().toISOString() } : x);
+  const h = s.homes.find(x => x.id === k.homeId);
+  const orphan = !!h && h.addedBy === k.repId && h.addedAt === k.at && !knocks.some(x => x.homeId === k.homeId && isLive(x));
+  return {
+    ...s,
+    knocks,
+    homes: orphan ? s.homes.filter(x => x.id !== k.homeId) : s.homes,
+    appointments: k.apptId ? s.appointments.filter(a => a.id !== k.apptId) : s.appointments,
+  };
+}
+
 type Draft = { lat: number; lng: number; number: string; street: string; city: string; zip: string; looking: boolean; note?: string };
 
 export default function CanvassView() {
   const { state, update, today } = useField();
+  const [actor] = useActor();
+  const manager = canHandOut(state, actor);
   const narrow = useIsNarrow();
   const setters = doorSetters().filter(u => u.status === 'active');
   const [rep, setRep] = useState(() => doorSetters().find(u => u.status === 'active')?.id ?? '');
@@ -62,24 +88,28 @@ export default function CanvassView() {
   const [savingArea, setSavingArea] = useState(false);
   const [streetName, setStreetName] = useState<string | null>(null);
   const [phoneView, setPhoneView] = useState<'street' | 'map'>('street');
+  const [givingArea, setGivingArea] = useState<CanvassArea | null>(null);
+  const [trail, setTrail] = useState<TrailPick | null>(null);
   const swipeX = useRef<number | null>(null);
 
   const homes = state.homes;
+  const repChoices = doorSetters().filter(u => u.status !== 'paused').map(u => ({ id: u.id, label: u.name }));
   const statusById = useMemo(() => new Map(state.doorStatuses.map(s => [s.id, s])), [state.doorStatuses]);
+  const liveKnocks = useMemo(() => state.knocks.filter(isLive), [state.knocks]);
 
   // Latest knock per home, how many knocks, and who knocked it.
   const byHome = useMemo(() => {
     const last = new Map<string, Knock>();
     const n = new Map<string, number>();
     const reps = new Map<string, Set<string>>();
-    for (const k of [...state.knocks].sort((a, b) => a.at.localeCompare(b.at))) {
+    for (const k of [...liveKnocks].sort((a, b) => a.at.localeCompare(b.at))) {
       last.set(k.homeId, k);
       n.set(k.homeId, (n.get(k.homeId) ?? 0) + 1);
       if (!reps.has(k.homeId)) reps.set(k.homeId, new Set());
       reps.get(k.homeId)!.add(k.repId);
     }
     return { last, n, reps };
-  }, [state.knocks]);
+  }, [liveKnocks]);
 
   const visibleHomes = homes.filter(h => {
     const k = byHome.last.get(h.id);
@@ -92,17 +122,37 @@ export default function CanvassView() {
     const k = byHome.last.get(h.id);
     return {
       id: h.id, lng: h.lng, lat: h.lat,
-      color: k ? statusById.get(k.statusId)?.color ?? '#8B91B5' : null,
+      color: k ? pinColor(statusById.get(k.statusId), byHome.n.get(h.id) ?? 1) ?? '#8B91B5' : null,
       count: byHome.n.get(h.id) ?? 0,
       selected: h.id === homeId,
     };
   });
   if (draft) pins.push({ id: '__draft', lng: draft.lng, lat: draft.lat, color: null, count: 0, selected: true });
 
-  const areas: MapArea[] = state.campaigns.filter(c => c.area && c.area.length >= 3).map((c, i) => ({ id: c.id, label: c.name, ring: c.area!, color: AREA_COLORS[i % AREA_COLORS.length] }));
+  // Campaign territories, then handed-out areas: the rep's own in yellow and
+  // heavier, everyone else's only for managers.
+  const areas: CanvassMapArea[] = [
+    ...state.campaigns.filter(c => c.area && c.area.length >= 3).map((c, i) => ({ id: c.id, label: c.name, ring: c.area!, color: AREA_COLORS[i % AREA_COLORS.length] })),
+    ...(state.areas ?? []).filter(a => !a.archived && a.ring.length >= 3).flatMap(a => {
+      const mine = isMine(state, a, rep);
+      return mine || manager ? [{ id: a.id, label: a.name, ring: a.ring, color: mine ? MY_AREA_COLOR : AREA_COLOR, mine }] : [];
+    }),
+  ];
+
+  // A manager replaying one rep's day.
+  const stops = trail ? trailStops(state, trail) : [];
+  const trailPts: TrailPoint[] | null = trail ? stops.map(s => ({ lng: s.h.lng, lat: s.h.lat, color: statusById.get(s.k.statusId)?.color ?? '#8B91B5' })) : null;
+  function openTrail(p: TrailPick) {
+    setTrail(p);
+    setHomeId(null);
+    setDraft(null);
+    if (narrow) setPhoneView('map');
+    const b = bounds(trailStops(state, p).map(s => [s.h.lng, s.h.lat] as LngLat));
+    if (b) setFocus({ key: Date.now(), lng: 0, lat: 0, bounds: b });
+  }
 
   const tKey = dayKey(today);
-  const todayKnocks = state.knocks.filter(k => dayKey(new Date(k.at)) === tKey);
+  const todayKnocks = liveKnocks.filter(k => dayKey(new Date(k.at)) === tKey);
   const perRep = doorSetters().map(u => {
     const ks = todayKnocks.filter(k => k.repId === u.id);
     return {
@@ -113,23 +163,13 @@ export default function CanvassView() {
     };
   }).filter(r => r.doors > 0 || r.u.status === 'active').sort((a, b) => b.doors - a.doors);
 
-  const myLast = [...state.knocks].filter(k => k.repId === rep && k.id.startsWith('kn-')).sort((a, b) => b.at.localeCompare(a.at))[0];
+  const myLast = liveKnocks.filter(k => k.repId === rep && k.id.startsWith('kn-')).sort((a, b) => b.at.localeCompare(a.at))[0];
 
-  function undo() {
-    if (!myLast) return;
-    const h = homes.find(x => x.id === myLast.homeId);
-    update(s => {
-      const knocks = s.knocks.filter(k => k.id !== myLast.id);
-      // A home added with this knock goes away with it.
-      const orphan = h?.addedBy === rep && !knocks.some(k => k.homeId === myLast.homeId) && h.addedAt === myLast.at;
-      return {
-        ...s,
-        knocks,
-        homes: orphan ? s.homes.filter(x => x.id !== myLast.homeId) : s.homes,
-        appointments: myLast.apptId ? s.appointments.filter(a => a.id !== myLast.apptId) : s.appointments,
-      };
-    });
-    showToast(`Removed ${statusById.get(myLast.statusId)?.label ?? 'knock'} at ${h ? homeAddress(h) : 'that home'}`);
+  function undo(k: Knock | undefined = myLast) {
+    if (!k) return;
+    const h = homes.find(x => x.id === k.homeId);
+    update(s => undoKnock(s, k));
+    showToast(`Undid ${statusById.get(k.statusId)?.label ?? 'knock'} at ${h ? homeAddress(h) : 'that home'}`);
   }
 
   const onPinTap = (id: string) => {
@@ -240,7 +280,14 @@ export default function CanvassView() {
         style={{ fontSize: 13, padding: '5px 8px', flexShrink: 0 }}
       />
       <ToolBtn onClick={() => setFocus({ key: Date.now(), lng: DEMO_CENTER[0], lat: DEMO_CENTER[1], bounds: bounds(allPoints) ?? undefined })}>Fit all homes</ToolBtn>
-      <ToolBtn onClick={() => { setDrawing([]); setHomeId(null); setDraft(null); }} disabled={!!drawing}>Draw territory</ToolBtn>
+      <ToolBtn onClick={() => { setDrawing([]); setHomeId(null); setDraft(null); setTrail(null); }} disabled={!!drawing}>{manager ? 'Draw area' : 'Draw territory'}</ToolBtn>
+      {manager && (
+        <ToolBtn on={!!trail} onClick={() => {
+          if (trail) { setTrail(null); return; }
+          const r = repChoices[0]?.id ?? rep;
+          openTrail({ repId: rep || r, day: repDays(state, rep || r)[0] ?? tKey });
+        }}>Rep&apos;s day</ToolBtn>
+      )}
     </div>
   );
 
@@ -252,6 +299,7 @@ export default function CanvassView() {
         basemap={basemap}
         pins={pins}
         areas={areas}
+        trail={trailPts}
         draft={drawing}
         me={me}
         focus={focus}
@@ -262,7 +310,7 @@ export default function CanvassView() {
       {drawing && (
         <div style={{ position: 'absolute', left: 10, right: 10, top: 10, background: FIELD.surface, borderLeft: `2px solid ${FIELD.accent}`, padding: '10px 12px', display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap', boxShadow: FIELD.shadowDrawer }}>
           <span style={{ fontSize: 13, flex: 1, minWidth: 160 }}>
-            Tap the map to outline the territory. <Mono>{drawing.length}</Mono> points.
+            Tap the map to outline the {manager ? 'area' : 'territory'}. <Mono>{drawing.length}</Mono> points.
           </span>
           <FButton small variant="ghost" onClick={() => setDrawing(d => (d ?? []).slice(0, -1))} disabled={drawing.length === 0}>Undo point</FButton>
           <FButton small variant="ghost" onClick={() => setDrawing(null)}>Cancel</FButton>
@@ -275,6 +323,18 @@ export default function CanvassView() {
     </div>
   );
 
+  const trailPanel = trail ? (
+    <RepDayPanel
+      state={state}
+      pick={trail}
+      onPick={openTrail}
+      statusById={statusById}
+      reps={repChoices}
+      onStop={st => setFocus({ key: Date.now(), lng: st.h.lng, lat: st.h.lat, zoom: 18 })}
+      onClose={() => setTrail(null)}
+    />
+  ) : null;
+
   const legend = (
     <Legend items={legendItems} filter={resultFilter} onToggle={toggleResult} onClear={() => setResultFilter(new Set())} />
   );
@@ -283,7 +343,7 @@ export default function CanvassView() {
     <div style={{ display: 'flex', gap: 10, alignItems: 'center', flexWrap: 'wrap' }}>
       <span style={{ fontSize: 12, color: FIELD.inkMuted }}>Knocking as</span>
       <Select ariaLabel="Knocking as" value={rep} onChange={setRep} options={setters.map(u => ({ id: u.id, label: u.name }))} style={{ fontSize: 13, padding: '5px 8px' }} />
-      <ToolBtn onClick={undo} disabled={!myLast}>Undo last knock</ToolBtn>
+      <ToolBtn onClick={() => undo()} disabled={!myLast}>Undo last knock</ToolBtn>
     </div>
   );
 
@@ -301,6 +361,14 @@ export default function CanvassView() {
           }))}
         />
       </FCard>
+      <AreaList
+        me={actor}
+        rep={rep}
+        manager={manager}
+        statusById={statusById}
+        onShow={a => { const b = bounds(a.ring); if (b) setFocus({ key: Date.now(), lng: 0, lat: 0, bounds: b }); if (narrow) setPhoneView('map'); }}
+        onGive={setGivingArea}
+      />
       <TerritoryList state={state} onShow={c => { const b = bounds(c.area ?? []); if (b) setFocus({ key: Date.now(), lng: 0, lat: 0, bounds: b }); }} />
       <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
         <ToolBtn onClick={() => setEditing(true)}>Edit door results</ToolBtn>
@@ -317,6 +385,7 @@ export default function CanvassView() {
       draft={home ? null : draft}
       setDraft={setDraft}
       rep={rep}
+      onUndo={k => undo(k)}
       knocks={home ? state.knocks.filter(k => k.homeId === home.id).sort((a, b) => b.at.localeCompare(a.at)) : []}
       statuses={state.doorStatuses}
       onClose={() => { setHomeId(null); setDraft(null); }}
@@ -328,11 +397,14 @@ export default function CanvassView() {
     <>
       {savingArea && drawing && (
         <SaveAreaDrawer
+          me={actor}
+          manager={manager}
           ring={drawing}
           onClose={() => setSavingArea(false)}
           onSaved={msg => { setSavingArea(false); setDrawing(null); showToast(msg); }}
         />
       )}
+      {givingArea && <GiveAreaDrawer me={actor} area={givingArea} onClose={() => setGivingArea(null)} onSaved={msg => { setGivingArea(null); showToast(msg); }} />}
       {editing && <StatusEditor onClose={() => setEditing(false)} />}
       <Toast text={toast} />
     </>
@@ -409,6 +481,7 @@ export default function CanvassView() {
             {toolbar}
             {map('calc(100svh - 360px)')}
             <div style={{ padding: '10px 16px 0' }}>{legend}</div>
+            {trailPanel && <div style={{ padding: '12px 12px 0' }}>{trailPanel}</div>}
           </div>
         )}
 
@@ -447,6 +520,7 @@ export default function CanvassView() {
       <aside style={{ gridColumn: 2, gridRow: '2 / span 3', borderLeft: `1px solid ${FIELD.lineHi}`, minWidth: 0, maxHeight: `calc(${mapH} + 150px)`, overflowY: 'auto' }}>
         {home || draft ? drawerFor(true) : (
           <div style={{ padding: '18px 0 20px' }}>
+            {trailPanel && <div style={{ padding: '0 12px 16px' }}>{trailPanel}</div>}
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10, padding: '0 20px 10px' }}>
               <Select ariaLabel="Street" value={street?.name ?? ''} onChange={setStreetName} options={streets.map(s => ({ id: s.name, label: `${s.name}  ${s.done}/${s.homes.length}` }))} style={{ fontSize: 13, padding: '5px 8px', minWidth: 0, maxWidth: '100%' }} />
             </div>
@@ -565,7 +639,7 @@ function HouseCell({ h, side, st, n, next, sel, onTap }: { h: Home; side: 'l' | 
 
 function TerritoryList({ state, onShow }: { state: FieldState; onShow: (c: Campaign) => void }) {
   const withArea = state.campaigns.filter(c => c.area && c.area.length >= 3);
-  const knockedIds = new Set(state.knocks.map(k => k.homeId));
+  const knockedIds = new Set(state.knocks.filter(isLive).map(k => k.homeId));
   return (
     <FCard title="Territories" titleRight={<Mono style={{ fontSize: 13 }}>{withArea.length}</Mono>} noPad>
       {withArea.length === 0 ? <div style={{ padding: 12 }}><Muted>None yet<Hint>Use Draw territory above the map, tap the corners, then Finish.</Hint></Muted></div> : withArea.map((c, i) => {
@@ -586,10 +660,20 @@ function TerritoryList({ state, onShow }: { state: FieldState; onShow: (c: Campa
   );
 }
 
-function SaveAreaDrawer({ ring, onClose, onSaved }: { ring: LngLat[]; onClose: () => void; onSaved: (msg: string) => void }) {
+function SaveAreaDrawer({ me, manager, ring, onClose, onSaved }: { me: string; manager: boolean; ring: LngLat[]; onClose: () => void; onSaved: (msg: string) => void }) {
   const { state, update } = useField();
+  const [use, setUse] = useState<'area' | 'campaign'>(manager ? 'area' : 'campaign');
   const [target, setTarget] = useState<string>('__new');
+  const pickUse = manager ? (
+    <Segmented<'area' | 'campaign'>
+      options={[{ id: 'area', label: 'Give to a rep or crew' }, { id: 'campaign', label: 'Campaign territory' }]}
+      value={use}
+      onChange={setUse}
+      style={{ marginBottom: 14 }}
+    />
+  ) : null;
   const [name, setName] = useState('');
+  if (use === 'area') return <GiveAreaDrawer me={me} ring={ring} onClose={onClose} onSaved={onSaved} top={pickUse} />;
   const inside = state.homes.filter(h => inRing([h.lng, h.lat], ring)).length;
   const ok = target !== '__new' || name.trim().length > 0;
 
@@ -610,6 +694,7 @@ function SaveAreaDrawer({ ring, onClose, onSaved }: { ring: LngLat[]; onClose: (
 
   return (
     <Drawer title="Save territory" sub={`${ring.length} points, ${inside} homes inside`} onClose={onClose} footer={<><FButton variant="ghost" onClick={onClose}>Back</FButton><FButton disabled={!ok} onClick={save}>Save</FButton></>}>
+      {pickUse}
       <Label>Use it for</Label>
       <Select
         ariaLabel="Campaign"
@@ -641,7 +726,7 @@ function Frame({ inline, title, sub, onClose, children }: { inline: boolean; tit
 }
 
 function HomeDrawer({
-  inline = false, home, draft, setDraft, rep, knocks, statuses, onClose, onLogged,
+  inline = false, home, draft, setDraft, rep, knocks: allKnocks, statuses, onClose, onLogged, onUndo,
 }: {
   inline?: boolean;
   home: Home | null;
@@ -652,12 +737,18 @@ function HomeDrawer({
   statuses: DoorStatus[];
   onClose: () => void;
   onLogged: (msg: string) => void;
+  onUndo: (k: Knock) => void;
 }) {
   const { update, state } = useField();
   const [pending, setPending] = useState<DoorStatus | null>(null);
+  const [parent, setParent] = useState<DoorStatus | null>(null);
   const [name, setName] = useState('');
   const [phone, setPhone] = useState('');
+  const [note, setNote] = useState('');
   const statusById = new Map(statuses.map(s => [s.id, s]));
+  // Undone knocks stay in the history below but count for nothing.
+  const knocks = allKnocks.filter(isLive);
+  const myLastHere = knocks.find(k => k.repId === rep);
   const blocked = knocks.some(k => statusById.get(k.statusId)?.action === 'block');
   const captured = knocks.find(k => k.contactName);
   const owner = home?.ownerName ?? '';
@@ -680,7 +771,7 @@ function HomeDrawer({
     update(s0 => {
       const { s, h } = ensureHome(s0, at);
       label = homeAddress(h);
-      const knock: Knock = { id: newId('kn'), homeId: h.id, statusId: st.id, repId: rep, at, ...extra };
+      const knock: Knock = { id: newId('kn'), homeId: h.id, statusId: st.id, repId: rep, at, ...(note.trim() ? { note: note.trim() } : {}), ...extra };
       const s1 = { ...s, knocks: [...s.knocks, knock] };
       return more ? more(s1, h) : s1;
     });
@@ -691,6 +782,33 @@ function HomeDrawer({
     if (st.action === 'none') log(st);
     else setPending(st);
   }
+
+  // Which results this home gets: fresh or already a lead, and per-result caps.
+  const ctx = homeContext(knocks, statusById, home ? leadsForHome(state, home, knocks).length > 0 : false);
+  const offer = (st: DoorStatus) => offered(st, ctx);
+  const followUps = (st: DoorStatus) => childrenOf(statuses, st.id).filter(offer);
+  const firstPick = topLevel(statuses).filter(offer);
+  function pickTop(st: DoorStatus) {
+    if (followUps(st).length) setParent(st);
+    else tap(st);
+  }
+  const resultBtn = (s: DoorStatus, onClick: () => void, label: ReactNode = s.label) => (
+    <button
+      key={s.id}
+      type="button"
+      disabled={blocked || !addrOk}
+      onClick={onClick}
+      style={{
+        display: 'grid', alignContent: 'center', justifyItems: 'center', gap: 8, minHeight: inline ? 78 : 68, padding: '8px 4px',
+        border: 0, boxShadow: `inset -1px -1px 0 ${FIELD.line}`, background: 'transparent', color: FIELD.ink, fontFamily: FIELD.fontSans, fontSize: 13, fontWeight: 500,
+        textAlign: 'center', cursor: blocked || !addrOk ? 'not-allowed' : 'pointer', opacity: blocked || !addrOk ? 0.45 : 1,
+      }}
+    >
+      <span aria-hidden style={{ width: 16, height: 16, background: pinColor(s, knocks.length + 1) ?? s.color }} />
+      {label}
+    </button>
+  );
+  const grid = { display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(96px, 1fr))', borderTop: `1px solid ${FIELD.line}`, borderLeft: `1px solid ${FIELD.line}`, marginBottom: 20 } as const;
 
   const addrOk = !!home || (!!draft && !draft.looking && draft.street.trim().length > 0);
   const title = home ? homeAddress(home) : draft?.looking ? 'Finding address' : draft?.street ? homeAddress(draft) : 'New home';
@@ -727,26 +845,31 @@ function HomeDrawer({
       {home && !pending && <HomePhone home={home} rep={rep} knocks={knocks} onLogged={onLogged} />}
 
       {!pending && (
+        <div style={{ marginBottom: 12 }}>
+          <Label optional>Note</Label>
+          <input aria-label="Knock note" value={note} onChange={e => setNote(e.target.value)} style={inputStyle} placeholder="Dog in the yard, come back after 5" maxLength={140} />
+        </div>
+      )}
+
+      {!pending && !parent && (
         <>
           <Label>What happened at the door</Label>
           {/* Result row: hairline cells, a swatch over the name. */}
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(96px, 1fr))', borderTop: `1px solid ${FIELD.line}`, borderLeft: `1px solid ${FIELD.line}`, marginBottom: 20 }}>
-            {statuses.filter(s => s.visible).map(s => (
-              <button
-                key={s.id}
-                type="button"
-                disabled={blocked || !addrOk}
-                onClick={() => tap(s)}
-                style={{
-                  display: 'grid', alignContent: 'center', justifyItems: 'center', gap: 8, minHeight: inline ? 78 : 68, padding: '8px 4px',
-                  border: 0, boxShadow: `inset -1px -1px 0 ${FIELD.line}`, background: 'transparent', color: FIELD.ink, fontFamily: FIELD.fontSans, fontSize: 13, fontWeight: 500,
-                  textAlign: 'center', cursor: blocked || !addrOk ? 'not-allowed' : 'pointer', opacity: blocked || !addrOk ? 0.45 : 1,
-                }}
-              >
-                <span aria-hidden style={{ width: 16, height: 16, background: s.color }} />
-                {s.label}
-              </button>
-            ))}
+          {firstPick.length === 0
+            ? <div style={{ marginBottom: 20 }}><Muted>No results fit this home right now. A manager can change that in Edit door results.</Muted></div>
+            : <div style={grid}>{firstPick.map(s => resultBtn(s, () => pickTop(s)))}</div>}
+        </>
+      )}
+
+      {!pending && parent && (
+        <>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 8 }}>
+            <Label>{parent.label}: pick one more</Label>
+            <ToolBtn onClick={() => setParent(null)}>Back</ToolBtn>
+          </div>
+          <div style={grid}>
+            {followUps(parent).map(s => resultBtn(s, () => tap(s)))}
+            {offer(parent) && resultBtn(parent, () => tap(parent), <>Just {parent.label.toLowerCase()}</>)}
           </div>
         </>
       )}
@@ -758,7 +881,7 @@ function HomeDrawer({
           <div><Label>Phone</Label><input value={phone} onChange={e => setPhone(e.target.value)} style={inputStyle} inputMode="tel" placeholder="(480) 555-0100" maxLength={20} /></div>
           <Muted>Adds them to the call list.</Muted>
           <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end' }}>
-            <FButton variant="ghost" onClick={() => setPending(null)}>Back</FButton>
+            <FButton variant="ghost" onClick={() => { setPending(null); setParent(null); }}>Back</FButton>
             <FButton disabled={!name.trim()} onClick={() => log(pending, { contactName: name.trim(), contactPhone: phone.trim() }, (s, h) => {
               if (!phone.trim()) return { ...s, homes: s.homes.map(x => x.id === h.id ? { ...x, ownerName: name.trim() } : x) };
               const lead: Lead = {
@@ -775,7 +898,7 @@ function HomeDrawer({
         <div style={{ marginBottom: 18 }}>
           <div style={{ fontSize: 14, marginBottom: 12 }}>Mark this home so nobody on any team knocks it again?</div>
           <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end' }}>
-            <FButton variant="ghost" onClick={() => setPending(null)}>Back</FButton>
+            <FButton variant="ghost" onClick={() => { setPending(null); setParent(null); }}>Back</FButton>
             <FButton variant="destructive" onClick={() => log(pending)}>Mark do not knock</FButton>
           </div>
         </div>
@@ -792,7 +915,7 @@ function HomeDrawer({
           <div style={{ height: 10 }} />
           <BookVisitForm
             campaignId={home?.campaignId || campaignAt(state.campaigns, [city!.lng, city!.lat]) || state.campaigns[0]?.id || ''}
-            onCancel={() => setPending(null)}
+            onCancel={() => { setPending(null); setParent(null); }}
             onBook={({ start, notes, closerId }) => {
               const apptId = newId('apn');
               log(pending, { apptId }, (s, h) => ({
@@ -824,23 +947,32 @@ function HomeDrawer({
 
       {home && (
         <>
-          <Label>History at this home</Label>
-          {knocks.length === 0 && homeCalls.length === 0 ? <Empty>No one has knocked or called here yet.</Empty> : (
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 8 }}>
+            <Label>History at this home</Label>
+            {myLastHere && !pending && <ToolBtn onClick={() => onUndo(myLastHere)}>Undo my last knock here</ToolBtn>}
+          </div>
+          {allKnocks.length === 0 && homeCalls.length === 0 ? <Empty>No one has knocked or called here yet.</Empty> : (
             <div style={{ border: `1px solid ${FIELD.line}`, borderRadius: FIELD.radius }}>
               {[
-                ...knocks.map(k => ({ at: k.at, key: k.id, kind: 'knock' as const, k })),
+                ...allKnocks.map(k => ({ at: k.at, key: k.id, kind: 'knock' as const, k })),
                 ...homeCalls.map(c => ({ at: c.at, key: c.id, kind: 'call' as const, c })),
               ].sort((x, y) => y.at.localeCompare(x.at)).map(row => {
                 const st = row.kind === 'knock' ? statusById.get(row.k.statusId) : null;
                 const who = row.kind === 'knock' ? row.k.repId : row.c.dialerId;
+                const undone = row.kind === 'knock' && !!row.k.undoneAt;
+                const kNote = row.kind === 'knock' ? row.k.note : undefined;
                 return (
-                  <div key={row.key} style={{ display: 'flex', gap: 10, alignItems: 'center', padding: '8px 10px', borderBottom: `1px solid ${FIELD.lineLight}`, fontSize: 13 }}>
+                  <div key={row.key} style={{ padding: '8px 10px', borderBottom: `1px solid ${FIELD.lineLight}`, fontSize: 13, opacity: undone ? 0.5 : 1 }}>
+                  <div style={{ display: 'flex', gap: 10, alignItems: 'center' }}>
                     {row.kind === 'knock'
                       ? <span style={{ width: 10, height: 10, background: st?.color ?? FIELD.inkMuted, flexShrink: 0 }} />
                       : <span aria-hidden style={{ width: 10, height: 10, borderRadius: 2, border: `2px solid ${FIELD.inkSubtle}`, flexShrink: 0 }} />}
-                    <span style={{ fontWeight: 600 }}>{row.kind === 'knock' ? (st?.label ?? 'Removed result') : `Call: ${CALL_OUTCOME[row.c.outcome].label}`}</span>
+                    <span style={{ fontWeight: 600, textDecoration: undone ? 'line-through' : undefined }}>{row.kind === 'knock' ? (st?.label ?? 'Removed result') : `Call: ${CALL_OUTCOME[row.c.outcome].label}`}</span>
+                    {undone && <Muted>undone</Muted>}
                     {row.kind === 'knock' && row.k.contactName && <Muted>{row.k.contactName}</Muted>}
                     <span style={{ marginLeft: 'auto', color: FIELD.inkMuted, whiteSpace: 'nowrap', fontFamily: FIELD.fontMono, fontSize: 12 }}>{firstName(who)}, {new Date(row.at).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })} {timeOf(row.at)}</span>
+                  </div>
+                  {kNote && <div style={{ marginTop: 4, paddingLeft: 20, color: FIELD.inkBody, fontSize: 12, overflowWrap: 'anywhere' }}>{kNote}</div>}
                   </div>
                 );
               })}
@@ -936,53 +1068,169 @@ function HomePhone({ home, rep, knocks, onLogged }: { home: Home; rep: string; k
   );
 }
 
+// Door results editor. Order (drag a card, or Up and Down), name, pin colors
+// per repeat knock, what it does, whether it nests under another result,
+// where it is offered and how many times it can be used on one home.
+const ORDINAL = ['1st', '2nd', '3rd', '4th', '5th', '6th'];
+
 function StatusEditor({ onClose }: { onClose: () => void }) {
   const { state, update } = useField();
-  const list = state.doorStatuses;
+  const list = orderedStatuses(state.doorStatuses);
+  const [open, setOpen] = useState<string | null>(null);
+  const [slot, setSlot] = useState(0);
+  const [dragId, setDragId] = useState<string | null>(null);
+  const [grip, setGrip] = useState<string | null>(null); // only the handle starts a drag, so typing in the name still selects text
 
   function patch(id: string, p: Partial<DoorStatus>) {
     update(s => ({ ...s, doorStatuses: s.doorStatuses.map(d => d.id === id ? { ...d, ...p } : d) }));
   }
-  function move(i: number, dir: -1 | 1) {
+  // Saves the new order as both list order and `sort`, so any reader agrees.
+  function reorder(ids: string[]) {
     update(s => {
-      const arr = [...s.doorStatuses];
-      const j = i + dir;
-      if (j < 0 || j >= arr.length) return s;
-      [arr[i], arr[j]] = [arr[j], arr[i]];
-      return { ...s, doorStatuses: arr };
+      const byId = new Map(s.doorStatuses.map(d => [d.id, d]));
+      const next = ids.map((id, i) => { const d = byId.get(id)!; return d.sort === i ? d : { ...d, sort: i }; });
+      return { ...s, doorStatuses: next };
     });
   }
+  function move(i: number, dir: -1 | 1) {
+    const j = i + dir;
+    if (j < 0 || j >= list.length) return;
+    const ids = list.map(d => d.id);
+    [ids[i], ids[j]] = [ids[j], ids[i]];
+    reorder(ids);
+  }
+  function dropOn(targetId: string) {
+    if (!dragId || dragId === targetId) return;
+    const ids = list.map(d => d.id).filter(id => id !== dragId);
+    ids.splice(ids.indexOf(targetId), 0, dragId);
+    reorder(ids);
+    setDragId(null);
+  }
   function add() {
-    update(s => ({ ...s, doorStatuses: [...s.doorStatuses, { id: newId('ds'), label: 'New result', color: '#2DD4BF', action: 'none', countsAsContact: true, visible: true }] }));
+    const id = newId('ds');
+    update(s => ({ ...s, doorStatuses: [...s.doorStatuses, { id, label: 'New result', color: '#2DD4BF', action: 'none', countsAsContact: true, visible: true, sort: s.doorStatuses.length }] }));
+    setOpen(id);
+    setSlot(0);
+  }
+  function setSlotColor(d: DoorStatus, i: number, c: string) {
+    const slots = colorSlots(d);
+    const next = [...slots];
+    next[i] = c;
+    // The first slot is the main color, so older screens keep showing it.
+    patch(d.id, { colors: next.length > 1 ? next : undefined, color: next[0] });
+  }
+  function addSlot(d: DoorStatus) {
+    const slots = colorSlots(d);
+    if (slots.length >= ORDINAL.length) return;
+    patch(d.id, { colors: [...slots, slots[slots.length - 1]] });
+    setSlot(slots.length);
+    setOpen(d.id);
+  }
+  function dropSlot(d: DoorStatus) {
+    const slots = colorSlots(d).slice(0, -1);
+    patch(d.id, { colors: slots.length > 1 ? slots : undefined, color: slots[0] });
+    setSlot(i => Math.min(i, slots.length - 1));
   }
 
+  const hasKids = (id: string) => list.some(x => x.parentId === id && x.id !== id);
+
   return (
-    <Drawer title="Door results" sub="Order here is the order reps see." onClose={onClose} footer={<FButton onClick={add}>Add a result</FButton>}>
+    <Drawer title="Door results" sub="Order here is the order reps see. Drag a card or use Up and Down." onClose={onClose} footer={<FButton onClick={add}>Add a result</FButton>}>
       <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-        {list.map((d, i) => (
-          <div key={d.id} style={{ border: `1px solid ${FIELD.lineHi}`, borderLeft: `5px solid ${d.color}`, borderRadius: FIELD.radius, padding: 10, opacity: d.visible ? 1 : 0.6 }}>
-            <div style={{ display: 'flex', gap: 6, alignItems: 'center' }}>
-              <input aria-label="Name" value={d.label} onChange={e => patch(d.id, { label: e.target.value })} style={{ ...inputStyle, fontSize: 14, padding: '6px 8px' }} maxLength={40} />
-              <FButton small variant="ghost" onClick={() => move(i, -1)} disabled={i === 0} aria-label="Move up">Up</FButton>
-              <FButton small variant="ghost" onClick={() => move(i, 1)} disabled={i === list.length - 1} aria-label="Move down">Down</FButton>
+        {list.map((d, i) => {
+          const slots = colorSlots(d);
+          const isOpen = open === d.id;
+          const parent = d.parentId ? list.find(x => x.id === d.parentId) : undefined;
+          const s = Math.min(slot, slots.length - 1);
+          return (
+            <div
+              key={d.id}
+              draggable={grip === d.id}
+              onDragStart={e => { setDragId(d.id); e.dataTransfer.effectAllowed = 'move'; }}
+              onDragOver={e => { if (dragId) e.preventDefault(); }}
+              onDrop={e => { e.preventDefault(); dropOn(d.id); }}
+              onDragEnd={() => { setDragId(null); setGrip(null); }}
+              style={{
+                border: `1px solid ${dragId && dragId !== d.id ? FIELD.accent : FIELD.lineHi}`, borderLeft: `5px solid ${d.color}`, borderRadius: FIELD.radius, padding: 10,
+                marginLeft: parent ? 18 : 0, opacity: dragId === d.id ? 0.4 : d.visible ? 1 : 0.6,
+              }}
+            >
+              <div style={{ display: 'flex', gap: 6, alignItems: 'center' }}>
+                <span aria-hidden title="Drag to reorder" onMouseDown={() => setGrip(d.id)} onMouseUp={() => setGrip(null)} style={{ cursor: 'grab', color: FIELD.inkMuted, fontSize: 14, userSelect: 'none', lineHeight: 1 }}>::</span>
+                <input aria-label="Name" value={d.label} onChange={e => patch(d.id, { label: e.target.value })} style={{ ...inputStyle, fontSize: 14, padding: '6px 8px' }} maxLength={40} />
+                <FButton small variant="ghost" onClick={() => move(i, -1)} disabled={i === 0} aria-label="Move up">Up</FButton>
+                <FButton small variant="ghost" onClick={() => move(i, 1)} disabled={i === list.length - 1} aria-label="Move down">Down</FButton>
+              </div>
+              {parent && <div style={{ fontSize: 12, color: FIELD.inkMuted, marginTop: 6 }}>Second pick after {parent.label}</div>}
+
+              <div style={{ display: 'flex', gap: 6, alignItems: 'center', flexWrap: 'wrap', margin: '10px 0 6px' }}>
+                <span style={{ fontSize: 12, color: FIELD.inkMuted }}>Pin color</span>
+                {slots.map((c, j) => (
+                  <button key={j} type="button" onClick={() => { setOpen(d.id); setSlot(j); }} aria-label={`${ORDINAL[j]} knock color`}
+                    aria-pressed={isOpen && s === j}
+                    style={{ display: 'inline-flex', alignItems: 'center', gap: 4, padding: '2px 6px 2px 2px', background: 'none', border: `1px solid ${isOpen && s === j ? FIELD.ink : FIELD.lineHi}`, color: FIELD.inkBody, fontSize: 11, cursor: 'pointer', fontFamily: FIELD.fontSans }}>
+                    <span style={{ width: 16, height: 16, background: c }} />
+                    {slots.length > 1 ? ORDINAL[j] : 'Every knock'}
+                  </button>
+                ))}
+                {slots.length < ORDINAL.length && <ToolBtn onClick={() => addSlot(d)}>Change on repeat knocks</ToolBtn>}
+                {slots.length > 1 && <ToolBtn onClick={() => dropSlot(d)}>Remove last</ToolBtn>}
+              </div>
+              {(isOpen || slots.length === 1) && (
+                <div style={{ display: 'flex', gap: 5, flexWrap: 'wrap', margin: '0 0 8px' }}>
+                  {DOOR_COLORS.map(c => {
+                    const cur = slots[isOpen ? s : 0];
+                    return (
+                      <button key={c} type="button" aria-label={`Color ${c}`} onClick={() => setSlotColor(d, isOpen ? s : 0, c)}
+                        style={{ width: 22, height: 22, borderRadius: 999, background: c, border: cur === c ? `2px solid ${FIELD.ink}` : '2px solid transparent', outline: cur === c ? `2px solid ${FIELD.paper}` : 'none', outlineOffset: -4, cursor: 'pointer' }} />
+                    );
+                  })}
+                </div>
+              )}
+              {slots.length > 1 && <div style={{ fontSize: 11, color: FIELD.inkMuted, marginBottom: 8 }}>The pin takes the color for how many times the home has been knocked. Past the last one it stays on the last.</div>}
+
+              <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'center', fontSize: 13 }}>
+                <Select ariaLabel="What it does" value={d.action} onChange={v => patch(d.id, { action: v })} options={(Object.keys(ACTION_LABEL) as DoorAction[]).map(a => ({ id: a, label: ACTION_LABEL[a] }))} style={{ fontSize: 13, padding: '4px 8px' }} />
+                <Select
+                  ariaLabel="Shows as"
+                  value={d.parentId ?? ''}
+                  onChange={v => patch(d.id, { parentId: v || null })}
+                  options={[
+                    { id: '', label: 'First pick' },
+                    ...(hasKids(d.id) ? [] : list.filter(x => x.id !== d.id && !x.parentId).map(x => ({ id: x.id, label: `After ${x.label}` }))),
+                  ]}
+                  style={{ fontSize: 13, padding: '4px 8px', maxWidth: 190 }}
+                />
+                <label style={{ display: 'inline-flex', gap: 5, alignItems: 'center' }}>
+                  <input type="checkbox" checked={d.countsAsContact} onChange={e => patch(d.id, { countsAsContact: e.target.checked })} /> Counts as talked
+                </label>
+                <label style={{ display: 'inline-flex', gap: 5, alignItems: 'center' }}>
+                  <input type="checkbox" checked={d.visible} onChange={e => patch(d.id, { visible: e.target.checked })} /> Show to reps
+                </label>
+              </div>
+              <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'center', fontSize: 13, marginTop: 8 }}>
+                <label style={{ display: 'inline-flex', gap: 5, alignItems: 'center' }}>
+                  <input type="checkbox" checked={d.offeredOnFresh !== false} onChange={e => patch(d.id, { offeredOnFresh: e.target.checked })} /> On homes not knocked yet
+                </label>
+                <label style={{ display: 'inline-flex', gap: 5, alignItems: 'center' }}>
+                  <input type="checkbox" checked={d.offeredOnLead !== false} onChange={e => patch(d.id, { offeredOnLead: e.target.checked })} /> On homes that are leads
+                </label>
+                <label style={{ display: 'inline-flex', gap: 6, alignItems: 'center' }}>
+                  Up to
+                  <input
+                    aria-label="Most uses per home"
+                    type="number" min={0} max={20} inputMode="numeric"
+                    value={d.maxMarks ?? 0}
+                    onChange={e => { const n = Math.max(0, Math.min(20, Math.floor(Number(e.target.value) || 0))); patch(d.id, { maxMarks: n }); }}
+                    style={{ ...inputStyle, width: 56, fontSize: 13, padding: '4px 6px' }}
+                  />
+                  times a home
+                  <Hint>0 means no limit. Once a home has this result that many times, reps stop seeing it there.</Hint>
+                </label>
+              </div>
             </div>
-            <div style={{ display: 'flex', gap: 5, flexWrap: 'wrap', margin: '8px 0' }}>
-              {DOOR_COLORS.map(c => (
-                <button key={c} type="button" aria-label={`Color ${c}`} onClick={() => patch(d.id, { color: c })}
-                  style={{ width: 22, height: 22, borderRadius: 999, background: c, border: d.color === c ? `2px solid ${FIELD.ink}` : '2px solid transparent', outline: d.color === c ? `2px solid ${FIELD.paper}` : 'none', outlineOffset: -4, cursor: 'pointer' }} />
-              ))}
-            </div>
-            <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'center', fontSize: 13 }}>
-              <Select ariaLabel="What it does" value={d.action} onChange={v => patch(d.id, { action: v })} options={(Object.keys(ACTION_LABEL) as DoorAction[]).map(a => ({ id: a, label: ACTION_LABEL[a] }))} style={{ fontSize: 13, padding: '4px 8px' }} />
-              <label style={{ display: 'inline-flex', gap: 5, alignItems: 'center' }}>
-                <input type="checkbox" checked={d.countsAsContact} onChange={e => patch(d.id, { countsAsContact: e.target.checked })} /> Counts as talked
-              </label>
-              <label style={{ display: 'inline-flex', gap: 5, alignItems: 'center' }}>
-                <input type="checkbox" checked={d.visible} onChange={e => patch(d.id, { visible: e.target.checked })} /> Show to reps
-              </label>
-            </div>
-          </div>
-        ))}
+          );
+        })}
       </div>
     </Drawer>
   );

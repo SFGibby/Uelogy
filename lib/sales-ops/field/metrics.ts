@@ -20,6 +20,7 @@ export function computeDailyStats(s: FieldState): DailyStat[] {
   const d = (iso: string) => dayKey(new Date(iso));
 
   for (const k of s.knocks) {
+    if (k.undoneAt) continue;
     const r = row(d(k.at), k.repId);
     r.doors += 1;
     if (contact.get(k.statusId)) r.convos += 1;
@@ -58,7 +59,7 @@ export function lastActivity(s: FieldState): Map<string, string> {
     const cur = m.get(id);
     if (!cur || at > cur) m.set(id, at);
   };
-  for (const k of s.knocks) see(k.repId, k.at);
+  for (const k of s.knocks) if (!k.undoneAt) see(k.repId, k.at);
   for (const c of s.calls) see(c.dialerId, c.at);
   for (const a of s.appointments) { see(a.setterId, a.createdAt); see(a.closerId, a.report?.filedAt ?? a.arrivedAt); }
   return m;

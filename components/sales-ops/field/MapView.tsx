@@ -2,14 +2,23 @@
 
 // Plot map. MapLibre with OpenFreeMap streets and a free satellite layer
 // (sources in lib/sales-ops/field/map-provider.ts). Draws pins, territories,
-// a territory being drawn and the rep's own dot. The canvass screen only talks
-// to MapViewProps, never to MapLibre.
+// a territory being drawn and the rep's own dot. Areas handed to the rep get a
+// heavier outline, and a manager's "rep's day" view draws that day's doors as a
+// numbered trail. The canvass screen only talks to these props, never to MapLibre.
 
 import 'maplibre-gl/dist/maplibre-gl.css';
 import { useEffect, useRef } from 'react';
 import type { GeoJSONSource, Map as MLMap } from 'maplibre-gl';
-import { ROAD_STYLE_URL, satelliteSource, type MapViewProps } from '../../../lib/sales-ops/field/map-provider';
+import { ROAD_STYLE_URL, satelliteSource, type MapArea, type MapViewProps as BaseProps } from '../../../lib/sales-ops/field/map-provider';
 import { centroid, type LngLat } from '../../../lib/sales-ops/field/geo';
+
+// Canvass extras on top of the provider-neutral props. All optional.
+export type CanvassMapArea = MapArea & { mine?: boolean };
+export interface TrailPoint { lng: number; lat: number; color: string }
+export interface MapViewProps extends BaseProps {
+  areas: CanvassMapArea[];
+  trail?: TrailPoint[] | null;
+}
 
 // ---------------------------------------------------------------------------
 // GeoJSON builders
@@ -32,7 +41,19 @@ function areasGeo(p: MapViewProps): GeoJSON.FeatureCollection {
     features: p.areas.filter(a => a.ring.length >= 3).map(a => ({
       type: 'Feature',
       geometry: { type: 'Polygon', coordinates: [[...a.ring, a.ring[0]]] },
-      properties: { id: a.id, label: a.label, color: a.color },
+      properties: { id: a.id, label: a.label, color: a.color, width: a.mine ? 4 : 2.5, fill: a.mine ? 0.16 : 0.1 },
+    })),
+  };
+}
+
+// One label point per area, so a name shows once instead of once per tile.
+function areaLabelsGeo(p: MapViewProps): GeoJSON.FeatureCollection {
+  return {
+    type: 'FeatureCollection',
+    features: p.areas.filter(a => a.ring.length >= 3).map(a => ({
+      type: 'Feature',
+      geometry: { type: 'Point', coordinates: centroid(a.ring as LngLat[]) },
+      properties: { label: a.label, color: a.color },
     })),
   };
 }
@@ -41,6 +62,13 @@ function draftGeo(p: MapViewProps): GeoJSON.FeatureCollection {
   const d = p.draft ?? [];
   const features: GeoJSON.Feature[] = d.map(c => ({ type: 'Feature', geometry: { type: 'Point', coordinates: c }, properties: {} }));
   if (d.length >= 2) features.push({ type: 'Feature', geometry: { type: 'LineString', coordinates: d.length >= 3 ? [...d, d[0]] : d }, properties: {} });
+  return { type: 'FeatureCollection', features };
+}
+
+function trailGeo(p: MapViewProps): GeoJSON.FeatureCollection {
+  const t = p.trail ?? [];
+  const features: GeoJSON.Feature[] = t.map((x, i) => ({ type: 'Feature', geometry: { type: 'Point', coordinates: [x.lng, x.lat] }, properties: { n: String(i + 1), color: x.color } }));
+  if (t.length >= 2) features.unshift({ type: 'Feature', geometry: { type: 'LineString', coordinates: t.map(x => [x.lng, x.lat]) }, properties: {} });
   return { type: 'FeatureCollection', features };
 }
 
@@ -98,8 +126,8 @@ export default function MapView(props: MapViewProps) {
 
         const q = propsRef.current;
         map.addSource('areas', { type: 'geojson', data: areasGeo(q) });
-        map.addLayer({ id: 'areas-fill', type: 'fill', source: 'areas', paint: { 'fill-color': ['get', 'color'], 'fill-opacity': 0.12 } });
-        map.addLayer({ id: 'areas-line', type: 'line', source: 'areas', paint: { 'line-color': ['get', 'color'], 'line-width': 2.5 } });
+        map.addLayer({ id: 'areas-fill', type: 'fill', source: 'areas', paint: { 'fill-color': ['get', 'color'], 'fill-opacity': ['get', 'fill'] } });
+        map.addLayer({ id: 'areas-line', type: 'line', source: 'areas', paint: { 'line-color': ['get', 'color'], 'line-width': ['get', 'width'] } });
 
         map.addSource('draft', { type: 'geojson', data: draftGeo(q) });
         map.addLayer({ id: 'draft-line', type: 'line', source: 'draft', filter: ['==', ['geometry-type'], 'LineString'], paint: { 'line-color': '#1a73e8', 'line-width': 2.5, 'line-dasharray': [2, 1.5] } });
@@ -120,6 +148,22 @@ export default function MapView(props: MapViewProps) {
           id: 'pins-count', type: 'symbol', source: 'pins', minzoom: 16,
           layout: { 'text-field': ['get', 'count'], 'text-font': ['Noto Sans Bold'], 'text-size': 11, 'text-allow-overlap': true },
           paint: { 'text-color': '#202124' },
+        });
+
+        map.addSource('area-labels', { type: 'geojson', data: areaLabelsGeo(q) });
+        map.addLayer({
+          id: 'areas-label', type: 'symbol', source: 'area-labels', minzoom: 14,
+          layout: { 'text-field': ['get', 'label'], 'text-font': ['Noto Sans Bold'], 'text-size': 12 },
+          paint: { 'text-color': '#202124', 'text-halo-color': '#ffffff', 'text-halo-width': 2 },
+        });
+
+        map.addSource('trail', { type: 'geojson', data: trailGeo(q) });
+        map.addLayer({ id: 'trail-line', type: 'line', source: 'trail', filter: ['==', ['geometry-type'], 'LineString'], layout: { 'line-join': 'round', 'line-cap': 'round' }, paint: { 'line-color': '#FFD54F', 'line-width': 3, 'line-opacity': 0.9 } });
+        map.addLayer({ id: 'trail-pt', type: 'circle', source: 'trail', filter: ['==', ['geometry-type'], 'Point'], paint: { 'circle-radius': 10, 'circle-color': ['get', 'color'], 'circle-stroke-color': '#0d1023', 'circle-stroke-width': 2 } });
+        map.addLayer({
+          id: 'trail-n', type: 'symbol', source: 'trail', filter: ['==', ['geometry-type'], 'Point'],
+          layout: { 'text-field': ['get', 'n'], 'text-font': ['Noto Sans Bold'], 'text-size': 11, 'text-allow-overlap': true, 'text-ignore-placement': true },
+          paint: { 'text-color': '#0d1023' },
         });
 
         map.addSource('me', { type: 'geojson', data: meGeo(q) });
@@ -193,6 +237,8 @@ function sync(map: MLMap, p: MapViewProps) {
   (map.getSource('areas') as GeoJSONSource | undefined)?.setData(areasGeo(p));
   (map.getSource('draft') as GeoJSONSource | undefined)?.setData(draftGeo(p));
   (map.getSource('me') as GeoJSONSource | undefined)?.setData(meGeo(p));
+  (map.getSource('area-labels') as GeoJSONSource | undefined)?.setData(areaLabelsGeo(p));
+  (map.getSource('trail') as GeoJSONSource | undefined)?.setData(trailGeo(p));
   if (map.getLayer('sat')) map.setLayoutProperty('sat', 'visibility', p.basemap === 'satellite' ? 'visible' : 'none');
   // The street style's flat building footprints would cover the imagery.
   if (map.getLayer('building')) map.setLayoutProperty('building', 'visibility', p.basemap === 'satellite' ? 'none' : 'visible');

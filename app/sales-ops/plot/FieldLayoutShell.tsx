@@ -91,7 +91,7 @@ function LiveCounts() {
   const { state, today } = useField();
   const t = dayKey(today);
   const status = new Map(state.doorStatuses.map(s => [s.id, s]));
-  const ks = state.knocks.filter(k => dayKey(new Date(k.at)) === t);
+  const ks = state.knocks.filter(k => !k.undoneAt && dayKey(new Date(k.at)) === t);
   const sets = ks.filter(k => status.get(k.statusId)?.action === 'book').length;
   const talked = ks.filter(k => status.get(k.statusId)?.countsAsContact).length;
   const cell = (n: number, k: string) => (
