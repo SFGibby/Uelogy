@@ -4,7 +4,7 @@
   {
    "id": "organic",
    "code": "ORG",
-   "name": "Organic",
+   "name": "Website",
    "role": "lead",
    "status": "live",
    "contact": null,
@@ -56,22 +56,13 @@
    "routing": "Oregon field appointments Ashborn sets from our PNB list, plus its own inbound leads."
   },
   {
-   "id": "referral",
-   "code": "REF",
-   "name": "Referral",
-   "role": "lead",
-   "status": "live",
-   "contact": null,
-   "routing": "Customer referrals entered in Enzy (lead source Referral)."
-  },
-  {
    "id": "arbor",
    "code": "ARB",
    "name": "Arbor",
    "role": "lead",
    "status": "live",
    "contact": null,
-   "routing": "Arbor leads, entered in Enzy (lead source Arbor)."
+   "routing": "Arbor leads, entered in Enzy (lead source Arbor or Referral)."
   },
   {
    "id": "in_house",
@@ -18741,7 +18732,7 @@
   {
    "lead_id": "EZ-47683939",
    "source": "enzy",
-   "lead_source": "referral",
+   "lead_source": "arbor",
    "appt_source": "in_house",
    "dq_reason": "other",
    "pnb_reason": null,
@@ -18770,7 +18761,7 @@
   {
    "lead_id": "EZ-275E4E4C",
    "source": "enzy",
-   "lead_source": "referral",
+   "lead_source": "arbor",
    "appt_source": "in_house",
    "dq_reason": null,
    "pnb_reason": null,
@@ -18799,7 +18790,7 @@
   {
    "lead_id": "EZ-D90A67FC",
    "source": "enzy",
-   "lead_source": "referral",
+   "lead_source": "arbor",
    "appt_source": "in_house",
    "dq_reason": null,
    "pnb_reason": null,
@@ -18828,7 +18819,7 @@
   {
    "lead_id": "EZ-9DC71FCF",
    "source": "enzy",
-   "lead_source": "referral",
+   "lead_source": "arbor",
    "appt_source": "in_house",
    "dq_reason": null,
    "pnb_reason": null,
@@ -18857,7 +18848,7 @@
   {
    "lead_id": "EZ-74964272",
    "source": "enzy",
-   "lead_source": "referral",
+   "lead_source": "arbor",
    "appt_source": "in_house",
    "dq_reason": null,
    "pnb_reason": null,
@@ -18886,7 +18877,7 @@
   {
    "lead_id": "EZ-DC599E09",
    "source": "enzy",
-   "lead_source": "referral",
+   "lead_source": "arbor",
    "appt_source": "in_house",
    "dq_reason": "other",
    "pnb_reason": null,
@@ -18915,7 +18906,7 @@
   {
    "lead_id": "EZ-2BED2FE5",
    "source": "enzy",
-   "lead_source": "referral",
+   "lead_source": "arbor",
    "appt_source": "in_house",
    "dq_reason": null,
    "pnb_reason": null,
@@ -18944,7 +18935,7 @@
   {
    "lead_id": "EZ-927F5CB3",
    "source": "enzy",
-   "lead_source": "referral",
+   "lead_source": "arbor",
    "appt_source": "in_house",
    "dq_reason": null,
    "pnb_reason": null,
@@ -18973,7 +18964,7 @@
   {
    "lead_id": "EZ-EE309CDA",
    "source": "enzy",
-   "lead_source": "referral",
+   "lead_source": "arbor",
    "appt_source": "in_house",
    "dq_reason": null,
    "pnb_reason": null,
@@ -19002,7 +18993,7 @@
   {
    "lead_id": "EZ-E486187B",
    "source": "enzy",
-   "lead_source": "referral",
+   "lead_source": "arbor",
    "appt_source": "in_house",
    "dq_reason": null,
    "pnb_reason": null,
@@ -19031,7 +19022,7 @@
   {
    "lead_id": "EZ-1C6E5A62",
    "source": "enzy",
-   "lead_source": "referral",
+   "lead_source": "arbor",
    "appt_source": "in_house",
    "dq_reason": null,
    "pnb_reason": null,
@@ -19060,7 +19051,7 @@
   {
    "lead_id": "EZ-E455FDD0",
    "source": "enzy",
-   "lead_source": "referral",
+   "lead_source": "arbor",
    "appt_source": "in_house",
    "dq_reason": null,
    "pnb_reason": null,
@@ -19089,7 +19080,7 @@
   {
    "lead_id": "EZ-6597D02B",
    "source": "enzy",
-   "lead_source": "referral",
+   "lead_source": "arbor",
    "appt_source": "in_house",
    "dq_reason": null,
    "pnb_reason": null,
@@ -19118,7 +19109,7 @@
   {
    "lead_id": "EZ-27D44CA3",
    "source": "enzy",
-   "lead_source": "referral",
+   "lead_source": "arbor",
    "appt_source": "in_house",
    "dq_reason": null,
    "pnb_reason": null,
@@ -19147,7 +19138,7 @@
   {
    "lead_id": "EZ-2B98F310",
    "source": "enzy",
-   "lead_source": "referral",
+   "lead_source": "arbor",
    "appt_source": "in_house",
    "dq_reason": null,
    "pnb_reason": null,
@@ -19176,7 +19167,7 @@
   {
    "lead_id": "EZ-2EC5DD9D",
    "source": "enzy",
-   "lead_source": "referral",
+   "lead_source": "arbor",
    "appt_source": "in_house",
    "dq_reason": null,
    "pnb_reason": null,
@@ -19205,7 +19196,7 @@
   {
    "lead_id": "EZ-C3B4D136",
    "source": "enzy",
-   "lead_source": "referral",
+   "lead_source": "arbor",
    "appt_source": "in_house",
    "dq_reason": "other",
    "pnb_reason": null,
@@ -19234,7 +19225,7 @@
   {
    "lead_id": "EZ-BA76B879",
    "source": "enzy",
-   "lead_source": "referral",
+   "lead_source": "arbor",
    "appt_source": "in_house",
    "dq_reason": null,
    "pnb_reason": null,
@@ -19263,7 +19254,7 @@
   {
    "lead_id": "EZ-E3DBB4F9",
    "source": "enzy",
-   "lead_source": "referral",
+   "lead_source": "arbor",
    "appt_source": "in_house",
    "dq_reason": null,
    "pnb_reason": null,
@@ -19292,7 +19283,7 @@
   {
    "lead_id": "EZ-9C4F708F",
    "source": "enzy",
-   "lead_source": "referral",
+   "lead_source": "arbor",
    "appt_source": "in_house",
    "dq_reason": null,
    "pnb_reason": null,
@@ -19321,7 +19312,7 @@
   {
    "lead_id": "EZ-E7FB6A87",
    "source": "enzy",
-   "lead_source": "referral",
+   "lead_source": "arbor",
    "appt_source": "in_house",
    "dq_reason": null,
    "pnb_reason": null,
@@ -19350,7 +19341,7 @@
   {
    "lead_id": "EZ-3DDD688D",
    "source": "enzy",
-   "lead_source": "referral",
+   "lead_source": "arbor",
    "appt_source": "in_house",
    "dq_reason": null,
    "pnb_reason": null,
@@ -19379,7 +19370,7 @@
   {
    "lead_id": "EZ-F0DEDA12",
    "source": "enzy",
-   "lead_source": "referral",
+   "lead_source": "arbor",
    "appt_source": "in_house",
    "dq_reason": null,
    "pnb_reason": null,
@@ -19408,7 +19399,7 @@
   {
    "lead_id": "EZ-4E3D1032",
    "source": "enzy",
-   "lead_source": "referral",
+   "lead_source": "arbor",
    "appt_source": "in_house",
    "dq_reason": null,
    "pnb_reason": null,
@@ -19437,7 +19428,7 @@
   {
    "lead_id": "EZ-A3CB7C68",
    "source": "enzy",
-   "lead_source": "referral",
+   "lead_source": "arbor",
    "appt_source": "in_house",
    "dq_reason": null,
    "pnb_reason": null,
@@ -19466,7 +19457,7 @@
   {
    "lead_id": "EZ-0CBE7364",
    "source": "enzy",
-   "lead_source": "referral",
+   "lead_source": "arbor",
    "appt_source": "in_house",
    "dq_reason": null,
    "pnb_reason": null,
@@ -19495,7 +19486,7 @@
   {
    "lead_id": "EZ-5FD16FDA",
    "source": "enzy",
-   "lead_source": "referral",
+   "lead_source": "arbor",
    "appt_source": "in_house",
    "dq_reason": null,
    "pnb_reason": null,
@@ -19524,7 +19515,7 @@
   {
    "lead_id": "EZ-0FD75B85",
    "source": "enzy",
-   "lead_source": "referral",
+   "lead_source": "arbor",
    "appt_source": "in_house",
    "dq_reason": null,
    "pnb_reason": null,
@@ -19553,7 +19544,7 @@
   {
    "lead_id": "EZ-B7C08A8F",
    "source": "enzy",
-   "lead_source": "referral",
+   "lead_source": "arbor",
    "appt_source": "in_house",
    "dq_reason": null,
    "pnb_reason": null,
@@ -19582,7 +19573,7 @@
   {
    "lead_id": "EZ-12A9E4BA",
    "source": "enzy",
-   "lead_source": "referral",
+   "lead_source": "arbor",
    "appt_source": "in_house",
    "dq_reason": null,
    "pnb_reason": null,
@@ -19611,7 +19602,7 @@
   {
    "lead_id": "EZ-4A9D6AB5",
    "source": "enzy",
-   "lead_source": "referral",
+   "lead_source": "arbor",
    "appt_source": "in_house",
    "dq_reason": null,
    "pnb_reason": null,
@@ -19640,7 +19631,7 @@
   {
    "lead_id": "EZ-2DD46682",
    "source": "enzy",
-   "lead_source": "referral",
+   "lead_source": "arbor",
    "appt_source": "in_house",
    "dq_reason": "other",
    "pnb_reason": null,
@@ -19669,7 +19660,7 @@
   {
    "lead_id": "EZ-E58BB73F",
    "source": "enzy",
-   "lead_source": "referral",
+   "lead_source": "arbor",
    "appt_source": "in_house",
    "dq_reason": null,
    "pnb_reason": null,
@@ -19698,7 +19689,7 @@
   {
    "lead_id": "EZ-1C17AC31",
    "source": "enzy",
-   "lead_source": "referral",
+   "lead_source": "arbor",
    "appt_source": "in_house",
    "dq_reason": null,
    "pnb_reason": null,
@@ -19727,7 +19718,7 @@
   {
    "lead_id": "EZ-ED71D452",
    "source": "enzy",
-   "lead_source": "referral",
+   "lead_source": "arbor",
    "appt_source": "in_house",
    "dq_reason": null,
    "pnb_reason": null,
@@ -19756,7 +19747,7 @@
   {
    "lead_id": "EZ-5D70FA22",
    "source": "enzy",
-   "lead_source": "referral",
+   "lead_source": "arbor",
    "appt_source": "in_house",
    "dq_reason": null,
    "pnb_reason": null,
@@ -19785,7 +19776,7 @@
   {
    "lead_id": "EZ-5C5B452A",
    "source": "enzy",
-   "lead_source": "referral",
+   "lead_source": "arbor",
    "appt_source": "in_house",
    "dq_reason": null,
    "pnb_reason": null,
@@ -19814,7 +19805,7 @@
   {
    "lead_id": "EZ-C746AFA5",
    "source": "enzy",
-   "lead_source": "referral",
+   "lead_source": "arbor",
    "appt_source": "in_house",
    "dq_reason": null,
    "pnb_reason": null,
@@ -19843,7 +19834,7 @@
   {
    "lead_id": "EZ-8EAA8772",
    "source": "enzy",
-   "lead_source": "referral",
+   "lead_source": "arbor",
    "appt_source": "in_house",
    "dq_reason": null,
    "pnb_reason": null,
@@ -19872,7 +19863,7 @@
   {
    "lead_id": "EZ-E4EFFE3F",
    "source": "enzy",
-   "lead_source": "referral",
+   "lead_source": "arbor",
    "appt_source": "in_house",
    "dq_reason": null,
    "pnb_reason": null,
@@ -19901,7 +19892,7 @@
   {
    "lead_id": "EZ-0DFEA5DB",
    "source": "enzy",
-   "lead_source": "referral",
+   "lead_source": "arbor",
    "appt_source": "in_house",
    "dq_reason": null,
    "pnb_reason": null,
@@ -19930,7 +19921,7 @@
   {
    "lead_id": "EZ-472EE759",
    "source": "enzy",
-   "lead_source": "referral",
+   "lead_source": "arbor",
    "appt_source": "in_house",
    "dq_reason": null,
    "pnb_reason": null,
@@ -19959,7 +19950,7 @@
   {
    "lead_id": "EZ-2A6F8CD1",
    "source": "enzy",
-   "lead_source": "referral",
+   "lead_source": "arbor",
    "appt_source": "in_house",
    "dq_reason": null,
    "pnb_reason": null,
@@ -19988,7 +19979,7 @@
   {
    "lead_id": "EZ-84E8D647",
    "source": "enzy",
-   "lead_source": "referral",
+   "lead_source": "arbor",
    "appt_source": "in_house",
    "dq_reason": null,
    "pnb_reason": null,
@@ -20017,7 +20008,7 @@
   {
    "lead_id": "EZ-DE4434DD",
    "source": "enzy",
-   "lead_source": "referral",
+   "lead_source": "arbor",
    "appt_source": "in_house",
    "dq_reason": null,
    "pnb_reason": null,
@@ -20046,7 +20037,7 @@
   {
    "lead_id": "EZ-63724137",
    "source": "enzy",
-   "lead_source": "referral",
+   "lead_source": "arbor",
    "appt_source": "in_house",
    "dq_reason": null,
    "pnb_reason": null,
@@ -20075,7 +20066,7 @@
   {
    "lead_id": "EZ-E1176AA9",
    "source": "enzy",
-   "lead_source": "referral",
+   "lead_source": "arbor",
    "appt_source": "in_house",
    "dq_reason": null,
    "pnb_reason": null,
@@ -20104,7 +20095,7 @@
   {
    "lead_id": "EZ-D0ADA358",
    "source": "enzy",
-   "lead_source": "referral",
+   "lead_source": "arbor",
    "appt_source": "in_house",
    "dq_reason": null,
    "pnb_reason": null,
@@ -20133,7 +20124,7 @@
   {
    "lead_id": "EZ-04189A26",
    "source": "enzy",
-   "lead_source": "referral",
+   "lead_source": "arbor",
    "appt_source": "in_house",
    "dq_reason": null,
    "pnb_reason": null,
@@ -20162,7 +20153,7 @@
   {
    "lead_id": "EZ-9A5C31E9",
    "source": "enzy",
-   "lead_source": "referral",
+   "lead_source": "arbor",
    "appt_source": "in_house",
    "dq_reason": null,
    "pnb_reason": null,
@@ -20191,7 +20182,7 @@
   {
    "lead_id": "EZ-E88E4A24",
    "source": "enzy",
-   "lead_source": "referral",
+   "lead_source": "arbor",
    "appt_source": "in_house",
    "dq_reason": null,
    "pnb_reason": null,
@@ -20220,7 +20211,7 @@
   {
    "lead_id": "EZ-D0BDB2AF",
    "source": "enzy",
-   "lead_source": "referral",
+   "lead_source": "arbor",
    "appt_source": "in_house",
    "dq_reason": null,
    "pnb_reason": null,
@@ -20249,7 +20240,7 @@
   {
    "lead_id": "EZ-C2831269",
    "source": "enzy",
-   "lead_source": "referral",
+   "lead_source": "arbor",
    "appt_source": "in_house",
    "dq_reason": null,
    "pnb_reason": null,
@@ -20278,7 +20269,7 @@
   {
    "lead_id": "EZ-8DFED9F3",
    "source": "enzy",
-   "lead_source": "referral",
+   "lead_source": "arbor",
    "appt_source": "in_house",
    "dq_reason": null,
    "pnb_reason": null,
@@ -20307,7 +20298,7 @@
   {
    "lead_id": "EZ-AF0976C2",
    "source": "enzy",
-   "lead_source": "referral",
+   "lead_source": "arbor",
    "appt_source": "in_house",
    "dq_reason": null,
    "pnb_reason": null,
@@ -20336,7 +20327,7 @@
   {
    "lead_id": "EZ-640D8B3E",
    "source": "enzy",
-   "lead_source": "referral",
+   "lead_source": "arbor",
    "appt_source": "in_house",
    "dq_reason": null,
    "pnb_reason": null,
@@ -20365,7 +20356,7 @@
   {
    "lead_id": "EZ-71662936",
    "source": "enzy",
-   "lead_source": "referral",
+   "lead_source": "arbor",
    "appt_source": "in_house",
    "dq_reason": null,
    "pnb_reason": null,
@@ -20394,7 +20385,7 @@
   {
    "lead_id": "EZ-8D986B78",
    "source": "enzy",
-   "lead_source": "referral",
+   "lead_source": "arbor",
    "appt_source": "in_house",
    "dq_reason": null,
    "pnb_reason": null,

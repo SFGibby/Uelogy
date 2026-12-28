@@ -34,7 +34,7 @@ TY_OWNER = 'tyw@cobaltpower.com'
 # role = lead (a lead source), appointment (an appointment source) or both. Code, name and
 # role never change; only status does. No costs in v2.
 SOURCES = [
-    {'id': 'organic', 'code': 'ORG', 'name': 'Organic', 'role': 'lead', 'status': 'live', 'contact': None,
+    {'id': 'organic', 'code': 'ORG', 'name': 'Website', 'role': 'lead', 'status': 'live', 'contact': None,
      'routing': 'Our own organic leads from Merdeka.'},
     {'id': 'historic', 'code': 'HIST', 'name': 'Aged', 'role': 'lead', 'status': 'live', 'contact': None,
      'routing': 'Aged organic lead list (Guiding Light 5/9 list).'},

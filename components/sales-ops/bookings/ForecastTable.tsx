@@ -358,7 +358,7 @@ export default function ForecastTable({ data, recruiting, onForecastUpdate, read
           }}
         >
           <span style={{ marginRight: 8, fontWeight: 600, opacity: 1 }}>{data.windowLabel}</span>
-          Bookings and new recruits against the forecast. Variance = Actual minus Forecast.
+          {recruiting ? 'Bookings and new recruits' : 'Bookings'} against the forecast. Variance = Actual minus Forecast.
           {recruiting && !recruiting.weekKey && ' Recruit goals add up the weekly goals; pick a single week to edit them.'}
           {editMode && (
             <span style={{ marginLeft: 8, fontFamily: BIGBOARD.fontSans, fontSize: 11, color: BIGBOARD.accentAlt }}>

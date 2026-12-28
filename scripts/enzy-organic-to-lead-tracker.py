@@ -6,8 +6,7 @@ The workbook comes from Snowflake (WH_DEV.CSF_ENZY.RAW_LEADS, leadSource field),
 "all_organic_leads" tab (older pulls: "leads"). Replaces every EZ- lead in lib/sales-ops/lead-tracker-data.json and
 leaves the Merdeka campaign leads alone. Rows noted "likely test" are skipped.
 
-Programs: Web Lead -> Organic (our website), Referral and Arbor are their own lead
-sources; Event leads are skipped. The appointment source is In-house (our own Enzy setters).
+Programs: Web Lead -> Website (program id organic), Referral and Arbor -> Arbor; Event leads are skipped. The appointment source is In-house (our own Enzy setters).
 Customer names are used only to hash the lead ID and are never written.
 State is the lead's own state (city_state, "City, ST"). With no state there, the
 Web Lead tab's state is used only if its street and ZIP are filled in and the ZIP
@@ -31,12 +30,11 @@ OUT = 'lib/sales-ops/lead-tracker-data.json'
 ROSTER = 'lib/sales-ops/roster.json'
 NS = '{http://schemas.openxmlformats.org/spreadsheetml/2006/main}'
 # Event leads are left off the Lead page (Sam 2026-12-23).
-LEAD_SOURCE = {'Web Lead': 'organic', 'Referral': 'referral', 'Arbor': 'arbor'}
+# Enzy's Referral leads are Arbor leads (Sam 2026-12-28), so both go under Arbor.
+LEAD_SOURCE = {'Web Lead': 'organic', 'Referral': 'arbor', 'Arbor': 'arbor'}
 NEW_PROGRAMS = [
-    {'id': 'referral', 'code': 'REF', 'name': 'Referral', 'role': 'lead', 'status': 'live', 'contact': None,
-     'routing': 'Customer referrals entered in Enzy (lead source Referral).'},
     {'id': 'arbor', 'code': 'ARB', 'name': 'Arbor', 'role': 'lead', 'status': 'live', 'contact': None,
-     'routing': 'Arbor leads, entered in Enzy (lead source Arbor).'},
+     'routing': 'Arbor leads, entered in Enzy (lead source Arbor or Referral).'},
     {'id': 'in_house', 'code': 'INH', 'name': 'In-house', 'role': 'appointment', 'status': 'live', 'contact': None,
      'routing': 'Our own reps setting the appointment in Enzy.'},
 ]
@@ -122,10 +120,12 @@ def main(path):
     undetermined = 0
     roster = {r['name'].lower(): r for r in json.load(open(ROSTER))['reps']}
     data = json.load(open(OUT))
+    data['sources'] = [s for s in data['sources'] if s['id'] != 'referral']
     have = {s['id'] for s in data['sources']}
     data['sources'] += [p for p in NEW_PROGRAMS if p['id'] not in have]
     for s in data['sources']:
-        if s['id'] == 'organic': s['routing'] = ORGANIC_ROUTING
+        if s['id'] == 'organic': s['routing'], s['name'] = ORGANIC_ROUTING, 'Website'
+        if s['id'] == 'arbor': s['routing'] = next(p['routing'] for p in NEW_PROGRAMS if p['id'] == 'arbor')
     today = dt.date.today().isoformat()
     leads, skipped, seen = [], 0, {}
     for r in rows:

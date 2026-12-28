@@ -77,6 +77,8 @@ export default async function BookingsPage({ searchParams }: BookingsPageProps) 
   const bookingReport = buildBookingReport(view, TODAY, custom);
   const forecastData = buildForecastTable(view, TODAY, forecastMap, custom);
   const dateRangeLabel = windowRangeLabel(view, TODAY, custom);
+  // Recruiting columns hidden until the recruiting data is in (Sam 2026-12-28).
+  const SHOW_RECRUITING = false;
   // Recruiting goals live in the same forecast table (window_key recruit:<week>).
   const recruit = buildRecruitingReport(windowRange(view, TODAY, custom), forecastMap);
   const recruiting = {
@@ -122,7 +124,7 @@ export default async function BookingsPage({ searchParams }: BookingsPageProps) 
           <div>
             <ForecastTable
               data={forecastData}
-              recruiting={recruiting}
+              recruiting={SHOW_RECRUITING ? recruiting : undefined}
               readOnly={view === 'quarter' || view === 'year' || view === 'custom'}
             />
           </div>
