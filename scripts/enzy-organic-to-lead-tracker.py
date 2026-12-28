@@ -3,12 +3,16 @@
 Usage: python3 -I scripts/enzy-organic-to-lead-tracker.py ~/Downloads/organic-website-leads-enzy_YYYY-MM-DD.xlsx
 
 The workbook comes from Snowflake (WH_DEV.CSF_ENZY.RAW_LEADS, leadSource field),
-"leads" tab. Replaces every EZ- lead in lib/sales-ops/lead-tracker-data.json and
+"all_organic_leads" tab (older pulls: "leads"). Replaces every EZ- lead in lib/sales-ops/lead-tracker-data.json and
 leaves the Merdeka campaign leads alone. Rows noted "likely test" are skipped.
 
 Programs: Web Lead -> Organic (our website), Referral and Arbor are their own lead
 sources; Event leads are skipped. The appointment source is In-house (our own Enzy setters).
 Customer names are used only to hash the lead ID and are never written.
+State is the lead's own state (city_state, "City, ST"). With no state there, the
+Web Lead tab's state is used only if its street and ZIP are filled in and the ZIP
+belongs to that state. If anything disagrees or is missing, the state is left
+empty and the page shows it as Undetermined (Sam 2026-12-28).
 Setter and closer are rep names taken from their work email.
 
 Enzy status -> outcome:
@@ -60,6 +64,43 @@ def read_sheet(path, name):
     return [{head[k]: (v or '').strip() for k, v in r.items() if k in head} for r in rows[1:]]
 
 
+# First three ZIP digits per state. Used only to confirm a state, never to guess one.
+ZIP3 = {
+    'AL': [(350, 369)], 'AK': [(995, 999)], 'AZ': [(850, 865)], 'AR': [(716, 729)], 'CA': [(900, 961)],
+    'CO': [(800, 816)], 'CT': [(60, 69)], 'DE': [(197, 199)], 'DC': [(200, 205)], 'FL': [(320, 349)],
+    'GA': [(300, 319), (398, 399)], 'HI': [(967, 968)], 'ID': [(832, 838)], 'IL': [(600, 629)], 'IN': [(460, 479)],
+    'IA': [(500, 528)], 'KS': [(660, 679)], 'KY': [(400, 427)], 'LA': [(700, 714)], 'ME': [(39, 49)],
+    'MD': [(206, 219)], 'MA': [(10, 27), (55, 55)], 'MI': [(480, 499)], 'MN': [(550, 567)], 'MS': [(386, 397)],
+    'MO': [(630, 658)], 'MT': [(590, 599)], 'NE': [(680, 693)], 'NV': [(889, 898)], 'NH': [(30, 38)],
+    'NJ': [(70, 89)], 'NM': [(870, 884)], 'NY': [(100, 149)], 'NC': [(270, 289)], 'ND': [(580, 588)],
+    'OH': [(430, 459)], 'OK': [(730, 749)], 'OR': [(970, 979)], 'PA': [(150, 196)], 'RI': [(28, 29)],
+    'SC': [(290, 299)], 'SD': [(570, 577)], 'TN': [(370, 385)], 'TX': [(750, 799), (733, 733), (885, 885)],
+    'UT': [(840, 847)], 'VT': [(50, 59)], 'VA': [(220, 246), (201, 201)], 'WA': [(980, 994)], 'WV': [(247, 268)],
+    'WI': [(530, 549)], 'WY': [(820, 831)],
+}
+
+
+def zip_state(z):
+    m = re.match(r'(\d{5})(-\d{4})?$', (z or '').strip())
+    if not m: return None
+    n = int(m.group(1)[:3])
+    hits = [st for st, rs in ZIP3.items() if any(a <= n <= b for a, b in rs)]
+    if 'MA' in hits and 'VT' in hits: hits = ['MA']  # 055xx is Massachusetts
+    return hits[0] if len(hits) == 1 else None
+
+
+def lead_state(r, addr):
+    """The lead's state, or None (Undetermined) if there is any doubt."""
+    m = re.search(r',\s*([A-Z]{2})$', r.get('city_state', ''))
+    st = m.group(1) if m and m.group(1) in ZIP3 else None
+    if addr:  # Web Lead with a full address: the ZIP must agree
+        a_st, z = addr.get('state', '').upper(), zip_state(addr.get('zip'))
+        a_ok = addr.get('street') and a_st in ZIP3 and z == a_st
+        if st: return st if (not z or z == st) and (not a_st or a_st == st) else None
+        return a_st if a_ok else None
+    return st
+
+
 def rep_name(email):
     if not email: return None
     parts = [p for p in email.split('@')[0].split('.') if p not in ('brs', 'amb')]
@@ -71,7 +112,14 @@ def at(d):
 
 
 def main(path):
-    rows = read_sheet(path, 'leads')
+    z = zipfile.ZipFile(path)
+    tabs = [x.get('name') for x in ET.fromstring(z.read('xl/workbook.xml')).iter(NS + 'sheet')]
+    rows = read_sheet(path, 'all_organic_leads' if 'all_organic_leads' in tabs else 'leads')
+    addrs = {}
+    if 'web_leads_with_address' in tabs:
+        for a in read_sheet(path, 'web_leads_with_address'):
+            addrs[(a['created'], a.get('customer', '').lower())] = a
+    undetermined = 0
     roster = {r['name'].lower(): r for r in json.load(open(ROSTER))['reps']}
     data = json.load(open(OUT))
     have = {s['id'] for s in data['sources']}
@@ -104,6 +152,8 @@ def main(path):
         has_appt = bool(sat or appts or booked or status in ('Appointment Scheduled', 'Reschedule Needed', 'Submitted') or status.startswith('H.O. No'))
         appt_at = sat or (booked if booked else None)
         rep = roster.get((closer or '').lower()) or roster.get((setter or '').lower()) or {}
+        state = lead_state(r, addrs.get((created, r.get('customer', '').lower())) if r['source'] == 'Web Lead' else None)
+        if not state: undetermined += 1
         key = f"{r['source']}|{created}|{r.get('customer', '').lower()}"
         seen[key] = seen.get(key, 0) + 1
         if seen[key] > 1: key += f'|{seen[key]}'  # same customer entered twice the same day
@@ -111,7 +161,7 @@ def main(path):
             'lead_id': 'EZ-' + hashlib.sha1(key.encode()).hexdigest()[:8].upper(),
             'source': 'enzy', 'lead_source': src, 'appt_source': 'in_house' if has_appt or setter else None,
             'dq_reason': dq, 'pnb_reason': None,
-            'received_at': at(created), 'state': rep.get('state'), 'region': rep.get('division') or 'Unassigned',
+            'received_at': at(created), 'state': state, 'region': rep.get('division') or 'Unassigned',
             'scrub_result': 'clean', 'scrubbed_at': at(created), 'assigned_at': at(created),
             'setter': setter, 'first_call_at': at(created), 'call_attempts': 1,
             'approval': None, 'approved_by': None, 'approved_at': None,
@@ -124,7 +174,7 @@ def main(path):
     data['leads'] = [l for l in data['leads'] if not l['lead_id'].startswith('EZ-')] + leads
     data['generated'] = f"{data['generated'].split(' + Enzy')[0]} + Enzy organic {os.path.basename(path)}"
     json.dump(data, open(OUT, 'w'), indent=1)
-    print(f'{len(leads)} Enzy leads ({skipped} skipped), {sum(1 for l in leads if l["booked_at"])} booked, total {len(data["leads"])}')
+    print(f'{len(leads)} Enzy leads ({skipped} skipped, {undetermined} undetermined state), {sum(1 for l in leads if l["booked_at"])} booked, total {len(data["leads"])}')
 
 
 if __name__ == '__main__':

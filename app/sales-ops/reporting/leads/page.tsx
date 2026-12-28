@@ -12,19 +12,20 @@ import { BIGBOARD } from '../../../../lib/sales-ops/reporting-design';
 import type { BigBoardChipVariant } from '../../../../lib/sales-ops/reporting-design';
 import {
   PROGRAMS, LEAD_SOURCES, APPT_SOURCES, NOT_ASSIGNED, LEAD_DATA_NOTE, IS_MOCK,
-  DISPOSITIONS, DQ_REASONS, buildLeadReport, programName, parseDrill, drillKey, drillLeads, drillTitle,
+  DISPOSITIONS, DQ_REASONS, LEAD_STATES, stateName, buildLeadReport, programName, parseDrill, drillKey, drillLeads, drillTitle,
 } from '../../../../lib/sales-ops/lead-tracker';
 import type { Drill, CountBy, SourceRow, DispositionRow, DqRow, PnbRow } from '../../../../lib/sales-ops/lead-tracker';
 import { parseWindowParams, windowRange, fmtRange, WINDOW_LABELS } from '../../../../lib/sales-ops/windows';
 import DispositionsCard from '../../../../components/sales-ops/reporting/DispositionsCard';
 import OrganicIntakeCard from '../../../../components/sales-ops/reporting/OrganicIntakeCard';
 import OrganicBookedCard from '../../../../components/sales-ops/reporting/OrganicBookedCard';
+import StateSelect from '../../../../components/sales-ops/reporting/StateSelect';
 import { intakeTable, INTAKE_THROUGH } from '../../../../lib/sales-ops/organic-intake';
 
 export const dynamic = 'force-dynamic';
 
 interface PageProps {
-  searchParams: Promise<{ window?: string; start?: string; end?: string; by?: string; ls?: string; as?: string; period?: string; drill?: string }>;
+  searchParams: Promise<{ window?: string; start?: string; end?: string; by?: string; st?: string; ls?: string; as?: string; period?: string; drill?: string }>;
 }
 
 const pctFmt = (v: number | null) => (v == null ? '–' : `${Math.round(v * 100)}%`);
@@ -75,17 +76,18 @@ export default async function LeadPage({ searchParams }: PageProps) {
   const { window: win, custom } = parseWindowParams(p);
   const leadSource = LEAD_SOURCES.some(s => s.id === p.ls) ? p.ls! : 'all';
   const apptSource = APPT_SOURCES.some(s => s.id === p.as) || p.as === NOT_ASSIGNED ? p.as! : 'all';
+  const state = LEAD_STATES.some(s => s.code === p.st) ? p.st! : 'all';
   const by: CountBy = p.by === 'updated' ? 'updated' : 'received';
   const period: 'view' | 'qtd' = p.period === 'qtd' ? 'qtd' : 'view';
   const range = windowRange(win, undefined, custom);
-  const r = buildLeadReport(range, { leadSource, apptSource, by });
+  const r = buildLeadReport(range, { leadSource, apptSource, state, by });
   const t = r.totals;
 
   const href = (over: Record<string, string | undefined>) => {
     const q = new URLSearchParams();
-    const merged: Record<string, string | undefined> = { window: win, ls: leadSource, as: apptSource, by, period, start: win === 'custom' ? range.start : undefined, end: win === 'custom' ? range.end : undefined, ...over };
+    const merged: Record<string, string | undefined> = { window: win, ls: leadSource, as: apptSource, st: state, by, period, start: win === 'custom' ? range.start : undefined, end: win === 'custom' ? range.end : undefined, ...over };
     for (const [k, v] of Object.entries(merged)) {
-      if (!v || ((k === 'ls' || k === 'as') && v === 'all') || (k === 'window' && v === 'week') || (k === 'by' && v === 'received') || (k === 'period' && v === 'view')) continue;
+      if (!v || ((k === 'ls' || k === 'as' || k === 'st') && v === 'all') || (k === 'window' && v === 'week') || (k === 'by' && v === 'received') || (k === 'period' && v === 'view')) continue;
       q.set(k, v);
     }
     const s = q.toString();
@@ -102,7 +104,7 @@ export default async function LeadPage({ searchParams }: PageProps) {
     ? <Link key={`${metric}.${dim}.${id}`} href={href({ drill: drillKey({ metric, dim, id, scope }) })} scroll={false} style={{ color: 'inherit', textDecoration: 'underline', textDecorationColor: BIGBOARD.lineHi, textUnderlineOffset: 3 }}>{v}</Link>
     : '';  // zeros stay blank
   const drill = parseDrill(p.drill);
-  const drillRows = drill ? drillLeads(range, { leadSource, apptSource, by }, drill) : [];
+  const drillRows = drill ? drillLeads(range, { leadSource, apptSource, state, by }, drill) : [];
   const web = intakeTable(range);
   const gridAppt = r.grid.appt.filter(a => r.byAppt.find(x => x.id === a)?.in);
   const d = r.dispositions[period];
@@ -114,6 +116,7 @@ export default async function LeadPage({ searchParams }: PageProps) {
         WINDOW_LABELS[win],
         leadSource === 'all' ? 'All lead sources' : programName(leadSource),
         apptSource === 'all' ? 'All appt sources' : programName(apptSource),
+        state === 'all' ? 'All states' : stateName(state),
         by === 'updated' ? 'Counted by last update' : 'Counted by date in',
       ].join(' · ')}>
         <FilterRow title="Lead source">
@@ -123,6 +126,9 @@ export default async function LeadPage({ searchParams }: PageProps) {
         <FilterRow title="Appt source">
           <ParamButton param="as" value={null} active={apptSource === 'all'}>All</ParamButton>
           {APPT_SOURCES.map(s => <ParamButton key={s.id} param="as" value={s.id} active={apptSource === s.id}>{s.name}</ParamButton>)}
+        </FilterRow>
+        <FilterRow title="State">
+          <StateSelect value={state} unit="leads" options={LEAD_STATES.map(s => ({ code: s.code, signed: s.leads, label: stateName(s.code) }))} />
         </FilterRow>
         <FilterRow title="Count by">
           <ParamButton param="by" value={null} active={by === 'received'}>Date in</ParamButton>
@@ -157,6 +163,13 @@ export default async function LeadPage({ searchParams }: PageProps) {
       </BBCard>
       <BBCard title={<Head label="By appointment source" help={`The appointment source is also the setter: a group, not a person. "Not assigned" = not handed to anyone yet. ${SOURCE_HELP}`} />} titleRight={fmtRange(range.start, range.end)} noPad>
         {sourceTable(r.byAppt, 'Appointment source', t.in ? { id: 'all', name: 'Total', code: null, status: null, ...t } : null, id => href({ as: id }), num, 'appt')}
+      </BBCard>
+
+      {/* By state */}
+      <BBCard title={<Head label="By state" help={`The lead's own state. A lead with no state, or one we can't be sure of from its ZIP and address, is Undetermined. Follows every filter above. ${SOURCE_HELP}`} />} titleRight={fmtRange(range.start, range.end)} noPad>
+        {r.byState.length
+          ? sourceTable(r.byState, 'State', t.in ? { id: 'all', name: 'Total', code: null, status: null, ...t } : null, id => href({ st: id }), num, 'state')
+          : <Empty>No leads in this view.</Empty>}
       </BBCard>
 
       {/* Lead source x appointment source grid */}

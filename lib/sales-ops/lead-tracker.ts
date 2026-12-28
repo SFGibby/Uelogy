@@ -66,6 +66,20 @@ export const APPT_SOURCES = PROGRAMS.filter(p => p.role !== 'lead');
 export const LEAD_DATA_NOTE = DATA.generated;
 export const IS_MOCK = isMock(DATA.generated);
 export const NOT_ASSIGNED = 'not_assigned';
+// A lead with no state (or one we can't be sure of) is Undetermined, never guessed.
+export const UNDETERMINED = 'undetermined';
+export const stateKey = (l: ProgramLead) => l.state ?? UNDETERMINED;
+export const stateName = (id: string) => (id === UNDETERMINED ? 'Undetermined' : id);
+const byCount = (a: [string, number], b: [string, number]) =>
+  (a[0] === UNDETERMINED ? 1 : 0) - (b[0] === UNDETERMINED ? 1 : 0) || b[1] - a[1] || a[0].localeCompare(b[0]);
+/** Every state on file, most leads first, Undetermined last. For the State filter. */
+export const LEAD_STATES = [...DATA.leads.reduce((m, l) => m.set(stateKey(l), (m.get(stateKey(l)) ?? 0) + 1), new Map<string, number>())]
+  .sort(byCount).map(([code, leads]) => ({ code, leads }));
+export interface LeadFilter { leadSource?: string; apptSource?: string; state?: string; by?: CountBy }
+const matches = (l: ProgramLead, o: LeadFilter) =>
+  (!o.leadSource || o.leadSource === 'all' || l.lead_source === o.leadSource)
+  && (!o.apptSource || o.apptSource === 'all' || apptKey(l) === o.apptSource)
+  && (!o.state || o.state === 'all' || stateKey(l) === o.state);
 export const programName = (id: string | null) =>
   id == null || id === NOT_ASSIGNED ? 'Not assigned' : PROGRAMS.find(p => p.id === id)?.name ?? id;
 
@@ -149,7 +163,7 @@ export type Range = { start: string; end: string };
 export interface LeadReport {
   range: Range; qtdRange: Range;
   totals: StageCounts;
-  byLead: SourceRow[]; byAppt: SourceRow[];
+  byLead: SourceRow[]; byAppt: SourceRow[]; byState: SourceRow[];
   grid: { lead: SourceRow[]; appt: string[]; cells: Record<string, { set: number; booked: number }> };
   dispositions: Record<'view' | 'qtd', { all: DispositionRow; byLead: DispositionRow[]; byAppt: DispositionRow[] }>;
   dq: Record<'view' | 'qtd', { all: DqRow; byLead: DqRow[]; byAppt: DqRow[] }>;
@@ -196,13 +210,13 @@ function pnbRow(id: string, name: string, ls: ProgramLead[], today: string): Pnb
 
 export function buildLeadReport(
   range: Range,
-  opts: { leadSource?: string; apptSource?: string; by?: CountBy } = {},
+  opts: LeadFilter = {},
 ): LeadReport {
   const today = todayMT();
   const by = opts.by ?? 'received';
   const ls = opts.leadSource ?? 'all';
   const as = opts.apptSource ?? 'all';
-  const all = DATA.leads.filter(l => (ls === 'all' || l.lead_source === ls) && (as === 'all' || apptKey(l) === as));
+  const all = DATA.leads.filter(l => matches(l, opts));
   const inRange = (l: ProgramLead, r: Range) => { const d = countDay(l, by); return d >= r.start && d <= r.end; };
   const inWin = all.filter(l => inRange(l, range));
 
@@ -221,6 +235,10 @@ export function buildLeadReport(
 
   const byLead = leadIds.map(id => srcRow(id, inWin.filter(l => l.lead_source === id)));
   const byAppt = apptIds.map(id => srcRow(id, inWin.filter(l => apptKey(l) === id)));
+  const stateIds = [...new Set(inWin.map(stateKey))];
+  const byState = stateIds
+    .map(id => ({ ...srcRow(id, inWin.filter(l => stateKey(l) === id)), name: stateName(id), code: null, status: null }))
+    .sort((a, b) => byCount([a.id, a.in], [b.id, b.in]));
   const cells: Record<string, { set: number; booked: number }> = {};
   for (const l of inWin) {
     const k = `${l.lead_source}|${apptKey(l)}`;
@@ -255,7 +273,7 @@ export function buildLeadReport(
   return {
     range, qtdRange,
     totals: stageCounts(inWin, today),
-    byLead, byAppt,
+    byLead, byAppt, byState,
     grid: { lead: byLead, appt: apptIds, cells },
     dispositions: { view: sets(inWin), qtd: sets(inQtd) },
     dq: { view: dqs(inWin), qtd: dqs(inQtd) },
@@ -278,11 +296,11 @@ export function buildLeadReport(
 // Drill: the leads behind one number on the page (?drill=metric.dim.id.scope)
 // ---------------------------------------------------------------------------
 
-export interface Drill { metric: string; dim: 'all' | 'lead' | 'appt' | 'closer'; id: string; scope: 'view' | 'qtd' }
+export interface Drill { metric: string; dim: 'all' | 'lead' | 'appt' | 'closer' | 'state'; id: string; scope: 'view' | 'qtd' }
 export const drillKey = (d: Drill) => [d.metric, d.dim, d.id, d.scope].join('.');
 export function parseDrill(s: string | undefined): Drill | null {
   const [metric, dim, id, scope] = (s ?? '').split('.');
-  if (!metric || !['all', 'lead', 'appt', 'closer'].includes(dim) || !id) return null;
+  if (!metric || !['all', 'lead', 'appt', 'closer', 'state'].includes(dim) || !id) return null;
   return { metric, dim: dim as Drill['dim'], id, scope: scope === 'qtd' ? 'qtd' : 'view' };
 }
 const STAGE_LABEL: Record<string, string> = {
@@ -292,7 +310,7 @@ const STAGE_LABEL: Record<string, string> = {
 export function drillTitle(d: Drill): string {
   const [kind, val] = d.metric.split(':');
   const what = kind === 'disp' ? val : kind === 'dq' ? `Unqualified: ${DQ_REASONS.find(r => r.id === val)?.label ?? val}` : STAGE_LABEL[kind] ?? kind;
-  const who = d.dim === 'all' ? 'All leads' : d.dim === 'closer' ? d.id : programName(d.id);
+  const who = d.dim === 'all' ? 'All leads' : d.dim === 'closer' ? d.id : d.dim === 'state' ? stateName(d.id) : programName(d.id);
   return `${what} · ${who}`;
 }
 export interface DrillLead {
@@ -300,11 +318,9 @@ export interface DrillLead {
   disposition: Disposition; closer: string | null; booked: string | null; state: string | null; reason: string | null;
 }
 
-export function drillLeads(range: Range, opts: { leadSource?: string; apptSource?: string; by?: CountBy }, d: Drill): DrillLead[] {
+export function drillLeads(range: Range, opts: LeadFilter, d: Drill): DrillLead[] {
   const today = todayMT();
   const by = opts.by ?? 'received';
-  const ls = opts.leadSource ?? 'all';
-  const as = opts.apptSource ?? 'all';
   const endDay = range.end > today ? today : range.end;
   const [qy, qm] = endDay.split('-').map(Number);
   const r = d.scope === 'qtd' ? { start: `${qy}-${String(Math.floor((qm - 1) / 3) * 3 + 1).padStart(2, '0')}-01`, end: endDay } : range;
@@ -316,15 +332,15 @@ export function drillLeads(range: Range, opts: { leadSource?: string; apptSource
     disp: (l: ProgramLead) => dispositionOf(l) === val, dq: (l: ProgramLead) => isUnqualified(l) && (l.dq_reason ?? 'none') === val,
   }[kind] ?? (() => false);
   return DATA.leads
-    .filter(l => (ls === 'all' || l.lead_source === ls) && (as === 'all' || apptKey(l) === as))
+    .filter(l => matches(l, opts))
     .filter(l => { const c = countDay(l, by); return c >= r.start && c <= r.end; })
     .filter(l => d.dim === 'all' || (d.dim === 'lead' && l.lead_source === d.id) || (d.dim === 'appt' && apptKey(l) === d.id)
-      || (d.dim === 'closer' && l.closer === d.id && isClean(l)))
+      || (d.dim === 'closer' && l.closer === d.id && isClean(l)) || (d.dim === 'state' && stateKey(l) === d.id))
     .filter(test)
     .map(l => ({
       id: l.lead_id, leadSource: programName(l.lead_source), apptSource: programName(apptKey(l)),
       received: day(l.received_at)!, setDay: day(l.appt_set_at), apptDay: day(l.appt_at),
-      disposition: dispositionOf(l), closer: l.closer, booked: day(l.booked_at), state: l.state,
+      disposition: dispositionOf(l), closer: l.closer, booked: day(l.booked_at), state: stateName(stateKey(l)),
       reason: isRejected(l) ? `Rejected: ${l.scrub_result}` : l.dq_reason ? DQ_REASONS.find(x => x.id === l.dq_reason)?.label ?? l.dq_reason : l.pnb_reason,
     }))
     .sort((a, b) => b.received.localeCompare(a.received));
