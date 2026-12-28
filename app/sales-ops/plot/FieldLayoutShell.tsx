@@ -6,6 +6,8 @@
 // Phones: a thin top line, then a dock pinned to the bottom with the four
 // sections a rep lives in and a More sheet for the rest.
 // Sections use next/link so the in-memory store survives tab changes.
+// Under the masthead: the live announcement banner; next to the name picker:
+// the notices bell (both in AdminBanner.tsx).
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
@@ -13,6 +15,7 @@ import { useEffect, useState } from 'react';
 import type { ReactNode } from 'react';
 import { FIELD } from '../../../lib/sales-ops/reporting-design';
 import { ActorPicker } from '../../../components/sales-ops/field/Actor';
+import { AnnouncementBanner, NoticesBell } from '../../../components/sales-ops/field/AdminBanner';
 import { FieldStoreProvider, useField } from '../../../components/sales-ops/field/FieldStore';
 import { useIsNarrow } from '../../../components/sales-ops/useBreakpoint';
 import { dayKey } from '../../../lib/sales-ops/field/mock-data';
@@ -27,7 +30,7 @@ const TABS: { id: TabId; label: string; href: string }[] = [
   { id: 'my-day',    label: 'My day',    href: '/sales-ops/plot/my-day' },
   { id: 'deals',     label: 'Deals',     href: '/sales-ops/plot/deals' },
   { id: 'campaigns', label: 'Campaigns', href: '/sales-ops/plot/campaigns' },
-  { id: 'team',      label: 'Team',      href: '/sales-ops/plot/team' },
+  { id: 'team',      label: 'Admin',     href: '/sales-ops/plot/team' },
 ];
 const DOCK: TabId[] = ['today', 'canvass', 'dialer', 'my-day'];
 
@@ -192,11 +195,12 @@ function Shell({ narrow, active, ready, children }: { narrow: boolean; active: T
             })}
           </nav>
           <div style={{ padding: '10px 18px', borderLeft: cellBorder, display: 'flex', flexDirection: 'column', alignItems: 'flex-end', justifyContent: 'center', gap: 4 }}>
-            {ready && <ActorPicker />}
+            {ready && <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}><NoticesBell /><ActorPicker /></div>}
             {ready && <SyncBadge />}
             {ready && <ResetButton />}
           </div>
         </header>
+        {ready && <AnnouncementBanner />}
         <div style={{ maxWidth: FIELD.contentMaxW, margin: '0 auto', padding: '24px 32px 64px' }}>
           {children}
         </div>
@@ -212,7 +216,9 @@ function Shell({ narrow, active, ready, children }: { narrow: boolean; active: T
         <span style={{ fontWeight: 700, fontSize: 16, letterSpacing: '0.06em' }}>PLOT</span>
         <span style={{ fontSize: 13, color: FIELD.inkMuted }}>{tab.label}</span>
         <span style={{ marginLeft: 'auto' }}>{ready && <SyncBadge />}</span>
+        {ready && <span style={{ alignSelf: 'center' }}><NoticesBell /></span>}
       </div>
+      {ready && <AnnouncementBanner />}
       <div style={{ padding: '16px 12px calc(96px + env(safe-area-inset-bottom))' }}>
         {children}
       </div>

@@ -2,7 +2,9 @@
 
 // Field Desk / Today
 // Today strip (sets, visits, sitting now, signed) that opens its list,
-// a leaderboard for setters, closers and callers, and a needs-attention queue.
+// this week's progress against the company goals, a leaderboard for setters,
+// closers and callers, and a needs-attention queue. Leaderboard and goal math
+// live in AdminShared.ts so the office wallboard ranks the same way.
 
 import { useMemo, useState } from 'react';
 import Link from 'next/link';
@@ -11,60 +13,13 @@ import { FButton, FCard, FChip, FTable } from './primitives';
 import { useField } from './FieldStore';
 import { Divider, Empty, FilterChip, ListRow, Muted, Mono, SectionHeader, Segmented, Select, inputStyle } from './ui';
 import { addDays, closers, dialers, doorSetters, dayKey, nameOf, userById } from '../../../lib/sales-ops/field/mock-data';
-import { APPT_STATE, DEAL_STATUS, money, timeOf } from '../../../lib/sales-ops/field/labels';
-import type { Appointment, DailyStat, FieldUser } from '../../../lib/sales-ops/field/types';
+import { APPT_STATE, DEAL_STATUS, timeOf } from '../../../lib/sales-ops/field/labels';
+import type { Appointment, FieldUser } from '../../../lib/sales-ops/field/types';
+import { METRICS, fmtMetric, rangeBounds, rankBoard, type Board, type Range } from './AdminShared';
+import AdminGoalProgress from './AdminGoalProgress';
 import { useIsNarrow } from '../useBreakpoint';
 
 type StripKey = 'sets' | 'visits' | 'sitting' | 'signed';
-type Board = 'setters' | 'closers' | 'dialers';
-type Range = 'today' | 'yesterday' | 'week' | 'last_week' | 'month' | 'custom';
-
-const METRICS: Record<Board, Array<{ id: string; label: string }>> = {
-  setters: [
-    { id: 'sets', label: 'Sets' }, { id: 'sits', label: 'Sits' }, { id: 'signed', label: 'Signed' },
-    { id: 'doors', label: 'Doors' }, { id: 'convos', label: 'Talked to' }, { id: 'set_rate', label: 'Set rate' },
-  ],
-  dialers: [
-    { id: 'sets', label: 'Sets' }, { id: 'sits', label: 'Sits' }, { id: 'signed', label: 'Signed' },
-    { id: 'dials', label: 'Dials' }, { id: 'convos', label: 'Talked to' }, { id: 'per100', label: 'Sets per 100 dials' },
-  ],
-  closers: [
-    { id: 'signed', label: 'Signed' }, { id: 'sits', label: 'Sits' }, { id: 'close_rate', label: 'Close rate' },
-    { id: 'kw', label: 'kW sold' }, { id: 'revenue', label: 'Contract value' },
-  ],
-};
-
-function rangeBounds(range: Range, today: Date, custom: { from: string; to: string }): [string, string] {
-  const t = dayKey(today);
-  if (range === 'today') return [t, t];
-  if (range === 'yesterday') { const y = dayKey(addDays(today, -1)); return [y, y]; }
-  const dow = (today.getDay() + 6) % 7; // Monday start
-  const monday = addDays(today, -dow);
-  if (range === 'week') return [dayKey(monday), t];
-  if (range === 'last_week') return [dayKey(addDays(monday, -7)), dayKey(addDays(monday, -1))];
-  if (range === 'month') return [dayKey(new Date(today.getFullYear(), today.getMonth(), 1)), t];
-  return [custom.from || t, custom.to || t];
-}
-
-type Totals = Omit<DailyStat, 'day' | 'repId'>;
-const ZERO: Totals = { doors: 0, dials: 0, convos: 0, sets: 0, sits: 0, signed: 0, kw: 0, revenue: 0 };
-
-function metricValue(m: string, t: Totals): number {
-  switch (m) {
-    case 'set_rate': return t.convos ? t.sets / t.convos : 0;
-    case 'per100': return t.dials ? (t.sets / t.dials) * 100 : 0;
-    case 'close_rate': return t.sits ? t.signed / t.sits : 0;
-    default: return (t as unknown as Record<string, number>)[m] ?? 0;
-  }
-}
-
-function fmtMetric(m: string, v: number): string {
-  if (m === 'set_rate' || m === 'close_rate') return `${Math.round(v * 100)}%`;
-  if (m === 'per100') return v.toFixed(1);
-  if (m === 'revenue') return money(v);
-  if (m === 'kw') return v.toFixed(1);
-  return String(Math.round(v));
-}
 
 function niceDay(key: string): string {
   return new Date(`${key}T12:00:00`).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
@@ -113,20 +68,7 @@ export default function TodayView() {
   // Leaderboard
   const people: FieldUser[] = board === 'setters' ? doorSetters() : board === 'closers' ? closers() : dialers();
   const [from, to] = rangeBounds(range, today, custom);
-  const rows = useMemo(() => {
-    const totals = new Map<string, Totals>();
-    for (const p of people) totals.set(p.id, { ...ZERO });
-    for (const s of stats) {
-      if (s.day < from || s.day > to) continue;
-      const t = totals.get(s.repId);
-      if (!t) continue;
-      t.doors += s.doors; t.dials += s.dials; t.convos += s.convos; t.sets += s.sets;
-      t.sits += s.sits; t.signed += s.signed; t.kw += s.kw; t.revenue += s.revenue;
-    }
-    return people
-      .map(p => ({ p, t: totals.get(p.id)!, v: metricValue(metric, totals.get(p.id)!) }))
-      .sort((a, b) => b.v - a.v);
-  }, [people, stats, from, to, metric]);
+  const rows = useMemo(() => rankBoard(stats, people, from, to, metric), [people, stats, from, to, metric]);
 
   function switchBoard(b: Board) {
     setBoard(b);
@@ -247,6 +189,11 @@ export default function TodayView() {
           )}
         </FCard>
       )}
+
+      <Divider />
+
+      <SectionHeader label="This week's goals" sub="Company totals since Monday. The thin mark shows where we should be by today." right={<Link href="/sales-ops/plot/wall" style={{ fontSize: 13, color: FIELD.accent }}>Office wallboard</Link>} />
+      <AdminGoalProgress />
 
       <Divider />
 

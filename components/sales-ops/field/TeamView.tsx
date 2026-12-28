@@ -1,14 +1,17 @@
 'use client';
 
-// Plot / Team and roles. People are shared data anyone can edit.
-// People with their role and team, and what each role can do. Every grant has a
-// scope: own work, their team, or everyone. Risky permissions are flagged.
+// Plot / Admin. Sub-tabs: Team (people, shared data anyone can edit), Roles
+// (what each role can do; every grant has a scope: own work, their team, or
+// everyone, and risky permissions are flagged), then Org chart, Settings,
+// Visit survey, Goals, Announcements, Change log and Compliance, each in its
+// own Admin*.tsx file. The open tab is kept in the URL hash (#org, #goals...).
+// Role and status changes go in the change log; role changes are high risk.
 
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import type { ReactNode } from 'react';
 import { FIELD } from '../../../lib/sales-ops/reporting-design';
 import { FButton, FCard, FChip } from './primitives';
-import { Divider, Drawer, FilterChip, Hint, Label, Muted, Mono, SectionHeader, Segmented, Select, inputStyle } from './ui';
+import { Drawer, FilterChip, Hint, Label, Muted, Mono, SectionHeader, Segmented, Select, inputStyle } from './ui';
 import { newId } from './FieldStore';
 import { ago, lastActivity } from '../../../lib/sales-ops/field/metrics';
 import { useField } from './FieldStore';
@@ -16,27 +19,96 @@ import { PERMISSION_GROUPS, ROLES } from '../../../lib/sales-ops/field/roles';
 import { ROLE_LABEL, SCOPE_LABEL } from '../../../lib/sales-ops/field/labels';
 import type { FieldRole, FieldUser, PermScope } from '../../../lib/sales-ops/field/types';
 import { useIsNarrow } from '../useBreakpoint';
+import { useActor } from './Actor';
+import { addAudit } from '../../../lib/sales-ops/field/audit';
+import { dayKey } from '../../../lib/sales-ops/field/mock-data';
+import { effectiveUnit } from './AdminShared';
+import AdminOrgChart from './AdminOrgChart';
+import AdminSettings from './AdminSettings';
+import AdminSurvey from './AdminSurvey';
+import AdminGoals from './AdminGoals';
+import AdminAnnouncements from './AdminAnnouncements';
+import AdminChangeLog from './AdminChangeLog';
+import AdminCompliance from './AdminCompliance';
+
+type AdminTab = 'people' | 'roles' | 'org' | 'settings' | 'survey' | 'goals' | 'news' | 'log' | 'compliance';
+const ADMIN_TABS: Array<{ id: AdminTab; label: string }> = [
+  { id: 'people', label: 'Team' },
+  { id: 'roles', label: 'Roles' },
+  { id: 'org', label: 'Org chart' },
+  { id: 'settings', label: 'Settings' },
+  { id: 'survey', label: 'Visit survey' },
+  { id: 'goals', label: 'Goals' },
+  { id: 'news', label: 'Announcements' },
+  { id: 'log', label: 'Change log' },
+  { id: 'compliance', label: 'Compliance' },
+];
 
 const SCOPE_CHIP: Record<PermScope, 'mute' | 'acc' | 'warn'> = { self: 'mute', team: 'acc', company: 'warn' };
 
 export default function TeamView() {
-  const { state, update, now } = useField();
+  const [tab, setTab] = useState<AdminTab>('people');
+  useEffect(() => {
+    const read = () => {
+      const h = window.location.hash.slice(1) as AdminTab;
+      if (ADMIN_TABS.some(t => t.id === h)) setTab(h);
+    };
+    read();
+    window.addEventListener('hashchange', read);
+    return () => window.removeEventListener('hashchange', read);
+  }, []);
+  function pick(t: AdminTab) {
+    setTab(t);
+    window.history.replaceState(null, '', t === 'people' ? window.location.pathname : `#${t}`);
+  }
+  return (
+    <div>
+      <Segmented<AdminTab> options={ADMIN_TABS} value={tab} onChange={pick} style={{ marginBottom: 20 }} />
+      {tab === 'people' && <TeamPeople />}
+      {tab === 'roles' && <RolesRef />}
+      {tab === 'org' && <AdminOrgChart />}
+      {tab === 'settings' && <AdminSettings />}
+      {tab === 'survey' && <AdminSurvey />}
+      {tab === 'goals' && <AdminGoals />}
+      {tab === 'news' && <AdminAnnouncements />}
+      {tab === 'log' && <AdminChangeLog />}
+      {tab === 'compliance' && <AdminCompliance />}
+    </div>
+  );
+}
+
+function TeamPeople() {
+  const { state, update, now, today } = useField();
+  const [me] = useActor();
   const USERS = state.users;
   const narrow = useIsNarrow();
   const [team, setTeam] = useState('all');
-  const [role, setRole] = useState<FieldRole>('area_manager');
   const [editId, setEditId] = useState<string | null>(null);
 
   const teams = Array.from(new Set(USERS.map(u => u.team))).filter(Boolean);
   const people = USERS.filter(u => team === 'all' || u.team === team);
-  const def = ROLES.find(r => r.id === role)!;
-  const count = (r: FieldRole) => USERS.filter(u => u.role === r).length;
   const seen = useMemo(() => lastActivity(state), [state]);
   const editing = editId ? USERS.find(u => u.id === editId) ?? null : null;
+  const tKey = dayKey(today);
+  const unitOf = (userId: string) => {
+    const m = state.memberships.find(x => x.userId === userId);
+    if (!m) return null;
+    const e = effectiveUnit(m, tKey);
+    return { name: state.orgUnits.find(u => u.id === e.unitId)?.name ?? '', onLoan: e.onLoan };
+  };
+
+  function change(user: FieldUser, p: Partial<FieldUser>) {
+    update(s => {
+      let next = { ...s, users: s.users.map(u => u.id === user.id ? { ...u, ...p } : u) };
+      if (p.role && p.role !== user.role) next = addAudit(next, me, 'roles.assign', user.name, `Role changed from ${ROLE_LABEL[user.role]} to ${ROLE_LABEL[p.role]}.`, true);
+      if (p.status && p.status !== user.status) next = addAudit(next, me, 'team.status', user.name, `Status changed from ${user.status} to ${p.status}.`);
+      return next;
+    });
+  }
 
   function addPerson() {
     const u: FieldUser = { id: newId('u'), name: 'New person', email: '', role: 'door_setter', team: team === 'all' ? (teams[0] ?? 'Field') : team, zone: 'east', status: 'active', lastSeen: '' };
-    update(s => ({ ...s, users: [...s.users, u] }));
+    update(s => addAudit({ ...s, users: [...s.users, u] }, me, 'team.add', u.name, `Added to ${u.team}.`));
     setEditId(u.id);
   }
 
@@ -67,6 +139,7 @@ export default function TeamView() {
             <span style={{ minWidth: 0 }}>
               <span style={{ fontSize: 14, fontWeight: 600 }}>{u.name}</span>
               {narrow && <span style={{ display: 'block', fontSize: 12, color: FIELD.inkSubtle }}>{ROLE_LABEL[u.role]} · {u.team}</span>}
+              {unitOf(u.id)?.onLoan && <span style={{ display: 'block', fontSize: 12, color: FIELD.warn }}>On loan to {unitOf(u.id)!.name}</span>}
             </span>
             {!narrow && <span style={{ fontSize: 13, color: FIELD.inkBody }}>{ROLE_LABEL[u.role]}</span>}
             {!narrow && <span style={{ fontSize: 13, color: FIELD.inkBody }}>{u.team}</span>}
@@ -78,11 +151,27 @@ export default function TeamView() {
 
       {editing && (
         <Drawer title={editing.name || 'Person'} sub={ROLE_LABEL[editing.role]} onClose={() => setEditId(null)}>
-          <PersonForm user={editing} onChange={p => update(s => ({ ...s, users: s.users.map(u => u.id === editing.id ? { ...u, ...p } : u) }))} />
+          <PersonForm user={editing} onChange={p => change(editing, p)} />
+          <div style={{ fontSize: 13, color: FIELD.inkSubtle }}>
+            Unit: {unitOf(editing.id)?.name || 'none'}{unitOf(editing.id)?.onLoan ? ' (on loan)' : ''}. Move or loan people in Org chart.
+          </div>
         </Drawer>
       )}
+    </div>
+  );
+}
 
-      <Divider />
+function RolesRef() {
+  const { state } = useField();
+  const USERS = state.users;
+  const narrow = useIsNarrow();
+  const [role, setRole] = useState<FieldRole>('area_manager');
+  const def = ROLES.find(r => r.id === role)!;
+  const count = (r: FieldRole) => USERS.filter(u => u.role === r).length;
+  const holders = USERS.filter(u => u.role === role);
+
+  return (
+    <div>
 
       <SectionHeader label="Roles" sub={<>Reference<Hint>What each role is meant to do and how far it reaches. PLOT has no logins, so none of this is enforced.</Hint></>} />
       <Segmented<FieldRole>
@@ -96,6 +185,9 @@ export default function TeamView() {
         <span style={{ marginLeft: narrow ? 0 : 'auto', display: 'flex', gap: 6 }}>
           {(['self', 'team', 'company'] as PermScope[]).map(s => <FChip key={s} variant={SCOPE_CHIP[s]}>{SCOPE_LABEL[s]}</FChip>)}
         </span>
+      </div>
+      <div style={{ fontSize: 13, color: FIELD.inkSubtle, marginBottom: 12 }}>
+        {holders.length ? <>Has this role: {holders.map(u => u.name).join(', ')}.</> : 'Nobody has this role yet.'} Change someone&apos;s role in Team.
       </div>
 
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 320px), 1fr))', gap: 12 }}>
