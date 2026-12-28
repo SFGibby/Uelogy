@@ -7,6 +7,7 @@
 // lead by leadId or by number, and a home by homeId, by its leads, or by any
 // number seen there.
 
+import { requestDnc } from './phones';
 import { toE164 } from './dialer/types';
 import { homeAddress } from './directions';
 import type { CallLog, CallOutcome, FieldState, Home, Knock, Lead } from './types';
@@ -102,7 +103,8 @@ export interface FinishCall {
   dncReason?: string;
 }
 
-// Put a result on a logged call. do_not_contact flags the lead.
+// Put a result on a logged call. do_not_contact files a stop-contact request
+// for review (lib/sales-ops/field/phones.ts); the lead is held off the list now.
 export function finishCall(state: FieldState, callId: string, rep: string, outcome: CallOutcome, extra: FinishCall = {}): FieldState {
   const prev = state.calls.find(c => c.id === callId);
   if (!prev) return state;
@@ -112,9 +114,6 @@ export function finishCall(state: FieldState, callId: string, rep: string, outco
     if (v !== undefined && v !== '') (call as unknown as Record<string, unknown>)[k] = v;
   }
   const lead = outcome === 'do_not_contact' ? leadForCall(state, call) : undefined;
-  return {
-    ...state,
-    calls: state.calls.map(c => c.id === callId ? call : c),
-    leads: lead ? state.leads.map(l => l.id === lead.id ? { ...l, dnc: { by: rep, at: new Date().toISOString(), reason: dncReason || 'Asked us to stop calling' } } : l) : state.leads,
-  };
+  const next = { ...state, calls: state.calls.map(c => c.id === callId ? call : c) };
+  return lead ? requestDnc(next, rep, lead, dncReason || call.notes || '', call.homeId ? 'Map' : 'Phone') : next;
 }

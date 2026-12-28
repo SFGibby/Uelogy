@@ -3,10 +3,20 @@
 // Plot / Dialer
 // Work the call list one lead at a time through whichever phone system is
 // switched on (lib/sales-ops/field/dialer). Every call ends with a result,
-// optional notes, a callback time or a do-not-contact flag, and lands in the
+// optional notes, a callback time or a do-not-contact request, and lands in the
 // shared call log. Power list mode pulls the next lead as soon as you log.
+// Web leads (InboundLeads.tsx) is a second mode on the same screen.
+// Rules live in lib/sales-ops/field/phones.ts: do not contact goes in as a
+// request that a call desk lead or owner reviews (PhonesDncReview.tsx), every
+// call, text and result is written to the contact record, lead.pool follows
+// what the dialer does, leads past the max tries setting leave the list, and
+// dialing outside call hours asks first.
 
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { useActor } from './Actor';
+import InboundLeads from './InboundLeads';
+import PhonesContactLog from './PhonesContactLog';
+import PhonesDncReview from './PhonesDncReview';
 import { FIELD } from '../../../lib/sales-ops/reporting-design';
 import { FButton, FChip, FStatTile } from './primitives';
 import { newId, useField } from './FieldStore';
@@ -19,6 +29,7 @@ import { directionsUrl, homeAddress, placeOf } from '../../../lib/sales-ops/fiel
 import { callsForLead, finishCall, leadForCall, startCall as logDial } from '../../../lib/sales-ops/field/calls';
 import type { Appointment, CallLog, CallOutcome, Lead } from '../../../lib/sales-ops/field/types';
 import { useIsNarrow } from '../useBreakpoint';
+import { addConsent, callHours, claimLead, hourLabel, isHeld, isOutOfTries, maxAttempts, okToDialNow, outsideCallHours, pendingDnc, poolAfterResult, releaseLead } from '../../../lib/sales-ops/field/phones';
 
 // Results that take a lead off the list for good.
 const FINAL: CallOutcome[] = ['booked', 'not_interested', 'bad_number', 'do_not_contact'];
@@ -62,7 +73,11 @@ export default function DialerView() {
   const { state, update, today, now } = useField();
   const narrow = useIsNarrow();
   const active = dialers().filter(d => d.status === 'active');
-  const [me, setMe] = useState(() => dialers().find(d => d.status === 'active')?.id ?? '');
+  const [actor] = useActor();
+  const [picked, setMe] = useState('');
+  // Calling as: the person picked, else whoever is using Plot if they are a caller, else the first caller.
+  const me = picked || (active.some(d => d.id === actor) ? actor : active[0]?.id ?? '');
+  const [mode, setMode] = useState<'list' | 'web'>('list');
   const [currentId, setCurrentId] = useState<string | null>(null);
   const [step, setStep] = useState<Step>(null);
   const [notes, setNotes] = useState('');
@@ -107,7 +122,7 @@ export default function DialerView() {
 
   // Callbacks: leads whose latest call asked for one.
   const allCallbacks = state.leads
-    .filter(l => !l.dnc)
+    .filter(l => !isHeld(state, l))
     .map(l => ({ l, c: lastCall.get(l.id) }))
     .filter((x): x is { l: Lead; c: CallLog } => x.c?.outcome === 'callback' && !!x.c.callbackAt)
     .sort((a, b) => a.c.callbackAt!.localeCompare(b.c.callbackAt!));
@@ -115,16 +130,24 @@ export default function DialerView() {
   const dueIds = new Set(allCallbacks.filter(x => new Date(x.c.callbackAt!).getTime() <= now).map(x => x.l.id));
 
   // The list: callbacks that are due first, then fresh leads with the fewest tries.
+  // Held: flagged do not contact, or a stop request is waiting. Out of tries:
+  // past the max attempts setting. A lead someone else has open goes last.
+  const busyElsewhere = (l: Lead) => l.pool === 'working' && !!l.assignedTo && l.assignedTo !== me;
   const queue = state.leads
-    .filter(l => !l.dnc)
+    .filter(l => !isHeld(state, l))
     .filter(l => {
       const c = lastCall.get(l.id);
+      if (c?.outcome === 'callback') return dueIds.has(l.id);
+      if (isOutOfTries(state, l)) return false;
       if (!c) return true;
+      // A declined stop request or an approved lift puts the lead back.
+      if (c.outcome === 'do_not_contact') return true;
       if (FINAL.includes(c.outcome)) return false;
-      if (c.outcome === 'callback') return dueIds.has(l.id);
       return true;
     })
-    .sort((a, b) => Number(dueIds.has(b.id)) - Number(dueIds.has(a.id)) || a.attempts - b.attempts);
+    .sort((a, b) => Number(busyElsewhere(a)) - Number(busyElsewhere(b)) || Number(dueIds.has(b.id)) - Number(dueIds.has(a.id)) || a.attempts - b.attempts);
+  const outside = outsideCallHours(state, new Date(now));
+  const hours = callHours(state);
 
   const current = currentId ? state.leads.find(l => l.id === currentId) ?? null : null;
   const myCallsToday = state.calls.filter(c => c.dialerId === me && dayKey(new Date(c.at)) === tKey).sort((a, b) => b.at.localeCompare(a.at));
@@ -143,9 +166,22 @@ export default function DialerView() {
     setCbAt('');
   }
 
+  // Keep lead.pool current: working while I have it, back in the pool when I move on.
+  const holding = useRef<{ id: string | null; me: string }>({ id: null, me: '' });
+  useEffect(() => () => {
+    const h = holding.current;
+    if (h.id) update(s => releaseLead(s, h.id!, h.me));
+  }, [update]);
+
   function load(id: string | null, dial = false) {
     if (handle.current && live) handle.current.hangUp();
     resetCall();
+    const prev = holding.current;
+    update(s => {
+      const released = prev.id && prev.id !== id ? releaseLead(s, prev.id, prev.me) : s;
+      return id && me ? claimLead(released, id, me) : released;
+    });
+    holding.current = { id, me };
     setCurrentId(id);
     if (id && dial) setTimeout(() => void startCall(id), 600);
   }
@@ -155,9 +191,11 @@ export default function DialerView() {
     load(n?.id ?? null, dial);
   }
 
-  async function startCall(leadId = current?.id) {
+  async function startCall(leadId = current?.id, checked = false) {
     const lead = state.leads.find(l => l.id === leadId);
-    if (!lead || lead.dnc || !meUser) return;
+    if (!lead || isHeld(state, lead) || !meUser) return;
+    if (!checked && !okToDialNow(state)) return;
+    if (provider.kind === 'api') update(s => addConsent(s, { leadId: lead.id, phone: lead.phone, kind: 'called', text: 'Called', source: provider.label, by: me }));
     setStarted(true);
     setCallInfo({});
     handle.current = await provider.startCall(
@@ -185,7 +223,18 @@ export default function DialerView() {
     if (!current) return;
     const id = newId('call');
     attemptId.current = id;
-    update(s => logDial(s, { id, leadId: current.id, phone: current.phone, rep: me, provider: provider.id }).state);
+    const lead = current;
+    update(s => addConsent(
+      logDial(s, { id, leadId: lead.id, phone: lead.phone, rep: me, provider: provider.id }).state,
+      { leadId: lead.id, phone: lead.phone, kind: 'called', text: 'Called on their own phone', source: 'Own phone', by: me },
+    ));
+  }
+
+  // Manual call links: ask about call hours before the phone app opens.
+  function onOwnPhoneCall(e: React.MouseEvent, alsoStart: boolean) {
+    if (!okToDialNow(state)) { e.preventDefault(); return; }
+    logAttempt();
+    if (alsoStart && !started) void startCall(undefined, true); else setStarted(true);
   }
 
   function logCall(outcome: CallOutcome, extra: { callbackAt?: string } = {}) {
@@ -197,13 +246,18 @@ export default function DialerView() {
     const fresh = !attemptId.current;
     attemptId.current = null;
     const note = notes.trim();
+    const lead = current;
     update(s => {
-      const started = fresh ? logDial(s, { id, leadId: current.id, phone: current.phone, rep: me, provider: provider.id }).state : s;
-      return finishCall(started, id, me, outcome, {
-        notes: note, durationSec, providerCallId: callInfo.providerCallId, recordingUrl: callInfo.recordingUrl, dncReason: note, ...extra,
+      const started = fresh ? logDial(s, { id, leadId: lead.id, phone: lead.phone, rep: me, provider: provider.id }).state : s;
+      let next = finishCall(started, id, me, outcome, {
+        notes: note, durationSec, providerCallId: callInfo.providerCallId, recordingUrl: callInfo.recordingUrl, ...extra,
       });
+      next = addConsent(next, { leadId: lead.id, phone: lead.phone, kind: 'result', text: `${CALL_OUTCOME[outcome].label}${note ? `: ${note}` : ''}`, source: 'Dialer', by: me });
+      if (outcome === 'do_not_contact') return next; // finishCall filed it for review
+      return poolAfterResult(next, lead.id, outcome);
     });
-    showToast(`${CALL_OUTCOME[outcome].label} logged for ${current.name}`);
+    holding.current = { id: null, me };
+    showToast(outcome === 'do_not_contact' ? `${current.name} is off the list. Sent for review.` : `${CALL_OUTCOME[outcome].label} logged for ${current.name}`);
     if (power) {
       const n = queue.find(l => l.id !== current.id);
       load(n?.id ?? null, autoDial && provider.kind === 'api');
@@ -228,7 +282,8 @@ export default function DialerView() {
     closed: mine.filter(a => a.state === 'signed'),
     fell: mine.filter(a => ['not_home', 'canceled', 'moved'].includes(a.state)),
   };
-  const dncLeads = state.leads.filter(l => l.dnc);
+  const heldCurrent = current ? isHeld(state, current) : false;
+  const pendingStop = current ? pendingDnc(state, current.id, 'add') : undefined;
   void tick;
   const talkSec = callState === 'connected' && callInfo.connectedAt ? Math.round((Date.now() - callInfo.connectedAt) / 1000) : callInfo.durationSec ?? 0;
   const lastForCurrent = current ? lastCall.get(current.id) : undefined;
@@ -241,8 +296,9 @@ export default function DialerView() {
         sub={<>{provider.label}<Hint>{provider.description} Change it under Phone system. Each call ends with a result, notes, a callback or a do-not-call flag, all saved to the shared call log.</Hint></>}
         right={
           <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
+            {outside && <FChip variant="warn">Outside call hours ({hourLabel(hours.start)} to {hourLabel(hours.end)})</FChip>}
             <Muted>Calling as</Muted>
-            <Select ariaLabel="Calling as" value={me} onChange={v => { setMe(v); load(null); }} options={active.map(u => ({ id: u.id, label: u.name }))} />
+            <Select ariaLabel="Calling as" value={me} onChange={v => { load(null); setMe(v); }} options={active.map(u => ({ id: u.id, label: u.name }))} />
             <Muted>Phone system</Muted>
             <Select
               ariaLabel="Phone system"
@@ -259,6 +315,17 @@ export default function DialerView() {
         }
       />
 
+      <Segmented<'list' | 'web'>
+        options={[
+          { id: 'list', label: `Call list ${queue.length}` },
+          { id: 'web', label: `Web leads ${state.inbound.filter(x => x.outcome === 'new' && !x.claimedBy).length}` },
+        ]}
+        value={mode}
+        onChange={v => { if (v !== mode) { load(null); setMode(v); } }}
+        style={{ marginBottom: 16 }}
+      />
+
+      {mode === 'web' ? <InboundLeads me={me} provider={provider} template={template} /> : <>
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(130px, 1fr))', gap: 10, marginBottom: 18 }}>
         <FStatTile label="My dials today" value={myCallsToday.length} />
         <FStatTile label="Talked to" value={myTalksToday} />
@@ -300,7 +367,7 @@ export default function DialerView() {
                   </div>
                   <div style={{ textAlign: narrow ? 'left' : 'right' }}>
                     <Mono style={{ fontSize: 20, fontWeight: 700 }}>{current.phone}</Mono>
-                    <div><Muted>Try {current.attempts + 1} · {campaignById(current.campaignId)?.name ?? 'No campaign'}</Muted></div>
+                    <div><Muted>Try {current.attempts + 1} of {maxAttempts(state)} · {campaignById(current.campaignId)?.name ?? 'No campaign'}</Muted></div>
                   </div>
                 </div>
                 <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', margin: '10px 0 14px' }}>
@@ -308,6 +375,7 @@ export default function DialerView() {
                   {current.monthlyBill > 0 && <FChip variant="acc">${current.monthlyBill} a month</FChip>}
                   {lastForCurrent && <FChip variant="mute">Last: {CALL_OUTCOME[lastForCurrent.outcome].label}{lastForCurrent.notes ? `, "${lastForCurrent.notes.slice(0, 60)}"` : ''}</FChip>}
                   {dueIds.has(current.id) && <FChip variant="warn">Callback due</FChip>}
+                  {busyElsewhere(current) && <FChip variant="warn">{firstName(current.assignedTo)} has this open</FChip>}
                 </div>
                 {historyForCurrent.length > 0 && (
                   <div data-testid="lead-call-history" style={{ marginBottom: 14 }}>
@@ -322,10 +390,14 @@ export default function DialerView() {
                   </div>
                 )}
 
-                {current.dnc ? (
-                  <div style={{ background: FIELD.chipBg.bad, color: FIELD.chipText.bad, padding: '10px 12px', fontSize: 14 }}>
-                    Do not contact. Marked by {nameOf(current.dnc.by)} on {new Date(current.dnc.at).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}
-                    {current.dnc.reason ? `: ${current.dnc.reason}` : ''}. Calling and texting are turned off for this household.
+                {heldCurrent ? (
+                  <div style={{ background: FIELD.chipBg.bad, color: FIELD.chipText.bad, padding: '10px 12px', fontSize: 14, marginBottom: 12 }}>
+                    {current.dnc ? (
+                      <>Do not contact. Marked by {nameOf(current.dnc.by)} on {new Date(current.dnc.at).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}
+                      {current.dnc.reason ? `: ${current.dnc.reason}` : ''}. Calling and texting are turned off for this household.</>
+                    ) : (
+                      <>Asked to stop contact by {nameOf(pendingStop?.by)}. Off every list while a call desk lead reviews it. Calling and texting are turned off.</>
+                    )}
                   </div>
                 ) : (
                   <>
@@ -334,7 +406,7 @@ export default function DialerView() {
                       {provider.kind === 'manual' ? (
                         <a
                           href={telHref(current.phone)}
-                          onClick={() => { logAttempt(); if (!started) void startCall(); }}
+                          onClick={e => onOwnPhoneCall(e, true)}
                           style={{ ...squareBtn, display: 'inline-flex', alignItems: 'center', padding: '0 22px', background: FIELD.accent, color: FIELD.accentInk, fontWeight: 700, fontSize: 15, textDecoration: 'none' }}
                         >
                           Call
@@ -344,11 +416,11 @@ export default function DialerView() {
                       ) : (
                         <FButton onClick={() => void startCall()} style={squareBtn}>{started ? 'Call again' : 'Call'}</FButton>
                       )}
-                      <a href={smsHref(current.phone, fillTemplate(template, current, me))} style={{ ...squareBtn, display: 'inline-flex', alignItems: 'center', padding: '0 16px', border: `1px solid ${FIELD.lineHi}`, color: FIELD.ink, fontSize: 14, textDecoration: 'none' }}>
+                      <a href={smsHref(current.phone, fillTemplate(template, current, me))} onClick={() => update(s => addConsent(s, { leadId: current.id, phone: current.phone, kind: 'texted', text: fillTemplate(template, current, me), source: 'Dialer', by: me }))} style={{ ...squareBtn, display: 'inline-flex', alignItems: 'center', padding: '0 16px', border: `1px solid ${FIELD.lineHi}`, color: FIELD.ink, fontSize: 14, textDecoration: 'none' }}>
                         Text
                       </a>
                       {provider.kind === 'api' && (
-                        <a href={telHref(current.phone)} onClick={() => { logAttempt(); setStarted(true); }} style={{ fontSize: 13, color: FIELD.inkSubtle }}>Use my own phone instead</a>
+                        <a href={telHref(current.phone)} onClick={e => onOwnPhoneCall(e, false)} style={{ fontSize: 13, color: FIELD.inkSubtle }}>Use my own phone instead</a>
                       )}
                       <span style={{ marginLeft: 'auto', fontFamily: FIELD.fontMono, fontSize: 12, letterSpacing: '0.12em', textTransform: 'uppercase', color: callState === 'connected' ? FIELD.good : callState === 'failed' ? FIELD.bad : FIELD.inkSubtle }}>
                         {provider.kind === 'manual' && started ? 'On your phone' : STATE_LABEL[callState]}
@@ -403,11 +475,11 @@ export default function DialerView() {
                         {step === 'dnc' && (
                           <div>
                             <div style={{ fontSize: 14, marginBottom: 10 }}>
-                              {current.name} comes off every call list and stays off. Add a note above if they said why.
+                              {current.name} comes off every call list now, and a call desk lead reviews the request. Add a note above if they said why.
                             </div>
                             <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end' }}>
                               <FButton variant="ghost" style={squareBtn} onClick={() => setStep(null)}>Back</FButton>
-                              <FButton variant="destructive" style={squareBtn} onClick={() => logCall('do_not_contact')}>Mark do not call</FButton>
+                              <FButton variant="destructive" style={squareBtn} onClick={() => logCall('do_not_contact')}>Ask to stop contact</FButton>
                             </div>
                           </div>
                         )}
@@ -423,7 +495,7 @@ export default function DialerView() {
                                   id: newId('apn'), homeowner: current.name, phone: current.phone, address: current.address, city: current.city,
                                   zone: current.zone, campaignId: current.campaignId, setterId: me, source: 'phone', closerId, start,
                                   createdAt: new Date().toISOString(), state: closerId ? 'booked' : 'open', utility: current.utility, monthlyBill: current.monthlyBill,
-                                  hasBattery: false, notes: [visitNotes, notes.trim()].filter(Boolean).join(' '),
+                                  hasBattery: false, notes: [visitNotes, notes.trim()].filter(Boolean).join(' '), bookingMethod: 'phone',
                                 }],
                               }));
                               logCall('booked');
@@ -436,6 +508,9 @@ export default function DialerView() {
                     )}
                   </>
                 )}
+                <div style={{ marginTop: 16 }}>
+                  <PhonesContactLog leadId={current.id} phone={current.phone} me={me} source="Dialer" blocked={heldCurrent} />
+                </div>
               </div>
             )}
           </Panel>
@@ -444,11 +519,13 @@ export default function DialerView() {
             {myCallsToday.length === 0 ? <Muted>None yet</Muted> : myCallsToday.slice(0, 12).map(c => {
               const l = leadForCall(state, c);
               const h = c.homeId ? state.homes.find(x => x.id === c.homeId) : undefined;
+              const web = !l && c.leadId ? state.inbound.find(x => x.id === c.leadId) : undefined;
               return (
                 <div key={c.id} style={{ ...rowStyle, display: 'flex', gap: 10, alignItems: 'baseline', flexWrap: 'wrap' }}>
                   <Mono style={{ fontSize: 12, color: FIELD.inkSubtle, width: 64 }}>{timeOf(c.at)}</Mono>
-                  <span style={{ fontWeight: 600, fontSize: 14 }}>{l?.name ?? (h ? homeAddress(h) : c.phone ?? 'Removed lead')}</span>
+                  <span style={{ fontWeight: 600, fontSize: 14 }}>{l?.name ?? web?.name ?? (h ? homeAddress(h) : c.phone ?? 'Removed lead')}</span>
                   {c.homeId && <Muted>from the map</Muted>}
+                  {web && <Muted>web lead</Muted>}
                   <FChip variant={CALL_OUTCOME[c.outcome].chip}>{CALL_OUTCOME[c.outcome].label}</FChip>
                   {c.durationSec ? <Muted>{clock(c.durationSec)}</Muted> : null}
                   {c.callbackAt && <Muted>back {dayLabel(c.callbackAt)} {timeOf(c.callbackAt)}</Muted>}
@@ -510,22 +587,11 @@ export default function DialerView() {
             })}
           </Panel>
 
-          <Panel title="Do not call" right={<span><Mono style={{ fontSize: 13 }}>{dncLeads.length}</Mono><Hint>Never on anyone&apos;s list. Call and text are hidden for them.</Hint></span>}>
-            {dncLeads.length === 0 ? <Muted>None</Muted> : dncLeads.map(l => (
-              <div key={l.id} style={{ ...rowStyle, display: 'flex', justifyContent: 'space-between', gap: 8 }}>
-                <div style={{ minWidth: 0 }}>
-                  <div style={{ fontSize: 14 }}>{l.name}</div>
-                  <Muted>{l.dnc?.reason ?? 'No reason given'} · {nameOf(l.dnc?.by)}</Muted>
-                </div>
-                <FButton small variant="ghost" style={{ borderRadius: 2 }} onClick={() => {
-                  if (!window.confirm(`Take ${l.name} off the do-not-call list? Only do this if they asked to hear from us again.`)) return;
-                  update(s => ({ ...s, leads: s.leads.map(x => x.id === l.id ? { ...x, dnc: undefined } : x) }));
-                }}>Lift</FButton>
-              </div>
-            ))}
-          </Panel>
+          <PhonesDncReview caller={me} />
         </div>
       </div>
+
+      </>}
 
       <Divider />
 
