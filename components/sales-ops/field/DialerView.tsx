@@ -488,14 +488,14 @@ export default function DialerView() {
                           <BookVisitForm
                             campaignId={current.campaignId}
                             onCancel={() => setStep(null)}
-                            onBook={({ start, notes: visitNotes, closerId }) => {
+                            onBook={({ start, notes: visitNotes, closerId, qualification, history }) => {
                               update(s => ({
                                 ...s,
                                 appointments: [...s.appointments, {
                                   id: newId('apn'), homeowner: current.name, phone: current.phone, address: current.address, city: current.city,
                                   zone: current.zone, campaignId: current.campaignId, setterId: me, source: 'phone', closerId, start,
                                   createdAt: new Date().toISOString(), state: closerId ? 'booked' : 'open', utility: current.utility, monthlyBill: current.monthlyBill,
-                                  hasBattery: false, notes: [visitNotes, notes.trim()].filter(Boolean).join(' '), bookingMethod: 'phone',
+                                  hasBattery: false, notes: [visitNotes, notes.trim()].filter(Boolean).join(' '), bookingMethod: 'phone', qualification, history,
                                 }],
                               }));
                               logCall('booked');

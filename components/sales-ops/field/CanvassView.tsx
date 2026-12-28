@@ -916,7 +916,7 @@ function HomeDrawer({
           <BookVisitForm
             campaignId={home?.campaignId || campaignAt(state.campaigns, [city!.lng, city!.lat]) || state.campaigns[0]?.id || ''}
             onCancel={() => { setPending(null); setParent(null); }}
-            onBook={({ start, notes, closerId }) => {
+            onBook={({ start, notes, closerId, qualification, history }) => {
               const apptId = newId('apn');
               log(pending, { apptId }, (s, h) => ({
                 ...s,
@@ -938,6 +938,9 @@ function HomeDrawer({
                   monthlyBill: 0,
                   hasBattery: false,
                   notes,
+                  bookingMethod: 'door',
+                  qualification,
+                  history,
                 }],
               }));
             }}

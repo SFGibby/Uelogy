@@ -425,7 +425,7 @@ export default function InboundLeads({ me, provider, template }: { me: string; p
                       key={campaignId}
                       campaignId={campaignId}
                       onCancel={() => setStep(null)}
-                      onBook={({ start, notes: visitNotes, closerId }) => {
+                      onBook={({ start, notes: visitNotes, closerId, qualification, history }) => {
                         const apptId = newId('apn');
                         const x = current;
                         logResult(x, 'booked', 'booked', s => ({
@@ -435,7 +435,7 @@ export default function InboundLeads({ me, provider, template }: { me: string; p
                             zone: zoneFor(x), campaignId, setterId: me, source: 'phone', closerId, start,
                             createdAt: new Date().toISOString(), state: closerId ? 'booked' : 'open', utility: '', monthlyBill: 0,
                             hasBattery: false, notes: [visitNotes, notes.trim(), `Web lead from ${x.source}`].filter(Boolean).join(' '),
-                            bookingMethod: 'inbound',
+                            bookingMethod: 'inbound', qualification, history,
                           }],
                           inbound: s.inbound.map(i => i.id === x.id ? { ...i, apptId } : i),
                         }));
