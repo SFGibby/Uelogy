@@ -15,10 +15,11 @@ export const APPT_STATE: Record<ApptState, { label: string; chip: BigBoardChipVa
   not_home:   { label: 'Not home',       chip: 'mute' },
   moved:      { label: 'Moved',          chip: 'mute' },
   canceled:   { label: 'Canceled',       chip: 'mute' },
+  no_show:    { label: 'No show',        chip: 'bad' },
 };
 
 export const ACTIVE_APPT: ApptState[] = ['open', 'booked', 'confirmed', 'on_the_way', 'sitting', 'report_due'];
-export const DONE_APPT: ApptState[] = ['signed', 'no_sale', 'not_home', 'moved', 'canceled'];
+export const DONE_APPT: ApptState[] = ['signed', 'no_sale', 'not_home', 'moved', 'canceled', 'no_show'];
 
 export const DEAL_STATUS: Record<DealStatus, { label: string; chip: BigBoardChipVariant; pull: number; group: 'open' | 'won' | 'lost' }> = {
   visit_booked:  { label: 'Visit booked',    chip: 'acc',  pull: 0.15, group: 'open' },

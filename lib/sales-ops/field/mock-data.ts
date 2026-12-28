@@ -7,6 +7,7 @@ import type {
   FieldState, FieldUser, Home, Knock, Lead, Zone, CallLog,
 } from './types';
 import { DEMO_CITY, DEMO_HOMES } from './demo-homes';
+import { seedExtra } from './seed-extra';
 
 // ---------------------------------------------------------------------------
 // Seeded random so every reload of a fresh seed looks the same.
@@ -445,5 +446,6 @@ export function seedState(today: Date): FieldState {
     companyTemplate: DEFAULT_TEMPLATE,
     personalTemplates: {},
     dialerProvider: 'manual',
+    ...seedExtra(today, SEED_USERS, leads),
   };
 }

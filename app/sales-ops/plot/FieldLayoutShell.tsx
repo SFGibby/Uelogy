@@ -12,6 +12,7 @@ import { usePathname } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import type { ReactNode } from 'react';
 import { FIELD } from '../../../lib/sales-ops/reporting-design';
+import { ActorPicker } from '../../../components/sales-ops/field/Actor';
 import { FieldStoreProvider, useField } from '../../../components/sales-ops/field/FieldStore';
 import { useIsNarrow } from '../../../components/sales-ops/useBreakpoint';
 import { dayKey } from '../../../lib/sales-ops/field/mock-data';
@@ -191,6 +192,7 @@ function Shell({ narrow, active, ready, children }: { narrow: boolean; active: T
             })}
           </nav>
           <div style={{ padding: '10px 18px', borderLeft: cellBorder, display: 'flex', flexDirection: 'column', alignItems: 'flex-end', justifyContent: 'center', gap: 4 }}>
+            {ready && <ActorPicker />}
             {ready && <SyncBadge />}
             {ready && <ResetButton />}
           </div>
@@ -228,6 +230,7 @@ function Shell({ narrow, active, ready, children }: { narrow: boolean; active: T
                 <Glyph id={t.id} size={20} />{t.label}
               </Link>
             ))}
+            {ready && <div style={{ padding: '14px 20px 0', display: 'flex', alignItems: 'center', gap: 10, fontSize: 14, color: FIELD.inkSubtle }}>You are <ActorPicker /></div>}
             <div style={{ display: 'flex', justifyContent: 'space-between', padding: '14px 20px' }}>
               {ready && <SyncBadge />}
               {ready && <ResetButton />}
