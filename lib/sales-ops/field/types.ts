@@ -245,6 +245,10 @@ export interface Lead {
   assignedTo?: string | null; // caller holding it right now
   importId?: string;
   email?: string;
+  zip?: string;
+  origin?: 'hand' | 'map'; // added by hand or from a map pin (imports carry importId)
+  addedBy?: string;
+  addedAt?: string;
 }
 
 // A CSV of leads brought into a campaign.

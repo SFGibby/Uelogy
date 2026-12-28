@@ -186,6 +186,17 @@ export default function DialerView() {
     if (id && dial) setTimeout(() => void startCall(id), 600);
   }
 
+  // /sales-ops/plot/dialer?lead=<id> (from a campaign's lead list) opens that lead.
+  const opened = useRef(false);
+  useEffect(() => {
+    if (opened.current || !me) return;
+    const id = new URLSearchParams(window.location.search).get('lead');
+    if (!id || !state.leads.some(l => l.id === id)) return;
+    opened.current = true;
+    load(id);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [me, state.leads]);
+
   function nextLead(dial = false) {
     const n = queue.find(l => l.id !== currentId);
     load(n?.id ?? null, dial);
