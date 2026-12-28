@@ -194,15 +194,16 @@ export default function CampaignMap({ state, selfId, shapes, mode, setMode, over
           focus={focus}
           onPinTap={onPinTap}
           onMapTap={onMapTap}
+          onDraftDrag={mode ? ring => setMode(mode.kind === 'edit' ? { ...mode, pts: ring, pick: null } : { ...mode, pts: ring }) : undefined}
           height={height}
         />
         {mode && (
           <div style={{ position: 'absolute', left: 10, right: 10, top: 10, background: FIELD.surface, borderLeft: `2px solid ${FIELD.accent}`, padding: '9px 12px', boxShadow: FIELD.shadowDrawer, fontSize: 13 }}>
             {mode.kind === 'add'
-              ? <>Tap the map at each corner. <Mono>{mode.pts.length}</Mono> so far, 3 or more makes a shape.</>
+              ? <>Tap the map at each corner. <Mono>{mode.pts.length}</Mono> so far, 3 or more makes a shape. Drag any corner to adjust.</>
               : mode.pick != null
                 ? <>Now tap where corner <Mono>{mode.pick + 1}</Mono> should go.</>
-                : <>Tap a corner to move it, or tap a side to add a corner. <Mono>{mode.pts.length}</Mono> corners.</>}
+                : <>Drag a corner to move it, or drag the dot in the middle of a side to add a corner. <Mono>{mode.pts.length}</Mono> corners.</>}
           </div>
         )}
         {note && !mode && (

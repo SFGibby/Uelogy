@@ -4,7 +4,9 @@
 // (sources in lib/sales-ops/field/map-provider.ts). Draws pins, territories,
 // a territory being drawn and the rep's own dot. Areas handed to the rep get a
 // heavier outline, and a manager's "rep's day" view draws that day's doors as a
-// numbered trail. The canvass screen only talks to these props, never to MapLibre.
+// numbered trail. With onDraftDrag set, the shape being drawn can be reshaped by
+// dragging: a corner moves it, the dot in the middle of a side adds a corner.
+// Screens only talk to these props, never to MapLibre.
 
 import 'maplibre-gl/dist/maplibre-gl.css';
 import { useEffect, useRef } from 'react';
@@ -18,6 +20,7 @@ export interface TrailPoint { lng: number; lat: number; color: string }
 export interface MapViewProps extends BaseProps {
   areas: CanvassMapArea[];
   trail?: TrailPoint[] | null;
+  onDraftDrag?: (ring: LngLat[]) => void; // called once when a drag ends
 }
 
 // ---------------------------------------------------------------------------
@@ -58,9 +61,17 @@ function areaLabelsGeo(p: MapViewProps): GeoJSON.FeatureCollection {
   };
 }
 
-function draftGeo(p: MapViewProps): GeoJSON.FeatureCollection {
-  const d = p.draft ?? [];
-  const features: GeoJSON.Feature[] = d.map(c => ({ type: 'Feature', geometry: { type: 'Point', coordinates: c }, properties: {} }));
+function draftGeo(p: MapViewProps, ring?: LngLat[] | null): GeoJSON.FeatureCollection {
+  const d = ring ?? p.draft ?? [];
+  const features: GeoJSON.Feature[] = d.map((c, i) => ({ type: 'Feature', geometry: { type: 'Point', coordinates: c }, properties: { kind: 'corner', i } }));
+  if (p.onDraftDrag && d.length >= 2) {
+    // A handle in the middle of each side; dragging it adds a corner there.
+    const sides = d.length >= 3 ? d.length : 1;
+    for (let i = 0; i < sides; i++) {
+      const a = d[i], b = d[(i + 1) % d.length];
+      features.push({ type: 'Feature', geometry: { type: 'Point', coordinates: [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2] }, properties: { kind: 'mid', i } });
+    }
+  }
   if (d.length >= 2) features.push({ type: 'Feature', geometry: { type: 'LineString', coordinates: d.length >= 3 ? [...d, d[0]] : d }, properties: {} });
   return { type: 'FeatureCollection', features };
 }
@@ -131,7 +142,8 @@ export default function MapView(props: MapViewProps) {
 
         map.addSource('draft', { type: 'geojson', data: draftGeo(q) });
         map.addLayer({ id: 'draft-line', type: 'line', source: 'draft', filter: ['==', ['geometry-type'], 'LineString'], paint: { 'line-color': '#1a73e8', 'line-width': 2.5, 'line-dasharray': [2, 1.5] } });
-        map.addLayer({ id: 'draft-pt', type: 'circle', source: 'draft', filter: ['==', ['geometry-type'], 'Point'], paint: { 'circle-radius': 6, 'circle-color': '#ffffff', 'circle-stroke-color': '#1a73e8', 'circle-stroke-width': 2.5 } });
+        map.addLayer({ id: 'draft-mid', type: 'circle', source: 'draft', filter: ['==', ['get', 'kind'], 'mid'], paint: { 'circle-radius': 5, 'circle-color': '#1a73e8', 'circle-opacity': 0.55, 'circle-stroke-color': '#ffffff', 'circle-stroke-width': 1.5 } });
+        map.addLayer({ id: 'draft-pt', type: 'circle', source: 'draft', filter: ['==', ['get', 'kind'], 'corner'], paint: { 'circle-radius': 7, 'circle-color': '#ffffff', 'circle-stroke-color': '#1a73e8', 'circle-stroke-width': 2.5 } });
 
         map.addSource('pins', { type: 'geojson', data: pinsGeo(q) });
         map.addLayer({
@@ -174,8 +186,52 @@ export default function MapView(props: MapViewProps) {
         sync(map, propsRef.current);
       });
 
+      // Dragging a corner or a side's middle handle of the shape being drawn.
+      let drag: { ring: LngLat[]; i: number } | null = null;
+      let draggedAt = 0;
+      const grab = (pt: { x: number; y: number }): boolean => {
+        const q = propsRef.current;
+        if (!map || !readyRef.current || !q.onDraftDrag || !q.draft) return false;
+        const box: [[number, number], [number, number]] = [[pt.x - 14, pt.y - 14], [pt.x + 14, pt.y + 14]];
+        const hits = map.queryRenderedFeatures(box, { layers: ['draft-pt', 'draft-mid'] });
+        if (!hits.length) return false;
+        const h = hits.find(f => f.properties?.kind === 'corner') ?? hits[0];
+        const i = Number(h.properties?.i);
+        const ring = q.draft.map(c => [c[0], c[1]] as LngLat);
+        if (h.properties?.kind === 'mid') {
+          const a = ring[i], b = ring[(i + 1) % ring.length];
+          ring.splice(i + 1, 0, [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]);
+          drag = { ring, i: i + 1 };
+        } else drag = { ring, i };
+        map.dragPan.disable();
+        map.getCanvas().style.cursor = 'grabbing';
+        return true;
+      };
+      const move = (ll: { lng: number; lat: number }) => {
+        if (!map || !drag) return;
+        drag.ring[drag.i] = [ll.lng, ll.lat];
+        (map.getSource('draft') as GeoJSONSource | undefined)?.setData(draftGeo(propsRef.current, drag.ring));
+      };
+      const drop = () => {
+        if (!map || !drag) return;
+        const ring = drag.ring;
+        drag = null;
+        draggedAt = Date.now();
+        map.dragPan.enable();
+        map.getCanvas().style.cursor = '';
+        propsRef.current.onDraftDrag?.(ring);
+      };
+      map.on('mousedown', e => { if (grab(e.point)) e.preventDefault(); });
+      map.on('touchstart', e => { if (e.points.length === 1 && grab(e.point)) e.preventDefault(); });
+      map.on('mousemove', e => move(e.lngLat));
+      map.on('touchmove', e => { if (drag) { e.preventDefault(); move(e.lngLat); } });
+      map.on('mouseup', drop);
+      map.on('touchend', drop);
+      map.on('touchcancel', drop);
+
       map.on('click', e => {
         if (!map) return;
+        if (Date.now() - draggedAt < 300) return; // the click that ends a drag isn't a tap
         const pad = 12;
         const box: [[number, number], [number, number]] = [[e.point.x - pad, e.point.y - pad], [e.point.x + pad, e.point.y + pad]];
         const hits = readyRef.current ? map.queryRenderedFeatures(box, { layers: ['pins-circle'] }) : [];
@@ -204,8 +260,10 @@ export default function MapView(props: MapViewProps) {
       });
       map.on('mousemove', e => {
         if (!map || !readyRef.current) return;
+        if (drag) return;
+        const handle = propsRef.current.onDraftDrag && propsRef.current.draft ? map.queryRenderedFeatures(e.point, { layers: ['draft-pt', 'draft-mid'] }).length > 0 : false;
         const hits = map.queryRenderedFeatures(e.point, { layers: ['pins-circle'] });
-        map.getCanvas().style.cursor = hits.length ? 'pointer' : propsRef.current.draft ? 'crosshair' : '';
+        map.getCanvas().style.cursor = handle ? 'grab' : hits.length ? 'pointer' : propsRef.current.draft ? 'crosshair' : '';
       });
     })();
     return () => { dead = true; readyRef.current = false; map?.remove(); mapRef.current = null; };

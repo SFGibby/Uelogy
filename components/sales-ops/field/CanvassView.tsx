@@ -301,6 +301,7 @@ export default function CanvassView() {
         areas={areas}
         trail={trailPts}
         draft={drawing}
+        onDraftDrag={drawing ? setDrawing : undefined}
         me={me}
         focus={focus}
         onPinTap={onPinTap}
