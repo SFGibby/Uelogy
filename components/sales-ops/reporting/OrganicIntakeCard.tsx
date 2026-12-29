@@ -6,7 +6,7 @@ import { intakeTable, INTAKE_THROUGH } from '../../../lib/sales-ops/organic-inta
 
 export default function OrganicIntakeCard({ range, rangeLabel }: { range: { start: string; end: string }; rangeLabel: string }) {
   const t = intakeTable(range);
-  const zero = <span style={{ color: BIGBOARD.inkMuted }}>·</span>;
+  const zero = <span style={{ color: BIGBOARD.inkMuted }}>0</span>;
   return (
     <BBCard
       title={<Head label="New website leads by state" help="Website leads by the day they came in. * = state from the phone's area code. No workable address = no street number and street, or no 5-digit ZIP." />}
@@ -26,7 +26,7 @@ export default function OrganicIntakeCard({ range, rangeLabel }: { range: { star
                   <span key="s" style={{ fontWeight: 500, color: BIGBOARD.ink }}>{r.state}{r.byPhone ? '*' : ''}</span>,
                   ...r.cells.map((n, i) => <span key={i}>{n || zero}</span>),
                   <span key="t" style={{ fontWeight: 700 }}>{r.total}</span>,
-                  <span key="a" style={{ color: r.noAddress ? BIGBOARD.warnAlt : BIGBOARD.inkMuted }}>{r.noAddress ? `${r.noAddress} (${Math.round(r.noAddress / r.total * 100)}%)` : '·'}</span>,
+                  <span key="a" style={{ color: r.noAddress ? BIGBOARD.warnAlt : BIGBOARD.inkMuted }}>{r.noAddress ? `${r.noAddress} (${Math.round(r.noAddress / r.total * 100)}%)` : '0'}</span>,
                 ],
               })),
               { isTotal: true, cells: ['Total', ...t.colTotals.map(n => n || zero), t.total, t.noAddress ? `${t.noAddress} (${Math.round(t.noAddress / t.total * 100)}%)` : zero] },

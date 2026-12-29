@@ -29,6 +29,7 @@ interface PageProps {
   searchParams: Promise<{ window?: string; start?: string; end?: string; by?: string; st?: string; ls?: string; as?: string; period?: string; drill?: string; src?: string }>;
 }
 
+const ZERO = <span style={{ color: BIGBOARD.inkMuted }}>0</span>;
 const pctFmt = (v: number | null) => (v == null ? '–' : `${Math.round(v * 100)}%`);
 const STATUS_CHIP: Record<string, BigBoardChipVariant> = { live: 'good', pilot: 'acc', setup: 'warn', paused: 'mute' };
 const ROLE_LABEL = { lead: 'Lead source', appointment: 'Appointment source', both: 'Both' } as const;
@@ -117,7 +118,7 @@ export default async function LeadPage({ searchParams }: PageProps) {
   );
   const num: Num = (v, metric, dim, id, scope = 'view') => v
     ? <Link key={`${metric}.${dim}.${id}`} href={href({ drill: drillKey({ metric, dim, id, scope }) })} scroll={false} style={{ color: 'inherit', textDecoration: 'underline', textDecorationColor: BIGBOARD.lineHi, textUnderlineOffset: 3 }}>{v}</Link>
-    : '';  // zeros stay blank
+    : ZERO;  // never blank: a muted 0
   const drill = parseDrill(p.drill);
   const src = parseSrc(p.src);
   const srcFilter = src ? (src.dim === 'lead' ? { leadSource: src.id } : { apptSource: src.id }) : {};
@@ -178,10 +179,10 @@ export default async function LeadPage({ searchParams }: PageProps) {
                   isTotal: x.id === 'all',
                   cells: [
                     x.id === 'all' ? 'Total' : <Link key="n" href={href({ src: `lead.${x.id}` })} scroll={false} style={{ color: 'inherit' }}>{x.name}</Link>,
-                    ...x.cells.map((n, i) => <span key={i} style={{ color: n ? undefined : BIGBOARD.inkMuted }}>{n || '·'}</span>),
+                    ...x.cells.map((n, i) => <span key={i} style={{ color: n ? undefined : BIGBOARD.inkMuted }}>{n}</span>),
                     <strong key="t">{num(x.total, 'ho:in', dim, x.id)}</strong>,
-                    num(x.dq, 'ho:dq', dim, x.id) || '·', num(x.ni, 'ho:ni', dim, x.id) || '·',
-                    num(x.calling, 'ho:calling', dim, x.id) || '·', num(x.set, 'ho:set', dim, x.id) || '·',
+                    num(x.dq, 'ho:dq', dim, x.id), num(x.ni, 'ho:ni', dim, x.id),
+                    num(x.calling, 'ho:calling', dim, x.id), num(x.set, 'ho:set', dim, x.id),
                   ],
                 };
               })}
@@ -329,7 +330,7 @@ export default async function LeadPage({ searchParams }: PageProps) {
         const st = sd.totals;
         const srcNum: Num = (v, metric, dim, id) => v
           ? <Link key={`${metric}.${dim}.${id}`} href={href({ drill: drillKey({ metric, dim, id, scope: 'view' }) })} scroll={false} style={{ color: 'inherit', textDecoration: 'underline', textDecorationColor: BIGBOARD.lineHi, textUnderlineOffset: 3 }}>{v}</Link>
-          : '';
+          : ZERO;
         const close = href({ src: undefined });
         const filterTo = href({ src: undefined, ...(sd.dim === 'lead' ? { ls: sd.id } : { as: sd.id }) });
         return (
@@ -359,7 +360,7 @@ export default async function LeadPage({ searchParams }: PageProps) {
                     headers={[{ label: 'Worked by', align: 'left' }, { label: 'Leads' }, { label: 'Contacted' }, { label: 'Appointment set' }, { label: 'Upcoming' }, { label: 'PNB' }, { label: 'No shows' }, { label: 'Booked' }, { label: 'Still open' }, { label: 'Set rate' }, { label: 'Book rate' }, { label: 'Next appt' }, { label: 'Last update' }]}
                     rows={sd.reps.map(x => ({ cells: [
                       <span key="n" style={{ fontWeight: 600, color: x.name === NO_REP ? BIGBOARD.inkSubtle : BIGBOARD.ink }}>{x.name}</span>,
-                      srcNum(x.leads, 'in', 'rep', x.name), x.contacted || '', srcNum(x.set, 'set', 'rep', x.name), x.upcoming || '',
+                      srcNum(x.leads, 'in', 'rep', x.name), x.contacted, srcNum(x.set, 'set', 'rep', x.name), x.upcoming,
                       srcNum(x.sat - x.booked, 'pnb', 'rep', x.name), srcNum(x.noShows, 'noshow', 'rep', x.name), srcNum(x.booked, 'booked', 'rep', x.name),
                       srcNum(x.open, 'open', 'rep', x.name), pctFmt(x.setRate), pctFmt(x.bookRate), x.nextAppt ?? '–', x.lastUpdate,
                     ] }))}
