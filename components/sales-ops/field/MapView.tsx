@@ -44,7 +44,7 @@ function areasGeo(p: MapViewProps): GeoJSON.FeatureCollection {
     features: p.areas.filter(a => a.ring.length >= 3).map(a => ({
       type: 'Feature',
       geometry: { type: 'Polygon', coordinates: [[...a.ring, a.ring[0]]] },
-      properties: { id: a.id, label: a.label, color: a.color, width: a.mine ? 4 : 2.5, fill: a.mine ? 0.16 : 0.1 },
+      properties: { id: a.id, label: a.label, color: a.color, width: a.mine ? 3 : 2, fill: a.mine ? 0.18 : 0.08 },
     })),
   };
 }
@@ -141,9 +141,9 @@ export default function MapView(props: MapViewProps) {
         map.addLayer({ id: 'areas-line', type: 'line', source: 'areas', paint: { 'line-color': ['get', 'color'], 'line-width': ['get', 'width'] } });
 
         map.addSource('draft', { type: 'geojson', data: draftGeo(q) });
-        map.addLayer({ id: 'draft-line', type: 'line', source: 'draft', filter: ['==', ['geometry-type'], 'LineString'], paint: { 'line-color': '#1a73e8', 'line-width': 2.5, 'line-dasharray': [2, 1.5] } });
-        map.addLayer({ id: 'draft-mid', type: 'circle', source: 'draft', filter: ['==', ['get', 'kind'], 'mid'], paint: { 'circle-radius': 5, 'circle-color': '#1a73e8', 'circle-opacity': 0.55, 'circle-stroke-color': '#ffffff', 'circle-stroke-width': 1.5 } });
-        map.addLayer({ id: 'draft-pt', type: 'circle', source: 'draft', filter: ['==', ['get', 'kind'], 'corner'], paint: { 'circle-radius': 7, 'circle-color': '#ffffff', 'circle-stroke-color': '#1a73e8', 'circle-stroke-width': 2.5 } });
+        map.addLayer({ id: 'draft-line', type: 'line', source: 'draft', filter: ['==', ['geometry-type'], 'LineString'], paint: { 'line-color': '#FAD646', 'line-width': 2.5, 'line-dasharray': [2, 1.5] } });
+        map.addLayer({ id: 'draft-mid', type: 'circle', source: 'draft', filter: ['==', ['get', 'kind'], 'mid'], paint: { 'circle-radius': 5, 'circle-color': '#FAD646', 'circle-opacity': 0.5, 'circle-stroke-color': '#0d1023', 'circle-stroke-width': 1.5 } });
+        map.addLayer({ id: 'draft-pt', type: 'circle', source: 'draft', filter: ['==', ['get', 'kind'], 'corner'], paint: { 'circle-radius': 7, 'circle-color': '#0d1023', 'circle-stroke-color': '#FAD646', 'circle-stroke-width': 2.5 } });
 
         map.addSource('pins', { type: 'geojson', data: pinsGeo(q) });
         map.addLayer({
@@ -151,8 +151,8 @@ export default function MapView(props: MapViewProps) {
           paint: {
             'circle-radius': ['interpolate', ['linear'], ['zoom'], 13, 4, 16, 8, 19, 13],
             'circle-color': ['get', 'color'],
-            'circle-opacity': ['case', ['==', ['get', 'hollow'], 1], 0.12, 1],
-            'circle-stroke-color': ['case', ['==', ['get', 'selected'], 1], '#1a73e8', ['==', ['get', 'hollow'], 1], '#5f6368', '#202124'],
+            'circle-opacity': ['case', ['==', ['get', 'hollow'], 1], 0.06, 1],
+            'circle-stroke-color': ['case', ['==', ['get', 'selected'], 1], '#4C8DFF', ['==', ['get', 'hollow'], 1], '#8B91B5', '#0d1023'],
             'circle-stroke-width': ['case', ['==', ['get', 'selected'], 1], 3.5, ['==', ['get', 'hollow'], 1], 2, 1],
           },
         });
@@ -164,9 +164,9 @@ export default function MapView(props: MapViewProps) {
 
         map.addSource('area-labels', { type: 'geojson', data: areaLabelsGeo(q) });
         map.addLayer({
-          id: 'areas-label', type: 'symbol', source: 'area-labels', minzoom: 14,
+          id: 'areas-label', type: 'symbol', source: 'area-labels', minzoom: 9,
           layout: { 'text-field': ['get', 'label'], 'text-font': ['Noto Sans Bold'], 'text-size': 12 },
-          paint: { 'text-color': '#202124', 'text-halo-color': '#ffffff', 'text-halo-width': 2 },
+          paint: { 'text-color': '#EEF0FA', 'text-halo-color': '#0d1023', 'text-halo-width': 2 },
         });
 
         map.addSource('trail', { type: 'geojson', data: trailGeo(q) });
@@ -179,8 +179,8 @@ export default function MapView(props: MapViewProps) {
         });
 
         map.addSource('me', { type: 'geojson', data: meGeo(q) });
-        map.addLayer({ id: 'me-halo', type: 'circle', source: 'me', paint: { 'circle-radius': 16, 'circle-color': '#1a73e8', 'circle-opacity': 0.18 } });
-        map.addLayer({ id: 'me-dot', type: 'circle', source: 'me', paint: { 'circle-radius': 7, 'circle-color': '#1a73e8', 'circle-stroke-color': '#ffffff', 'circle-stroke-width': 2.5 } });
+        map.addLayer({ id: 'me-halo', type: 'circle', source: 'me', paint: { 'circle-radius': 16, 'circle-color': '#4C8DFF', 'circle-opacity': 0.2 } });
+        map.addLayer({ id: 'me-dot', type: 'circle', source: 'me', paint: { 'circle-radius': 7, 'circle-color': '#4C8DFF', 'circle-stroke-color': '#ffffff', 'circle-stroke-width': 2.5 } });
 
         readyRef.current = true;
         sync(map, propsRef.current);

@@ -68,24 +68,6 @@ function SyncBadge() {
   );
 }
 
-function ResetButton() {
-  const { reset, mode } = useField();
-  const [busy, setBusy] = useState(false);
-  const msg = mode === 'shared'
-    ? 'Reset PLOT for everyone? All knocks, homes, calls, visits and edits from every user are cleared and the demo data comes back.'
-    : 'Reset PLOT to fresh demo data? Your knocks, calls and edits will be cleared.';
-  return (
-    <button
-      type="button"
-      disabled={busy}
-      onClick={async () => { if (!window.confirm(msg)) return; setBusy(true); await reset(); setBusy(false); }}
-      style={{ background: 'none', border: 0, padding: 0, color: FIELD.inkMuted, fontFamily: FIELD.fontSans, fontSize: 12, cursor: 'pointer', textDecoration: 'underline', textUnderlineOffset: 3, whiteSpace: 'nowrap' }}
-    >
-      {busy ? 'Resetting' : 'Reset demo'}
-    </button>
-  );
-}
-
 // Today's doors, sets and sold across the team, live from the store.
 function LiveCounts() {
   const { state, today } = useField();
@@ -197,7 +179,7 @@ function Shell({ narrow, active, ready, children }: { narrow: boolean; active: T
           <div style={{ padding: '10px 18px', borderLeft: cellBorder, display: 'flex', flexDirection: 'column', alignItems: 'flex-end', justifyContent: 'center', gap: 4 }}>
             {ready && <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}><NoticesBell /><ActorPicker /></div>}
             {ready && <SyncBadge />}
-            {ready && <ResetButton />}
+            {null}
           </div>
         </header>
         {ready && <AnnouncementBanner />}
@@ -239,7 +221,7 @@ function Shell({ narrow, active, ready, children }: { narrow: boolean; active: T
             {ready && <div style={{ padding: '14px 20px 0', display: 'flex', alignItems: 'center', gap: 10, fontSize: 14, color: FIELD.inkSubtle }}>You are <ActorPicker /></div>}
             <div style={{ display: 'flex', justifyContent: 'space-between', padding: '14px 20px' }}>
               {ready && <SyncBadge />}
-              {ready && <ResetButton />}
+              {null}
             </div>
           </div>
         </div>

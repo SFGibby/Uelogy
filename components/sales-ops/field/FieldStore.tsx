@@ -11,7 +11,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import type { DailyStat, FieldState } from '../../../lib/sales-ops/field/types';
-import { dayKey, migrateDoorColor, seedState, setRegistry } from '../../../lib/sales-ops/field/mock-data';
+import { dayKey, migrateDoorColor, emptyState as seedState, setRegistry } from '../../../lib/sales-ops/field/mock-data';
 import { computeDailyStats } from '../../../lib/sales-ops/field/metrics';
 import { applyRows, diffState, rowKey, rowsToState, stateToRows, type FieldRow } from '../../../lib/sales-ops/field/sync';
 

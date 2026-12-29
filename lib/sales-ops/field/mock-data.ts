@@ -7,7 +7,7 @@ import type {
   FieldState, FieldUser, Home, Knock, Lead, Zone, CallLog,
 } from './types';
 import { DEMO_CITY, DEMO_HOMES } from './demo-homes';
-import { seedExtra } from './seed-extra';
+import { seedExtra, ORG_UNITS, DEFAULT_SURVEY, DEFAULT_GOALS, DEFAULT_SETTINGS } from './seed-extra';
 
 // ---------------------------------------------------------------------------
 // Seeded random so every reload of a fresh seed looks the same.
@@ -447,5 +447,28 @@ export function seedState(today: Date): FieldState {
     personalTemplates: {},
     dialerProvider: 'manual',
     ...seedExtra(today, SEED_USERS, leads),
+  };
+}
+
+// The real starting point: no demo people, homes, leads or activity. One user
+// (Sam) so the "who's using" picker has someone. Door results, templates,
+// survey, goals and settings keep their defaults. Real records come from the
+// shared table (imports, campaigns drawn on the map, knocks).
+export const SAM_USER: FieldUser = mk('u-sam', 'Sam', 'owner', 'Company', 'north');
+
+export function emptyState(today: Date): FieldState {
+  return {
+    seedDay: dayKey(today),
+    users: [SAM_USER],
+    campaigns: [], homes: [], knocks: [], appointments: [], deals: [], leads: [], calls: [],
+    doorStatuses: DEFAULT_DOOR_STATUSES,
+    dispatch: { day: dayKey(addDays(today, 1)), closerIds: [], maxEach: 3, mode: 'round_robin', assignments: {}, sentAt: null },
+    companyTemplate: DEFAULT_TEMPLATE,
+    personalTemplates: {},
+    dialerProvider: 'manual',
+    areas: [], blocks: [], imports: [], inbound: [], dncRequests: [], consent: [],
+    orgUnits: ORG_UNITS, memberships: [{ id: 'm-u-sam', userId: 'u-sam', unitId: 'ou-co' }],
+    audit: [], announcements: [], notices: [],
+    survey: DEFAULT_SURVEY, goals: DEFAULT_GOALS, settings: DEFAULT_SETTINGS,
   };
 }

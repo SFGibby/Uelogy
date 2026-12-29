@@ -16,8 +16,9 @@ export type Basemap = 'map' | 'satellite';
 export const MAPBOX_TOKEN = process.env.NEXT_PUBLIC_MAPBOX_TOKEN ?? '';
 export const ARCGIS_KEY = process.env.NEXT_PUBLIC_ARCGIS_KEY ?? '';
 
-// Flat road map. The 3D building layer is removed when the style loads.
-export const ROAD_STYLE_URL = 'https://tiles.openfreemap.org/styles/liberty';
+// Flat dark road map to match Plot's navy screens (OpenFreeMap 'dark', no key).
+// The 3D building layer is removed when the style loads.
+export const ROAD_STYLE_URL = 'https://tiles.openfreemap.org/styles/dark';
 
 export interface SatelliteSource { tiles: string[]; tileSize: number; maxzoom: number; attribution: string }
 

@@ -16,12 +16,13 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { FIELD } from '../../../lib/sales-ops/reporting-design';
 import { FButton } from './primitives';
 import { useField } from './FieldStore';
-import { FilterChip, Hint, Mono, SectionHeader, inputStyle } from './ui';
+import { FilterChip, Hint, Mono, SectionHeader } from './ui';
 import { moneyShort } from '../../../lib/sales-ops/field/labels';
 import type { Campaign } from '../../../lib/sales-ops/field/types';
 import { useIsNarrow } from '../useBreakpoint';
 import CampaignDetail, { type Section } from './CampaignDetail';
 import CampaignNew from './CampaignNew';
+import CampaignsOverview from './CampaignsOverview';
 import { Num, Outline, PipelineBar, Settings, StatusPick, per, ratio } from './CampaignParts';
 import { STATUS_LABEL, STATUS_ORDER, callsByLeadMap, campaignNumbers, shapesOf, statusOf, type Numbers } from './CampaignRules';
 
@@ -59,7 +60,6 @@ function urlFor(v: View): string {
 export default function CampaignsView() {
   const { state, update } = useField();
   const narrow = useIsNarrow();
-  const [newName, setNewName] = useState('');
   const [open, setOpen] = useState<string | null>(null);
   const [showDone, setShowDone] = useState(false);
   const [view, setView] = useState<View>(viewFromUrl);
@@ -100,11 +100,6 @@ export default function CampaignsView() {
   function patch(id: string, p: Partial<Campaign>) {
     update(s => ({ ...s, campaigns: s.campaigns.map(c => c.id === id ? { ...c, ...p } : c) }));
   }
-  function add() {
-    const name = newName.trim();
-    setNewName('');
-    go({ kind: 'new', name });
-  }
   const openPage = (c: Campaign) => go({ kind: 'detail', id: c.id, section: 'area' });
 
   const where = (c: Campaign, n: Numbers) =>
@@ -116,12 +111,6 @@ export default function CampaignsView() {
       <SectionHeader
         label="Campaigns"
         sub={<>{byStatus.map((x, i) => <span key={x.s}>{i ? ' · ' : ''}<Mono>{x.n}</Mono> {STATUS_LABEL[x.s].label.toLowerCase()}</span>)}<Hint>Counts come from PLOT itself: homes on the map inside the campaign&apos;s shapes, leads tagged to it, visits booked for it and calls to its leads. Click a row for quick settings, or Open for the full page.</Hint></>}
-        right={
-          <div style={{ display: 'flex', gap: 6 }}>
-            <input aria-label="New campaign name" value={newName} onChange={e => setNewName(e.target.value)} onKeyDown={e => { if (e.key === 'Enter') add(); }} placeholder="New campaign name" maxLength={80} style={{ ...inputStyle, borderRadius: 2, width: narrow ? 160 : 220, fontSize: 14, padding: '6px 10px' }} />
-            <FButton small onClick={add} style={{ borderRadius: 2 }}>New campaign</FButton>
-          </div>
-        }
       />
 
       <div style={{ display: 'grid', gridTemplateColumns: narrow ? 'repeat(3, 1fr)' : 'repeat(8, auto)', justifyContent: 'start', gap: narrow ? '14px 18px' : '0 40px', padding: '6px 0 22px' }}>
@@ -134,6 +123,7 @@ export default function CampaignsView() {
         <Num v={per(tot.spend, tot.signed)} label="Per sale" />
         <Num v={ratio(tot.calls, tot.phoneSets)} label="Calls per set" />
       </div>
+      <CampaignsOverview onOpen={openPage} />
       {finished > 0 && (
         <div style={{ margin: '-8px 0 14px' }}>
           <FilterChip active={showDone} onClick={() => setShowDone(v => !v)} count={finished}>Show finished</FilterChip>
