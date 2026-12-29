@@ -296,6 +296,8 @@ export function buildLeadReport(
 
   // Needs attention is about right now, across all dates.
   const open = (l: ProgramLead) => isClean(l) && !isBooked(l) && l.outcome === 'open';
+  const since30 = addDay(today, -29);
+  const recent = all.filter(l => day(l.received_at)! >= since30 || (!!l.appt_at && day(l.appt_at)! >= since30));
   return {
     range, qtdRange,
     totals: stageCounts(inWin, today),
@@ -311,9 +313,10 @@ export function buildLeadReport(
     },
     closers,
     attention: {
-      awaitingScrub: all.filter(l => !l.scrubbed_at && !l.scrub_result).length,
-      awaitingCall: all.filter(l => open(l) && !l.first_call_at && !l.call_attempts && !l.appt_set_at).length,
-      pastNoResult: all.filter(l => open(l) && !!l.appt_at && day(l.appt_at)! < today).length,
+      // Last 30 days only (Sam 2026-12-28): older leads are history, not something to act on.
+      awaitingScrub: recent.filter(l => !l.scrubbed_at && !l.scrub_result).length,
+      awaitingCall: recent.filter(l => open(l) && !l.first_call_at && !l.call_attempts && !l.appt_set_at).length,
+      pastNoResult: recent.filter(l => open(l) && !!l.appt_at && day(l.appt_at)! < today && day(l.appt_at)! >= since30).length,
     },
   };
 }

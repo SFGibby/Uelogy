@@ -312,7 +312,7 @@ export default async function LeadPage({ searchParams }: PageProps) {
 
         {/* Needs attention: right now, not the view */}
         <div>
-          <SectionLabel label="Needs attention" help="Live counts right now, across all dates. Not affected by the view." />
+          <SectionLabel label="Needs attention, last 30 days" help="Live counts right now, for leads that came in (or had an appointment) in the last 30 days. Not affected by the view." />
           <div style={grid(200)}>
             <Tile label="Waiting on QC" value={r.attention.awaitingScrub} tone={r.attention.awaitingScrub ? 'warn' : undefined} help="Leads that have not been through QC yet. Arbor and Ashborn leads arrive already QC'd." />
             <Tile label="Waiting on a call" value={r.attention.awaitingCall} tone={r.attention.awaitingCall ? 'warn' : undefined} help="Clean leads still open with no first call and no appointment." />
