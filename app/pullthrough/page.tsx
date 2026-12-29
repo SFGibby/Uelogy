@@ -19,7 +19,7 @@ import type { Channel } from '../../lib/sales-ops/closer-pullthrough';
 export const dynamic = 'force-dynamic';
 
 interface PageProps {
-  searchParams: Promise<{ ch?: string; st?: string }>;
+  searchParams: Promise<{ ch?: string; st?: string; inactive?: string }>;
 }
 
 const pct = (v: number) => `${(v * 100).toFixed(1)}%`;
@@ -33,8 +33,10 @@ export default async function PullthroughPage({ searchParams }: PageProps) {
   if (!(await isAreaAuthed('pullthrough'))) return <AreaUnlock title="Closer pullthrough" action={unlockPullthrough} />;
   const p = await searchParams;
   const ch: Channel | 'all' = (PT_CHANNELS as string[]).includes(p.ch ?? '') ? (p.ch as Channel) : 'all';
-  const states = stateOptions(ch);
+  const inactive = p.inactive === '1';
+  const states = stateOptions(ch, inactive);
   const st = states.some(o => o.code === p.st) ? p.st! : 'all';
+  const top = topReps(ch, st);
   const months = monthRows(ch, st);
 
   const header = (
@@ -55,13 +57,13 @@ export default async function PullthroughPage({ searchParams }: PageProps) {
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 28, fontFamily: BIGBOARD.fontSans }}>
-      <PullthroughBoard key={`${ch}|${st}`} reps={repRows(ch, st)} header={header} />
+      <PullthroughBoard key={`${ch}|${st}`} reps={repRows(ch, st)} header={header} inactive={inactive} />
 
-      <BBCard title={<Head label="Top 50 active closers" help="Reps with 5 or more deals signed in 2026 who sold in the last 60 days and are not deactivated in Enzy, ranked by pullthrough. All channels and states. Tap a number to call." />} noPad>
+      <BBCard title={<Head label={`Top ${top.length} active closers${st !== 'all' ? ` in ${st}` : ''}`} help="Reps with 5 or more deals signed in 2026 who sold in the last 60 days and are not deactivated in Enzy, ranked by pullthrough. Numbers follow the channel and state picked above; reps with no deals there drop off. Tap a number to call." />} noPad>
         <BBTable
           compact
           headers={[{ label: '#' }, { label: 'Rep', align: 'left' }, { label: 'Team', align: 'left' }, { label: 'Signed' }, { label: 'Installs' }, { label: 'Pullthrough' }, { label: 'Last sold' }, { label: 'Phone' }]}
-          rows={topReps().map((r, i) => ({
+          rows={top.map((r, i) => ({
             cells: [
               <span key="i" style={{ color: BIGBOARD.inkSubtle }}>{i + 1}</span>,
               <span key="r" style={{ fontWeight: 600 }}>{r.rep}</span>,

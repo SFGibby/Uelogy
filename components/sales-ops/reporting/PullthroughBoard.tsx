@@ -3,12 +3,16 @@
 // Top box of the Pullthrough tab: min-signed stepper, search and the closer
 // table with click-to-sort headers. All in the browser so typing feels instant.
 // Min signed is remembered on this computer (localStorage), like WIN's Lock.
-// Inactive reps are hidden unless "Show inactive reps" is ticked.
+// Inactive reps are hidden unless "Show inactive reps" is ticked. That box is a URL
+// param (?inactive=1) so the state dropdown's counts use the same reps as the table.
+// Min signed is checked against the rep's signed in every state, so picking a state
+// still lists everyone who qualifies and shows their numbers in that state.
 
 import { useEffect, useMemo, useState } from 'react';
 import type { ReactNode } from 'react';
 import type { RepRow } from '../../../lib/sales-ops/closer-pullthrough';
 import { BIGBOARD } from '../../../lib/sales-ops/reporting-design';
+import { useParamPush } from './WindowBar';
 
 type Key = 'rep' | 'team' | 'signed' | 'installed' | 'pt' | 'active' | 'cancelled' | 'last' | 'states';
 const COLS: Array<{ k: Key; label: string; num?: boolean }> = [
@@ -25,13 +29,13 @@ const n = (v: number) => v.toLocaleString('en-US');
 const pct = (v: number) => `${(v * 100).toFixed(1)}%`;
 const md = (iso: string) => (iso ? `${Number(iso.slice(5, 7))}/${Number(iso.slice(8, 10))}` : '–');
 
-export default function PullthroughBoard({ reps, header }: { reps: RepRow[]; header: ReactNode }) {
+export default function PullthroughBoard({ reps, header, inactive }: { reps: RepRow[]; header: ReactNode; inactive: boolean }) {
+  const push = useParamPush();
   const [min, setMin] = useState(DEFAULT_MIN);
   const [q, setQ] = useState('');
   const [sort, setSort] = useState<{ k: Key; dir: 1 | -1 }>({ k: 'pt', dir: -1 });
   const [all, setAll] = useState(false);
-  const [inactive, setInactive] = useState(false);
-  const inactiveCount = useMemo(() => reps.filter(r => !r.current && r.signed >= min).length, [reps, min]);
+  const inactiveCount = useMemo(() => reps.filter(r => !r.current && r.totalSigned >= min).length, [reps, min]);
 
   useEffect(() => { const m = parseInt(localStorage.getItem(LS) ?? '', 10); if (m >= 0) setMin(m); }, []);
   const changeMin = (v: number) => {
@@ -40,7 +44,7 @@ export default function PullthroughBoard({ reps, header }: { reps: RepRow[]; hea
     try { m === DEFAULT_MIN ? localStorage.removeItem(LS) : localStorage.setItem(LS, String(m)); } catch { /* private mode */ }
   };
 
-  const kept = useMemo(() => reps.filter(r => r.signed >= min && (inactive || r.current)), [reps, min, inactive]);
+  const kept = useMemo(() => reps.filter(r => r.totalSigned >= min && (inactive || r.current)), [reps, min, inactive]);
 
   const rows = useMemo(() => {
     const needle = q.trim().toLowerCase();
@@ -69,12 +73,12 @@ export default function PullthroughBoard({ reps, header }: { reps: RepRow[]; hea
         {header}
         <div style={{ display: 'flex', gap: 16, alignItems: 'center', flexWrap: 'wrap' }}>
           <label style={{ display: 'inline-flex', alignItems: 'center', gap: 8, fontSize: 12, color: BIGBOARD.inkSubtle }}>
-            Min signed
+            Min signed{reps.some(r => r.totalSigned !== r.signed) ? ' (all states)' : ''}
             <input type="number" min={0} step={1} value={min} onChange={e => changeMin(e.target.valueAsNumber)} style={{ ...input, width: 72 }} aria-label="Minimum signed deals" />
           </label>
           <input type="search" placeholder="Search rep, team or state" value={q} onChange={e => setQ(e.target.value)} style={{ ...input, width: 240 }} />
           <label style={{ display: 'inline-flex', alignItems: 'center', gap: 7, fontSize: 12, color: BIGBOARD.inkSubtle, cursor: 'pointer' }}>
-            <input type="checkbox" checked={inactive} onChange={e => setInactive(e.target.checked)} style={{ accentColor: BIGBOARD.accent }} />
+            <input type="checkbox" checked={inactive} onChange={e => push({ inactive: e.target.checked ? '1' : null })} style={{ accentColor: BIGBOARD.accent }} />
             Show inactive reps{inactiveCount ? ` (${n(inactiveCount)})` : ''}
           </label>
           <span style={{ fontSize: 12, color: BIGBOARD.inkSubtle, marginLeft: 'auto' }}>{n(rows.length)} closers. Click a column to sort.</span>
