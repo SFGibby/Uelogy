@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-28 08:20 MT (W47 to W52 complete; Salesforce live, Merdeka refreshed 2026-12-28 06:31 MT, Greenlight loaded 2026-12-27 23:30 MT, Cobalt ORE 2026-12-28 06:30 MT, Solrite export 16 of 2026-12-28, HVAC tracker of 2026-12-14; cancellations no longer tracked; dates in Mountain time) | loaded with verticals, Company 81.75 baseline, Gutschmidt removed, manual fixes: FD_48039, FD_48041",
+  "generated": "2026-12-29 07:00 MT (W47 to W52 complete; Salesforce live, Merdeka refreshed 2026-12-28 15:36 MT, Greenlight loaded 2026-12-28 23:30 PT, Cobalt ORE live (no new projects since 12/21), Solrite export 16 of 2026-12-28, HVAC tracker of 2026-12-14; cancellations no longer tracked; dates in Mountain time) | loaded with verticals, Company 81.75 baseline, Gutschmidt removed, manual fixes: FD_48039, FD_48041",
   "region_rules": [
     {
       "source": "Movement, Blue Raven, NEEI, Apex",
@@ -150,6 +150,41 @@
       ]
     },
     {
+      "booking_id": "006Pk00000xsqfZIAQ",
+      "deal_id": "006Pk00000xsqfZIAQ",
+      "booked_at": "2026-12-28T00:00:00-07:00",
+      "booked_date": "2026-12-28",
+      "booked_iso_week": "2026-W53",
+      "booked_iso_year": 2026,
+      "fiscal_quarter": "2026-Q4",
+      "region": "Unassigned",
+      "source_region": "Solrite",
+      "team": null,
+      "rep_id": null,
+      "rep_name": null,
+      "dealer_channel": "Direct",
+      "product_mix": "Solar + Storage",
+      "is_battery_only": false,
+      "financier": "Solrite",
+      "epc": null,
+      "state": "TX",
+      "template_id": null,
+      "signed_at": "2026-12-28",
+      "installed_at": null,
+      "cancelled_at": null,
+      "status_current": "booked",
+      "current_contract_value_usd": null,
+      "date_basis": "booked_date",
+      "sales_partner": null,
+      "partner_deal_id": null,
+      "rep_match": null,
+      "rep_candidates": "Greenlight entry 2026-12-28 (signed 12/23, Sonnen); record shows Cancelled at entry, may be a re-entry of an earlier TX row; counted as booked since cancellations are not tracked",
+      "primary_vertical": "Solrite",
+      "vertical_tags": [
+        "Solrite"
+      ]
+    },
+    {
       "booking_id": "006iL00000RhxYLQAZ",
       "deal_id": "39b2197b-4a90-477d-a0cb-08580021502a",
       "booked_at": "2026-12-27T00:00:00-07:00",
@@ -182,6 +217,41 @@
       "primary_vertical": "Direct",
       "vertical_tags": [
         "Direct"
+      ]
+    },
+    {
+      "booking_id": "fb2f3195-bd9b-4b73-a118-2c2c424822e1",
+      "deal_id": "fb2f3195-bd9b-4b73-a118-2c2c424822e1",
+      "booked_at": "2026-12-26T00:00:00-07:00",
+      "booked_date": "2026-12-26",
+      "booked_iso_week": "2026-W52",
+      "booked_iso_year": 2026,
+      "fiscal_quarter": "2026-Q4",
+      "region": "BRS/Guzman",
+      "source_region": "Movement",
+      "team": "VGS Elite-NV",
+      "rep_id": null,
+      "rep_name": "Jonathan Ortega",
+      "dealer_channel": "3rd Party",
+      "product_mix": "Solar",
+      "is_battery_only": false,
+      "financier": "LightReach",
+      "epc": "SunSolar",
+      "state": "NV",
+      "template_id": null,
+      "signed_at": null,
+      "installed_at": null,
+      "cancelled_at": null,
+      "status_current": "booked",
+      "current_contract_value_usd": 24862.5,
+      "date_basis": "booked_date",
+      "sales_partner": null,
+      "partner_deal_id": null,
+      "rep_match": null,
+      "rep_candidates": "Late add: submitted 12/26, first in Merdeka 2026-12-28 15:32",
+      "primary_vertical": "3rd Party",
+      "vertical_tags": [
+        "3rd Party"
       ]
     },
     {
@@ -26984,10 +27054,10 @@
       "dealer_channel": "3rd Party",
       "product_mix": "Solar",
       "region": "BRS/Guzman",
-      "bookings": 1,
+      "bookings": 2,
       "cancelled_since": 0,
       "installed_since": 0,
-      "contract_value_usd": 42048,
+      "contract_value_usd": 66910,
       "rows_missing_value": 0,
       "is_solrite": false,
       "date_basis": "booked_date"
@@ -27138,11 +27208,11 @@
       "dealer_channel": "Direct",
       "product_mix": "Solar + Storage",
       "region": "Unassigned",
-      "bookings": 2,
+      "bookings": 3,
       "cancelled_since": 0,
       "installed_since": 0,
       "contract_value_usd": 90330,
-      "rows_missing_value": 0,
+      "rows_missing_value": 1,
       "is_solrite": true,
       "date_basis": "entry_date (TX)"
     }
