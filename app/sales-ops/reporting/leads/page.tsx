@@ -202,21 +202,7 @@ export default async function LeadPage({ searchParams }: PageProps) {
             <Tile label="In Enzy" value={ho.steps.inEnzy} tone={ho.issueCounts.appt_not_in_enzy ? 'bad' : undefined} sub={ho.issueCounts.appt_not_in_enzy ? `${ho.issueCounts.appt_not_in_enzy} appointment${ho.issueCounts.appt_not_in_enzy === 1 ? '' : 's'} not in Enzy` : undefined} help="Handed to Enzy. Matched on phone or email." />
             <Tile label="Closer assigned" value={ho.steps.withCloser} help="In Enzy with a closer on it." />
           </div>
-          <BBCard title={<Head label="Needs a look" help={HANDOFF_ISSUES.map(i => `${i.label}: ${i.help}`).join(' ')} />} titleRight={`${ho.needsLook.length} lead${ho.needsLook.length === 1 ? '' : 's'}`} noPad>
-            {ho.needsLook.length ? (
-              <BBTable
-                compact
-                headers={[{ label: 'What is wrong', align: 'left' }, { label: 'Check row' }, { label: 'Lead', mono: true }, { label: 'Came in' }, { label: 'State' }, { label: 'Merdeka status', align: 'left' }, { label: "Ty's list" }, { label: 'Enzy', align: 'left' }]}
-                rows={ho.needsLook.map(x => ({
-                  cells: [
-                    <span key="w" style={{ display: 'inline-flex', gap: 6, flexWrap: 'wrap' }}>{x.issues.map(i => { const d = HANDOFF_ISSUES.find(y => y.id === i)!; return <BBChip key={i} variant={d.tone === 'bad' ? 'bad' : d.tone === 'warn' ? 'warn' : 'mute'}>{d.label}</BBChip>; })}</span>,
-                    x.row ?? '–', <span key="i" style={{ color: BIGBOARD.inkSubtle }}>{x.id}</span>, mdt(x.received + 'T12:00:00-07:00'), x.state ?? '–', x.merdeka ?? 'Not touched', x.withTy ? 'Yes' : '–',
-                    x.enzyStatus ? `${x.enzyStatus}${x.closer ? `, ${x.closer}` : ''}` : 'Not in Enzy',
-                  ],
-                }))}
-              />
-            ) : <Empty>Nothing stuck in this view.</Empty>}
-          </BBCard>
+          {/* Needs a look: hidden for now (Sam 2026-12-29). Rows come from websiteHandoff().needsLook. */}
           <BBCard title={<Head label="Handed to Enzy" help="Website leads entered in Enzy, soonest appointment first." />} titleRight={`${ho.handedOff.length} lead${ho.handedOff.length === 1 ? '' : 's'}`} noPad>
             {ho.handedOff.length ? (
               <BBTable
