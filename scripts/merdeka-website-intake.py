@@ -15,6 +15,15 @@ leads and the CB- leads this script added. Run it after the Merdeka loader and
 before or after the Enzy loader. A Merdeka row whose customer is also an Enzy
 Web Lead is skipped (Enzy has that lead). Test rows are skipped.
 
+Handoff check: the latest "*handoff-check*.xlsx" in the folder ("Lead
+reconciliation" tab: every website lead since 12/21, whether Ty has it, whether
+it dropped off the Merdeka export, and whether it was handed to Enzy, with the
+Enzy status, closer and appointment). A lead on it that is missing from the
+export is added; each matched lead gets a "handoff" record, and an Enzy handoff
+fills in the closer and the appointment. The Enzy copy of a handed-off lead
+(an EZ- Website lead set by Ty the same day) is dropped so it is not counted
+twice. Run this last, after the Merdeka and Enzy loaders.
+
 QC: Spam fails QC (bot); everything else passes the scrub on arrival.
 Names, emails, phones and addresses are only used to match rows. Never written.
 """
@@ -112,10 +121,78 @@ def main(folder):
     data['leads'] += leads
     data['leads'].sort(key=lambda l: (l['received_at'], l['lead_id']))
     data['intake_added'] = sorted(added_cb)
+    handoff(folder, data, ty_keys={k for k in ty})
     g = data['generated'].split(' + Merdeka website intake')[0]
     data['generated'] = f'{g} + Merdeka website intake {os.path.basename(allorg_f)}'
     json.dump(data, open(OUT, 'w'), indent=1)
     print(f'added {len(leads)} website leads ({len(added_cb)} Cobalt), skipped {skipped}, total {len(data["leads"])}')
+
+
+def at_mt(v):
+    v = (v or '').strip()
+    if not v: return None
+    if len(v) == 10: return mk.t(v)
+    return v.replace(' ', 'T', 1)[:16] + ':00-07:00'
+
+
+def handoff(folder, data, ty_keys):
+    f = latest('*handoff-check*.xlsx', folder)
+    if not f: return
+    rows = ez.read_sheet(f, 'Lead reconciliation')
+    by_id = {l['lead_id']: l for l in data['leads']}
+    added, matched, dropped_ez = 0, 0, 0
+    for i, r in enumerate(rows):
+        m = {'Email': r.get('Email'), 'Phone': r.get('Phone'), 'Account Address': r.get('Address'), 'Account Zip Code': r.get('Zip'),
+             'First Name': r.get('Name'), 'Last Name': '', 'Account City': r.get('City')}
+        k = mk.key(m)
+        if not k or is_test(m): continue
+        h = hashlib.sha1(k.encode()).hexdigest()[:8].upper()
+        l = next((by_id[x] for x in (f'CB-{h}', f'WS-{h}', f'GL-{h}') if x in by_id), None)
+        on_ty = (r.get("On Ty's list") or '').upper() == 'Y' or k in ty_keys or (r.get('Merdeka owner') or '').lower() == TY_OWNER \
+            or (r.get('Enzy setter') or '').lower() == TY_OWNER
+        if l is None:  # dropped off the export: build it from the check
+            received = mk.t(r.get('Lead created (Merdeka)'))
+            if not received: continue
+            status = (r.get('Latest Merdeka status') or '').strip()
+            outcome, has_appt, booked = STATUS.get(status, ('open', False, False))
+            l = {
+                'lead_id': f'CB-{h}' if on_ty else f'WS-{h}', 'source': 'merdeka', 'lead_source': 'organic',
+                'appt_source': 'cobalt' if on_ty else None, 'dq_reason': 'other' if outcome == 'not_qualified' else None, 'pnb_reason': None,
+                'received_at': received, 'state': (r.get('State') or '').upper() or None, 'region': None,
+                'scrub_result': 'clean', 'scrubbed_at': received, 'assigned_at': received if on_ty else None,
+                'setter': 'Cobalt' if on_ty else None, 'first_call_at': received if status else None, 'call_attempts': 1 if status else 0,
+                'approval': None, 'approved_by': None, 'approved_at': None, 'appt_set_at': received if has_appt else None, 'appt_at': None,
+                'closer': None, 'outcome': outcome, 'qualified': None, 'deal_id': None, 'booked_at': None, 'revenue': None, 'self_gen_match_deal_id': None,
+            }
+            data['leads'].append(l); by_id[l['lead_id']] = l; added += 1
+            if on_ty: data.setdefault('intake_added', []).append(l['lead_id'])
+        matched += 1
+        enzy = (r.get('In Enzy') or '').strip().lower()
+        enzy = 'yes' if enzy == 'yes' else 'phone_only' if enzy.startswith('phone') else 'no'
+        e_at, e_status, appt = at_mt(r.get('Enzy created (MT)')), (r.get('Enzy status') or '').strip() or None, at_mt(r.get('Enzy appt (local)'))
+        status = (r.get('Latest Merdeka status') or '').strip()
+        l['handoff'] = {
+            'on_ty': on_ty, 'dropped': (r.get('Dropped off export') or '').upper().startswith('Y'),
+            'merdeka_status': status or None, 'enzy': enzy,
+            'enzy_at': e_at if enzy == 'yes' else None, 'enzy_status': e_status if enzy == 'yes' else None,
+            'appt_at': appt if enzy == 'yes' else None, 'checked': os.path.basename(f)[-15:-5], 'row': i + 2,
+        }
+        if enzy == 'yes':
+            closer = ez.rep_name(r.get('Enzy closer'))
+            if closer and closer != 'Tyw': l['closer'] = closer
+            if e_status == 'Appointment Scheduled' or appt:
+                l['appt_set_at'] = l['appt_set_at'] or e_at
+                l['appt_at'] = appt
+            if e_status == 'Following Up': l['outcome'] = 'follow_up'
+            # The Enzy copy of this lead: an EZ- Website lead Ty set the same day.
+            d = (e_at or '')[:10]
+            dup = [x for x in data['leads'] if x['lead_id'].startswith('EZ-') and x['lead_source'] == 'organic'
+                   and (x.get('setter') or '').lower() in ('tyw', 'ty whittaker') and x['received_at'][:10] == d]
+            for x in dup: data['leads'].remove(x); by_id.pop(x['lead_id'], None); dropped_ez += 1
+    data['leads'].sort(key=lambda l: (l['received_at'], l['lead_id']))
+    data['intake_added'] = sorted(set(data.get('intake_added', [])))
+    data['handoff_check'] = os.path.basename(f)
+    print(f'handoff check {os.path.basename(f)}: {matched} matched, {added} added (off the export), {dropped_ez} Enzy duplicates dropped')
 
 
 if __name__ == '__main__':

@@ -42,6 +42,8 @@ export interface ProgramLead {
   /** Who works the lead: a person for In-house leads, the group name for Cobalt, Guiding Light and Ashborn. */
   setter?: string | null;
   manual_note?: string;
+  /** Website handoff check (Merdeka -> Ty -> Enzy), from the handoff-check workbook. */
+  handoff?: Handoff;
   appt_set_at: string | null;
   appt_at: string | null;
   closer: string | null;
@@ -52,7 +54,13 @@ export interface ProgramLead {
   pnb_reason: string | null;
 }
 
-interface LeadData { generated: string; sources: Program[]; leads: ProgramLead[] }
+export interface Handoff {
+  on_ty: boolean; dropped: boolean; merdeka_status: string | null; enzy: 'yes' | 'no' | 'phone_only';
+  enzy_at: string | null; enzy_status: string | null; appt_at: string | null; checked: string;
+  /** Row on the check workbook's Lead reconciliation tab, so the lead can be found without a name here. */
+  row?: number;
+}
+interface LeadData { generated: string; sources: Program[]; leads: ProgramLead[]; handoff_check?: string }
 
 const DATA = RAW as unknown as LeadData;
 // Hand-entered leads (lead-tracker-manual.json) that the exports don't have yet.
@@ -433,14 +441,17 @@ const short = (iso: string, o: Intl.DateTimeFormatOptions) => new Date(iso + 'T1
 
 export function intake(range: Range, opts: LeadFilter, today = todayMT()): Intake {
   const end = range.end < today ? range.end : today;
-  const daily = (Date.parse(range.end) - Date.parse(range.start)) / 864e5 < 10;
+  const span = (Date.parse(range.end) - Date.parse(range.start)) / 864e5;
+  const unit = span < 10 ? 'day' : span < 45 ? 'week' : 'month';
+  const keyOf = (d: string) => (unit === 'day' ? d : unit === 'week' ? monOf(d) : d.slice(0, 7));
   const cols: Intake['cols'] = [];
-  if (daily) for (let d = range.start; d <= end; d = addDay(d, 1)) cols.push({ key: d, label: short(d, { weekday: 'short', month: 'numeric', day: 'numeric' }) });
-  else for (let w = monOf(range.start); w <= end; w = addDay(w, 7)) cols.push({ key: w, label: `Wk of ${short(w < range.start ? range.start : w, { month: 'short', day: 'numeric' })}` });
+  if (unit === 'day') for (let d = range.start; d <= end; d = addDay(d, 1)) cols.push({ key: d, label: short(d, { weekday: 'short', month: 'numeric', day: 'numeric' }) });
+  else if (unit === 'week') for (let w = monOf(range.start); w <= end; w = addDay(w, 7)) cols.push({ key: w, label: `Wk of ${short(w < range.start ? range.start : w, { month: 'short', day: 'numeric' })}` });
+  else for (let m = range.start.slice(0, 7); m <= end.slice(0, 7); m = addDay(`${m}-28`, 7).slice(0, 7)) cols.push({ key: m, label: short(`${m}-15`, { month: 'short' }) });
   const ls = DATA.leads.filter(l => matches(l, opts)).filter(l => { const d = day(l.received_at)!; return d >= range.start && d <= end; });
   const row = (id: string, name: string, xs: ProgramLead[]): IntakeRow => {
     const cells = cols.map(() => 0);
-    for (const l of xs) { const d = day(l.received_at)!; const i = cols.findIndex(c => c.key === (daily ? d : monOf(d))); if (i >= 0) cells[i]++; }
+    for (const l of xs) { const d = day(l.received_at)!; const i = cols.findIndex(c => c.key === keyOf(d)); if (i >= 0) cells[i]++; }
     const failed = xs.filter(isRejected).length;
     const handedOut = xs.filter(l => isClean(l) && (l.appt_source || l.closer || l.setter)).length;
     return { id, name, cells, total: xs.length, passed: xs.length - failed, failed, handedOut, waiting: xs.length - failed - handedOut };
@@ -450,4 +461,65 @@ export function intake(range: Range, opts: LeadFilter, today = todayMT()): Intak
     .filter(r => r.total)
     .sort((a, b) => b.total - a.total);
   return { cols, rows, total: row('all', 'Total', ls) };
+}
+
+// ---------------------------------------------------------------------------
+// Website handoff: a website lead comes in through Merdeka, Ty's team (Cobalt)
+// calls it, and every appointment they set has to go into Enzy so a closer runs
+// it. Only leads on the handoff check (website leads since 12/21) count here.
+// ---------------------------------------------------------------------------
+
+export type HandoffIssue = 'appt_not_in_enzy' | 'nobody' | 'dropped' | 'phone_only';
+export const HANDOFF_ISSUES: { id: HandoffIssue; label: string; tone: 'bad' | 'warn' | 'mute'; help: string }[] = [
+  { id: 'appt_not_in_enzy', label: 'Set in Merdeka, not in Enzy', tone: 'bad', help: 'Merdeka says Scheduled, but nobody entered it in Enzy, so no closer has the appointment.' },
+  { id: 'nobody', label: 'Nobody has it', tone: 'warn', help: "Passed QC, no owner in Merdeka, not on Ty's list and not in Enzy." },
+  { id: 'dropped', label: 'Dropped off the Merdeka export', tone: 'warn', help: 'Was on the morning export and missing from the evening one. Usually a lead moved by hand.' },
+  { id: 'phone_only', label: 'Phone matches a different Enzy lead', tone: 'mute', help: 'Only the phone matched an older Enzy lead, maybe a different person. Worth a look, not counted as handed off.' },
+];
+const APPT_STATUS = new Set(['Scheduled', 'Pitched', 'Booked', 'Sale Verified', 'Installed']);
+
+export interface HandoffRow {
+  id: string; row: number | null; received: string; state: string | null; merdeka: string | null; withTy: boolean;
+  enzyAt: string | null; enzyStatus: string | null; closer: string | null; appt: string | null; issues: HandoffIssue[];
+}
+export interface HandoffReport {
+  checked: string | null; covered: boolean;
+  steps: { cameIn: number; withSomeone: number; withTy: number; apptSet: number; inEnzy: number; withCloser: number };
+  issueCounts: Record<HandoffIssue, number>;
+  needsLook: HandoffRow[]; handedOff: HandoffRow[];
+}
+
+export function websiteHandoff(range: Range, opts: LeadFilter): HandoffReport {
+  const ls = DATA.leads.filter(l => l.handoff && l.lead_source === 'organic' && matches(l, opts) && isClean(l))
+    .filter(l => { const d = day(l.received_at)!; return d >= range.start && d <= range.end; });
+  const rows: HandoffRow[] = ls.map(l => {
+    const h = l.handoff!;
+    const apptInMerdeka = !!h.merdeka_status && APPT_STATUS.has(h.merdeka_status);
+    const issues: HandoffIssue[] = [];
+    if (apptInMerdeka && h.enzy !== 'yes') issues.push('appt_not_in_enzy');
+    if (!h.on_ty && !l.setter && !l.closer && h.enzy !== 'yes') issues.push('nobody');
+    if (h.dropped) issues.push('dropped');
+    if (h.enzy === 'phone_only') issues.push('phone_only');
+    return {
+      id: l.lead_id, row: h.row ?? null, received: day(l.received_at)!, state: l.state, merdeka: h.merdeka_status, withTy: h.on_ty,
+      enzyAt: h.enzy_at, enzyStatus: h.enzy_status, closer: l.closer, appt: h.appt_at, issues,
+    };
+  });
+  const inEnzy = rows.filter(r => r.enzyAt);
+  const order = (r: HandoffRow) => Math.min(...r.issues.map(i => HANDOFF_ISSUES.findIndex(x => x.id === i)));
+  return {
+    checked: DATA.handoff_check ?? null,
+    covered: DATA.leads.some(l => l.handoff && day(l.received_at)! <= range.end && day(l.received_at)! >= range.start),
+    steps: {
+      cameIn: rows.length,
+      withSomeone: rows.filter(r => !r.issues.includes('nobody')).length,
+      withTy: rows.filter(r => r.withTy).length,
+      apptSet: rows.filter(r => (r.merdeka && APPT_STATUS.has(r.merdeka)) || r.appt).length,
+      inEnzy: inEnzy.length,
+      withCloser: inEnzy.filter(r => r.closer).length,
+    },
+    issueCounts: Object.fromEntries(HANDOFF_ISSUES.map(i => [i.id, rows.filter(r => r.issues.includes(i.id)).length])) as Record<HandoffIssue, number>,
+    needsLook: rows.filter(r => r.issues.length).sort((a, b) => order(a) - order(b) || a.received.localeCompare(b.received)),
+    handedOff: inEnzy.sort((a, b) => (a.appt ?? '9').localeCompare(b.appt ?? '9')),
+  };
 }

@@ -171557,7 +171557,18 @@
    "deal_id": null,
    "booked_at": null,
    "revenue": null,
-   "self_gen_match_deal_id": null
+   "self_gen_match_deal_id": null,
+   "handoff": {
+    "on_ty": false,
+    "dropped": false,
+    "merdeka_status": null,
+    "enzy": "no",
+    "enzy_at": null,
+    "enzy_status": null,
+    "appt_at": null,
+    "checked": "2026-12-28",
+    "row": 8
+   }
   },
   {
    "lead_id": "WS-0C5677EE",
@@ -171586,7 +171597,18 @@
    "deal_id": null,
    "booked_at": null,
    "revenue": null,
-   "self_gen_match_deal_id": null
+   "self_gen_match_deal_id": null,
+   "handoff": {
+    "on_ty": false,
+    "dropped": false,
+    "merdeka_status": null,
+    "enzy": "no",
+    "enzy_at": null,
+    "enzy_status": null,
+    "appt_at": null,
+    "checked": "2026-12-28",
+    "row": 3
+   }
   },
   {
    "lead_id": "WS-42A0C10A",
@@ -171615,7 +171637,18 @@
    "deal_id": null,
    "booked_at": null,
    "revenue": null,
-   "self_gen_match_deal_id": null
+   "self_gen_match_deal_id": null,
+   "handoff": {
+    "on_ty": false,
+    "dropped": false,
+    "merdeka_status": null,
+    "enzy": "no",
+    "enzy_at": null,
+    "enzy_status": null,
+    "appt_at": null,
+    "checked": "2026-12-28",
+    "row": 7
+   }
   },
   {
    "lead_id": "WS-550F805A",
@@ -171644,7 +171677,18 @@
    "deal_id": null,
    "booked_at": null,
    "revenue": null,
-   "self_gen_match_deal_id": null
+   "self_gen_match_deal_id": null,
+   "handoff": {
+    "on_ty": false,
+    "dropped": false,
+    "merdeka_status": null,
+    "enzy": "no",
+    "enzy_at": null,
+    "enzy_status": null,
+    "appt_at": null,
+    "checked": "2026-12-28",
+    "row": 6
+   }
   },
   {
    "lead_id": "WS-66020241",
@@ -171673,7 +171717,18 @@
    "deal_id": null,
    "booked_at": null,
    "revenue": null,
-   "self_gen_match_deal_id": null
+   "self_gen_match_deal_id": null,
+   "handoff": {
+    "on_ty": false,
+    "dropped": false,
+    "merdeka_status": null,
+    "enzy": "no",
+    "enzy_at": null,
+    "enzy_status": null,
+    "appt_at": null,
+    "checked": "2026-12-28",
+    "row": 4
+   }
   },
   {
    "lead_id": "WS-88C54115",
@@ -171702,7 +171757,18 @@
    "deal_id": null,
    "booked_at": null,
    "revenue": null,
-   "self_gen_match_deal_id": null
+   "self_gen_match_deal_id": null,
+   "handoff": {
+    "on_ty": false,
+    "dropped": false,
+    "merdeka_status": null,
+    "enzy": "no",
+    "enzy_at": null,
+    "enzy_status": null,
+    "appt_at": null,
+    "checked": "2026-12-28",
+    "row": 2
+   }
   },
   {
    "lead_id": "WS-99990502",
@@ -171731,7 +171797,18 @@
    "deal_id": null,
    "booked_at": null,
    "revenue": null,
-   "self_gen_match_deal_id": null
+   "self_gen_match_deal_id": null,
+   "handoff": {
+    "on_ty": false,
+    "dropped": false,
+    "merdeka_status": null,
+    "enzy": "no",
+    "enzy_at": null,
+    "enzy_status": null,
+    "appt_at": null,
+    "checked": "2026-12-28",
+    "row": 5
+   }
   },
   {
    "lead_id": "CB-3130B9F6",
@@ -171760,7 +171837,18 @@
    "deal_id": null,
    "booked_at": null,
    "revenue": null,
-   "self_gen_match_deal_id": null
+   "self_gen_match_deal_id": null,
+   "handoff": {
+    "on_ty": true,
+    "dropped": false,
+    "merdeka_status": "Attempting - Connected",
+    "enzy": "no",
+    "enzy_at": null,
+    "enzy_status": null,
+    "appt_at": null,
+    "checked": "2026-12-28",
+    "row": 14
+   }
   },
   {
    "lead_id": "CB-361168C3",
@@ -171789,7 +171877,18 @@
    "deal_id": null,
    "booked_at": null,
    "revenue": null,
-   "self_gen_match_deal_id": null
+   "self_gen_match_deal_id": null,
+   "handoff": {
+    "on_ty": true,
+    "dropped": false,
+    "merdeka_status": "Unqualified",
+    "enzy": "no",
+    "enzy_at": null,
+    "enzy_status": null,
+    "appt_at": null,
+    "checked": "2026-12-28",
+    "row": 9
+   }
   },
   {
    "lead_id": "CB-4CCC1975",
@@ -171818,7 +171917,18 @@
    "deal_id": null,
    "booked_at": null,
    "revenue": null,
-   "self_gen_match_deal_id": null
+   "self_gen_match_deal_id": null,
+   "handoff": {
+    "on_ty": true,
+    "dropped": false,
+    "merdeka_status": "Attempting - Connected",
+    "enzy": "yes",
+    "enzy_at": "2026-12-22T14:10:00-07:00",
+    "enzy_status": "Following Up",
+    "appt_at": null,
+    "checked": "2026-12-28",
+    "row": 12
+   }
   },
   {
    "lead_id": "CB-8B35FCB0",
@@ -171847,7 +171957,18 @@
    "deal_id": null,
    "booked_at": null,
    "revenue": null,
-   "self_gen_match_deal_id": null
+   "self_gen_match_deal_id": null,
+   "handoff": {
+    "on_ty": true,
+    "dropped": false,
+    "merdeka_status": "Attempting - No Connection",
+    "enzy": "no",
+    "enzy_at": null,
+    "enzy_status": null,
+    "appt_at": null,
+    "checked": "2026-12-28",
+    "row": 13
+   }
   },
   {
    "lead_id": "CB-EA666EB6",
@@ -171876,7 +171997,18 @@
    "deal_id": null,
    "booked_at": null,
    "revenue": null,
-   "self_gen_match_deal_id": null
+   "self_gen_match_deal_id": null,
+   "handoff": {
+    "on_ty": true,
+    "dropped": false,
+    "merdeka_status": "Spam",
+    "enzy": "phone_only",
+    "enzy_at": null,
+    "enzy_status": null,
+    "appt_at": null,
+    "checked": "2026-12-28",
+    "row": 10
+   }
   },
   {
    "lead_id": "EZ-71662936",
@@ -171901,35 +172033,6 @@
    "appt_at": null,
    "closer": null,
    "outcome": "open",
-   "qualified": null,
-   "deal_id": null,
-   "booked_at": null,
-   "revenue": null,
-   "self_gen_match_deal_id": null
-  },
-  {
-   "lead_id": "EZ-C6C63BA3",
-   "source": "enzy",
-   "lead_source": "organic",
-   "appt_source": "in_house",
-   "dq_reason": null,
-   "pnb_reason": null,
-   "received_at": "2026-12-22T12:00:00-07:00",
-   "state": "OH",
-   "region": "Unassigned",
-   "scrub_result": "clean",
-   "scrubbed_at": "2026-12-22T12:00:00-07:00",
-   "assigned_at": "2026-12-22T12:00:00-07:00",
-   "setter": "Tyw",
-   "first_call_at": "2026-12-22T12:00:00-07:00",
-   "call_attempts": 1,
-   "approval": null,
-   "approved_by": null,
-   "approved_at": null,
-   "appt_set_at": null,
-   "appt_at": null,
-   "closer": "Tyw",
-   "outcome": "follow_up",
    "qualified": null,
    "deal_id": null,
    "booked_at": null,
@@ -171963,7 +172066,18 @@
    "deal_id": null,
    "booked_at": null,
    "revenue": null,
-   "self_gen_match_deal_id": null
+   "self_gen_match_deal_id": null,
+   "handoff": {
+    "on_ty": true,
+    "dropped": false,
+    "merdeka_status": "Scheduled",
+    "enzy": "no",
+    "enzy_at": null,
+    "enzy_status": null,
+    "appt_at": null,
+    "checked": "2026-12-28",
+    "row": 17
+   }
   },
   {
    "lead_id": "CB-2556D4C9",
@@ -171992,7 +172106,18 @@
    "deal_id": null,
    "booked_at": null,
    "revenue": null,
-   "self_gen_match_deal_id": null
+   "self_gen_match_deal_id": null,
+   "handoff": {
+    "on_ty": true,
+    "dropped": false,
+    "merdeka_status": "Unqualified",
+    "enzy": "no",
+    "enzy_at": null,
+    "enzy_status": null,
+    "appt_at": null,
+    "checked": "2026-12-28",
+    "row": 18
+   }
   },
   {
    "lead_id": "CB-6EC4F14A",
@@ -172021,7 +172146,18 @@
    "deal_id": null,
    "booked_at": null,
    "revenue": null,
-   "self_gen_match_deal_id": null
+   "self_gen_match_deal_id": null,
+   "handoff": {
+    "on_ty": true,
+    "dropped": false,
+    "merdeka_status": "Attempting - No Connection",
+    "enzy": "no",
+    "enzy_at": null,
+    "enzy_status": null,
+    "appt_at": null,
+    "checked": "2026-12-28",
+    "row": 16
+   }
   },
   {
    "lead_id": "CB-9C0A49AD",
@@ -172050,7 +172186,18 @@
    "deal_id": null,
    "booked_at": null,
    "revenue": null,
-   "self_gen_match_deal_id": null
+   "self_gen_match_deal_id": null,
+   "handoff": {
+    "on_ty": true,
+    "dropped": false,
+    "merdeka_status": "Scheduled",
+    "enzy": "no",
+    "enzy_at": null,
+    "enzy_status": null,
+    "appt_at": null,
+    "checked": "2026-12-28",
+    "row": 15
+   }
   },
   {
    "lead_id": "EZ-8D986B78",
@@ -172108,7 +172255,18 @@
    "deal_id": null,
    "booked_at": null,
    "revenue": null,
-   "self_gen_match_deal_id": null
+   "self_gen_match_deal_id": null,
+   "handoff": {
+    "on_ty": true,
+    "dropped": false,
+    "merdeka_status": "Unqualified",
+    "enzy": "no",
+    "enzy_at": null,
+    "enzy_status": null,
+    "appt_at": null,
+    "checked": "2026-12-28",
+    "row": 20
+   }
   },
   {
    "lead_id": "CB-43123D85",
@@ -172137,7 +172295,58 @@
    "deal_id": null,
    "booked_at": null,
    "revenue": null,
-   "self_gen_match_deal_id": null
+   "self_gen_match_deal_id": null,
+   "handoff": {
+    "on_ty": true,
+    "dropped": false,
+    "merdeka_status": "Attempting - No Connection",
+    "enzy": "no",
+    "enzy_at": null,
+    "enzy_status": null,
+    "appt_at": null,
+    "checked": "2026-12-28",
+    "row": 19
+   }
+  },
+  {
+   "lead_id": "CB-97174AAD",
+   "source": "merdeka",
+   "lead_source": "organic",
+   "appt_source": "cobalt",
+   "dq_reason": null,
+   "pnb_reason": null,
+   "received_at": "2026-12-24T12:00:00-07:00",
+   "state": "NY",
+   "region": null,
+   "scrub_result": "clean",
+   "scrubbed_at": "2026-12-24T12:00:00-07:00",
+   "assigned_at": "2026-12-24T12:00:00-07:00",
+   "setter": "Cobalt",
+   "first_call_at": "2026-12-24T12:00:00-07:00",
+   "call_attempts": 1,
+   "approval": null,
+   "approved_by": null,
+   "approved_at": null,
+   "appt_set_at": "2026-12-28T15:42:00-07:00",
+   "appt_at": "2026-12-29T12:00:00-07:00",
+   "closer": "Mckay Carter",
+   "outcome": "open",
+   "qualified": null,
+   "deal_id": null,
+   "booked_at": null,
+   "revenue": null,
+   "self_gen_match_deal_id": null,
+   "handoff": {
+    "on_ty": true,
+    "dropped": true,
+    "merdeka_status": "Attempting - No Connection",
+    "enzy": "yes",
+    "enzy_at": "2026-12-28T15:42:00-07:00",
+    "enzy_status": "Appointment Scheduled",
+    "appt_at": "2026-12-29T12:00:00-07:00",
+    "checked": "2026-12-28",
+    "row": 23
+   }
   },
   {
    "lead_id": "CB-F07C6B92",
@@ -172166,7 +172375,18 @@
    "deal_id": null,
    "booked_at": null,
    "revenue": null,
-   "self_gen_match_deal_id": null
+   "self_gen_match_deal_id": null,
+   "handoff": {
+    "on_ty": true,
+    "dropped": false,
+    "merdeka_status": "Scheduled",
+    "enzy": "no",
+    "enzy_at": null,
+    "enzy_status": null,
+    "appt_at": null,
+    "checked": "2026-12-28",
+    "row": 21
+   }
   },
   {
    "lead_id": "CB-FC8EF2A9",
@@ -172195,7 +172415,18 @@
    "deal_id": null,
    "booked_at": null,
    "revenue": null,
-   "self_gen_match_deal_id": null
+   "self_gen_match_deal_id": null,
+   "handoff": {
+    "on_ty": true,
+    "dropped": false,
+    "merdeka_status": "Attempting - No Connection",
+    "enzy": "no",
+    "enzy_at": null,
+    "enzy_status": null,
+    "appt_at": null,
+    "checked": "2026-12-28",
+    "row": 22
+   }
   },
   {
    "lead_id": "CB-9197D963",
@@ -172217,14 +172448,25 @@
    "approved_by": null,
    "approved_at": null,
    "appt_set_at": "2026-12-28T12:00:00-07:00",
-   "appt_at": null,
-   "closer": null,
+   "appt_at": "2026-12-31T10:00:00-07:00",
+   "closer": "Brock Person",
    "outcome": "open",
    "qualified": null,
    "deal_id": null,
    "booked_at": null,
    "revenue": null,
-   "self_gen_match_deal_id": null
+   "self_gen_match_deal_id": null,
+   "handoff": {
+    "on_ty": true,
+    "dropped": false,
+    "merdeka_status": "Scheduled",
+    "enzy": "yes",
+    "enzy_at": "2026-12-28T15:45:00-07:00",
+    "enzy_status": "Appointment Scheduled",
+    "appt_at": "2026-12-31T10:00:00-07:00",
+    "checked": "2026-12-28",
+    "row": 24
+   }
   },
   {
    "lead_id": "CB-C542A440",
@@ -172253,7 +172495,18 @@
    "deal_id": null,
    "booked_at": null,
    "revenue": null,
-   "self_gen_match_deal_id": null
+   "self_gen_match_deal_id": null,
+   "handoff": {
+    "on_ty": true,
+    "dropped": false,
+    "merdeka_status": "Attempting - No Connection",
+    "enzy": "no",
+    "enzy_at": null,
+    "enzy_status": null,
+    "appt_at": null,
+    "checked": "2026-12-28",
+    "row": 25
+   }
   },
   {
    "lead_id": "CB-BDDD4DEF",
@@ -172282,7 +172535,18 @@
    "deal_id": null,
    "booked_at": null,
    "revenue": null,
-   "self_gen_match_deal_id": null
+   "self_gen_match_deal_id": null,
+   "handoff": {
+    "on_ty": true,
+    "dropped": false,
+    "merdeka_status": "Attempting - No Connection",
+    "enzy": "no",
+    "enzy_at": null,
+    "enzy_status": null,
+    "appt_at": null,
+    "checked": "2026-12-28",
+    "row": 30
+   }
   },
   {
    "lead_id": "CB-D3DF0AF9",
@@ -172311,7 +172575,18 @@
    "deal_id": null,
    "booked_at": null,
    "revenue": null,
-   "self_gen_match_deal_id": null
+   "self_gen_match_deal_id": null,
+   "handoff": {
+    "on_ty": true,
+    "dropped": false,
+    "merdeka_status": "Attempting - No Connection",
+    "enzy": "no",
+    "enzy_at": null,
+    "enzy_status": null,
+    "appt_at": null,
+    "checked": "2026-12-28",
+    "row": 26
+   }
   },
   {
    "lead_id": "CB-EF8D84BB",
@@ -172340,7 +172615,18 @@
    "deal_id": null,
    "booked_at": null,
    "revenue": null,
-   "self_gen_match_deal_id": null
+   "self_gen_match_deal_id": null,
+   "handoff": {
+    "on_ty": true,
+    "dropped": false,
+    "merdeka_status": "Attempting - No Connection",
+    "enzy": "no",
+    "enzy_at": null,
+    "enzy_status": null,
+    "appt_at": null,
+    "checked": "2026-12-28",
+    "row": 27
+   }
   },
   {
    "lead_id": "WS-C9BEB9CB",
@@ -172369,7 +172655,18 @@
    "deal_id": null,
    "booked_at": null,
    "revenue": null,
-   "self_gen_match_deal_id": null
+   "self_gen_match_deal_id": null,
+   "handoff": {
+    "on_ty": false,
+    "dropped": false,
+    "merdeka_status": null,
+    "enzy": "no",
+    "enzy_at": null,
+    "enzy_status": null,
+    "appt_at": null,
+    "checked": "2026-12-28",
+    "row": 29
+   }
   },
   {
    "lead_id": "WS-D04F615E",
@@ -172398,7 +172695,18 @@
    "deal_id": null,
    "booked_at": null,
    "revenue": null,
-   "self_gen_match_deal_id": null
+   "self_gen_match_deal_id": null,
+   "handoff": {
+    "on_ty": false,
+    "dropped": false,
+    "merdeka_status": null,
+    "enzy": "no",
+    "enzy_at": null,
+    "enzy_status": null,
+    "appt_at": null,
+    "checked": "2026-12-28",
+    "row": 28
+   }
   },
   {
    "lead_id": "CB-848CA8A2",
@@ -172427,7 +172735,18 @@
    "deal_id": null,
    "booked_at": null,
    "revenue": null,
-   "self_gen_match_deal_id": null
+   "self_gen_match_deal_id": null,
+   "handoff": {
+    "on_ty": true,
+    "dropped": false,
+    "merdeka_status": "Attempting - No Connection",
+    "enzy": "no",
+    "enzy_at": null,
+    "enzy_status": null,
+    "appt_at": null,
+    "checked": "2026-12-28",
+    "row": 33
+   }
   },
   {
    "lead_id": "WS-6B7328DC",
@@ -172456,7 +172775,18 @@
    "deal_id": null,
    "booked_at": null,
    "revenue": null,
-   "self_gen_match_deal_id": null
+   "self_gen_match_deal_id": null,
+   "handoff": {
+    "on_ty": false,
+    "dropped": false,
+    "merdeka_status": null,
+    "enzy": "no",
+    "enzy_at": null,
+    "enzy_status": null,
+    "appt_at": null,
+    "checked": "2026-12-28",
+    "row": 32
+   }
   },
   {
    "lead_id": "WS-8305B2C9",
@@ -172485,7 +172815,18 @@
    "deal_id": null,
    "booked_at": null,
    "revenue": null,
-   "self_gen_match_deal_id": null
+   "self_gen_match_deal_id": null,
+   "handoff": {
+    "on_ty": false,
+    "dropped": false,
+    "merdeka_status": null,
+    "enzy": "no",
+    "enzy_at": null,
+    "enzy_status": null,
+    "appt_at": null,
+    "checked": "2026-12-28",
+    "row": 34
+   }
   },
   {
    "lead_id": "WS-D6D54576",
@@ -172514,7 +172855,18 @@
    "deal_id": null,
    "booked_at": null,
    "revenue": null,
-   "self_gen_match_deal_id": null
+   "self_gen_match_deal_id": null,
+   "handoff": {
+    "on_ty": false,
+    "dropped": false,
+    "merdeka_status": null,
+    "enzy": "no",
+    "enzy_at": null,
+    "enzy_status": null,
+    "appt_at": null,
+    "checked": "2026-12-28",
+    "row": 31
+   }
   },
   {
    "lead_id": "WS-120111A9",
@@ -172543,7 +172895,18 @@
    "deal_id": null,
    "booked_at": null,
    "revenue": null,
-   "self_gen_match_deal_id": null
+   "self_gen_match_deal_id": null,
+   "handoff": {
+    "on_ty": false,
+    "dropped": false,
+    "merdeka_status": null,
+    "enzy": "no",
+    "enzy_at": null,
+    "enzy_status": null,
+    "appt_at": null,
+    "checked": "2026-12-28",
+    "row": 35
+   }
   },
   {
    "lead_id": "WS-A83C63F3",
@@ -172572,7 +172935,18 @@
    "deal_id": null,
    "booked_at": null,
    "revenue": null,
-   "self_gen_match_deal_id": null
+   "self_gen_match_deal_id": null,
+   "handoff": {
+    "on_ty": false,
+    "dropped": false,
+    "merdeka_status": null,
+    "enzy": "no",
+    "enzy_at": null,
+    "enzy_status": null,
+    "appt_at": null,
+    "checked": "2026-12-28",
+    "row": 36
+   }
   },
   {
    "lead_id": "WS-C7A73E5A",
@@ -172601,7 +172975,18 @@
    "deal_id": null,
    "booked_at": null,
    "revenue": null,
-   "self_gen_match_deal_id": null
+   "self_gen_match_deal_id": null,
+   "handoff": {
+    "on_ty": false,
+    "dropped": false,
+    "merdeka_status": null,
+    "enzy": "no",
+    "enzy_at": null,
+    "enzy_status": null,
+    "appt_at": null,
+    "checked": "2026-12-28",
+    "row": 37
+   }
   },
   {
    "lead_id": "WS-3C271C9E",
@@ -172645,6 +173030,7 @@
   "CB-848CA8A2",
   "CB-8B35FCB0",
   "CB-9197D963",
+  "CB-97174AAD",
   "CB-9C0A49AD",
   "CB-BDDD4DEF",
   "CB-C36F7AB4",
@@ -172654,5 +173040,6 @@
   "CB-EF8D84BB",
   "CB-F07C6B92",
   "CB-FC8EF2A9"
- ]
+ ],
+ "handoff_check": "organic-leads-enzy-handoff-check_2026-12-28.xlsx"
 }
