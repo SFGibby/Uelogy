@@ -56,19 +56,19 @@ function sourceTable(rows: SourceRow[], first: string, total: SourceRow | null, 
   return (
     <BBTable
       headers={[
-        { label: first }, { label: 'In' }, { label: 'DQ' }, { label: 'Appointment set' }, { label: 'Pitched' },
+        { label: first }, { label: 'In' }, { label: 'DQ' }, { label: 'Appointment set' },
         { label: 'PNB' }, { label: 'Booked' }, { label: 'Set rate' }, { label: 'Book rate' }, { label: 'Qualified' },
       ]}
       rows={[
         ...rows.filter(f => f.in).map(f => ({
           cells: [
             <Link key="n" href={link(f.id)} scroll={false} style={{ color: BIGBOARD.ink, fontWeight: 600, textDecoration: 'none' }}>{f.name}</Link>,
-            num(f.in, 'in', dim, f.id), num(f.dq, 'dqall', dim, f.id), num(f.set, 'set', dim, f.id), num(f.pitched, 'pitched', dim, f.id), num(f.pnb, 'pnb', dim, f.id), num(f.booked, 'booked', dim, f.id), pctFmt(f.setRate), pctFmt(f.bookRate), pctFmt(f.qualifiedRate),
+            num(f.in, 'in', dim, f.id), num(f.dq, 'dqall', dim, f.id), num(f.set, 'set', dim, f.id), num(f.pnb, 'pnb', dim, f.id), num(f.booked, 'booked', dim, f.id), pctFmt(f.setRate), pctFmt(f.bookRate), pctFmt(f.qualifiedRate),
           ],
         })),
         ...(total && rows.filter(f => f.in).length > 1 ? [{
           isTotal: true,
-          cells: ['Total', num(total.in, 'in', 'all', 'all'), num(total.dq, 'dqall', 'all', 'all'), num(total.set, 'set', 'all', 'all'), num(total.pitched, 'pitched', 'all', 'all'), num(total.pnb, 'pnb', 'all', 'all'), num(total.booked, 'booked', 'all', 'all'), pctFmt(total.setRate), pctFmt(total.bookRate), pctFmt(total.qualifiedRate)],
+          cells: ['Total', num(total.in, 'in', 'all', 'all'), num(total.dq, 'dqall', 'all', 'all'), num(total.set, 'set', 'all', 'all'), num(total.pnb, 'pnb', 'all', 'all'), num(total.booked, 'booked', 'all', 'all'), pctFmt(total.setRate), pctFmt(total.bookRate), pctFmt(total.qualifiedRate)],
         }] : []),
       ]}
     />
@@ -249,8 +249,8 @@ export default async function LeadPage({ searchParams }: PageProps) {
           {r.closers.length ? (
             <BBTable
               compact
-              headers={[{ label: 'Closer' }, { label: 'Appts' }, { label: 'Pitched' }, { label: 'Booked' }, { label: 'Book rate' }, { label: 'No shows' }]}
-              rows={r.closers.map(c => ({ cells: [c.name, num(c.appts, 'appts', 'closer', c.name), num(c.pitched, 'pitched', 'closer', c.name), num(c.booked, 'booked', 'closer', c.name), pctFmt(c.bookRate), num(c.noShows, 'noshow', 'closer', c.name)] }))}
+              headers={[{ label: 'Closer' }, { label: 'Appts' }, { label: 'PNB' }, { label: 'Booked' }, { label: 'Book rate' }, { label: 'No shows' }]}
+              rows={r.closers.map(c => ({ cells: [c.name, num(c.appts, 'appts', 'closer', c.name), num(c.pitched - c.booked, 'pnb', 'closer', c.name), num(c.booked, 'booked', 'closer', c.name), pctFmt(c.bookRate), num(c.noShows, 'noshow', 'closer', c.name)] }))}
             />
           ) : <Empty>No closer on any lead in this view.</Empty>}
         </BBCard>
@@ -356,11 +356,11 @@ export default async function LeadPage({ searchParams }: PageProps) {
                 {sd.reps.length ? (
                   <BBTable
                     compact
-                    headers={[{ label: 'Worked by', align: 'left' }, { label: 'Leads' }, { label: 'Contacted' }, { label: 'Appointment set' }, { label: 'Upcoming' }, { label: 'Pitched' }, { label: 'No shows' }, { label: 'Booked' }, { label: 'Still open' }, { label: 'Set rate' }, { label: 'Book rate' }, { label: 'Next appt' }, { label: 'Last update' }]}
+                    headers={[{ label: 'Worked by', align: 'left' }, { label: 'Leads' }, { label: 'Contacted' }, { label: 'Appointment set' }, { label: 'Upcoming' }, { label: 'PNB' }, { label: 'No shows' }, { label: 'Booked' }, { label: 'Still open' }, { label: 'Set rate' }, { label: 'Book rate' }, { label: 'Next appt' }, { label: 'Last update' }]}
                     rows={sd.reps.map(x => ({ cells: [
                       <span key="n" style={{ fontWeight: 600, color: x.name === NO_REP ? BIGBOARD.inkSubtle : BIGBOARD.ink }}>{x.name}</span>,
                       srcNum(x.leads, 'in', 'rep', x.name), x.contacted || '', srcNum(x.set, 'set', 'rep', x.name), x.upcoming || '',
-                      srcNum(x.sat, 'pitched', 'rep', x.name), srcNum(x.noShows, 'noshow', 'rep', x.name), srcNum(x.booked, 'booked', 'rep', x.name),
+                      srcNum(x.sat - x.booked, 'pnb', 'rep', x.name), srcNum(x.noShows, 'noshow', 'rep', x.name), srcNum(x.booked, 'booked', 'rep', x.name),
                       srcNum(x.open, 'open', 'rep', x.name), pctFmt(x.setRate), pctFmt(x.bookRate), x.nextAppt ?? '–', x.lastUpdate,
                     ] }))}
                   />
