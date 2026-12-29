@@ -1,0 +1,35 @@
+{
+ "note": "Hand-entered leads the exports don't have yet. Kept apart from lead-tracker-data.json so a reload never wipes them. Remove a row once its export catches up. No customer names: the id is all that's stored.",
+ "leads": [
+  {
+   "lead_id": "MN-SIT-0001", "source": "manual", "lead_source": "organic", "appt_source": "in_house",
+   "dq_reason": null, "pnb_reason": null, "received_at": "2026-12-28T12:00:00-07:00", "state": null, "region": null,
+   "scrub_result": "clean", "scrubbed_at": "2026-12-28T12:00:00-07:00", "assigned_at": "2026-12-28T12:00:00-07:00",
+   "setter": null, "first_call_at": "2026-12-28T12:00:00-07:00", "call_attempts": 1,
+   "approval": null, "approved_by": null, "approved_at": null,
+   "appt_set_at": "2026-12-28T12:00:00-07:00", "appt_at": "2026-12-28T12:00:00-07:00", "closer": null,
+   "outcome": "follow_up", "qualified": null, "deal_id": null, "booked_at": null, "revenue": null, "self_gen_match_deal_id": null,
+   "manual_note": "Sit added by Sam 2026-12-28 (first of two). Dates, rep and state to confirm."
+  },
+  {
+   "lead_id": "MN-SIT-0002", "source": "manual", "lead_source": "organic", "appt_source": "in_house",
+   "dq_reason": null, "pnb_reason": null, "received_at": "2026-12-28T12:00:00-07:00", "state": null, "region": null,
+   "scrub_result": "clean", "scrubbed_at": "2026-12-28T12:00:00-07:00", "assigned_at": "2026-12-28T12:00:00-07:00",
+   "setter": null, "first_call_at": "2026-12-28T12:00:00-07:00", "call_attempts": 1,
+   "approval": null, "approved_by": null, "approved_at": null,
+   "appt_set_at": "2026-12-28T12:00:00-07:00", "appt_at": "2026-12-28T12:00:00-07:00", "closer": null,
+   "outcome": "follow_up", "qualified": null, "deal_id": null, "booked_at": null, "revenue": null, "self_gen_match_deal_id": null,
+   "manual_note": "Sit added by Sam 2026-12-28 (second of two). Dates, rep and state to confirm."
+  },
+  {
+   "lead_id": "MN-ARB-0001", "source": "manual", "lead_source": "arbor", "appt_source": "in_house",
+   "dq_reason": null, "pnb_reason": null, "received_at": "2026-12-26T12:00:00-07:00", "state": null, "region": null,
+   "scrub_result": "clean", "scrubbed_at": "2026-12-26T12:00:00-07:00", "assigned_at": "2026-12-26T12:00:00-07:00",
+   "setter": "Richard Burress", "first_call_at": "2026-12-26T12:00:00-07:00", "call_attempts": 1,
+   "approval": null, "approved_by": null, "approved_at": null,
+   "appt_set_at": "2026-12-26T12:00:00-07:00", "appt_at": "2026-12-29T12:00:00-07:00", "closer": "Richard Burress",
+   "outcome": "open", "qualified": null, "deal_id": null, "booked_at": null, "revenue": null, "self_gen_match_deal_id": null,
+   "manual_note": "Second Arbor appointment per Gaby 2026-12-28: came in Sat 12/26, scheduled for 12/29 with Richard. Not in the Enzy pull yet. State unknown (Undetermined) until Enzy has it."
+  }
+ ]
+}

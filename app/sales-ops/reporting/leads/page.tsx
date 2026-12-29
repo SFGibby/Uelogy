@@ -13,6 +13,7 @@ import type { BigBoardChipVariant } from '../../../../lib/sales-ops/reporting-de
 import {
   PROGRAMS, LEAD_SOURCES, APPT_SOURCES, NOT_ASSIGNED, LEAD_DATA_NOTE, IS_MOCK,
   DISPOSITIONS, DQ_REASONS, LEAD_STATES, stateName, buildLeadReport, programName, parseDrill, drillKey, drillLeads, drillTitle,
+  parseSrc, sourceDetail, qcBy, NO_REP,
 } from '../../../../lib/sales-ops/lead-tracker';
 import type { Drill, CountBy, SourceRow, DispositionRow, DqRow, PnbRow } from '../../../../lib/sales-ops/lead-tracker';
 import { parseWindowParams, windowRange, fmtRange, WINDOW_LABELS } from '../../../../lib/sales-ops/windows';
@@ -25,7 +26,7 @@ import { intakeTable, INTAKE_THROUGH } from '../../../../lib/sales-ops/organic-i
 export const dynamic = 'force-dynamic';
 
 interface PageProps {
-  searchParams: Promise<{ window?: string; start?: string; end?: string; by?: string; st?: string; ls?: string; as?: string; period?: string; drill?: string }>;
+  searchParams: Promise<{ window?: string; start?: string; end?: string; by?: string; st?: string; ls?: string; as?: string; period?: string; drill?: string; src?: string }>;
 }
 
 const pctFmt = (v: number | null) => (v == null ? '–' : `${Math.round(v * 100)}%`);
@@ -33,7 +34,7 @@ const STATUS_CHIP: Record<string, BigBoardChipVariant> = { live: 'good', pilot: 
 const ROLE_LABEL = { lead: 'Lead source', appointment: 'Appointment source', both: 'Both' } as const;
 const cap = (s: string) => s[0].toUpperCase() + s.slice(1);
 
-const SOURCE_HELP = 'In = every lead in the view. Clean = not rejected at scrub. Set = appointment set (every pitched lead counts as set). Pitched = appointment held and pitched (a booking counts as pitched). Booked = has a booked date. Set rate = Set ÷ In. Book rate = Booked ÷ Pitched. Qualified = Yes ÷ (Yes + No).';
+const SOURCE_HELP = 'Click a source name to see its numbers and who is working its leads. In = every lead in the view. Passed QC = not thrown out at QC (website leads: our scrub before they are handed out; Arbor and Ashborn: already QC\'d when they arrive). Set = appointment set (every pitched lead counts as set). Pitched = appointment held and pitched (a booking counts as pitched). Booked = has a booked date. Set rate = Set ÷ In. Book rate = Booked ÷ Pitched. Qualified = Yes ÷ (Yes + No).';
 
 type Num = (v: number, metric: string, dim: Drill['dim'], id: string, scope?: Drill['scope']) => ReactNode;
 
@@ -41,7 +42,7 @@ function sourceTable(rows: SourceRow[], first: string, total: SourceRow | null, 
   return (
     <BBTable
       headers={[
-        { label: first }, { label: 'In' }, { label: 'Clean' }, { label: 'Set' }, { label: 'Pitched' },
+        { label: first }, { label: 'In' }, { label: 'Passed QC' }, { label: 'Set' }, { label: 'Pitched' },
         { label: 'Pitched not booked' }, { label: 'Booked' }, { label: 'Set rate' }, { label: 'Book rate' }, { label: 'Qualified' },
       ]}
       rows={[
@@ -85,7 +86,7 @@ export default async function LeadPage({ searchParams }: PageProps) {
 
   const href = (over: Record<string, string | undefined>) => {
     const q = new URLSearchParams();
-    const merged: Record<string, string | undefined> = { window: win, ls: leadSource, as: apptSource, st: state, by, period, start: win === 'custom' ? range.start : undefined, end: win === 'custom' ? range.end : undefined, ...over };
+    const merged: Record<string, string | undefined> = { window: win, ls: leadSource, as: apptSource, st: state, by, period, src: parseSrc(p.src) ? p.src : undefined, start: win === 'custom' ? range.start : undefined, end: win === 'custom' ? range.end : undefined, ...over };
     for (const [k, v] of Object.entries(merged)) {
       if (!v || ((k === 'ls' || k === 'as' || k === 'st') && v === 'all') || (k === 'window' && v === 'week') || (k === 'by' && v === 'received') || (k === 'period' && v === 'view')) continue;
       q.set(k, v);
@@ -104,7 +105,11 @@ export default async function LeadPage({ searchParams }: PageProps) {
     ? <Link key={`${metric}.${dim}.${id}`} href={href({ drill: drillKey({ metric, dim, id, scope }) })} scroll={false} style={{ color: 'inherit', textDecoration: 'underline', textDecorationColor: BIGBOARD.lineHi, textUnderlineOffset: 3 }}>{v}</Link>
     : '';  // zeros stay blank
   const drill = parseDrill(p.drill);
-  const drillRows = drill ? drillLeads(range, { leadSource, apptSource, state, by }, drill) : [];
+  const src = parseSrc(p.src);
+  const srcFilter = src ? (src.dim === 'lead' ? { leadSource: src.id } : { apptSource: src.id }) : {};
+  // A drill opened inside the source panel stays inside that source.
+  const drillRows = drill ? drillLeads(range, { leadSource, apptSource, state, by, ...(drill.dim === 'rep' ? srcFilter : {}) }, drill) : [];
+  const sd = src ? sourceDetail(range, { leadSource, apptSource, state, by }, src) : null;
   const web = intakeTable(range);
   const gridAppt = r.grid.appt.filter(a => r.byAppt.find(x => x.id === a)?.in);
   const d = r.dispositions[period];
@@ -149,7 +154,7 @@ export default async function LeadPage({ searchParams }: PageProps) {
 
       {/* Tiles */}
       <div style={grid(170)}>
-        <Tile label="In" value={num(t.in, 'in', 'all', 'all')} help="Every lead in the view." sub={t.rejected ? `${t.rejected} rejected at scrub` : undefined} />
+        <Tile label="In" value={num(t.in, 'in', 'all', 'all')} help="Every lead in the view." sub={t.rejected ? `${t.rejected} failed QC` : undefined} />
         <Tile label="Set" value={num(t.set, 'set', 'all', 'all')} sub={`${pctFmt(t.setRate)} of in`} help="An appointment was set. Every pitched lead counts as set." />
         <Tile label="Pitched" value={num(t.pitched, 'pitched', 'all', 'all')} help="The appointment was held and the product pitched. A booking counts as pitched." />
         <Tile label="Booked" value={num(t.booked, 'booked', 'all', 'all')} help="Leads with a booked date. Never compared with the Bookings page, which counts deals differently." />
@@ -159,10 +164,10 @@ export default async function LeadPage({ searchParams }: PageProps) {
 
       {/* By lead source / by appointment source */}
       <BBCard title={<Head label="By lead source" help={SOURCE_HELP} />} titleRight={fmtRange(range.start, range.end)} noPad>
-        {sourceTable(r.byLead, 'Lead source', t.in ? { id: 'all', name: 'Total', code: null, status: null, ...t } : null, id => href({ ls: id }), num, 'lead')}
+        {sourceTable(r.byLead, 'Lead source', t.in ? { id: 'all', name: 'Total', code: null, status: null, ...t } : null, id => href({ src: `lead.${id}` }), num, 'lead')}
       </BBCard>
       <BBCard title={<Head label="By appointment source" help={`The appointment source is also the setter: a group, not a person. "Not assigned" = not handed to anyone yet. ${SOURCE_HELP}`} />} titleRight={fmtRange(range.start, range.end)} noPad>
-        {sourceTable(r.byAppt, 'Appointment source', t.in ? { id: 'all', name: 'Total', code: null, status: null, ...t } : null, id => href({ as: id }), num, 'appt')}
+        {sourceTable(r.byAppt, 'Appointment source', t.in ? { id: 'all', name: 'Total', code: null, status: null, ...t } : null, id => href({ src: `appt.${id}` }), num, 'appt')}
       </BBCard>
 
       {/* By state */}
@@ -198,7 +203,7 @@ export default async function LeadPage({ searchParams }: PageProps) {
       </BBCard>
 
       {/* Unqualified drill */}
-      <BBCard title={<Head label="Unqualified: why" help="Leads that passed scrub but turned out unqualified, usually found while working them. A bad number caught at scrub is Rejected; one found while calling is Unqualified with that reason. The reasons always add up to Unqualified." />} titleRight={periodPills} noPad>
+      <BBCard title={<Head label="Unqualified: why" help="Leads that passed QC but turned out unqualified, usually found while working them. A bad number caught at QC is Failed QC; one found while calling is Unqualified with that reason. The reasons always add up to Unqualified." />} titleRight={periodPills} noPad>
         {dq.all.total ? (
           <BBTable
             compact
@@ -237,7 +242,7 @@ export default async function LeadPage({ searchParams }: PageProps) {
       <div>
         <SectionLabel label="Needs attention" help="Live counts right now, across all dates. Not affected by the view." />
         <div style={grid(200)}>
-          <Tile label="Waiting on scrub" value={r.attention.awaitingScrub} tone={r.attention.awaitingScrub ? 'warn' : undefined} help="Leads not scrubbed yet." />
+          <Tile label="Waiting on QC" value={r.attention.awaitingScrub} tone={r.attention.awaitingScrub ? 'warn' : undefined} help="Leads that have not been through QC yet. Arbor and Ashborn leads arrive already QC'd." />
           <Tile label="Waiting on a call" value={r.attention.awaitingCall} tone={r.attention.awaitingCall ? 'warn' : undefined} help="Clean leads still open with no first call and no appointment." />
           <Tile label="Past appt, no result" value={r.attention.pastNoResult} tone={r.attention.pastNoResult ? 'bad' : undefined} help="Appointments past their date with no disposition." />
         </div>
@@ -250,9 +255,9 @@ export default async function LeadPage({ searchParams }: PageProps) {
       <BBCard title={<Head label="Programs" help="Anything that brings us leads or appointments. Each is a lead source, an appointment source or both. Code, name and type never change; only the status does." />} noPad>
         <BBTable
           compact
-          headers={[{ label: 'Code', mono: true }, { label: 'Program', align: 'left' }, { label: 'Type', align: 'left' }, { label: 'Status', align: 'left' }, { label: 'Notes', align: 'left' }]}
+          headers={[{ label: 'Code', mono: true }, { label: 'Program', align: 'left' }, { label: 'Type', align: 'left' }, { label: 'Status', align: 'left' }, { label: 'QC done by', align: 'left' }, { label: 'Notes', align: 'left' }]}
           rows={PROGRAMS.map(s => ({
-            cells: [s.code, s.name, ROLE_LABEL[s.role], <BBChip key="s" variant={STATUS_CHIP[s.status] ?? 'mute'}>{cap(s.status)}</BBChip>, <span key="r" style={{ whiteSpace: 'normal' }}>{s.routing}</span>],
+            cells: [s.code, s.name, ROLE_LABEL[s.role], <BBChip key="s" variant={STATUS_CHIP[s.status] ?? 'mute'}>{cap(s.status)}</BBChip>, s.role === 'appointment' ? <span key="q" style={{ color: BIGBOARD.inkSubtle }}>Follows the lead source</span> : <span key="q" style={{ whiteSpace: 'normal' }}>{qcBy(s.id)}</span>, <span key="r" style={{ whiteSpace: 'normal' }}>{s.routing}</span>],
           }))}
         />
       </BBCard>
@@ -260,6 +265,51 @@ export default async function LeadPage({ searchParams }: PageProps) {
       <div style={{ fontSize: 12, color: BIGBOARD.inkSubtle }}>
         Data: {LEAD_DATA_NOTE}. Quarter = calendar quarter.
       </div>
+      {sd && (() => {
+        const st = sd.totals;
+        const srcNum: Num = (v, metric, dim, id) => v
+          ? <Link key={`${metric}.${dim}.${id}`} href={href({ drill: drillKey({ metric, dim, id, scope: 'view' }) })} scroll={false} style={{ color: 'inherit', textDecoration: 'underline', textDecorationColor: BIGBOARD.lineHi, textUnderlineOffset: 3 }}>{v}</Link>
+          : '';
+        const close = href({ src: undefined });
+        const filterTo = href({ src: undefined, ...(sd.dim === 'lead' ? { ls: sd.id } : { as: sd.id }) });
+        return (
+          <div style={{ position: 'fixed', inset: 0, zIndex: 55, background: 'rgba(15,23,42,0.35)', display: 'flex', justifyContent: 'center', alignItems: 'flex-start', padding: '6vh 16px', overflowY: 'auto' }}>
+            <div style={{ width: 'min(1180px, 100%)', display: 'flex', flexDirection: 'column', gap: 16 }}>
+              <BBCard
+                title={<span style={{ fontWeight: 700 }}>{sd.name} <span style={{ color: BIGBOARD.inkSubtle, fontWeight: 500 }}>{sd.dim === 'lead' ? 'lead source' : 'appointment source'}</span></span>}
+                titleRight={<span style={{ display: 'inline-flex', gap: 12, alignItems: 'center' }}><span style={{ fontSize: 12, color: BIGBOARD.inkSubtle }}>{fmtRange(range.start, range.end)}</span><Pill href={filterTo} active={false}>Filter page to this</Pill><Pill href={close} active={false}>Close</Pill></span>}
+              >
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+                  <div style={grid(130)}>
+                    <Tile label="In" value={srcNum(st.in, 'in', sd.dim, sd.id) || 0} sub={st.rejected ? `${st.rejected} failed QC` : undefined} />
+                    <Tile label="Passed QC" value={srcNum(st.clean, 'clean', sd.dim, sd.id) || 0} />
+                    <Tile label="Set" value={srcNum(st.set, 'set', sd.dim, sd.id) || 0} sub={`${pctFmt(st.setRate)} of in`} />
+                    <Tile label="Sat" value={srcNum(st.pitched, 'pitched', sd.dim, sd.id) || 0} help="Appointment held and pitched." />
+                    <Tile label="Booked" value={srcNum(st.booked, 'booked', sd.dim, sd.id) || 0} sub={`${pctFmt(st.bookRate)} of sat`} />
+                  </div>
+                  <div style={{ fontSize: 12, color: BIGBOARD.inkSubtle }}>
+                    QC: {sd.qc}.{sd.manual ? ` ${sd.manual} hand-entered (not in the exports yet).` : ''}
+                  </div>
+                </div>
+              </BBCard>
+              <BBCard title={<Head label="Who's working it" help="Each person (or group) the leads were handed to, in this view. A lead counts for its closer once there is one, before that its setter. Click a number for the leads behind it." />} noPad>
+                {sd.reps.length ? (
+                  <BBTable
+                    compact
+                    headers={[{ label: 'Worked by', align: 'left' }, { label: 'Leads' }, { label: 'Contacted' }, { label: 'Set' }, { label: 'Upcoming' }, { label: 'Sat' }, { label: 'No shows' }, { label: 'Booked' }, { label: 'Still open' }, { label: 'Set rate' }, { label: 'Book rate' }, { label: 'Next appt' }, { label: 'Last update' }]}
+                    rows={sd.reps.map(x => ({ cells: [
+                      <span key="n" style={{ fontWeight: 600, color: x.name === NO_REP ? BIGBOARD.inkSubtle : BIGBOARD.ink }}>{x.name}</span>,
+                      srcNum(x.leads, 'in', 'rep', x.name), x.contacted || '', srcNum(x.set, 'set', 'rep', x.name), x.upcoming || '',
+                      srcNum(x.sat, 'pitched', 'rep', x.name), srcNum(x.noShows, 'noshow', 'rep', x.name), srcNum(x.booked, 'booked', 'rep', x.name),
+                      srcNum(x.open, 'open', 'rep', x.name), pctFmt(x.setRate), pctFmt(x.bookRate), x.nextAppt ?? '–', x.lastUpdate,
+                    ] }))}
+                  />
+                ) : <Empty>No leads from {sd.name} in this view.</Empty>}
+              </BBCard>
+            </div>
+          </div>
+        );
+      })()}
       {drill && (
         <div style={{ position: 'fixed', inset: 0, zIndex: 60, background: 'rgba(15,23,42,0.35)', display: 'flex', justifyContent: 'center', alignItems: 'flex-start', padding: '6vh 16px', overflowY: 'auto' }}>
           <div style={{ width: 'min(1100px, 100%)' }}>
@@ -271,10 +321,10 @@ export default async function LeadPage({ searchParams }: PageProps) {
               {drillRows.length ? (
                 <BBTable
                   compact
-                  headers={[{ label: 'Lead' }, { label: 'Lead source' }, { label: 'Appt source' }, { label: 'In' }, { label: 'Set' }, { label: 'Appt' }, { label: 'Result' }, { label: 'Reason' }, { label: 'Closer' }, { label: 'Booked' }, { label: 'State' }]}
+                  headers={[{ label: 'Lead' }, { label: 'Lead source' }, { label: 'Appt source' }, { label: 'Worked by' }, { label: 'In' }, { label: 'Set' }, { label: 'Appt' }, { label: 'Result' }, { label: 'Reason' }, { label: 'Closer' }, { label: 'Booked' }, { label: 'State' }]}
                   rows={drillRows.map(x => ({ cells: [
                     <span key="i" style={{ fontFamily: BIGBOARD.fontMono, fontSize: 12 }}>{x.id}</span>,
-                    x.leadSource, x.apptSource, x.received, x.setDay ?? '–', x.apptDay ?? '–', x.disposition, x.reason ?? '–', x.closer ?? '–', x.booked ?? '–', x.state ?? '–',
+                    x.leadSource, x.apptSource, x.rep, x.received, x.setDay ?? '–', x.apptDay ?? '–', x.disposition, x.reason ?? '–', x.closer ?? '–', x.booked ?? '–', x.state ?? '–',
                   ] }))}
                 />
               ) : <Empty>No leads.</Empty>}

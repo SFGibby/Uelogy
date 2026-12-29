@@ -8,6 +8,7 @@
 // every later test only sees rows that are not rejected.
 
 import RAW from './lead-tracker-data.json';
+import MANUAL from './lead-tracker-manual.json';
 import { todayMT } from './windows';
 import { isMock } from './is-mock';
 import { BOOKED_BY_LEAD } from './organic-bookings';
@@ -38,6 +39,9 @@ export interface ProgramLead {
   scrubbed_at: string | null;
   first_call_at: string | null;
   call_attempts: number;
+  /** Who works the lead: a person for In-house leads, the group name for Cobalt, Guiding Light and Ashborn. */
+  setter?: string | null;
+  manual_note?: string;
   appt_set_at: string | null;
   appt_at: string | null;
   closer: string | null;
@@ -51,6 +55,8 @@ export interface ProgramLead {
 interface LeadData { generated: string; sources: Program[]; leads: ProgramLead[] }
 
 const DATA = RAW as unknown as LeadData;
+// Hand-entered leads (lead-tracker-manual.json) that the exports don't have yet.
+DATA.leads = [...DATA.leads, ...((MANUAL as unknown as { leads: ProgramLead[] }).leads)];
 // An organic lead that later booked a deal in Merdeka (organic-bookings.json) is booked,
 // whatever its last disposition said.
 for (const l of DATA.leads) {
@@ -61,6 +67,18 @@ for (const l of DATA.leads) {
   l.closer = l.closer ?? b.rep;
 }
 export const PROGRAMS = DATA.sources;
+
+// QC (replaces "scrub", Kapil 2026-12-28): the check a lead passes before anyone works it.
+// Website, Aged and PNB leads are QC'd by our scrub before they are handed out. Arbor and
+// Ashborn send leads and appointments that are already QC'd on their side.
+export const QC_BY: Record<string, string> = {
+  organic: 'Our scrub, done before the lead is handed out',
+  historic: 'Our scrub, done before the list went out',
+  pnb: 'Our scrub, done before the list went out',
+  arbor: 'Arbor, before it reaches us',
+  ashborn: 'Ashborn, before it reaches us',
+};
+export const qcBy = (id: string) => QC_BY[id] ?? 'Comes with the lead source';
 export const LEAD_SOURCES = PROGRAMS.filter(p => p.role !== 'appointment');
 export const APPT_SOURCES = PROGRAMS.filter(p => p.role !== 'lead');
 export const LEAD_DATA_NOTE = DATA.generated;
@@ -90,7 +108,7 @@ export const programName = (id: string | null) =>
 const day = (iso: string | null) => (iso ? iso.slice(0, 10) : null);
 const PITCH_OUTCOMES: Outcome[] = ['not_qualified', 'not_interested', 'follow_up', 'closed'];
 
-/** Thrown out at scrub: duplicate, bot or bad info. Counts in In only. */
+/** Failed QC: duplicate, bot or bad info. Counts in In only. */
 export const isRejected = (l: ProgramLead) => l.scrub_result === 'duplicate' || l.scrub_result === 'bot' || l.scrub_result === 'bad_info';
 export const isClean = (l: ProgramLead) => !isRejected(l);
 /** Has a booked date. booked_at wins over outcome. */
@@ -123,8 +141,8 @@ export const DISPOSITIONS: Array<{ id: Disposition; label: string; help: string 
   { id: 'Scheduled', label: 'Scheduled', help: 'Appointment set, no result yet.' },
   { id: 'Interested', label: 'Interested', help: 'Wants a follow-up.' },
   { id: 'Not interested', label: 'Not interested', help: 'Said no.' },
-  { id: 'Unqualified', label: 'Unqualified', help: 'Passed scrub but turned out unqualified, usually found while working the lead.' },
-  { id: 'Other', label: 'Other', help: 'No-shows, cancels, rejected at scrub, no appointment yet, and closed with no booking date.' },
+  { id: 'Unqualified', label: 'Unqualified', help: 'Passed QC but turned out unqualified, usually found while working the lead.' },
+  { id: 'Other', label: 'Other', help: 'No-shows, cancels, failed QC, no appointment yet, and closed with no booking date.' },
 ];
 export function dispositionOf(l: ProgramLead): Disposition {
   if (isRejected(l)) return 'Other';
@@ -296,25 +314,25 @@ export function buildLeadReport(
 // Drill: the leads behind one number on the page (?drill=metric.dim.id.scope)
 // ---------------------------------------------------------------------------
 
-export interface Drill { metric: string; dim: 'all' | 'lead' | 'appt' | 'closer' | 'state'; id: string; scope: 'view' | 'qtd' }
+export interface Drill { metric: string; dim: 'all' | 'lead' | 'appt' | 'closer' | 'state' | 'rep'; id: string; scope: 'view' | 'qtd' }
 export const drillKey = (d: Drill) => [d.metric, d.dim, d.id, d.scope].join('.');
 export function parseDrill(s: string | undefined): Drill | null {
   const [metric, dim, id, scope] = (s ?? '').split('.');
-  if (!metric || !['all', 'lead', 'appt', 'closer', 'state'].includes(dim) || !id) return null;
+  if (!metric || !['all', 'lead', 'appt', 'closer', 'state', 'rep'].includes(dim) || !id) return null;
   return { metric, dim: dim as Drill['dim'], id, scope: scope === 'qtd' ? 'qtd' : 'view' };
 }
 const STAGE_LABEL: Record<string, string> = {
-  in: 'In', clean: 'Clean', set: 'Set', pitched: 'Pitched', pnb: 'Pitched not booked', booked: 'Booked', rejected: 'Rejected at scrub',
-  appts: 'Appointments', noshow: 'No shows',
+  in: 'In', clean: 'Passed QC', set: 'Set', pitched: 'Pitched', pnb: 'Pitched not booked', booked: 'Booked', rejected: 'Failed QC',
+  appts: 'Appointments', noshow: 'No shows', open: 'Still open',
 };
 export function drillTitle(d: Drill): string {
   const [kind, val] = d.metric.split(':');
   const what = kind === 'disp' ? val : kind === 'dq' ? `Unqualified: ${DQ_REASONS.find(r => r.id === val)?.label ?? val}` : STAGE_LABEL[kind] ?? kind;
-  const who = d.dim === 'all' ? 'All leads' : d.dim === 'closer' ? d.id : d.dim === 'state' ? stateName(d.id) : programName(d.id);
+  const who = d.dim === 'all' ? 'All leads' : d.dim === 'closer' || d.dim === 'rep' ? d.id : d.dim === 'state' ? stateName(d.id) : programName(d.id);
   return `${what} · ${who}`;
 }
 export interface DrillLead {
-  id: string; leadSource: string; apptSource: string; received: string; setDay: string | null; apptDay: string | null;
+  id: string; leadSource: string; apptSource: string; rep: string; received: string; setDay: string | null; apptDay: string | null;
   disposition: Disposition; closer: string | null; booked: string | null; state: string | null; reason: string | null;
 }
 
@@ -329,19 +347,74 @@ export function drillLeads(range: Range, opts: LeadFilter, d: Drill): DrillLead[
     in: () => true, clean: isClean, set: (l: ProgramLead) => isSet(l, today), pitched: (l: ProgramLead) => isPitched(l, today),
     pnb: (l: ProgramLead) => isPitched(l, today) && !isBooked(l), booked: isBooked, rejected: isRejected,
     appts: (l: ProgramLead) => !!l.appt_at, noshow: (l: ProgramLead) => l.outcome === 'no_show',
+    open: (l: ProgramLead) => isClean(l) && !isBooked(l) && l.outcome === 'open',
     disp: (l: ProgramLead) => dispositionOf(l) === val, dq: (l: ProgramLead) => isUnqualified(l) && (l.dq_reason ?? 'none') === val,
   }[kind] ?? (() => false);
   return DATA.leads
     .filter(l => matches(l, opts))
     .filter(l => { const c = countDay(l, by); return c >= r.start && c <= r.end; })
     .filter(l => d.dim === 'all' || (d.dim === 'lead' && l.lead_source === d.id) || (d.dim === 'appt' && apptKey(l) === d.id)
-      || (d.dim === 'closer' && l.closer === d.id && isClean(l)) || (d.dim === 'state' && stateKey(l) === d.id))
+      || (d.dim === 'closer' && l.closer === d.id && isClean(l)) || (d.dim === 'state' && stateKey(l) === d.id)
+      || (d.dim === 'rep' && assignee(l) === d.id))
     .filter(test)
     .map(l => ({
-      id: l.lead_id, leadSource: programName(l.lead_source), apptSource: programName(apptKey(l)),
+      id: l.lead_id, leadSource: programName(l.lead_source), apptSource: programName(apptKey(l)), rep: assignee(l),
       received: day(l.received_at)!, setDay: day(l.appt_set_at), apptDay: day(l.appt_at),
       disposition: dispositionOf(l), closer: l.closer, booked: day(l.booked_at), state: stateName(stateKey(l)),
-      reason: isRejected(l) ? `Rejected: ${l.scrub_result}` : l.dq_reason ? DQ_REASONS.find(x => x.id === l.dq_reason)?.label ?? l.dq_reason : l.pnb_reason,
+      reason: l.manual_note ? l.manual_note : isRejected(l) ? `Failed QC: ${l.scrub_result}` : l.dq_reason ? DQ_REASONS.find(x => x.id === l.dq_reason)?.label ?? l.dq_reason : l.pnb_reason,
     }))
     .sort((a, b) => b.received.localeCompare(a.received));
+}
+
+// ---------------------------------------------------------------------------
+// One source up close (?src=lead.organic): its numbers in the view, and how each
+// person it was handed to is doing with it. Website leads are worked by our own reps,
+// so this is where you see who has them and what happened to the appointments.
+// ---------------------------------------------------------------------------
+
+export const NO_REP = 'Not assigned yet';
+/** The person (or group) working the lead: the closer once there is one, else the setter. */
+export function assignee(l: ProgramLead): string {
+  return l.closer || l.setter || (l.appt_source && l.appt_source !== 'in_house' ? programName(l.appt_source) : NO_REP);
+}
+export interface RepProgress {
+  name: string; leads: number; qcFailed: number; contacted: number; set: number; upcoming: number; sat: number;
+  noShows: number; booked: number; open: number; nextAppt: string | null; lastUpdate: string; setRate: number | null; bookRate: number | null;
+}
+export interface SourceDetail { dim: 'lead' | 'appt'; id: string; name: string; qc: string; totals: StageCounts; reps: RepProgress[]; manual: number }
+
+export function parseSrc(s: string | undefined): { dim: 'lead' | 'appt'; id: string } | null {
+  const [dim, id] = (s ?? '').split('.');
+  if ((dim !== 'lead' && dim !== 'appt') || !id) return null;
+  if (dim === 'lead' && !LEAD_SOURCES.some(p => p.id === id)) return null;
+  if (dim === 'appt' && !APPT_SOURCES.some(p => p.id === id) && id !== NOT_ASSIGNED) return null;
+  return { dim, id };
+}
+
+export function sourceDetail(range: Range, opts: LeadFilter, src: { dim: 'lead' | 'appt'; id: string }): SourceDetail {
+  const today = todayMT();
+  const by = opts.by ?? 'received';
+  const rows = DATA.leads
+    .filter(l => matches(l, opts))
+    .filter(l => (src.dim === 'lead' ? l.lead_source === src.id : apptKey(l) === src.id))
+    .filter(l => { const d = countDay(l, by); return d >= range.start && d <= range.end; });
+  const groups = new Map<string, ProgramLead[]>();
+  for (const l of rows) groups.set(assignee(l), [...(groups.get(assignee(l)) ?? []), l]);
+  const reps = [...groups.entries()].map(([name, ls]): RepProgress => {
+    const clean = ls.filter(isClean);
+    const set = clean.filter(l => isSet(l, today)).length;
+    const sat = clean.filter(l => isPitched(l, today)).length;
+    const booked = clean.filter(isBooked).length;
+    const next = clean.map(l => day(l.appt_at)).filter((d): d is string => !!d && d >= today && !clean.find(x => day(x.appt_at) === d && isPitched(x, today))).sort()[0] ?? null;
+    return {
+      name, leads: ls.length, qcFailed: ls.length - clean.length,
+      contacted: clean.filter(l => !!l.first_call_at || l.call_attempts > 0 || !!l.appt_set_at).length,
+      set, upcoming: clean.filter(l => !!l.appt_at && day(l.appt_at)! >= today && l.outcome === 'open' && !isBooked(l)).length,
+      sat, noShows: clean.filter(l => l.outcome === 'no_show').length, booked,
+      open: clean.filter(l => !isBooked(l) && l.outcome === 'open').length,
+      nextAppt: next, lastUpdate: ls.map(l => lastUpdate(l, today)).sort().at(-1)!,
+      setRate: pct(set, ls.length), bookRate: pct(booked, sat),
+    };
+  }).sort((a, b) => (a.name === NO_REP ? 1 : 0) - (b.name === NO_REP ? 1 : 0) || b.leads - a.leads || a.name.localeCompare(b.name));
+  return { ...src, name: programName(src.id), qc: qcBy(src.id), totals: stageCounts(rows, today), reps, manual: rows.filter(l => l.manual_note).length };
 }
