@@ -64,9 +64,14 @@ export interface Handoff {
 }
 interface LeadData { generated: string; sources: Program[]; leads: ProgramLead[]; handoff_check?: string }
 
-const DATA = RAW as unknown as LeadData;
-// Hand-entered leads (lead-tracker-manual.json) that the exports don't have yet.
-DATA.leads = [...DATA.leads, ...((MANUAL as unknown as { leads: ProgramLead[] }).leads)];
+// Copies, never the imported JSON itself: a module reload must not add the hand-entered
+// leads twice or stack booked overrides on shared objects.
+const RAW_DATA = RAW as unknown as LeadData;
+const DATA: LeadData = {
+  ...RAW_DATA,
+  // Hand-entered leads (lead-tracker-manual.json) that the exports don't have yet.
+  leads: [...RAW_DATA.leads, ...((MANUAL as unknown as { leads: ProgramLead[] }).leads)].map(l => ({ ...l })),
+};
 // An organic lead that later booked a deal in Merdeka (organic-bookings.json) is booked,
 // whatever its last disposition said.
 for (const l of DATA.leads) {
