@@ -23,7 +23,7 @@ export default function OrganicBookedCard({ range, rangeLabel }: { range: { star
 
   return (
     <BBCard
-      title={<Head label="Booked organic leads" help="Organic leads that turned into a deal in Merdeka. Matched on name, then confirmed on the homeowner's email, phone, or ZIP and house number. Guiding Light deals signed in Enerflo (Convoy) are added too. Booked = the day the deal came into Merdeka. Campaign shows who set the lead: Cobalt (Ty Whittaker), Guiding Light, or our own reps." />}
+      title={<Head label="Booked website leads" help="Website leads that turned into a deal in Merdeka. Matched on name, then confirmed on the homeowner's email, phone, or ZIP and house number. Guiding Light deals signed in Enerflo (Convoy) are added too. Booked = the day the deal came into Merdeka. Campaign shows who set the lead: Cobalt (Ty Whittaker), Guiding Light, or our own reps." />}
       titleRight={fallback ? 'Latest 10, all time' : rangeLabel}
       noPad
     >

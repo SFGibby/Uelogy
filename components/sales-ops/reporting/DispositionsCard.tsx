@@ -110,8 +110,8 @@ export default function DispositionsCard({ view, qtd, qtdRange, countBy }: { vie
 
         {/* Ratios */}
         <div style={{ flex: '0 1 220px', display: 'flex', flexDirection: 'column', gap: 18, paddingTop: 4 }}>
-          <Ratio label="Appt ratio" help="Set divided by In. Every pitched lead counts as set." view={view.apptRatio} qtd={qtd.apptRatio} />
-          <Ratio label="Book ratio" help="Booked divided by Pitched. A booking counts as pitched, so it never passes 100%." view={view.bookRatio} qtd={qtd.bookRatio} />
+          <Ratio label="Set rate" help="Appointment set ÷ In." view={view.apptRatio} qtd={qtd.apptRatio} />
+          <Ratio label="Book rate" help="Booked ÷ Pitched." view={view.bookRatio} qtd={qtd.bookRatio} />
         </div>
       </div>
     </BBCard>

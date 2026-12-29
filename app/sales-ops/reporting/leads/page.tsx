@@ -34,7 +34,7 @@ const STATUS_CHIP: Record<string, BigBoardChipVariant> = { live: 'good', pilot: 
 const ROLE_LABEL = { lead: 'Lead source', appointment: 'Appointment source', both: 'Both' } as const;
 const cap = (s: string) => s[0].toUpperCase() + s.slice(1);
 
-const SOURCE_HELP = 'Click a source name to see its numbers and who is working its leads. In = every lead in the view. Passed QC = not thrown out at QC (website leads: our scrub before they are handed out; Arbor and Ashborn: already QC\'d when they arrive). Set = appointment set (every pitched lead counts as set). Pitched = appointment held and pitched (a booking counts as pitched). Booked = has a booked date. Set rate = Set ÷ In. Book rate = Booked ÷ Pitched. Qualified = Yes ÷ (Yes + No).';
+const SOURCE_HELP = 'Click a source name for who is working it. Set rate = Appointment set ÷ In. Book rate = Booked ÷ Pitched. Qualified = Yes ÷ (Yes + No).';
 
 // Same section look as the Bookings page: a big uppercase label, one line on what the section is for.
 function SectionHeader({ label, sub }: { label: string; sub?: string }) {
@@ -56,19 +56,19 @@ function sourceTable(rows: SourceRow[], first: string, total: SourceRow | null, 
   return (
     <BBTable
       headers={[
-        { label: first }, { label: 'In' }, { label: 'Passed QC' }, { label: 'Set' }, { label: 'Pitched' },
-        { label: 'Pitched not booked' }, { label: 'Booked' }, { label: 'Set rate' }, { label: 'Book rate' }, { label: 'Qualified' },
+        { label: first }, { label: 'In' }, { label: 'DQ' }, { label: 'Appointment set' }, { label: 'Pitched' },
+        { label: 'PNB' }, { label: 'Booked' }, { label: 'Set rate' }, { label: 'Book rate' }, { label: 'Qualified' },
       ]}
       rows={[
         ...rows.filter(f => f.in).map(f => ({
           cells: [
             <Link key="n" href={link(f.id)} scroll={false} style={{ color: BIGBOARD.ink, fontWeight: 600, textDecoration: 'none' }}>{f.name}</Link>,
-            num(f.in, 'in', dim, f.id), num(f.clean, 'clean', dim, f.id), num(f.set, 'set', dim, f.id), num(f.pitched, 'pitched', dim, f.id), num(f.pnb, 'pnb', dim, f.id), num(f.booked, 'booked', dim, f.id), pctFmt(f.setRate), pctFmt(f.bookRate), pctFmt(f.qualifiedRate),
+            num(f.in, 'in', dim, f.id), num(f.dq, 'dqall', dim, f.id), num(f.set, 'set', dim, f.id), num(f.pitched, 'pitched', dim, f.id), num(f.pnb, 'pnb', dim, f.id), num(f.booked, 'booked', dim, f.id), pctFmt(f.setRate), pctFmt(f.bookRate), pctFmt(f.qualifiedRate),
           ],
         })),
         ...(total && rows.filter(f => f.in).length > 1 ? [{
           isTotal: true,
-          cells: ['Total', num(total.in, 'in', 'all', 'all'), num(total.clean, 'clean', 'all', 'all'), num(total.set, 'set', 'all', 'all'), num(total.pitched, 'pitched', 'all', 'all'), num(total.pnb, 'pnb', 'all', 'all'), num(total.booked, 'booked', 'all', 'all'), pctFmt(total.setRate), pctFmt(total.bookRate), pctFmt(total.qualifiedRate)],
+          cells: ['Total', num(total.in, 'in', 'all', 'all'), num(total.dq, 'dqall', 'all', 'all'), num(total.set, 'set', 'all', 'all'), num(total.pitched, 'pitched', 'all', 'all'), num(total.pnb, 'pnb', 'all', 'all'), num(total.booked, 'booked', 'all', 'all'), pctFmt(total.setRate), pctFmt(total.bookRate), pctFmt(total.qualifiedRate)],
         }] : []),
       ]}
     />
@@ -158,50 +158,50 @@ export default async function LeadPage({ searchParams }: PageProps) {
       </WindowBar>
 
       <section style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
-        <SectionHeader label="Lead Report" sub={`${WINDOW_LABELS[win]}, ${fmtRange(range.start, range.end)}. Everything that came in, from every source, counted by ${by === 'updated' ? 'its last update' : 'the day it came in'}, and how far it got by today.${IS_MOCK ? ' Mock data.' : ''}`} />
-        {/* Tiles */}
+        <SectionHeader label="Lead Report" sub={`${WINDOW_LABELS[win]}, ${fmtRange(range.start, range.end)}. All sources, counted by ${by === 'updated' ? 'last update' : 'day in'}.${IS_MOCK ? ' Mock data.' : ''}`} />
         <div style={grid(170)}>
-          <Tile label="In" value={num(t.in, 'in', 'all', 'all')} help="Every lead in the view." sub={t.rejected ? `${t.rejected} failed QC` : undefined} />
-          <Tile label="Set" value={num(t.set, 'set', 'all', 'all')} sub={`${pctFmt(t.setRate)} of in`} help="An appointment was set. Every pitched lead counts as set." />
-          <Tile label="Pitched" value={num(t.pitched, 'pitched', 'all', 'all')} sub={t.set ? `${pctFmt(t.pitched / t.set)} of set` : undefined} help="The appointment was held and the product pitched. A booking counts as pitched." />
-          <Tile label="Booked" value={num(t.booked, 'booked', 'all', 'all')} sub={t.pitched ? `${pctFmt(t.bookRate)} of pitched` : undefined} help="Leads with a booked date. The percentage is the book rate: Booked ÷ Pitched, never over 100%. Never compared with the Bookings page, which counts deals differently." />
-          <Tile label="Website leads" value={webIn ? num(webIn, 'in', 'lead', 'organic') : 0} sub={`${ho.steps.dq ? `${ho.steps.dq} DQ · ` : ''}Merdeka + Enzy, data through ${new Date([INTAKE_THROUGH, range.end, new Date().toLocaleDateString('en-CA', { timeZone: 'America/Denver' })].sort()[0] + 'T12:00:00Z').toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', timeZone: 'UTC' })}`} help="Every website submission that came in during this view, counted the day it arrived, whether or not it has been handed out yet. Same number as the Website row in Intake." />
+          <Tile label="In" value={num(t.in, 'in', 'all', 'all')} sub={t.dq ? `${t.dq} DQ` : undefined} help="Every lead in the view." />
+          <Tile label="Appointment set" value={num(t.set, 'set', 'all', 'all')} sub={`${pctFmt(t.setRate)} of in`} help="An appointment was set. Every pitched lead counts." />
+          <Tile label="Pitched" value={num(t.pitched, 'pitched', 'all', 'all')} sub={t.set ? `${pctFmt(t.pitched / t.set)} of set` : undefined} help="Appointment held and pitched. A booking counts." />
+          <Tile label="Booked" value={num(t.booked, 'booked', 'all', 'all')} sub={t.pitched ? `${pctFmt(t.bookRate)} of pitched` : undefined} help="Has a booked date. Not the same count as the Bookings page." />
+          <Tile label="Website leads" value={webIn ? num(webIn, 'in', 'lead', 'organic') : 0} sub={`Data through ${new Date([INTAKE_THROUGH, range.end, new Date().toLocaleDateString('en-CA', { timeZone: 'America/Denver' })].sort()[0] + 'T12:00:00Z').toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', timeZone: 'UTC' })}`} help="Website leads in the view, from Merdeka and Enzy." />
         </div>
 
-        {/* Intake */}
-        <BBCard title={<Head label="Intake" help="Every lead the day it came in, from every source, before anything else happens to it. QC is the first step: Arbor and Ashborn leads arrive already QC'd, website leads get our scrub. Handed out = given to a group or rep. Waiting = passed QC, not DQ, nobody has it yet. Always counted by the day in, whatever Count by says. Columns are days for a week, weeks for a month, months for longer." />} titleRight={fmtRange(range.start, range.end)} noPad>
+        <BBCard title={<Head label="Intake" help="Every lead by the day it came in. Days for a week, weeks for a month, months for longer." />} titleRight={fmtRange(range.start, range.end)} noPad>
           {inTake.total.total ? (
             <BBTable
               compact
-              headers={[{ label: 'Lead source' }, ...inTake.cols.map(c => ({ label: c.label })), { label: 'In' }, { label: 'Passed QC' }, { label: 'Failed QC' }, { label: 'Handed out' }, { label: 'Waiting' }]}
-              rows={[...inTake.rows, inTake.total].map(x => ({
-                isTotal: x.id === 'all',
-                cells: [
-                  x.id === 'all' ? 'Total' : <Link key="n" href={href({ src: `lead.${x.id}` })} scroll={false} style={{ color: 'inherit' }}>{x.name}</Link>,
-                  ...x.cells.map((n, i) => <span key={i} style={{ color: n ? undefined : BIGBOARD.inkMuted }}>{n || '·'}</span>),
-                  <strong key="t">{num(x.total, 'in', x.id === 'all' ? 'all' : 'lead', x.id)}</strong>,
-                  num(x.passed, 'clean', x.id === 'all' ? 'all' : 'lead', x.id) || '·',
-                  num(x.failed, 'rejected', x.id === 'all' ? 'all' : 'lead', x.id) || '·',
-                  x.handedOut || '·',
-                  x.waiting ? <span key="w" style={{ color: BIGBOARD.warnAlt, fontWeight: 600 }}>{x.waiting}</span> : '·',
-                ],
-              }))}
+              headers={[{ label: 'Lead source' }, ...inTake.cols.map(c => ({ label: c.label })), { label: 'In' }, { label: 'DQ' }, { label: 'Not interested' }, { label: 'Calling' }, { label: 'Appointment set' }]}
+              rows={[...inTake.rows, inTake.total].map(x => {
+                const dim = x.id === 'all' ? 'all' : 'lead';
+                return {
+                  isTotal: x.id === 'all',
+                  cells: [
+                    x.id === 'all' ? 'Total' : <Link key="n" href={href({ src: `lead.${x.id}` })} scroll={false} style={{ color: 'inherit' }}>{x.name}</Link>,
+                    ...x.cells.map((n, i) => <span key={i} style={{ color: n ? undefined : BIGBOARD.inkMuted }}>{n || '·'}</span>),
+                    <strong key="t">{num(x.total, 'ho:in', dim, x.id)}</strong>,
+                    num(x.dq, 'ho:dq', dim, x.id) || '·', num(x.ni, 'ho:ni', dim, x.id) || '·',
+                    num(x.calling, 'ho:calling', dim, x.id) || '·', num(x.set, 'ho:set', dim, x.id) || '·',
+                  ],
+                };
+              })}
             />
-          ) : <Empty>Nothing came in during this view yet.</Empty>}
+          ) : <Empty>Nothing came in yet.</Empty>}
         </BBCard>
       </section>
       <Divider />
       <section style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
-        <SectionHeader label="Website handoff" sub="Every website lead that came in during this view ends up in one of three places: DQ (no workable address or contact info when it came in, or Ty marked it unqualified, not interested or spam), Calling (Ty's team is still working it), or Appointment set. Click a number to see the leads: who set each appointment and where, or why each one was DQ'd. Counted by the day each lead came in." />
+        <SectionHeader label="Website" sub="Where each website lead stands today, by the day it came in. Click a number to see the leads." />
         {(<>
           <div style={grid(170)}>
-            <Tile label="Came in" value={num(ho.steps.cameIn, 'ho:in', 'lead', 'organic') || 0} help="Every website submission that came in during this view." />
-            <Tile label="DQ" value={num(ho.steps.dq, 'ho:dq', 'lead', 'organic') || 0} tone={ho.steps.dq ? 'warn' : undefined} sub={ho.dqReasons.length ? ho.dqReasons.map(x => `${x.n} ${x.label}`).join(', ') : undefined} help="No workable address (street number and street plus a 5-digit ZIP) or no contact info (a real phone number or email) when it came in, or Ty marked it Unqualified, Not interested or Spam. A lead with an appointment is never DQ." />
-            <Tile label="Calling" value={num(ho.steps.calling, 'ho:calling', 'lead', 'organic') || 0} sub={ho.steps.cameIn ? `${pctFmt(ho.steps.calling / ho.steps.cameIn)} of came in` : undefined} help="Not DQ and no appointment yet: Ty's team is still calling it, or nobody has called it yet. Click to see each lead's status." />
-            <Tile label="Appointment set" value={num(ho.steps.apptSet, 'ho:set', 'lead', 'organic') || 0} sub={ho.steps.cameIn ? `${pctFmt(ho.steps.apptSet / ho.steps.cameIn)} of came in` : undefined} help="Same as Set everywhere on this page: an appointment was set (every pitched lead counts). Click to see who set it and where." />
+            <Tile label="In" value={num(ho.steps.cameIn, 'ho:in', 'lead', 'organic') || 0} help="Every website lead in the view." />
+            <Tile label="DQ" value={num(ho.steps.dq, 'ho:dq', 'lead', 'organic') || 0} tone={ho.steps.dq ? 'warn' : undefined} sub={ho.dqReasons.length ? ho.dqReasons.map(x => `${x.n} ${x.label}`).join(', ') : undefined} help="No workable address or contact info, spam, or unqualified by Ty. Never a lead with an appointment." />
+            <Tile label="Not interested" value={num(ho.steps.ni, 'ho:ni', 'lead', 'organic') || 0} help="Ty reached them and they said no." />
+            <Tile label="Calling" value={num(ho.steps.calling, 'ho:calling', 'lead', 'organic') || 0} sub={ho.steps.cameIn ? `${pctFmt(ho.steps.calling / ho.steps.cameIn)} of in` : undefined} help="Still being called, or not called yet." />
+            <Tile label="Appointment set" value={num(ho.steps.apptSet, 'ho:set', 'lead', 'organic') || 0} sub={ho.steps.cameIn ? `${pctFmt(ho.steps.apptSet / ho.steps.cameIn)} of in` : undefined} help="Click to see who set it and where." />
           </div>
           {/* Needs a look: hidden for now (Sam 2026-12-29). Rows come from websiteHandoff().needsLook. */}
-          <BBCard title={<Head label="Handed to Enzy" help="Website leads entered in Enzy, soonest appointment first." />} titleRight={`${ho.handedOff.length} lead${ho.handedOff.length === 1 ? '' : 's'}`} noPad>
+          <BBCard title={<Head label="In Enzy" help="Website leads entered in Enzy, soonest appointment first." />} titleRight={`${ho.handedOff.length} lead${ho.handedOff.length === 1 ? '' : 's'}`} noPad>
             {ho.handedOff.length ? (
               <BBTable
                 compact
@@ -214,24 +214,24 @@ export default async function LeadPage({ searchParams }: PageProps) {
       </section>
       <Divider />
       <section style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
-        <SectionHeader label="By source" sub="Which lead sources and setters turn leads into appointments and bookings. Click a source name to see who is working it." />
+        <SectionHeader label="By source" sub="Which sources, setters and closers turn leads into bookings." />
         {/* By lead source / by appointment source */}
         <BBCard title={<Head label="By lead source" help={SOURCE_HELP} />} titleRight={fmtRange(range.start, range.end)} noPad>
           {sourceTable(r.byLead, 'Lead source', t.in ? { id: 'all', name: 'Total', code: null, status: null, ...t } : null, id => href({ src: `lead.${id}` }), num, 'lead')}
         </BBCard>
-        <BBCard title={<Head label="By appointment source" help={`The appointment source is also the setter: a group, not a person. "Not assigned" = not handed to anyone yet. ${SOURCE_HELP}`} />} titleRight={fmtRange(range.start, range.end)} noPad>
+        <BBCard title={<Head label="By appointment source" help={`The group that sets the appointment. ${SOURCE_HELP}`} />} titleRight={fmtRange(range.start, range.end)} noPad>
           {sourceTable(r.byAppt, 'Appointment source', t.in ? { id: 'all', name: 'Total', code: null, status: null, ...t } : null, id => href({ src: `appt.${id}` }), num, 'appt')}
         </BBCard>
 
         {/* By state */}
-        <BBCard title={<Head label="By state" help={`The lead's own state. A lead with no state, or one we can't be sure of from its ZIP and address, is Undetermined. Follows every filter above. ${SOURCE_HELP}`} />} titleRight={fmtRange(range.start, range.end)} noPad>
+        <BBCard title={<Head label="By state" help={`The lead's own state. Undetermined = no state we can trust. ${SOURCE_HELP}`} />} titleRight={fmtRange(range.start, range.end)} noPad>
           {r.byState.length
             ? sourceTable(r.byState, 'State', t.in ? { id: 'all', name: 'Total', code: null, status: null, ...t } : null, id => href({ st: id }), num, 'state')
             : <Empty>No leads in this view.</Empty>}
         </BBCard>
 
         {/* Lead source x appointment source grid */}
-        <BBCard title={<Head label="Lead source × appointment source" help="Which pairs produce appointments and bookings. Each cell: appointments set, then booked." />} noPad>
+        <BBCard title={<Head label="Lead source × appointment source" help="Each cell: appointments set, then booked." />} noPad>
           <BBTable
             compact
             headers={[{ label: 'Lead source' }, ...gridAppt.map(a => ({ label: programName(a) }))]}
@@ -245,7 +245,7 @@ export default async function LeadPage({ searchParams }: PageProps) {
         </BBCard>
 
         {/* Closers */}
-        <BBCard title={<Head label="Closers" help="Lead-program appointments each closer had in this view." />} noPad>
+        <BBCard title={<Head label="Closers" help="Appointments each closer had in the view." />} noPad>
           {r.closers.length ? (
             <BBTable
               compact
@@ -257,61 +257,62 @@ export default async function LeadPage({ searchParams }: PageProps) {
       </section>
       <Divider />
       <section style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
-        <SectionHeader label="Where leads end up" sub="Every lead lands in one of six places. These show where they stop and why." />
+        <SectionHeader label="Where leads end up" sub="Where every lead stopped, and why." />
         <DispositionsCard view={r.dispositions.view.all} qtd={r.dispositions.qtd.all} qtdRange={r.qtdRange} countBy={by} />
 
         {/* Dispositions by program */}
-        <BBCard title={<Head label="Dispositions by program" help="Rolled up from outcome. The six always add up to In. Appt ratio = Set ÷ In. Book ratio = Booked ÷ Pitched." />} titleRight={periodPills} noPad>
+        <BBCard title={<Head label="Dispositions by program" help="The six add up to In. Set rate = Appointment set ÷ In. Book rate = Booked ÷ Pitched." />} titleRight={periodPills} noPad>
           <BBTable
             compact
-            headers={[{ label: periodLabel }, ...DISPOSITIONS.map(x => ({ label: x.label })), { label: 'In' }, { label: 'Appt ratio' }, { label: 'Book ratio' }]}
+            headers={[{ label: periodLabel }, ...DISPOSITIONS.map(x => ({ label: x.label })), { label: 'In' }, { label: 'Set rate' }, { label: 'Book rate' }]}
             rows={grouped<DispositionRow>(d.byLead, d.byAppt, (x, dim) => [...DISPOSITIONS.map(y => num(x.counts[y.id], `disp:${y.id}`, dim, x.id, period)), num(x.total, 'in', dim, x.id, period), pctFmt(x.apptRatio), pctFmt(x.bookRatio)], DISPOSITIONS.length + 4, d.all)}
           />
         </BBCard>
 
-        {/* Unqualified drill */}
-        <BBCard title={<Head label="Unqualified: why" help="Leads that passed QC but turned out unqualified, usually found while working them. A bad number caught at QC is Failed QC; one found while calling is Unqualified with that reason. The reasons always add up to Unqualified." />} titleRight={periodPills} noPad>
-          {dq.all.total ? (
-            <BBTable
-              compact
-              headers={[{ label: periodLabel }, ...DQ_REASONS.map(x => ({ label: x.label })), { label: 'Unqualified' }]}
-              rows={grouped<DqRow>(dq.byLead, dq.byAppt, (x, dim) => [...DQ_REASONS.map(y => num(x.counts[y.id], `dq:${y.id}`, dim, x.id, period)), x.total], DQ_REASONS.length + 2, dq.all)}
-            />
-          ) : <Empty>No unqualified leads in {period === 'qtd' ? 'the quarter to date' : 'this view'}.</Empty>}
+        <BBCard title={<Head label="DQ reasons" help="Why each DQ lead was DQ'd. Spam and duplicates caught at QC are DQ reasons too." />} titleRight={periodPills} noPad>
+          {dq.all.total ? (() => {
+            const cols = DQ_REASONS.filter(y => dq.all.counts[y.id]);
+            return (
+              <BBTable
+                compact
+                headers={[{ label: periodLabel }, ...cols.map(x => ({ label: x.label })), { label: 'DQ' }]}
+                rows={grouped<DqRow>(dq.byLead, dq.byAppt, (x, dim) => [...cols.map(y => num(x.counts[y.id], `dq:${y.id}`, dim, x.id, period)), num(x.total, 'dqall', dim, x.id, period)], cols.length + 2, dq.all)}
+              />
+            );
+          })() : <Empty>No DQ leads.</Empty>}
         </BBCard>
 
-        {/* Pitched not booked: why */}
-        <BBCard title={<Head label="Pitched not booked: why" help="Why a pitched lead did not book. The reason list comes once that data starts." />} titleRight={fmtRange(range.start, range.end)} noPad>
+        <BBCard title={<Head label="PNB reasons" help="Why a pitched lead did not book." />} titleRight={fmtRange(range.start, range.end)} noPad>
           {r.pnb.reasons.length ? (
             <BBTable
               compact
-              headers={[{ label: 'Program' }, ...r.pnb.reasons.map(x => ({ label: x })), { label: 'No reason given' }, { label: 'Pitched not booked' }]}
+              headers={[{ label: 'Program' }, ...r.pnb.reasons.map(x => ({ label: x })), { label: 'No reason given' }, { label: 'PNB' }]}
               rows={grouped<PnbRow>(r.pnb.byLead, r.pnb.byAppt, x => {
                 const given = r.pnb.reasons.reduce((n, k) => n + (x.counts[k] ?? 0), 0);
                 return [...r.pnb.reasons.map(k => x.counts[k] ?? 0), x.total - given, x.total];
               }, r.pnb.reasons.length + 3, r.pnb.all)}
             />
-          ) : <Empty>No data yet. {r.pnb.all.total} pitched not booked in this view.</Empty>}
+          ) : <Empty>No reasons yet. {r.pnb.all.total} PNB in the view.</Empty>}
         </BBCard>
 
         {/* Needs attention: right now, not the view */}
         <div>
-          <SectionLabel label="Needs attention, last 30 days" help="Live counts right now, for leads that came in (or had an appointment) in the last 30 days. Not affected by the view." />
+          <SectionLabel label="Needs attention, last 30 days" help="Right now, for the last 30 days. Ignores the view." />
           <div style={grid(200)}>
-            <Tile label="Waiting on QC" value={r.attention.awaitingScrub} tone={r.attention.awaitingScrub ? 'warn' : undefined} help="Leads that have not been through QC yet. Arbor and Ashborn leads arrive already QC'd." />
-            <Tile label="Waiting on a call" value={r.attention.awaitingCall} tone={r.attention.awaitingCall ? 'warn' : undefined} help="Clean leads still open with no first call and no appointment." />
-            <Tile label="Past appt, no result" value={r.attention.pastNoResult} tone={r.attention.pastNoResult ? 'bad' : undefined} help="Appointments past their date with no disposition." />
+            <Tile label="Waiting on QC" value={r.attention.awaitingScrub} tone={r.attention.awaitingScrub ? 'warn' : undefined} help="Not through QC yet." />
+            <Tile label="Waiting on a call" value={r.attention.awaitingCall} tone={r.attention.awaitingCall ? 'warn' : undefined} help="Open, never called, no appointment." />
+            <Tile label="Past appointment, no result" value={r.attention.pastNoResult} tone={r.attention.pastNoResult ? 'bad' : undefined} help="Appointment date passed, no result." />
           </div>
         </div>
       </section>
       <Divider />
       <section style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
-        <SectionHeader label="Website leads by state" sub="New website leads per state and what they booked, straight from Merdeka. Plus the program list." />
+        <SectionHeader label="Website leads by state" sub="Website leads per state from Merdeka, and the program list." />
         <OrganicIntakeCard range={range} rangeLabel={fmtRange(range.start, range.end)} />
         <OrganicBookedCard range={range} rangeLabel={fmtRange(range.start, range.end)} />
 
         {/* Programs reference */}
-        <BBCard title={<Head label="Programs" help="Anything that brings us leads or appointments. Each is a lead source, an appointment source or both. Code, name and type never change; only the status does." />} noPad>
+        <BBCard title={<Head label="Programs" help="Everything that brings us leads or appointments." />} noPad>
           <BBTable
             compact
             headers={[{ label: 'Code', mono: true }, { label: 'Program', align: 'left' }, { label: 'Type', align: 'left' }, { label: 'Status', align: 'left' }, { label: 'QC done by', align: 'left' }, { label: 'Notes', align: 'left' }]}
@@ -340,22 +341,22 @@ export default async function LeadPage({ searchParams }: PageProps) {
               >
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
                   <div style={grid(130)}>
-                    <Tile label="In" value={srcNum(st.in, 'in', sd.dim, sd.id) || 0} sub={st.rejected ? `${st.rejected} failed QC` : undefined} />
-                    <Tile label="Passed QC" value={srcNum(st.clean, 'clean', sd.dim, sd.id) || 0} />
-                    <Tile label="Set" value={srcNum(st.set, 'set', sd.dim, sd.id) || 0} sub={`${pctFmt(st.setRate)} of in`} />
-                    <Tile label="Sat" value={srcNum(st.pitched, 'pitched', sd.dim, sd.id) || 0} help="Appointment held and pitched." />
-                    <Tile label="Booked" value={srcNum(st.booked, 'booked', sd.dim, sd.id) || 0} sub={`${pctFmt(st.bookRate)} of sat`} />
+                    <Tile label="In" value={srcNum(st.in, 'in', sd.dim, sd.id) || 0} />
+                    <Tile label="DQ" value={srcNum(st.dq, 'dqall', sd.dim, sd.id) || 0} />
+                    <Tile label="Appointment set" value={srcNum(st.set, 'set', sd.dim, sd.id) || 0} sub={`${pctFmt(st.setRate)} of in`} />
+                    <Tile label="Pitched" value={srcNum(st.pitched, 'pitched', sd.dim, sd.id) || 0} />
+                    <Tile label="Booked" value={srcNum(st.booked, 'booked', sd.dim, sd.id) || 0} sub={`${pctFmt(st.bookRate)} of pitched`} />
                   </div>
                   <div style={{ fontSize: 12, color: BIGBOARD.inkSubtle }}>
                     QC: {sd.qc}.{sd.manual ? ` ${sd.manual} hand-entered (not in the exports yet).` : ''}
                   </div>
                 </div>
               </BBCard>
-              <BBCard title={<Head label="Who's working it" help="Each person (or group) the leads were handed to, in this view. A lead counts for its closer once there is one, before that its setter. Click a number for the leads behind it." />} noPad>
+              <BBCard title={<Head label="Who's working it" help="The closer once there is one, before that the setter." />} noPad>
                 {sd.reps.length ? (
                   <BBTable
                     compact
-                    headers={[{ label: 'Worked by', align: 'left' }, { label: 'Leads' }, { label: 'Contacted' }, { label: 'Set' }, { label: 'Upcoming' }, { label: 'Sat' }, { label: 'No shows' }, { label: 'Booked' }, { label: 'Still open' }, { label: 'Set rate' }, { label: 'Book rate' }, { label: 'Next appt' }, { label: 'Last update' }]}
+                    headers={[{ label: 'Worked by', align: 'left' }, { label: 'Leads' }, { label: 'Contacted' }, { label: 'Appointment set' }, { label: 'Upcoming' }, { label: 'Pitched' }, { label: 'No shows' }, { label: 'Booked' }, { label: 'Still open' }, { label: 'Set rate' }, { label: 'Book rate' }, { label: 'Next appt' }, { label: 'Last update' }]}
                     rows={sd.reps.map(x => ({ cells: [
                       <span key="n" style={{ fontWeight: 600, color: x.name === NO_REP ? BIGBOARD.inkSubtle : BIGBOARD.ink }}>{x.name}</span>,
                       srcNum(x.leads, 'in', 'rep', x.name), x.contacted || '', srcNum(x.set, 'set', 'rep', x.name), x.upcoming || '',
@@ -380,7 +381,7 @@ export default async function LeadPage({ searchParams }: PageProps) {
               {drillRows.length ? (
                 <BBTable
                   compact
-                  headers={[...(drillRows.some(x => x.row) ? [{ label: 'Check row' }] : []), { label: 'Lead' }, { label: 'Lead source' }, { label: 'Appt source' }, { label: 'Set by' }, { label: 'Worked by' }, { label: 'In' }, { label: 'Set' }, { label: 'Appt' }, { label: 'Result' }, { label: 'Reason' }, { label: 'Closer' }, { label: 'Booked' }, { label: 'State' }]}
+                  headers={[...(drillRows.some(x => x.row) ? [{ label: 'Check row' }] : []), { label: 'Lead' }, { label: 'Lead source' }, { label: 'Appt source' }, { label: 'Set by' }, { label: 'Worked by' }, { label: 'In' }, { label: 'Set' }, { label: 'Appointment' }, { label: 'Result' }, { label: 'Reason' }, { label: 'Closer' }, { label: 'Booked' }, { label: 'State' }]}
                   rows={drillRows.map(x => ({ cells: [
                     ...(drillRows.some(y => y.row) ? [x.row ?? '–'] : []),
                     <span key="i" style={{ fontFamily: BIGBOARD.fontMono, fontSize: 12 }}>{x.id}</span>,

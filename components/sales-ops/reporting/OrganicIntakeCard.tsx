@@ -9,7 +9,7 @@ export default function OrganicIntakeCard({ range, rangeLabel }: { range: { star
   const zero = <span style={{ color: BIGBOARD.inkMuted }}>·</span>;
   return (
     <BBCard
-      title={<Head label="New website leads by state" help="Every organic lead created in Merdeka, by the day it came in. Most website leads have no state on them; for those the state comes from the phone's area code (marked *). Unknown = no state and no usable phone. No workable address = missing a street number and street, or a 5-digit ZIP, so nobody can knock it or design it." />}
+      title={<Head label="New website leads by state" help="Website leads by the day they came in. * = state from the phone's area code. No workable address = no street number and street, or no 5-digit ZIP." />}
       titleRight={rangeLabel}
       noPad
     >

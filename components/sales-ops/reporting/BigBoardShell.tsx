@@ -25,12 +25,12 @@ export default function BigBoardShell({ children }: BigBoardShellProps) {
   const activeTab = isEpc ? 'epc' : isLeads ? 'leads' : isRecruiting ? 'recruiting' : isPullthrough ? 'pullthrough' : 'bookings';
 
   const tabs = [
-    // Funnel order: leads -> recruiting -> bookings.
-    { id: 'leads',    label: 'Lead Tracker', href: '/sales-ops/reporting/leads' },
-    { id: 'recruiting', label: 'Recruiting', href: '/sales-ops/reporting/recruiting' },
-    { id: 'bookings', label: 'Bookings',     href: '/sales-ops/reporting/bookings' },
+    // Funnel order: recruiting -> leads -> bookings (Sam 2026-12-29).
+    { id: 'recruiting', label: 'Recruiting', href: '/sales-ops/reporting/recruiting', flag: 'Not ready to use yet' },
+    { id: 'leads',    label: 'Leads',       href: '/sales-ops/reporting/leads' },
+    { id: 'bookings', label: 'Bookings',    href: '/sales-ops/reporting/bookings' },
     { id: 'pullthrough', label: 'Pullthrough', href: '/pullthrough' }, // standalone page
-    { id: 'epc',      label: 'EPC Installs', href: '/sales-ops/reporting/epc-installs' },
+    { id: 'epc',      label: '3rd Party',   href: '/sales-ops/reporting/epc-installs', flag: 'Not ready to use yet' },
   ];
 
   return (

@@ -82,9 +82,9 @@ export const PROGRAMS = DATA.sources;
 // Website, Aged and PNB leads are QC'd by our scrub before they are handed out. Arbor and
 // Ashborn send leads and appointments that are already QC'd on their side.
 export const QC_BY: Record<string, string> = {
-  organic: 'Our scrub, done before the lead is handed out',
-  historic: 'Our scrub, done before the list went out',
-  pnb: 'Our scrub, done before the list went out',
+  organic: 'Our scrub, before the lead is assigned',
+  historic: 'Our scrub, before the list went out',
+  pnb: 'Our scrub, before the list went out',
   arbor: 'Arbor, before it reaches us',
   ashborn: 'Ashborn, before it reaches us',
 };
@@ -151,11 +151,11 @@ export const DISPOSITIONS: Array<{ id: Disposition; label: string; help: string 
   { id: 'Scheduled', label: 'Scheduled', help: 'Appointment set, no result yet.' },
   { id: 'Interested', label: 'Interested', help: 'Wants a follow-up.' },
   { id: 'Not interested', label: 'Not interested', help: 'Said no.' },
-  { id: 'Unqualified', label: 'Unqualified', help: 'Passed QC but turned out unqualified, usually found while working the lead.' },
-  { id: 'Other', label: 'Other', help: 'No-shows, cancels, failed QC, no appointment yet, and closed with no booking date.' },
+  { id: 'Unqualified', label: 'DQ', help: 'Spam, no workable address or contact info, or unqualified.' },
+  { id: 'Other', label: 'Other', help: 'No-shows, cancels, no appointment yet, and closed with no booking date.' },
 ];
 export function dispositionOf(l: ProgramLead): Disposition {
-  if (isRejected(l)) return 'Other';
+  if (isRejected(l)) return 'Unqualified';
   if (isBooked(l)) return 'Booked';
   if (l.outcome === 'follow_up') return 'Interested';
   if (l.outcome === 'not_interested') return 'Not interested';
@@ -164,29 +164,43 @@ export function dispositionOf(l: ProgramLead): Disposition {
   return 'Other';
 }
 
-export const DQ_REASONS: Array<{ id: DqReason | 'none'; label: string }> = [
-  { id: 'unserviceable_area', label: 'Unserviceable area' },
-  { id: 'wrong_number', label: 'Wrong number' },
-  { id: 'not_real_number', label: 'Not a real number' },
+/** Every DQ reason. Failed QC (spam, duplicate, bad info) is a DQ reason too. */
+export const DQ_REASONS: Array<{ id: string; label: string }> = [
   { id: 'no_address', label: 'No workable address' },
   { id: 'no_contact', label: 'No contact info' },
   { id: 'ty_unqualified', label: 'Unqualified by Ty' },
+  { id: 'qc_bot', label: 'Spam' },
+  { id: 'qc_duplicate', label: 'Duplicate' },
+  { id: 'qc_bad_info', label: 'Bad info' },
+  { id: 'unserviceable_area', label: 'Unserviceable area' },
+  { id: 'wrong_number', label: 'Wrong number' },
+  { id: 'not_real_number', label: 'Not a real number' },
   { id: 'other', label: 'Other' },
   { id: 'none', label: 'No reason given' },
 ];
+/** Why a lead is DQ (a DQ_REASONS id), or null. A lead with an appointment is never DQ. */
+export function dqKind(l: ProgramLead, today = todayMT()): string | null {
+  if (isRejected(l)) return `qc_${l.scrub_result}`;
+  if (isSet(l, today) || isBooked(l)) return null;
+  if (l.outcome === 'not_qualified') return l.dq_reason ?? 'none';
+  return null;
+}
+export const isDq = (l: ProgramLead, today = todayMT()) => dqKind(l, today) !== null;
+export const dqLabel = (id: string) => DQ_REASONS.find(r => r.id === id)?.label ?? id;
 
 // ---------------------------------------------------------------------------
 // Report
 // ---------------------------------------------------------------------------
 
 export interface StageCounts {
+  dq: number;
   in: number; rejected: number; clean: number; set: number; pitched: number; pnb: number;
   booked: number; unqualified: number; qualifiedYes: number; qualifiedNo: number;
   setRate: number | null; bookRate: number | null; qualifiedRate: number | null;
 }
 export interface SourceRow extends StageCounts { id: string; name: string; code: string | null; status: ProgramStatus | null }
 export interface DispositionRow { id: string; name: string; total: number; counts: Record<Disposition, number>; apptRatio: number | null; bookRatio: number | null }
-export interface DqRow { id: string; name: string; total: number; counts: Record<DqReason | 'none', number> }
+export interface DqRow { id: string; name: string; total: number; counts: Record<string, number> }
 export interface PnbRow { id: string; name: string; total: number; counts: Record<string, number> }
 export interface CloserRow { name: string; appts: number; pitched: number; booked: number; bookRate: number | null; noShows: number }
 export type Range = { start: string; end: string };
@@ -211,6 +225,7 @@ export function stageCounts(ls: ProgramLead[], today = todayMT()): StageCounts {
   const qy = clean.filter(l => l.qualified === true).length;
   const qn = clean.filter(l => l.qualified === false).length;
   return {
+    dq: ls.filter(l => isDq(l, today)).length,
     in: ls.length, rejected: ls.length - clean.length, clean: clean.length, set, pitched,
     pnb: clean.filter(l => isPitched(l, today) && !isBooked(l)).length,
     booked, unqualified: clean.filter(isUnqualified).length, qualifiedYes: qy, qualifiedNo: qn,
@@ -226,11 +241,11 @@ function dispRow(id: string, name: string, ls: ProgramLead[], today: string): Di
   const s = stageCounts(ls, today);
   return { id, name, total: ls.length, counts, apptRatio: s.setRate, bookRatio: s.bookRate };
 }
-function dqRow(id: string, name: string, ls: ProgramLead[]): DqRow {
-  const counts = Object.fromEntries(DQ_REASONS.map(r => [r.id, 0])) as Record<DqReason | 'none', number>;
-  const uq = ls.filter(isUnqualified);
-  for (const l of uq) counts[l.dq_reason ?? 'none']++;
-  return { id, name, total: uq.length, counts };
+function dqRow(id: string, name: string, ls: ProgramLead[], today = todayMT()): DqRow {
+  const counts: Record<string, number> = Object.fromEntries(DQ_REASONS.map(r => [r.id, 0]));
+  let total = 0;
+  for (const l of ls) { const k = dqKind(l, today); if (k) { counts[k] = (counts[k] ?? 0) + 1; total++; } }
+  return { id, name, total, counts };
 }
 function pnbRow(id: string, name: string, ls: ProgramLead[], today: string): PnbRow {
   const p = ls.filter(l => isPitched(l, today) && !isBooked(l));
@@ -338,13 +353,13 @@ export function parseDrill(s: string | undefined): Drill | null {
   return { metric, dim: dim as Drill['dim'], id, scope: scope === 'qtd' ? 'qtd' : 'view' };
 }
 const STAGE_LABEL: Record<string, string> = {
-  'ho:in': 'Website leads that came in', 'ho:dq': 'DQ', 'ho:calling': 'Calling', 'ho:set': 'Appointment set',
-  in: 'In', clean: 'Passed QC', set: 'Set', pitched: 'Pitched', pnb: 'Pitched not booked', booked: 'Booked', rejected: 'Failed QC',
+  'ho:in': 'In', 'ho:ni': 'Not interested', 'ho:dq': 'DQ', 'ho:calling': 'Calling', 'ho:set': 'Appointment set',
+  in: 'In', clean: 'Passed QC', set: 'Appointment set', pitched: 'Pitched', pnb: 'PNB', booked: 'Booked', rejected: 'DQ', dqall: 'DQ',
   appts: 'Appointments', noshow: 'No shows', open: 'Still open',
 };
 export function drillTitle(d: Drill): string {
   const [kind, val] = d.metric.split(':');
-  const what = kind === 'ho' ? STAGE_LABEL[d.metric] : kind === 'disp' ? val : kind === 'dq' ? `Unqualified: ${DQ_REASONS.find(r => r.id === val)?.label ?? val}` : STAGE_LABEL[kind] ?? kind;
+  const what = kind === 'ho' ? STAGE_LABEL[d.metric] : kind === 'disp' ? val : kind === 'dq' ? `DQ: ${dqLabel(val)}` : STAGE_LABEL[kind] ?? kind;
   const who = d.dim === 'all' ? 'All leads' : d.dim === 'closer' || d.dim === 'rep' ? d.id : d.dim === 'state' ? stateName(d.id) : programName(d.id);
   return `${what} · ${who}`;
 }
@@ -367,7 +382,7 @@ export function drillLeads(range: Range, opts: LeadFilter, d: Drill): DrillLead[
     appts: (l: ProgramLead) => !!l.appt_at, noshow: (l: ProgramLead) => l.outcome === 'no_show',
     open: (l: ProgramLead) => isClean(l) && !isBooked(l) && l.outcome === 'open',
     ho: (l: ProgramLead) => val === 'in' || handoffBucket(l, today) === val,
-    disp: (l: ProgramLead) => dispositionOf(l) === val, dq: (l: ProgramLead) => isUnqualified(l) && (l.dq_reason ?? 'none') === val,
+    disp: (l: ProgramLead) => dispositionOf(l) === val, dq: (l: ProgramLead) => dqKind(l, today) === val, dqall: (l: ProgramLead) => isDq(l, today),
   }[kind] ?? (() => false);
   return DATA.leads
     .filter(l => matches(l, opts))
@@ -444,7 +459,7 @@ export function sourceDetail(range: Range, opts: LeadFilter, src: { dim: 'lead' 
 // QC. One row per lead source, one column per day (per week on long views).
 // ---------------------------------------------------------------------------
 
-export interface IntakeRow { id: string; name: string; cells: number[]; total: number; passed: number; failed: number; handedOut: number; waiting: number }
+export interface IntakeRow { id: string; name: string; cells: number[]; total: number; dq: number; ni: number; calling: number; set: number }
 export interface Intake { cols: { key: string; label: string }[]; rows: IntakeRow[]; total: IntakeRow }
 
 const addDay = (iso: string, n: number) => { const d = new Date(iso + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
@@ -464,10 +479,9 @@ export function intake(range: Range, opts: LeadFilter, today = todayMT()): Intak
   const row = (id: string, name: string, xs: ProgramLead[]): IntakeRow => {
     const cells = cols.map(() => 0);
     for (const l of xs) { const d = day(l.received_at)!; const i = cols.findIndex(c => c.key === keyOf(d)); if (i >= 0) cells[i]++; }
-    const failed = xs.filter(isRejected).length;
-    const handedOut = xs.filter(l => isClean(l) && (l.appt_source || l.closer || l.setter)).length;
-    const waiting = xs.filter(l => isClean(l) && !(l.appt_source || l.closer || l.setter) && l.outcome !== 'not_qualified').length;
-    return { id, name, cells, total: xs.length, passed: xs.length - failed, failed, handedOut, waiting };
+    const b = xs.map(l => handoffBucket(l, today));
+    const n = (k: HandoffBucket) => b.filter(x => x === k).length;
+    return { id, name, cells, total: xs.length, dq: n('dq'), ni: n('ni'), calling: n('calling'), set: n('set') };
   };
   const rows = PROGRAMS.filter(p => p.role !== 'appointment')
     .map(p => row(p.id, p.name, ls.filter(l => l.lead_source === p.id)))
@@ -477,25 +491,17 @@ export function intake(range: Range, opts: LeadFilter, today = todayMT()): Intak
 }
 
 // ---------------------------------------------------------------------------
-// Website handoff: a website lead comes in through Merdeka, Ty's team (Cobalt)
-// calls it, and every appointment they set has to go into Enzy so a closer runs
-// it. Only leads on the handoff check (website leads since 12/21) count here.
+// Website: every website lead lands in DQ, Not interested, Calling or Appointment set.
 // ---------------------------------------------------------------------------
 
-/** Website handoff buckets (Sam 2026-12-29). Every website lead that came in is exactly one of
- *  DQ, Calling or Appointment set. */
-export type HandoffBucket = 'dq' | 'calling' | 'set';
-/** Why a website lead is DQ: no workable address or contact info (at intake), Spam, or Ty's call. */
+/** Website buckets (Sam 2026-12-29). Every lead that came in is exactly one of these. */
+export type HandoffBucket = 'dq' | 'ni' | 'calling' | 'set';
 export function websiteDqReason(l: ProgramLead, today = todayMT()): string | null {
-  if (isSet(l, today)) return null;
-  if (isRejected(l)) return l.scrub_result === 'bot' ? 'Spam' : `Failed QC: ${l.scrub_result}`;
-  if (l.outcome === 'not_qualified') return DQ_REASONS.find(x => x.id === (l.dq_reason ?? 'none'))?.label ?? 'Unqualified';
-  if (l.outcome === 'not_interested') return l.merdeka_status ? 'Not interested (Ty)' : 'Not interested';
-  return null;
+  const k = dqKind(l, today);
+  return k ? dqLabel(k) : null;
 }
 export const handoffBucket = (l: ProgramLead, today = todayMT()): HandoffBucket =>
-  isSet(l, today) ? 'set' : websiteDqReason(l, today) ? 'dq' : 'calling';
-/** Where a Calling lead stands: Merdeka's status, or not called yet. */
+  isSet(l, today) || isBooked(l) ? 'set' : isDq(l, today) ? 'dq' : l.outcome === 'not_interested' ? 'ni' : 'calling';
 export const callingStatus = (l: ProgramLead) => l.merdeka_status || (l.first_call_at || l.call_attempts ? 'Called' : 'Not called yet');
 
 export interface HandoffRow {
@@ -503,7 +509,7 @@ export interface HandoffRow {
 }
 export interface HandoffReport {
   checked: string | null;
-  steps: { cameIn: number; dq: number; calling: number; apptSet: number };
+  steps: { cameIn: number; dq: number; ni: number; calling: number; apptSet: number };
   dqReasons: { label: string; n: number }[];
   handedOff: HandoffRow[];
 }
@@ -520,7 +526,7 @@ export function websiteHandoff(range: Range, opts: LeadFilter, today = todayMT()
   })).sort((x, y) => (x.appt ?? '9').localeCompare(y.appt ?? '9'));
   return {
     checked: DATA.handoff_check ?? null,
-    steps: { cameIn: ls.length, dq: b.filter(x => x === 'dq').length, calling: b.filter(x => x === 'calling').length, apptSet: b.filter(x => x === 'set').length },
+    steps: { cameIn: ls.length, dq: b.filter(x => x === 'dq').length, ni: b.filter(x => x === 'ni').length, calling: b.filter(x => x === 'calling').length, apptSet: b.filter(x => x === 'set').length },
     dqReasons: [...why].map(([label, n]) => ({ label, n })).sort((x, y) => y.n - x.n),
     handedOff,
   };
