@@ -171,17 +171,17 @@ export function dispositionOf(l: ProgramLead): Disposition {
 
 /** Every DQ reason. Failed QC (spam, duplicate, bad info) is a DQ reason too. */
 export const DQ_REASONS: Array<{ id: string; label: string }> = [
-  { id: 'no_address', label: 'No workable address' },
-  { id: 'no_contact', label: 'No contact info' },
-  { id: 'ty_unqualified', label: 'Unqualified by Ty' },
+  { id: 'no_address', label: 'No address' },
+  { id: 'no_contact', label: 'No contact' },
+  { id: 'ty_unqualified', label: 'DQ by Ty' },
   { id: 'qc_bot', label: 'Spam' },
   { id: 'qc_duplicate', label: 'Duplicate' },
   { id: 'qc_bad_info', label: 'Bad info' },
-  { id: 'unserviceable_area', label: 'Unserviceable area' },
+  { id: 'unserviceable_area', label: 'Out of area' },
   { id: 'wrong_number', label: 'Wrong number' },
-  { id: 'not_real_number', label: 'Not a real number' },
+  { id: 'not_real_number', label: 'Fake number' },
   { id: 'other', label: 'Other' },
-  { id: 'none', label: 'No reason given' },
+  { id: 'none', label: 'Not noted' },
 ];
 /** Why a lead is DQ (a DQ_REASONS id), or null. A lead with an appointment is never DQ. */
 export function dqKind(l: ProgramLead, today = todayMT()): string | null {

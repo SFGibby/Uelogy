@@ -269,7 +269,7 @@ export default async function LeadPage({ searchParams }: PageProps) {
           />
         </BBCard>
 
-        <BBCard title={<Head label="DQ reasons" help="Why each DQ lead was DQ'd. Spam and duplicates caught at QC are DQ reasons too." />} titleRight={periodPills} noPad>
+        <BBCard title={<Head label="DQ" help="Why each lead was DQ'd." />} titleRight={periodPills} noPad>
           {dq.all.total ? (() => {
             const cols = DQ_REASONS.filter(y => dq.all.counts[y.id]);
             return (
@@ -282,17 +282,17 @@ export default async function LeadPage({ searchParams }: PageProps) {
           })() : <Empty>No DQ leads.</Empty>}
         </BBCard>
 
-        <BBCard title={<Head label="PNB reasons" help="Why a pitched lead did not book." />} titleRight={fmtRange(range.start, range.end)} noPad>
+        <BBCard title={<Head label="PNB" help="Why a pitched lead did not book." />} titleRight={fmtRange(range.start, range.end)} noPad>
           {r.pnb.reasons.length ? (
             <BBTable
               compact
-              headers={[{ label: 'Program' }, ...r.pnb.reasons.map(x => ({ label: x })), { label: 'No reason given' }, { label: 'PNB' }]}
+              headers={[{ label: 'Program' }, ...r.pnb.reasons.map(x => ({ label: x })), { label: 'Not noted' }, { label: 'PNB' }]}
               rows={grouped<PnbRow>(r.pnb.byLead, r.pnb.byAppt, x => {
                 const given = r.pnb.reasons.reduce((n, k) => n + (x.counts[k] ?? 0), 0);
                 return [...r.pnb.reasons.map(k => x.counts[k] ?? 0), x.total - given, x.total];
               }, r.pnb.reasons.length + 3, r.pnb.all)}
             />
-          ) : <Empty>No reasons yet. {r.pnb.all.total} PNB in the view.</Empty>}
+          ) : <Empty>{r.pnb.all.total} PNB, nothing noted yet.</Empty>}
         </BBCard>
 
         {/* Needs attention: right now, not the view */}
@@ -381,7 +381,7 @@ export default async function LeadPage({ searchParams }: PageProps) {
               {drillRows.length ? (
                 <BBTable
                   compact
-                  headers={[...(drillRows.some(x => x.row) ? [{ label: 'Check row' }] : []), { label: 'Lead' }, { label: 'Lead source' }, { label: 'Appt source' }, { label: 'Set by' }, { label: 'Worked by' }, { label: 'In' }, { label: 'Set' }, { label: 'Appointment' }, { label: 'Result' }, { label: 'Reason' }, { label: 'Closer' }, { label: 'Booked' }, { label: 'State' }]}
+                  headers={[...(drillRows.some(x => x.row) ? [{ label: 'Check row' }] : []), { label: 'Lead' }, { label: 'Lead source' }, { label: 'Appt source' }, { label: 'Set by' }, { label: 'Worked by' }, { label: 'In' }, { label: 'Set' }, { label: 'Appointment' }, { label: 'Result' }, { label: 'Notes' }, { label: 'Closer' }, { label: 'Booked' }, { label: 'State' }]}
                   rows={drillRows.map(x => ({ cells: [
                     ...(drillRows.some(y => y.row) ? [x.row ?? '–'] : []),
                     <span key="i" style={{ fontFamily: BIGBOARD.fontMono, fontSize: 12 }}>{x.id}</span>,
