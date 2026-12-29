@@ -350,7 +350,7 @@ export function BBLinkTabStrip({ tabs, activeId, style }: BBLinkTabStripProps) {
             {tab.flag && (
               <span
                 title={tab.flag}
-                style={{ marginLeft: 6, padding: '1px 6px', borderRadius: 999, fontSize: 10, fontWeight: 700, letterSpacing: '0.04em', textTransform: 'uppercase', verticalAlign: 2, background: '#FDEFC8', color: '#8A5A00', border: '1px solid #F0D58A' }}
+                style={{ marginLeft: 8, fontSize: 10.5, fontWeight: 600, letterSpacing: '0.08em', textTransform: 'uppercase', color: BIGBOARD.inkSubtle }}
               >
                 Not ready
               </span>
