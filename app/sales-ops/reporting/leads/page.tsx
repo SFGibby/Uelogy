@@ -13,7 +13,7 @@ import type { BigBoardChipVariant } from '../../../../lib/sales-ops/reporting-de
 import {
   PROGRAMS, LEAD_SOURCES, APPT_SOURCES, NOT_ASSIGNED, LEAD_DATA_NOTE, IS_MOCK,
   DISPOSITIONS, DQ_REASONS, LEAD_STATES, stateName, buildLeadReport, programName, parseDrill, drillKey, drillLeads, drillTitle,
-  parseSrc, sourceDetail, qcBy, NO_REP,
+  parseSrc, sourceDetail, qcBy, NO_REP, intake,
 } from '../../../../lib/sales-ops/lead-tracker';
 import type { Drill, CountBy, SourceRow, DispositionRow, DqRow, PnbRow } from '../../../../lib/sales-ops/lead-tracker';
 import { parseWindowParams, windowRange, fmtRange, WINDOW_LABELS } from '../../../../lib/sales-ops/windows';
@@ -21,7 +21,7 @@ import DispositionsCard from '../../../../components/sales-ops/reporting/Disposi
 import OrganicIntakeCard from '../../../../components/sales-ops/reporting/OrganicIntakeCard';
 import OrganicBookedCard from '../../../../components/sales-ops/reporting/OrganicBookedCard';
 import StateSelect from '../../../../components/sales-ops/reporting/StateSelect';
-import { intakeTable, INTAKE_THROUGH } from '../../../../lib/sales-ops/organic-intake';
+import { INTAKE_THROUGH } from '../../../../lib/sales-ops/organic-intake';
 
 export const dynamic = 'force-dynamic';
 
@@ -110,7 +110,8 @@ export default async function LeadPage({ searchParams }: PageProps) {
   // A drill opened inside the source panel stays inside that source.
   const drillRows = drill ? drillLeads(range, { leadSource, apptSource, state, by, ...(drill.dim === 'rep' ? srcFilter : {}) }, drill) : [];
   const sd = src ? sourceDetail(range, { leadSource, apptSource, state, by }, src) : null;
-  const web = intakeTable(range);
+  const inTake = intake(range, { leadSource, apptSource, state });
+  const webIn = inTake.rows.find(x => x.id === 'organic')?.total ?? 0;
   const gridAppt = r.grid.appt.filter(a => r.byAppt.find(x => x.id === a)?.in);
   const d = r.dispositions[period];
   const dq = r.dq[period];
@@ -159,8 +160,30 @@ export default async function LeadPage({ searchParams }: PageProps) {
         <Tile label="Pitched" value={num(t.pitched, 'pitched', 'all', 'all')} help="The appointment was held and the product pitched. A booking counts as pitched." />
         <Tile label="Booked" value={num(t.booked, 'booked', 'all', 'all')} help="Leads with a booked date. Never compared with the Bookings page, which counts deals differently." />
         <Tile label="Book rate" value={pctFmt(t.bookRate)} help="Booked ÷ Pitched. It can never go over 100%." />
-        <Tile label="Website leads" value={web.total} sub={`Merdeka organic, data through ${new Date(INTAKE_THROUGH + 'T12:00:00Z').toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', timeZone: 'UTC' })}`} help="Every new organic (website) lead created in Merdeka in this view, all states. Same count as New organic leads by state at the bottom. Data runs through the last Merdeka export." />
+        <Tile label="Website leads" value={webIn ? num(webIn, 'in', 'lead', 'organic') : 0} sub={`Merdeka + Enzy, data through ${new Date((INTAKE_THROUGH < range.end ? INTAKE_THROUGH : range.end) + 'T12:00:00Z').toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', timeZone: 'UTC' })}`} help="Every website submission that came in during this view, counted the day it arrived, whether or not it has been handed out yet. Same number as the Website row in Intake." />
       </div>
+
+      {/* Intake */}
+      <BBCard title={<Head label="Intake" help="Every lead the day it came in, from every source, before anything else happens to it. QC is the first step: Arbor and Ashborn leads arrive already QC'd, website leads get our scrub. Handed out = given to a group or rep. Waiting = passed QC, nobody has it yet. Always counted by the day in, whatever Count by says." />} titleRight={fmtRange(range.start, range.end)} noPad>
+        {inTake.total.total ? (
+          <BBTable
+            compact
+            headers={[{ label: 'Lead source' }, ...inTake.cols.map(c => ({ label: c.label })), { label: 'In' }, { label: 'Passed QC' }, { label: 'Failed QC' }, { label: 'Handed out' }, { label: 'Waiting' }]}
+            rows={[...inTake.rows, inTake.total].map(x => ({
+              isTotal: x.id === 'all',
+              cells: [
+                x.id === 'all' ? 'Total' : <Link key="n" href={href({ src: `lead.${x.id}` })} scroll={false} style={{ color: 'inherit' }}>{x.name}</Link>,
+                ...x.cells.map((n, i) => <span key={i} style={{ color: n ? undefined : BIGBOARD.inkMuted }}>{n || '·'}</span>),
+                <strong key="t">{num(x.total, 'in', x.id === 'all' ? 'all' : 'lead', x.id)}</strong>,
+                num(x.passed, 'clean', x.id === 'all' ? 'all' : 'lead', x.id) || '·',
+                num(x.failed, 'rejected', x.id === 'all' ? 'all' : 'lead', x.id) || '·',
+                x.handedOut || '·',
+                x.waiting ? <span key="w" style={{ color: BIGBOARD.warnAlt, fontWeight: 600 }}>{x.waiting}</span> : '·',
+              ],
+            }))}
+          />
+        ) : <Empty>Nothing came in during this view yet.</Empty>}
+      </BBCard>
 
       {/* By lead source / by appointment source */}
       <BBCard title={<Head label="By lead source" help={SOURCE_HELP} />} titleRight={fmtRange(range.start, range.end)} noPad>

@@ -418,3 +418,36 @@ export function sourceDetail(range: Range, opts: LeadFilter, src: { dim: 'lead' 
   }).sort((a, b) => (a.name === NO_REP ? 1 : 0) - (b.name === NO_REP ? 1 : 0) || b.leads - a.leads || a.name.localeCompare(b.name));
   return { ...src, name: programName(src.id), qc: qcBy(src.id), totals: stageCounts(rows, today), reps, manual: rows.filter(l => l.manual_note).length };
 }
+
+// ---------------------------------------------------------------------------
+// Intake: every lead counted the day it came in, whatever the source, before
+// QC. One row per lead source, one column per day (per week on long views).
+// ---------------------------------------------------------------------------
+
+export interface IntakeRow { id: string; name: string; cells: number[]; total: number; passed: number; failed: number; handedOut: number; waiting: number }
+export interface Intake { cols: { key: string; label: string }[]; rows: IntakeRow[]; total: IntakeRow }
+
+const addDay = (iso: string, n: number) => { const d = new Date(iso + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
+const monOf = (iso: string) => addDay(iso, -((new Date(iso + 'T12:00:00Z').getUTCDay() + 6) % 7));
+const short = (iso: string, o: Intl.DateTimeFormatOptions) => new Date(iso + 'T12:00:00Z').toLocaleDateString('en-US', { ...o, timeZone: 'UTC' });
+
+export function intake(range: Range, opts: LeadFilter, today = todayMT()): Intake {
+  const end = range.end < today ? range.end : today;
+  const daily = (Date.parse(range.end) - Date.parse(range.start)) / 864e5 < 10;
+  const cols: Intake['cols'] = [];
+  if (daily) for (let d = range.start; d <= end; d = addDay(d, 1)) cols.push({ key: d, label: short(d, { weekday: 'short', month: 'numeric', day: 'numeric' }) });
+  else for (let w = monOf(range.start); w <= end; w = addDay(w, 7)) cols.push({ key: w, label: `Wk of ${short(w < range.start ? range.start : w, { month: 'short', day: 'numeric' })}` });
+  const ls = DATA.leads.filter(l => matches(l, opts)).filter(l => { const d = day(l.received_at)!; return d >= range.start && d <= end; });
+  const row = (id: string, name: string, xs: ProgramLead[]): IntakeRow => {
+    const cells = cols.map(() => 0);
+    for (const l of xs) { const d = day(l.received_at)!; const i = cols.findIndex(c => c.key === (daily ? d : monOf(d))); if (i >= 0) cells[i]++; }
+    const failed = xs.filter(isRejected).length;
+    const handedOut = xs.filter(l => isClean(l) && (l.appt_source || l.closer || l.setter)).length;
+    return { id, name, cells, total: xs.length, passed: xs.length - failed, failed, handedOut, waiting: xs.length - failed - handedOut };
+  };
+  const rows = PROGRAMS.filter(p => p.role !== 'appointment')
+    .map(p => row(p.id, p.name, ls.filter(l => l.lead_source === p.id)))
+    .filter(r => r.total)
+    .sort((a, b) => b.total - a.total);
+  return { cols, rows, total: row('all', 'Total', ls) };
+}
