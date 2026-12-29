@@ -22,7 +22,7 @@ ENUMS = {
     'scrub_result': {None, 'clean', 'duplicate', 'bot', 'bad_info'},
     'approval': {None, 'approved', 'pending', 'denied'},
     'outcome': {'open', 'no_show', 'cancelled', 'not_qualified', 'not_interested', 'follow_up', 'closed'},
-    'dq_reason': {None, 'unserviceable_area', 'wrong_number', 'not_real_number', 'other'},
+    'dq_reason': {None, 'unserviceable_area', 'wrong_number', 'not_real_number', 'other', 'no_address', 'no_contact', 'ty_unqualified'},
 }
 PII = ('name', 'phone', 'email', 'address', 'street', 'customer')
 

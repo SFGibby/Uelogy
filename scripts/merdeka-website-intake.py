@@ -25,6 +25,11 @@ fills in the closer and the appointment. The Enzy copy of a handed-off lead
 twice. Run this last, after the Merdeka and Enzy loaders.
 
 QC: Spam fails QC (bot); everything else passes the scrub on arrival.
+DQ (Sam 2026-12-29): a website lead with no workable address (street number and
+street plus a 5-digit ZIP) or no way to reach it (a real phone number or email) is
+DQ the day it comes in (outcome not_qualified, dq_reason no_address / no_contact),
+unless it already has an appointment. Ty's Unqualified is DQ with dq_reason
+ty_unqualified. Every Merdeka website lead also gets merdeka_status.
 Names, emails, phones and addresses are only used to match rows. Never written.
 """
 import csv, glob, hashlib, importlib.util, json, os, re, sys
@@ -83,6 +88,7 @@ def main(folder):
     data['leads'] = [l for l in data['leads'] if not l['lead_id'].startswith('WS-') and l['lead_id'] not in added_before]
     have = {l['lead_id'] for l in data['leads']}
     leads, added_cb, skipped, seen = [], [], {'test': 0, 'enzy': 0, 'on page': 0, 'dupe': 0}, set()
+    rowmap = {}  # hash -> (row, status) for the DQ pass
     for r in read(allorg_f):
         k = mk.key(r)
         if not k: continue
@@ -90,6 +96,8 @@ def main(folder):
         seen.add(k)
         if is_test(r): skipped['test'] += 1; continue
         h = hashlib.sha1(k.encode()).hexdigest()[:8].upper()
+        tr = ty.get(k)
+        rowmap[h] = (r, ((tr or r).get('Lead Status') or r.get('Lead Status') or '').strip())
         if f'CB-{h}' in have or f'GL-{h}' in have: skipped['on page'] += 1; continue
         if f"{r.get('First Name', '')} {r.get('Last Name', '')}".strip().lower() in enzy_web: skipped['enzy'] += 1; continue
         owner = (r.get('Lead Owner') or '').strip().lower()
@@ -121,7 +129,8 @@ def main(folder):
     data['leads'] += leads
     data['leads'].sort(key=lambda l: (l['received_at'], l['lead_id']))
     data['intake_added'] = sorted(added_cb)
-    handoff(folder, data, ty_keys={k for k in ty})
+    handoff(folder, data, ty_keys={k for k in ty}, rowmap=rowmap)
+    dq_pass(data, rowmap)
     g = data['generated'].split(' + Merdeka website intake')[0]
     data['generated'] = f'{g} + Merdeka website intake {os.path.basename(allorg_f)}'
     json.dump(data, open(OUT, 'w'), indent=1)
@@ -135,7 +144,7 @@ def at_mt(v):
     return v.replace(' ', 'T', 1)[:16] + ':00-07:00'
 
 
-def handoff(folder, data, ty_keys):
+def handoff(folder, data, ty_keys, rowmap):
     f = latest('*handoff-check*.xlsx', folder)
     if not f: return
     rows = ez.read_sheet(f, 'Lead reconciliation')
@@ -167,6 +176,7 @@ def handoff(folder, data, ty_keys):
             data['leads'].append(l); by_id[l['lead_id']] = l; added += 1
             if on_ty: data.setdefault('intake_added', []).append(l['lead_id'])
         matched += 1
+        rowmap.setdefault(h, (m | {'Account Zip Code': r.get('Zip')}, (r.get('Latest Merdeka status') or '').strip()))
         enzy = (r.get('In Enzy') or '').strip().lower()
         enzy = 'yes' if enzy == 'yes' else 'phone_only' if enzy.startswith('phone') else 'no'
         e_at, e_status, appt = at_mt(r.get('Enzy created (MT)')), (r.get('Enzy status') or '').strip() or None, at_mt(r.get('Enzy appt (local)'))
@@ -193,6 +203,37 @@ def handoff(folder, data, ty_keys):
     data['intake_added'] = sorted(set(data.get('intake_added', [])))
     data['handoff_check'] = os.path.basename(f)
     print(f'handoff check {os.path.basename(f)}: {matched} matched, {added} added (off the export), {dropped_ez} Enzy duplicates dropped')
+
+
+def workable_address(r):
+    street = re.match(r'\s*\d+[A-Za-z]?\s+\S+', r.get('Account Address') or '')
+    zip5 = re.match(r'\s*\d{5}', r.get('Account Zip Code') or '') or re.search(r'\b\d{5}\b', r.get('Account Address') or '')
+    return bool(street and zip5)
+
+
+def reachable(r):
+    p = re.sub(r'\D', '', r.get('Phone') or '')[-10:]
+    if len(p) == 10 and len(set(p)) > 2 and p[0] not in '01': return True
+    e = (r.get('Email') or '').strip().lower()
+    return bool(re.match(r'^[^@\s]+@[^@\s]+\.[a-z]{2,}$', e)) and not mk.PLACEHOLDER.search(e)
+
+
+def dq_pass(data, rowmap):
+    n = {'no_contact': 0, 'no_address': 0, 'ty_unqualified': 0}
+    for l in data['leads']:
+        if l['lead_source'] != 'organic' or l['lead_id'][:3] not in ('CB-', 'WS-'): continue
+        got = rowmap.get(l['lead_id'][3:])
+        if not got: continue
+        r, status = got
+        l['merdeka_status'] = status or None
+        if status == 'Unqualified':
+            l['outcome'], l['dq_reason'] = 'not_qualified', 'ty_unqualified'; n['ty_unqualified'] += 1
+            continue
+        if l.get('appt_set_at') or l.get('appt_at') or l.get('booked_at') or l.get('scrub_result') == 'bot': continue
+        why = 'no_contact' if not reachable(r) else 'no_address' if not workable_address(r) else None
+        if why:
+            l['outcome'], l['dq_reason'] = 'not_qualified', why; n[why] += 1
+    print(f'DQ: {n}')
 
 
 if __name__ == '__main__':

@@ -17,7 +17,7 @@ export type ProgramRole = 'lead' | 'appointment' | 'both';
 export type ProgramStatus = 'live' | 'pilot' | 'setup' | 'paused';
 export type ScrubResult = 'clean' | 'duplicate' | 'bot' | 'bad_info';
 export type Outcome = 'open' | 'no_show' | 'cancelled' | 'not_qualified' | 'not_interested' | 'follow_up' | 'closed';
-export type DqReason = 'unserviceable_area' | 'wrong_number' | 'not_real_number' | 'other';
+export type DqReason = 'unserviceable_area' | 'wrong_number' | 'not_real_number' | 'other' | 'no_address' | 'no_contact' | 'ty_unqualified';
 
 export interface Program {
   id: string;
@@ -42,6 +42,8 @@ export interface ProgramLead {
   /** Who works the lead: a person for In-house leads, the group name for Cobalt, Guiding Light and Ashborn. */
   setter?: string | null;
   manual_note?: string;
+  /** Latest Merdeka lead status, for website leads. */
+  merdeka_status?: string | null;
   /** Website handoff check (Merdeka -> Ty -> Enzy), from the handoff-check workbook. */
   handoff?: Handoff;
   appt_set_at: string | null;
@@ -166,6 +168,9 @@ export const DQ_REASONS: Array<{ id: DqReason | 'none'; label: string }> = [
   { id: 'unserviceable_area', label: 'Unserviceable area' },
   { id: 'wrong_number', label: 'Wrong number' },
   { id: 'not_real_number', label: 'Not a real number' },
+  { id: 'no_address', label: 'No workable address' },
+  { id: 'no_contact', label: 'No contact info' },
+  { id: 'ty_unqualified', label: 'Unqualified by Ty' },
   { id: 'other', label: 'Other' },
   { id: 'none', label: 'No reason given' },
 ];
@@ -333,18 +338,20 @@ export function parseDrill(s: string | undefined): Drill | null {
   return { metric, dim: dim as Drill['dim'], id, scope: scope === 'qtd' ? 'qtd' : 'view' };
 }
 const STAGE_LABEL: Record<string, string> = {
+  'ho:in': 'Website leads that came in', 'ho:dq': 'DQ', 'ho:calling': 'Calling', 'ho:set': 'Appointment set',
   in: 'In', clean: 'Passed QC', set: 'Set', pitched: 'Pitched', pnb: 'Pitched not booked', booked: 'Booked', rejected: 'Failed QC',
   appts: 'Appointments', noshow: 'No shows', open: 'Still open',
 };
 export function drillTitle(d: Drill): string {
   const [kind, val] = d.metric.split(':');
-  const what = kind === 'disp' ? val : kind === 'dq' ? `Unqualified: ${DQ_REASONS.find(r => r.id === val)?.label ?? val}` : STAGE_LABEL[kind] ?? kind;
+  const what = kind === 'ho' ? STAGE_LABEL[d.metric] : kind === 'disp' ? val : kind === 'dq' ? `Unqualified: ${DQ_REASONS.find(r => r.id === val)?.label ?? val}` : STAGE_LABEL[kind] ?? kind;
   const who = d.dim === 'all' ? 'All leads' : d.dim === 'closer' || d.dim === 'rep' ? d.id : d.dim === 'state' ? stateName(d.id) : programName(d.id);
   return `${what} · ${who}`;
 }
 export interface DrillLead {
   id: string; leadSource: string; apptSource: string; rep: string; received: string; setDay: string | null; apptDay: string | null;
   disposition: Disposition; closer: string | null; booked: string | null; state: string | null; reason: string | null;
+  setter: string | null; status: string | null; row: number | null;
 }
 
 export function drillLeads(range: Range, opts: LeadFilter, d: Drill): DrillLead[] {
@@ -359,11 +366,12 @@ export function drillLeads(range: Range, opts: LeadFilter, d: Drill): DrillLead[
     pnb: (l: ProgramLead) => isPitched(l, today) && !isBooked(l), booked: isBooked, rejected: isRejected,
     appts: (l: ProgramLead) => !!l.appt_at, noshow: (l: ProgramLead) => l.outcome === 'no_show',
     open: (l: ProgramLead) => isClean(l) && !isBooked(l) && l.outcome === 'open',
+    ho: (l: ProgramLead) => val === 'in' || handoffBucket(l, today) === val,
     disp: (l: ProgramLead) => dispositionOf(l) === val, dq: (l: ProgramLead) => isUnqualified(l) && (l.dq_reason ?? 'none') === val,
   }[kind] ?? (() => false);
   return DATA.leads
     .filter(l => matches(l, opts))
-    .filter(l => { const c = countDay(l, by); return c >= r.start && c <= r.end; })
+    .filter(l => { const c = countDay(l, kind === 'ho' ? 'received' : by); return c >= r.start && c <= r.end; })
     .filter(l => d.dim === 'all' || (d.dim === 'lead' && l.lead_source === d.id) || (d.dim === 'appt' && apptKey(l) === d.id)
       || (d.dim === 'closer' && l.closer === d.id && isClean(l)) || (d.dim === 'state' && stateKey(l) === d.id)
       || (d.dim === 'rep' && assignee(l) === d.id))
@@ -372,7 +380,8 @@ export function drillLeads(range: Range, opts: LeadFilter, d: Drill): DrillLead[
       id: l.lead_id, leadSource: programName(l.lead_source), apptSource: programName(apptKey(l)), rep: assignee(l),
       received: day(l.received_at)!, setDay: day(l.appt_set_at), apptDay: day(l.appt_at),
       disposition: dispositionOf(l), closer: l.closer, booked: day(l.booked_at), state: stateName(stateKey(l)),
-      reason: l.manual_note ? l.manual_note : isRejected(l) ? `Failed QC: ${l.scrub_result}` : l.dq_reason ? DQ_REASONS.find(x => x.id === l.dq_reason)?.label ?? l.dq_reason : l.pnb_reason,
+      setter: l.setter ?? null, status: l.merdeka_status ?? null, row: l.handoff?.row ?? null,
+      reason: kind === 'ho' ? (websiteDqReason(l, today) ?? (isSet(l, today) ? null : callingStatus(l))) : l.manual_note ? l.manual_note : isRejected(l) ? `Failed QC: ${l.scrub_result}` : l.dq_reason ? DQ_REASONS.find(x => x.id === l.dq_reason)?.label ?? l.dq_reason : l.pnb_reason,
     }))
     .sort((a, b) => b.received.localeCompare(a.received));
 }
@@ -457,7 +466,8 @@ export function intake(range: Range, opts: LeadFilter, today = todayMT()): Intak
     for (const l of xs) { const d = day(l.received_at)!; const i = cols.findIndex(c => c.key === keyOf(d)); if (i >= 0) cells[i]++; }
     const failed = xs.filter(isRejected).length;
     const handedOut = xs.filter(l => isClean(l) && (l.appt_source || l.closer || l.setter)).length;
-    return { id, name, cells, total: xs.length, passed: xs.length - failed, failed, handedOut, waiting: xs.length - failed - handedOut };
+    const waiting = xs.filter(l => isClean(l) && !(l.appt_source || l.closer || l.setter) && l.outcome !== 'not_qualified').length;
+    return { id, name, cells, total: xs.length, passed: xs.length - failed, failed, handedOut, waiting };
   };
   const rows = PROGRAMS.filter(p => p.role !== 'appointment')
     .map(p => row(p.id, p.name, ls.filter(l => l.lead_source === p.id)))
@@ -472,57 +482,46 @@ export function intake(range: Range, opts: LeadFilter, today = todayMT()): Intak
 // it. Only leads on the handoff check (website leads since 12/21) count here.
 // ---------------------------------------------------------------------------
 
-export type HandoffIssue = 'appt_not_in_enzy' | 'nobody' | 'dropped' | 'phone_only';
-export const HANDOFF_ISSUES: { id: HandoffIssue; label: string; tone: 'bad' | 'warn' | 'mute'; help: string }[] = [
-  { id: 'appt_not_in_enzy', label: 'Set in Merdeka, not in Enzy', tone: 'bad', help: 'Merdeka says Scheduled, but nobody entered it in Enzy, so no closer has the appointment.' },
-  { id: 'nobody', label: 'Nobody has it', tone: 'warn', help: "Passed QC, no owner in Merdeka, not on Ty's list and not in Enzy." },
-  { id: 'dropped', label: 'Dropped off the Merdeka export', tone: 'warn', help: 'Was on the morning export and missing from the evening one. Usually a lead moved by hand.' },
-  { id: 'phone_only', label: 'Phone matches a different Enzy lead', tone: 'mute', help: 'Only the phone matched an older Enzy lead, maybe a different person. Worth a look, not counted as handed off.' },
-];
-const APPT_STATUS = new Set(['Scheduled', 'Pitched', 'Booked', 'Sale Verified', 'Installed']);
+/** Website handoff buckets (Sam 2026-12-29). Every website lead that came in is exactly one of
+ *  DQ, Calling or Appointment set. */
+export type HandoffBucket = 'dq' | 'calling' | 'set';
+/** Why a website lead is DQ: no workable address or contact info (at intake), Spam, or Ty's call. */
+export function websiteDqReason(l: ProgramLead, today = todayMT()): string | null {
+  if (isSet(l, today)) return null;
+  if (isRejected(l)) return l.scrub_result === 'bot' ? 'Spam' : `Failed QC: ${l.scrub_result}`;
+  if (l.outcome === 'not_qualified') return DQ_REASONS.find(x => x.id === (l.dq_reason ?? 'none'))?.label ?? 'Unqualified';
+  if (l.outcome === 'not_interested') return l.merdeka_status ? 'Not interested (Ty)' : 'Not interested';
+  return null;
+}
+export const handoffBucket = (l: ProgramLead, today = todayMT()): HandoffBucket =>
+  isSet(l, today) ? 'set' : websiteDqReason(l, today) ? 'dq' : 'calling';
+/** Where a Calling lead stands: Merdeka's status, or not called yet. */
+export const callingStatus = (l: ProgramLead) => l.merdeka_status || (l.first_call_at || l.call_attempts ? 'Called' : 'Not called yet');
 
 export interface HandoffRow {
-  id: string; row: number | null; received: string; state: string | null; merdeka: string | null; withTy: boolean;
-  enzyAt: string | null; enzyStatus: string | null; closer: string | null; appt: string | null; issues: HandoffIssue[];
+  id: string; row: number | null; received: string; state: string | null; enzyAt: string | null; enzyStatus: string | null; closer: string | null; appt: string | null;
 }
 export interface HandoffReport {
-  checked: string | null; covered: boolean;
-  steps: { cameIn: number; withSomeone: number; withTy: number; apptSet: number; inEnzy: number; withCloser: number };
-  issueCounts: Record<HandoffIssue, number>;
-  needsLook: HandoffRow[]; handedOff: HandoffRow[];
+  checked: string | null;
+  steps: { cameIn: number; dq: number; calling: number; apptSet: number };
+  dqReasons: { label: string; n: number }[];
+  handedOff: HandoffRow[];
 }
 
-export function websiteHandoff(range: Range, opts: LeadFilter): HandoffReport {
-  const ls = DATA.leads.filter(l => l.handoff && l.lead_source === 'organic' && matches(l, opts) && isClean(l))
+export function websiteHandoff(range: Range, opts: LeadFilter, today = todayMT()): HandoffReport {
+  const ls = DATA.leads.filter(l => l.lead_source === 'organic' && matches(l, opts))
     .filter(l => { const d = day(l.received_at)!; return d >= range.start && d <= range.end; });
-  const rows: HandoffRow[] = ls.map(l => {
-    const h = l.handoff!;
-    const apptInMerdeka = !!h.merdeka_status && APPT_STATUS.has(h.merdeka_status);
-    const issues: HandoffIssue[] = [];
-    if (apptInMerdeka && h.enzy !== 'yes') issues.push('appt_not_in_enzy');
-    if (!h.on_ty && !l.setter && !l.closer && h.enzy !== 'yes') issues.push('nobody');
-    if (h.dropped) issues.push('dropped');
-    if (h.enzy === 'phone_only') issues.push('phone_only');
-    return {
-      id: l.lead_id, row: h.row ?? null, received: day(l.received_at)!, state: l.state, merdeka: h.merdeka_status, withTy: h.on_ty,
-      enzyAt: h.enzy_at, enzyStatus: h.enzy_status, closer: l.closer, appt: h.appt_at, issues,
-    };
-  });
-  const inEnzy = rows.filter(r => r.enzyAt);
-  const order = (r: HandoffRow) => Math.min(...r.issues.map(i => HANDOFF_ISSUES.findIndex(x => x.id === i)));
+  const b = ls.map(l => handoffBucket(l, today));
+  const why = new Map<string, number>();
+  for (const l of ls) { const r = websiteDqReason(l, today); if (r) why.set(r, (why.get(r) ?? 0) + 1); }
+  const handedOff = ls.filter(l => l.handoff?.enzy_at).map(l => ({
+    id: l.lead_id, row: l.handoff!.row ?? null, received: day(l.received_at)!, state: l.state,
+    enzyAt: l.handoff!.enzy_at, enzyStatus: l.handoff!.enzy_status, closer: l.closer, appt: l.handoff!.appt_at,
+  })).sort((x, y) => (x.appt ?? '9').localeCompare(y.appt ?? '9'));
   return {
     checked: DATA.handoff_check ?? null,
-    covered: DATA.leads.some(l => l.handoff && day(l.received_at)! <= range.end && day(l.received_at)! >= range.start),
-    steps: {
-      cameIn: rows.length,
-      withSomeone: rows.filter(r => !r.issues.includes('nobody')).length,
-      withTy: rows.filter(r => r.withTy).length,
-      apptSet: rows.filter(r => (r.merdeka && APPT_STATUS.has(r.merdeka)) || r.appt).length,
-      inEnzy: inEnzy.length,
-      withCloser: inEnzy.filter(r => r.closer).length,
-    },
-    issueCounts: Object.fromEntries(HANDOFF_ISSUES.map(i => [i.id, rows.filter(r => r.issues.includes(i.id)).length])) as Record<HandoffIssue, number>,
-    needsLook: rows.filter(r => r.issues.length).sort((a, b) => order(a) - order(b) || a.received.localeCompare(b.received)),
-    handedOff: inEnzy.sort((a, b) => (a.appt ?? '9').localeCompare(b.appt ?? '9')),
+    steps: { cameIn: ls.length, dq: b.filter(x => x === 'dq').length, calling: b.filter(x => x === 'calling').length, apptSet: b.filter(x => x === 'set').length },
+    dqReasons: [...why].map(([label, n]) => ({ label, n })).sort((x, y) => y.n - x.n),
+    handedOff,
   };
 }

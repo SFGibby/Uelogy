@@ -13,7 +13,7 @@ import type { BigBoardChipVariant } from '../../../../lib/sales-ops/reporting-de
 import {
   PROGRAMS, LEAD_SOURCES, APPT_SOURCES, NOT_ASSIGNED, LEAD_DATA_NOTE, IS_MOCK,
   DISPOSITIONS, DQ_REASONS, LEAD_STATES, stateName, buildLeadReport, programName, parseDrill, drillKey, drillLeads, drillTitle,
-  parseSrc, sourceDetail, qcBy, NO_REP, intake, websiteHandoff, HANDOFF_ISSUES,
+  parseSrc, sourceDetail, qcBy, NO_REP, intake, websiteHandoff,
 } from '../../../../lib/sales-ops/lead-tracker';
 import type { Drill, CountBy, SourceRow, DispositionRow, DqRow, PnbRow } from '../../../../lib/sales-ops/lead-tracker';
 import { parseWindowParams, windowRange, fmtRange, WINDOW_LABELS } from '../../../../lib/sales-ops/windows';
@@ -166,11 +166,11 @@ export default async function LeadPage({ searchParams }: PageProps) {
           <Tile label="Pitched" value={num(t.pitched, 'pitched', 'all', 'all')} help="The appointment was held and the product pitched. A booking counts as pitched." />
           <Tile label="Booked" value={num(t.booked, 'booked', 'all', 'all')} help="Leads with a booked date. Never compared with the Bookings page, which counts deals differently." />
           <Tile label="Book rate" value={pctFmt(t.bookRate)} help="Booked ÷ Pitched. It can never go over 100%." />
-          <Tile label="Website leads" value={webIn ? num(webIn, 'in', 'lead', 'organic') : 0} sub={`Merdeka + Enzy, data through ${new Date([INTAKE_THROUGH, range.end, new Date().toLocaleDateString('en-CA', { timeZone: 'America/Denver' })].sort()[0] + 'T12:00:00Z').toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', timeZone: 'UTC' })}`} help="Every website submission that came in during this view, counted the day it arrived, whether or not it has been handed out yet. Same number as the Website row in Intake." />
+          <Tile label="Website leads" value={webIn ? num(webIn, 'in', 'lead', 'organic') : 0} sub={`${ho.steps.dq ? `${ho.steps.dq} DQ · ` : ''}Merdeka + Enzy, data through ${new Date([INTAKE_THROUGH, range.end, new Date().toLocaleDateString('en-CA', { timeZone: 'America/Denver' })].sort()[0] + 'T12:00:00Z').toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', timeZone: 'UTC' })}`} help="Every website submission that came in during this view, counted the day it arrived, whether or not it has been handed out yet. Same number as the Website row in Intake." />
         </div>
 
         {/* Intake */}
-        <BBCard title={<Head label="Intake" help="Every lead the day it came in, from every source, before anything else happens to it. QC is the first step: Arbor and Ashborn leads arrive already QC'd, website leads get our scrub. Handed out = given to a group or rep. Waiting = passed QC, nobody has it yet. Always counted by the day in, whatever Count by says. Columns are days for a week, weeks for a month, months for longer." />} titleRight={fmtRange(range.start, range.end)} noPad>
+        <BBCard title={<Head label="Intake" help="Every lead the day it came in, from every source, before anything else happens to it. QC is the first step: Arbor and Ashborn leads arrive already QC'd, website leads get our scrub. Handed out = given to a group or rep. Waiting = passed QC, not DQ, nobody has it yet. Always counted by the day in, whatever Count by says. Columns are days for a week, weeks for a month, months for longer." />} titleRight={fmtRange(range.start, range.end)} noPad>
           {inTake.total.total ? (
             <BBTable
               compact
@@ -193,14 +193,13 @@ export default async function LeadPage({ searchParams }: PageProps) {
       </section>
       <Divider />
       <section style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
-        <SectionHeader label="Website handoff" sub={`Website leads come in through Merdeka. Ty's team (Cobalt) calls them, and every appointment they set has to be entered in Enzy so a closer runs it. This follows each website lead through those steps and lists the ones that got stuck. From the handoff check${ho.checked ? ` (${ho.checked.replace(/\.xlsx$/, '')})` : ''}; it covers website leads from Mon 12/21 on. Check row = the row on that workbook's Lead reconciliation tab, where the names are.`} />
-        {!ho.covered ? <Empty>The handoff check starts with leads from 12/21. Pick This Week, Last Week or a range after that.</Empty> : (<>
-          <div style={grid(160)}>
-            <Tile label="Came in" value={ho.steps.cameIn} sub="passed QC" help="Website leads in this view that passed QC. Spam and test leads are left out." />
-            <Tile label="Someone has it" value={ho.steps.withSomeone} sub={`${ho.steps.withTy} on Ty's list`} help="Ty's team, a rep, or Enzy has the lead." />
-            <Tile label="Appointment set" value={ho.steps.apptSet} help="Scheduled (or further) in Merdeka, or has an appointment in Enzy." />
-            <Tile label="In Enzy" value={ho.steps.inEnzy} tone={ho.issueCounts.appt_not_in_enzy ? 'bad' : undefined} sub={ho.issueCounts.appt_not_in_enzy ? `${ho.issueCounts.appt_not_in_enzy} appointment${ho.issueCounts.appt_not_in_enzy === 1 ? '' : 's'} not in Enzy` : undefined} help="Handed to Enzy. Matched on phone or email." />
-            <Tile label="Closer assigned" value={ho.steps.withCloser} help="In Enzy with a closer on it." />
+        <SectionHeader label="Website handoff" sub="Every website lead that came in during this view ends up in one of three places: DQ (no workable address or contact info when it came in, or Ty marked it unqualified, not interested or spam), Calling (Ty's team is still working it), or Appointment set. Click a number to see the leads: who set each appointment and where, or why each one was DQ'd. Counted by the day each lead came in." />
+        {(<>
+          <div style={grid(170)}>
+            <Tile label="Came in" value={num(ho.steps.cameIn, 'ho:in', 'lead', 'organic') || 0} help="Every website submission that came in during this view." />
+            <Tile label="DQ" value={num(ho.steps.dq, 'ho:dq', 'lead', 'organic') || 0} tone={ho.steps.dq ? 'warn' : undefined} sub={ho.dqReasons.length ? ho.dqReasons.map(x => `${x.n} ${x.label}`).join(', ') : undefined} help="No workable address (street number and street plus a 5-digit ZIP) or no contact info (a real phone number or email) when it came in, or Ty marked it Unqualified, Not interested or Spam. A lead with an appointment is never DQ." />
+            <Tile label="Calling" value={num(ho.steps.calling, 'ho:calling', 'lead', 'organic') || 0} sub={ho.steps.cameIn ? `${pctFmt(ho.steps.calling / ho.steps.cameIn)} of came in` : undefined} help="Not DQ and no appointment yet: Ty's team is still calling it, or nobody has called it yet. Click to see each lead's status." />
+            <Tile label="Appointment set" value={num(ho.steps.apptSet, 'ho:set', 'lead', 'organic') || 0} sub={ho.steps.cameIn ? `${pctFmt(ho.steps.apptSet / ho.steps.cameIn)} of came in` : undefined} help="Same as Set everywhere on this page: an appointment was set (every pitched lead counts). Click to see who set it and where." />
           </div>
           {/* Needs a look: hidden for now (Sam 2026-12-29). Rows come from websiteHandoff().needsLook. */}
           <BBCard title={<Head label="Handed to Enzy" help="Website leads entered in Enzy, soonest appointment first." />} titleRight={`${ho.handedOff.length} lead${ho.handedOff.length === 1 ? '' : 's'}`} noPad>
@@ -382,10 +381,11 @@ export default async function LeadPage({ searchParams }: PageProps) {
               {drillRows.length ? (
                 <BBTable
                   compact
-                  headers={[{ label: 'Lead' }, { label: 'Lead source' }, { label: 'Appt source' }, { label: 'Worked by' }, { label: 'In' }, { label: 'Set' }, { label: 'Appt' }, { label: 'Result' }, { label: 'Reason' }, { label: 'Closer' }, { label: 'Booked' }, { label: 'State' }]}
+                  headers={[...(drillRows.some(x => x.row) ? [{ label: 'Check row' }] : []), { label: 'Lead' }, { label: 'Lead source' }, { label: 'Appt source' }, { label: 'Set by' }, { label: 'Worked by' }, { label: 'In' }, { label: 'Set' }, { label: 'Appt' }, { label: 'Result' }, { label: 'Reason' }, { label: 'Closer' }, { label: 'Booked' }, { label: 'State' }]}
                   rows={drillRows.map(x => ({ cells: [
+                    ...(drillRows.some(y => y.row) ? [x.row ?? '–'] : []),
                     <span key="i" style={{ fontFamily: BIGBOARD.fontMono, fontSize: 12 }}>{x.id}</span>,
-                    x.leadSource, x.apptSource, x.rep, x.received, x.setDay ?? '–', x.apptDay ?? '–', x.disposition, x.reason ?? '–', x.closer ?? '–', x.booked ?? '–', x.state ?? '–',
+                    x.leadSource, x.apptSource, x.setter ?? "–", x.rep, x.received, x.setDay ?? '–', x.apptDay ?? '–', x.disposition, x.reason ?? '–', x.closer ?? '–', x.booked ?? '–', x.state ?? '–',
                   ] }))}
                 />
               ) : <Empty>No leads.</Empty>}
