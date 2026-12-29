@@ -163,9 +163,8 @@ export default async function LeadPage({ searchParams }: PageProps) {
         <div style={grid(170)}>
           <Tile label="In" value={num(t.in, 'in', 'all', 'all')} help="Every lead in the view." sub={t.rejected ? `${t.rejected} failed QC` : undefined} />
           <Tile label="Set" value={num(t.set, 'set', 'all', 'all')} sub={`${pctFmt(t.setRate)} of in`} help="An appointment was set. Every pitched lead counts as set." />
-          <Tile label="Pitched" value={num(t.pitched, 'pitched', 'all', 'all')} help="The appointment was held and the product pitched. A booking counts as pitched." />
-          <Tile label="Booked" value={num(t.booked, 'booked', 'all', 'all')} help="Leads with a booked date. Never compared with the Bookings page, which counts deals differently." />
-          <Tile label="Book rate" value={pctFmt(t.bookRate)} help="Booked ÷ Pitched. It can never go over 100%." />
+          <Tile label="Pitched" value={num(t.pitched, 'pitched', 'all', 'all')} sub={t.set ? `${pctFmt(t.pitched / t.set)} of set` : undefined} help="The appointment was held and the product pitched. A booking counts as pitched." />
+          <Tile label="Booked" value={num(t.booked, 'booked', 'all', 'all')} sub={t.pitched ? `${pctFmt(t.bookRate)} of pitched` : undefined} help="Leads with a booked date. The percentage is the book rate: Booked ÷ Pitched, never over 100%. Never compared with the Bookings page, which counts deals differently." />
           <Tile label="Website leads" value={webIn ? num(webIn, 'in', 'lead', 'organic') : 0} sub={`${ho.steps.dq ? `${ho.steps.dq} DQ · ` : ''}Merdeka + Enzy, data through ${new Date([INTAKE_THROUGH, range.end, new Date().toLocaleDateString('en-CA', { timeZone: 'America/Denver' })].sort()[0] + 'T12:00:00Z').toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', timeZone: 'UTC' })}`} help="Every website submission that came in during this view, counted the day it arrived, whether or not it has been handed out yet. Same number as the Website row in Intake." />
         </div>
 
