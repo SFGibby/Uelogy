@@ -9,7 +9,7 @@ export default function OrganicIntakeCard({ range, rangeLabel }: { range: { star
   const zero = <span style={{ color: BIGBOARD.inkMuted }}>·</span>;
   return (
     <BBCard
-      title={<Head label="New organic leads by state" help="Every organic lead created in Merdeka, by the day it came in. Most website leads have no state on them; for those the state comes from the phone's area code (marked *). Unknown = no state and no usable phone." />}
+      title={<Head label="New website leads by state" help="Every organic lead created in Merdeka, by the day it came in. Most website leads have no state on them; for those the state comes from the phone's area code (marked *). Unknown = no state and no usable phone. No workable address = missing a street number and street, or a 5-digit ZIP, so nobody can knock it or design it." />}
       titleRight={rangeLabel}
       noPad
     >
@@ -19,16 +19,17 @@ export default function OrganicIntakeCard({ range, rangeLabel }: { range: { star
         <>
           <BBTable
             compact
-            headers={[{ label: 'State' }, ...t.cols.map(c => ({ label: c.label })), { label: 'Total' }]}
+            headers={[{ label: 'State' }, ...t.cols.map(c => ({ label: c.label })), { label: 'Total' }, { label: 'No workable address' }]}
             rows={[
               ...t.rows.map(r => ({
                 cells: [
                   <span key="s" style={{ fontWeight: 500, color: BIGBOARD.ink }}>{r.state}{r.byPhone ? '*' : ''}</span>,
                   ...r.cells.map((n, i) => <span key={i}>{n || zero}</span>),
                   <span key="t" style={{ fontWeight: 700 }}>{r.total}</span>,
+                  <span key="a" style={{ color: r.noAddress ? BIGBOARD.warnAlt : BIGBOARD.inkMuted }}>{r.noAddress ? `${r.noAddress} (${Math.round(r.noAddress / r.total * 100)}%)` : '·'}</span>,
                 ],
               })),
-              { isTotal: true, cells: ['Total', ...t.colTotals.map(n => n || zero), t.total] },
+              { isTotal: true, cells: ['Total', ...t.colTotals.map(n => n || zero), t.total, t.noAddress ? `${t.noAddress} (${Math.round(t.noAddress / t.total * 100)}%)` : zero] },
             ]}
           />
           <div style={{ padding: '8px 12px', fontSize: 12, color: BIGBOARD.inkSubtle }}>

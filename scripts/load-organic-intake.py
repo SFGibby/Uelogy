@@ -10,6 +10,10 @@ State comes from the lead's State Code. Most website submissions only carry a
 street line, so when State Code is blank the state is taken from the phone's
 area code (basis "phone"); with neither it is "Unknown". Only counts are
 written: no names, emails, phones or addresses.
+
+Each row also counts the leads with no workable address: a lead needs a street
+number and street name plus a 5-digit ZIP to be knocked or designed. Rows are
+[day, state, basis, leads, no workable address].
 """
 import csv, glob, json, os, re, sys, datetime as dt
 from collections import Counter
@@ -36,24 +40,32 @@ def state_of(r):
     return 'Unknown', 'none'
 
 
+def workable(r):
+    street = re.match(r'\s*\d+[A-Za-z]?\s+\S+', r.get('Account Address') or '')
+    zip5 = re.match(r'\s*\d{5}', r.get('Account Zip Code') or '') or re.search(r'\b\d{5}\b', r.get('Account Address') or '')
+    return bool(street and zip5)
+
+
 def main(path):
     path = pick(path)
     with open(path, encoding='utf-8-sig') as f:
         rows = list(csv.DictReader(f))
-    c = Counter()
+    c, bad = Counter(), Counter()
     for r in rows:
         d = (r.get('Lead Created At') or '')[:10]
         if not re.match(r'\d{4}-\d{2}-\d{2}$', d): continue
         st, basis = state_of(r)
         c[(d, st, basis)] += 1
+        if not workable(r): bad[(d, st, basis)] += 1
     days = sorted({k[0] for k in c})
     data = {
         'generated': f"{dt.datetime.now():%Y-%m-%d %H:%M} from Merdeka All Time Organic ({os.path.basename(path)})",
         'through': days[-1],
-        'counts': [[d, s, b, n] for (d, s, b), n in sorted(c.items())],
+        'counts': [[d, s, b, n, bad[(d, s, b)]] for (d, s, b), n in sorted(c.items())],
     }
     json.dump(data, open(OUT, 'w'), separators=(',', ':'))
     tot = sum(c.values()); ph = sum(n for (d, s, b), n in c.items() if b == 'phone')
+    print(f'{sum(bad.values())} with no workable address')
     print(f'{tot} leads, {days[0]} to {days[-1]}; state from phone area code on {ph}; -> {OUT}')
 
 

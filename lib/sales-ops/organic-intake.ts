@@ -5,7 +5,7 @@
 
 import RAW from './organic-intake.json';
 
-type Row = [day: string, state: string, basis: 'address' | 'phone' | 'none', n: number];
+type Row = [day: string, state: string, basis: 'address' | 'phone' | 'none', n: number, noAddress?: number];
 const DATA = RAW as unknown as { generated: string; through: string; counts: Row[] };
 
 export const INTAKE_GENERATED = DATA.generated;
@@ -13,10 +13,12 @@ export const INTAKE_THROUGH = DATA.through;
 
 export interface IntakeTable {
   cols: { key: string; label: string }[]; // days, or weeks when the range is long
-  rows: { state: string; byPhone: number; cells: number[]; total: number }[];
+  rows: { state: string; byPhone: number; noAddress: number; cells: number[]; total: number }[];
   colTotals: number[];
   total: number;
   byPhone: number;
+  /** Leads with no street number and street, or no 5-digit ZIP. */
+  noAddress: number;
 }
 
 const addDays = (iso: string, n: number) => {
@@ -39,13 +41,14 @@ export function intakeTable(range: { start: string; end: string }): IntakeTable 
   }
   const colOf = (day: string) => cols.findIndex(c => c.key === (daily ? day : mondayOf(day)));
 
-  const byState = new Map<string, { byPhone: number; cells: number[] }>();
-  for (const [day, state, basis, n] of DATA.counts) {
+  const byState = new Map<string, { byPhone: number; noAddress: number; cells: number[] }>();
+  for (const [day, state, basis, n, noAddr = 0] of DATA.counts) {
     if (day < range.start || day > end) continue;
     const i = colOf(day);
     if (i < 0) continue;
-    const s = byState.get(state) ?? { byPhone: 0, cells: cols.map(() => 0) };
+    const s = byState.get(state) ?? { byPhone: 0, noAddress: 0, cells: cols.map(() => 0) };
     s.cells[i] += n;
+    s.noAddress += noAddr;
     if (basis === 'phone') s.byPhone += n;
     byState.set(state, s);
   }
@@ -53,5 +56,5 @@ export function intakeTable(range: { start: string; end: string }): IntakeTable 
     .map(([state, v]) => ({ state, ...v, total: v.cells.reduce((a, b) => a + b, 0) }))
     .sort((a, b) => (a.state === 'Unknown' ? 1 : b.state === 'Unknown' ? -1 : 0) || b.total - a.total || a.state.localeCompare(b.state));
   const colTotals = cols.map((_, i) => rows.reduce((s, r) => s + r.cells[i], 0));
-  return { cols, rows, colTotals, total: rows.reduce((s, r) => s + r.total, 0), byPhone: rows.reduce((s, r) => s + r.byPhone, 0) };
+  return { cols, rows, colTotals, total: rows.reduce((s, r) => s + r.total, 0), byPhone: rows.reduce((s, r) => s + r.byPhone, 0), noAddress: rows.reduce((s, r) => s + r.noAddress, 0) };
 }
