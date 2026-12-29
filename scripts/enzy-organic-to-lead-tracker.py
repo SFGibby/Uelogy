@@ -34,7 +34,7 @@ NS = '{http://schemas.openxmlformats.org/spreadsheetml/2006/main}'
 LEAD_SOURCE = {'Web Lead': 'organic', 'Referral': 'arbor', 'Arbor': 'arbor'}
 NEW_PROGRAMS = [
     {'id': 'arbor', 'code': 'ARB', 'name': 'Arbor', 'role': 'lead', 'status': 'live', 'contact': None,
-     'routing': 'Arbor leads, entered in Enzy (lead source Arbor or Referral).'},
+     'routing': 'Arbor leads, entered in Enzy (lead source Arbor or Referral). Counted from Dec 1, 2026.'},
     {'id': 'in_house', 'code': 'INH', 'name': 'In-house', 'role': 'appointment', 'status': 'live', 'contact': None,
      'routing': 'Our own reps setting the appointment in Enzy.'},
 ]

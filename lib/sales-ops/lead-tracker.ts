@@ -64,13 +64,18 @@ export interface Handoff {
 }
 interface LeadData { generated: string; sources: Program[]; leads: ProgramLead[]; handoff_check?: string }
 
+/** First day Arbor leads count. */
+export const ARBOR_START = '2026-12-01';
 // Copies, never the imported JSON itself: a module reload must not add the hand-entered
 // leads twice or stack booked overrides on shared objects.
 const RAW_DATA = RAW as unknown as LeadData;
 const DATA: LeadData = {
   ...RAW_DATA,
   // Hand-entered leads (lead-tracker-manual.json) that the exports don't have yet.
-  leads: [...RAW_DATA.leads, ...((MANUAL as unknown as { leads: ProgramLead[] }).leads)].map(l => ({ ...l })),
+  leads: [...RAW_DATA.leads, ...((MANUAL as unknown as { leads: ProgramLead[] }).leads)]
+    // Arbor counts from Dec 1, 2026, when we started paying for it (Sam 2026-12-29).
+    .filter(l => l.lead_source !== 'arbor' || l.received_at.slice(0, 10) >= ARBOR_START)
+    .map(l => ({ ...l })),
 };
 // An organic lead that later booked a deal in Merdeka (organic-bookings.json) is booked,
 // whatever its last disposition said.
