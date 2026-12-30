@@ -33,9 +33,14 @@ export const AREAS = {
 } as const;
 export type Area = keyof typeof AREAS;
 
-// Loose match: case, spaces and punctuation don't count (phones swap in curly
-// apostrophes and capitals).
-const norm = (s: string) => s.toLowerCase().replace(/[^a-z0-9]/g, '');
+// Case doesn't count, and a phone's curly quotes and apostrophes count as straight
+// ones, but the punctuation itself does count (Sam wants the quote marks in Plot's).
+const norm = (s: string) => s
+  .replace(/[‘’ʼ]/g, "'")
+  .replace(/[“”]/g, '"')
+  .replace(/\s+/g, ' ')
+  .trim()
+  .toLowerCase();
 const expected = (a: Area) => norm(process.env[AREAS[a].env] || AREAS[a].password);
 const token = (a: Area) => createHmac('sha256', expected(a)).update(`uelogy-area-${a}-v1`).digest('hex');
 
