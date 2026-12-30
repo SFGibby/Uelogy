@@ -43,18 +43,17 @@ const CADENCES: { key: Cadence; label: string }[] = [
   { key: 'qtr', label: 'Quarter' },
 ];
 
-type BucketKey = 'overall' | 'knocks' | 'convos' | 'appts' | 'apptToPitch' | 'pitchToSale' | 'sits' | 'closes' | 'assists' | 'leadToConversion' | 'pullThrough' | 'installs' | 'recruited' | 'activeReps';
+type BucketKey = 'overall' | 'knocks' | 'convos' | 'appts' | 'sits' | 'assists' | 'closes' | 'leadToConversion' | 'pullThrough' | 'installs' | 'recruited' | 'activeReps';
 
-const BUCKETS: { key: BucketKey; label: string; format: (r: ScopeRow) => string }[] = [
+// `rate` is a small conversion line shown under the count (not its own metric).
+const BUCKETS: { key: BucketKey; label: string; format: (r: ScopeRow) => string; rate?: (r: Pick<ScopeRow, 'apptToPitch' | 'pitchToSale'>) => string }[] = [
   { key: 'overall',          label: 'Overall',     format: r => `${r.overall}` },
   { key: 'knocks',           label: 'Knocks',      format: r => r.knocks.toLocaleString() },
   { key: 'convos',           label: 'Convos',      format: r => r.convos.toLocaleString() },
   { key: 'appts',            label: 'Appointments', format: r => r.appts.toLocaleString() },
-  { key: 'apptToPitch',      label: 'Appt\u2192Pitch', format: r => `${r.apptToPitch}%` },
-  { key: 'pitchToSale',      label: 'Pitch\u2192Sale', format: r => `${r.pitchToSale}%` },
-  { key: 'sits',             label: 'Pitches',     format: r => r.sits.toLocaleString() },
-  { key: 'closes',           label: 'Verified sales', format: r => r.closes.toLocaleString() },
+  { key: 'sits',             label: 'Pitches',     format: r => r.sits.toLocaleString(), rate: r => `${r.apptToPitch}% of appointments` },
   { key: 'assists',          label: 'Assists',     format: r => r.assists.toLocaleString() },
+  { key: 'closes',           label: 'Verified sales', format: r => r.closes.toLocaleString(), rate: r => `${r.pitchToSale}% of pitches, with assists` },
   { key: 'leadToConversion', label: 'L\u2192C',    format: r => `${r.leadToConversion}%` },
   { key: 'pullThrough',      label: 'Pull-thru',   format: r => `${r.pullThrough}%` },
   { key: 'installs',         label: 'Installs',    format: r => r.installs.toLocaleString() },
@@ -130,6 +129,13 @@ export default function HubGibson() {
       : scope === 'team'
         ? (team ?? '').toUpperCase()
         : team ? `${team.toUpperCase()} REPS` : region ? `${region.toUpperCase()} REPS` : 'All reps';
+  // Conversion rates for the header line, from this view's totals.
+  const scopeRates = (() => {
+    const src = scope === 'company' ? [companyAgg] : rows;
+    const t = (k: 'sits' | 'appts' | 'closes' | 'assists') => src.reduce((s, r) => s + ((r as ScopeRow)[k] as number), 0);
+    const pct = (a: number, b: number) => (b > 0 ? Math.round((a / b) * 100) : 0);
+    return { apptToPitch: pct(t('sits'), t('appts')), pitchToSale: pct(t('closes') + t('assists'), t('sits')) };
+  })();
   const headerAvg = scope === 'company'
     ? companyAgg[metric as keyof ScopeRow] as number
     : (rows.length > 0 ? Math.round(rows.reduce((s, r) => s + (r[metric as keyof ScopeRow] as number), 0) / rows.length) : 0);
@@ -185,7 +191,7 @@ export default function HubGibson() {
               {activeBucket.label} &middot; This {cadence}
             </div>
           </div>
-          <HeroScore avg={headerAvg} metric={activeBucket.label} trend={headerTrend} />
+          <HeroScore avg={headerAvg} metric={activeBucket.label} trend={headerTrend} sub={activeBucket.rate?.(scopeRates)} />
         </div>
       </section>
 
@@ -312,7 +318,7 @@ function GlowOverlay() {
   );
 }
 
-function HeroScore({ avg, metric, trend }: { avg: number; metric: string; trend?: number[] }) {
+function HeroScore({ avg, metric, trend, sub }: { avg: number; metric: string; trend?: number[]; sub?: string }) {
   return (
     <div style={{ position: 'relative', textAlign: 'right', minWidth: 240 }}>
       <div style={{ fontFamily: MONO, fontSize: 10, letterSpacing: '0.3em', color: MUTED, textTransform: 'uppercase', marginBottom: 10 }}>
@@ -321,6 +327,7 @@ function HeroScore({ avg, metric, trend }: { avg: number; metric: string; trend?
       <div style={{ fontFamily: DISPLAY, fontSize: 'clamp(84px, 10vw, 160px)', lineHeight: 0.88, letterSpacing: '-0.04em', color: SUN }}>
         {Number.isFinite(avg) ? avg : 0}
       </div>
+      {sub && <div style={{ fontFamily: MONO, fontSize: 12, letterSpacing: '0.08em', color: SUBTLE, marginTop: 10 }}>{sub}</div>}
       {trend && trend.length > 1 && <HeroSparkline trend={trend} />}
     </div>
   );
@@ -568,8 +575,13 @@ function ScopeRowTile({
             {row.context}
           </div>
         </button>
-        <span style={{ fontFamily: DISPLAY, fontSize: 44, color: metric === 'overall' ? scoreColor : SUN, letterSpacing: '-0.03em', textAlign: 'right', lineHeight: 1 }}>
-          {value}
+        <span style={{ textAlign: 'right' }}>
+          <span style={{ display: 'block', fontFamily: DISPLAY, fontSize: 44, color: metric === 'overall' ? scoreColor : SUN, letterSpacing: '-0.03em', lineHeight: 1 }}>
+            {value}
+          </span>
+          {bucket.rate && (
+            <span style={{ display: 'block', fontFamily: MONO, fontSize: 11, color: SUBTLE, letterSpacing: '0.06em', marginTop: 6 }}>{bucket.rate(row)}</span>
+          )}
         </span>
         <button
           onClick={onToggle}
