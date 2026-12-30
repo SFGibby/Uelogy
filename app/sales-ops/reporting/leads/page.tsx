@@ -22,13 +22,14 @@ import OrganicIntakeCard from '../../../../components/sales-ops/reporting/Organi
 import OrganicBookedCard from '../../../../components/sales-ops/reporting/OrganicBookedCard';
 import StateSelect from '../../../../components/sales-ops/reporting/StateSelect';
 import { INTAKE_THROUGH } from '../../../../lib/sales-ops/organic-intake';
-import { isSiteAuthed } from '../../../../lib/site-auth';
+import { isSalesOpsAuthed } from '../../../../lib/sales-ops-auth';
+import SalesOpsUnlock from '../../../../components/sales-ops/reporting/SalesOpsUnlock';
 import { supabaseAdmin, hasSupabaseAdmin } from '../../../../lib/supabase-admin';
 
 type Contact = { lead_id: string; address: string | null; city: string | null; zip: string | null; state: string | null };
-/** Addresses live in the private lead_contacts table (never in git). Signed-in only; any failure shows no address. */
+/** Addresses live in the private lead_contacts table (never in git). Sales Ops password only; any failure shows no address. */
 async function contactsFor(ids: string[]): Promise<Map<string, Contact> | null> {
-  if (!ids.length || !hasSupabaseAdmin() || !(await isSiteAuthed())) return null;
+  if (!ids.length || !hasSupabaseAdmin() || !(await isSalesOpsAuthed())) return null;
   const out = new Map<string, Contact>();
   try {
     for (let i = 0; i < ids.length; i += 200) {
@@ -405,7 +406,7 @@ export default async function LeadPage({ searchParams }: PageProps) {
           <div style={{ width: 'min(1500px, 100%)' }}>
             <BBCard
               title={<span style={{ fontWeight: 700 }}>{drillTitle(drill)} <span style={{ color: BIGBOARD.inkSubtle, fontWeight: 500 }}>({drillRows.length})</span></span>}
-              titleRight={<span style={{ display: 'inline-flex', gap: 12, alignItems: 'center' }}><span style={{ fontSize: 12, color: BIGBOARD.inkSubtle }}>{drill.scope === 'qtd' ? `Quarter to date, ${fmtRange(r.qtdRange.start, r.qtdRange.end)}` : fmtRange(range.start, range.end)}</span><Pill href={href({})} active={false}>Close</Pill></span>}
+              titleRight={<span style={{ display: 'inline-flex', gap: 12, alignItems: 'center' }}><SalesOpsUnlock unlocked={!!contacts} /><span style={{ fontSize: 12, color: BIGBOARD.inkSubtle }}>{drill.scope === 'qtd' ? `Quarter to date, ${fmtRange(r.qtdRange.start, r.qtdRange.end)}` : fmtRange(range.start, range.end)}</span><Pill href={href({})} active={false}>Close</Pill></span>}
               noPad
             >
               {drillRows.length ? (
