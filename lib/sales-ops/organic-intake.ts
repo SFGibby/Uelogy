@@ -27,7 +27,8 @@ const addDays = (iso: string, n: number) => {
   return d.toISOString().slice(0, 10);
 };
 const fmt = (iso: string, opts: Intl.DateTimeFormatOptions) => new Date(iso + 'T12:00:00Z').toLocaleDateString('en-US', { ...opts, timeZone: 'UTC' });
-const mondayOf = (iso: string) => addDays(iso, -((new Date(iso + 'T12:00:00Z').getUTCDay() + 6) % 7));
+// Sunday that starts the Sun-Sat sales week.
+const mondayOf = (iso: string) => addDays(iso, -new Date(iso + 'T12:00:00Z').getUTCDay());
 
 export function intakeTable(range: { start: string; end: string }): IntakeTable {
   const end = range.end < DATA.through ? range.end : DATA.through;

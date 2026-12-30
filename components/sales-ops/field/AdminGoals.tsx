@@ -62,7 +62,7 @@ export default function AdminGoals() {
     <div>
       <SectionHeader
         label="Goals"
-        sub={<>Per week, Monday to Sunday<Hint>Leave a box empty for no goal. The company goals show on Today and the office wallboard.</Hint></>}
+        sub={<>Per week, Sunday to Saturday<Hint>Leave a box empty for no goal. The company goals show on Today and the office wallboard.</Hint></>}
         right={<div style={{ display: 'flex', gap: 8 }}>
           {draft && <FButton small variant="ghost" onClick={() => setDraft(null)}>Discard</FButton>}
           <FButton small disabled={!draft} onClick={save}>Save</FButton>

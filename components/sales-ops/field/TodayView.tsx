@@ -197,7 +197,7 @@ export default function TodayView() {
 
       <Divider />
 
-      <SectionHeader label="This week's goals" sub="Company totals since Monday. The thin mark shows where we should be by today." right={<Link href="/plot/wall" style={{ fontSize: 13, color: FIELD.accent }}>Office wallboard</Link>} />
+      <SectionHeader label="This week's goals" sub="Company totals since Sunday. The thin mark shows where we should be by today." right={<Link href="/plot/wall" style={{ fontSize: 13, color: FIELD.accent }}>Office wallboard</Link>} />
       <AdminGoalProgress />
 
       <Divider />

@@ -38,10 +38,10 @@ export function rangeBounds(range: Range, today: Date, custom: { from: string; t
   const t = dayKey(today);
   if (range === 'today') return [t, t];
   if (range === 'yesterday') { const y = dayKey(addDays(today, -1)); return [y, y]; }
-  const dow = (today.getDay() + 6) % 7; // Monday start
-  const monday = addDays(today, -dow);
-  if (range === 'week') return [dayKey(monday), t];
-  if (range === 'last_week') return [dayKey(addDays(monday, -7)), dayKey(addDays(monday, -1))];
+  // Sales week runs Sunday to Saturday (matches reporting and incentives).
+  const sunday = addDays(today, -today.getDay());
+  if (range === 'week') return [dayKey(sunday), t];
+  if (range === 'last_week') return [dayKey(addDays(sunday, -7)), dayKey(addDays(sunday, -1))];
   if (range === 'month') return [dayKey(new Date(today.getFullYear(), today.getMonth(), 1)), t];
   return [custom.from || t, custom.to || t];
 }
@@ -111,10 +111,11 @@ export function companyTotals(stats: DailyStat[], users: FieldUser[], from: stri
 
 export interface GoalLine { key: GoalKey; label: string; done: number; goal: number; pct: number; pace: number }
 
-// How far into the work week we are (Mon..Sat, 6 days), for an on-pace mark.
+// How far into the sales week (Sun-Sat) we are, for an on-pace mark. Sunday is
+// off, so pace builds Monday through Saturday (6 working days).
 export function weekPace(today: Date): number {
-  const dow = (today.getDay() + 6) % 7; // 0 = Monday
-  return Math.min(1, (dow + 1) / 6);
+  const dow = today.getDay(); // 0 = Sunday
+  return Math.min(1, dow / 6);
 }
 
 export function goalLines(goal: Goals['company'], done: Record<GoalKey, number>, pace: number): GoalLine[] {

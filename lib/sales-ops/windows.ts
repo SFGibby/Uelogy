@@ -3,7 +3,9 @@
 //
 // Timezone: Mountain (America/Denver). "Today" is the calendar date in
 // Mountain time, whatever timezone the server runs in. Every range is a pair
-// of inclusive YYYY-MM-DD strings. Weeks run Monday to Sunday (ISO 8601).
+// of inclusive YYYY-MM-DD strings. Weeks run Sunday to Saturday, matching the
+// sales week and incentives (Sam, 2026-12-30). Week numbers (WW) come from the
+// ISO week of the Monday inside it, so Sun Dec 27 - Sat Jan 2 is 2026-W53.
 //
 // URL contract (shared by all three tabs and the Big Board PDF script):
 //   ?window=week|last_week|month|quarter|year|custom
@@ -82,23 +84,23 @@ export function parseISODate(s: string): Date {
   return new Date(y, m - 1, d);
 }
 
-/** Monday of the week containing this date (local calendar fields). */
-export function mondayOf(date: Date): Date {
+/** Sunday that starts the (Sun-Sat) week containing this date (local calendar fields). */
+export function weekStartOf(date: Date): Date {
   const d = new Date(date.getFullYear(), date.getMonth(), date.getDate());
-  const dow = d.getDay(); // 0 = Sunday
-  d.setDate(d.getDate() + (dow === 0 ? -6 : 1 - dow));
+  d.setDate(d.getDate() - d.getDay()); // 0 = Sunday
   return d;
 }
 
 /**
- * ISO week key "YYYY-Www" (Monday-anchored, ISO 8601). Takes a YYYY-MM-DD
- * string or a Date (read by its local calendar fields).
+ * Week key "YYYY-Www" for the Sun-Sat week a date falls in: the ISO 8601 week
+ * of the day after it, so a Sunday joins the Monday-Saturday that follow.
+ * Takes a YYYY-MM-DD string or a Date (read by its local calendar fields).
  */
 export function isoWeekKey(date: Date | string): string {
   const [y, m, dd] = typeof date === 'string'
     ? date.slice(0, 10).split('-').map(Number)
     : [date.getFullYear(), date.getMonth() + 1, date.getDate()];
-  const t = new Date(Date.UTC(y, m - 1, dd));
+  const t = new Date(Date.UTC(y, m - 1, dd + 1)); // Sun-Sat: shift a day so Sunday leads its week
   const day = t.getUTCDay() || 7;
   t.setUTCDate(t.getUTCDate() + 4 - day); // Thursday of this week decides the year
   const yearStart = Date.UTC(t.getUTCFullYear(), 0, 1);
@@ -106,17 +108,17 @@ export function isoWeekKey(date: Date | string): string {
   return `${t.getUTCFullYear()}-W${pad(wk)}`;
 }
 
-/** Monday of an ISO week key, as a UTC-midnight Date. */
-export function mondayOfIsoWeek(weekKey: string): Date {
+/** Sunday that starts a week key, as a UTC-midnight Date. */
+export function weekStartOfKey(weekKey: string): Date {
   const [yearStr, wPart] = weekKey.split('-W');
   const year = Number(yearStr);
   const jan4 = new Date(Date.UTC(year, 0, 4));
   const mon = new Date(jan4);
-  mon.setUTCDate(jan4.getUTCDate() - ((jan4.getUTCDay() + 6) % 7) + (Number(wPart) - 1) * 7);
+  mon.setUTCDate(jan4.getUTCDate() - ((jan4.getUTCDay() + 6) % 7) + (Number(wPart) - 1) * 7 - 1);
   return mon;
 }
 
-/** ISO weeks that touch a date range, in order. */
+/** Week keys (Sun-Sat) that touch a date range, in order. */
 export function weeksInRange(r: DateRange): string[] {
   const out: string[] = [];
   const d = new Date(r.start + 'T00:00:00Z');
@@ -147,11 +149,11 @@ export function windowRange(
   const m = today.getMonth(); // 0-based
 
   if (window === 'week' || window === 'last_week' || window === 'custom') {
-    const mon = mondayOf(today);
-    if (window === 'last_week') mon.setDate(mon.getDate() - 7);
-    const sun = new Date(mon);
-    sun.setDate(sun.getDate() + 6);
-    return { start: isoDateStr(mon), end: isoDateStr(sun) };
+    const sun = weekStartOf(today);
+    if (window === 'last_week') sun.setDate(sun.getDate() - 7);
+    const sat = new Date(sun);
+    sat.setDate(sat.getDate() + 6);
+    return { start: isoDateStr(sun), end: isoDateStr(sat) };
   }
   if (window === 'month') {
     return { start: isoDateStr(new Date(y, m, 1)), end: isoDateStr(new Date(y, m + 1, 0)) };
@@ -206,7 +208,7 @@ export function parseWindowParams(sp: { window?: string; start?: string; end?: s
   return { window: 'week' };
 }
 
-// "Mon Nov 30 to Sun Dec 6"
+// "Sun Nov 29 to Sat Dec 5"
 export function fmtRange(start: string, end: string): string {
   const f = (s: string) =>
     new Date(s + 'T12:00:00Z').toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', timeZone: 'UTC' });
@@ -219,7 +221,7 @@ export function wwLabel(isoWeek: string): string {
   return m ? `WW${m[1]}` : isoWeek;
 }
 
-/** "Mon Nov 30 to Sun Dec 6", plus "WW49" on weekly windows. */
+/** "Sun Nov 29 to Sat Dec 5", plus "WW49" on weekly windows. */
 export function windowRangeLabel(window: ReportWindow, today: Date = reportingToday(), custom?: CustomRange): string {
   const range = windowRange(window, today, custom);
   const base = fmtRange(range.start, range.end);

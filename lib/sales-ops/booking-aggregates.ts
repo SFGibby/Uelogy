@@ -13,7 +13,7 @@ import {
 } from './fake-bookings-data';
 import {
   isoWeekKey,
-  mondayOf,
+  weekStartOf,
   isoDateStr,
   windowRange,
   windowKey,
@@ -74,9 +74,9 @@ export interface BookingReportSummary {
   weeklyTrend: Array<{ week: string; direct: number; thirdParty: number; hvac: number; batteryOnly: number; total: number }>;
 }
 
-// Monday (YYYY-MM-DD) of the week a date falls in.
+// Sunday (YYYY-MM-DD) that starts the Sun-Sat week a date falls in.
 function isoWeek(date: string): string {
-  return isoDateStr(mondayOf(parseISODate(date)));
+  return isoDateStr(weekStartOf(parseISODate(date)));
 }
 
 export function buildBookingReport(
@@ -270,19 +270,19 @@ export interface ComboChartBucket {
   byRegionLane: Record<string, { direct: number; thirdParty: number; hvac: number; batteryOnly: number }>;
 }
 
-// Get Monday-based week number within a month (1-indexed)
+// Sun-Sat week number within a month (1-indexed)
 function weekOfMonth(d: Date): number {
   const firstDay = new Date(d.getFullYear(), d.getMonth(), 1);
-  const firstMon = mondayOf(firstDay);
+  const firstMon = weekStartOf(firstDay);
   // If firstMon > firstDay, the first week starts on day 1 anyway
   const startOfW1 = firstMon <= firstDay ? firstMon : firstDay;
   const diff = Math.floor((d.getTime() - startOfW1.getTime()) / (7 * 86400000));
   return diff + 1;
 }
 
-// Generate buckets for the week window: Mon-Sun, 7 buckets
+// Generate buckets for the week window: Sun-Sat, 7 buckets
 function weekBuckets(weekStart: Date): ComboChartBucket[] {
-  const days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+  const days = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
   return days.map((label, i) => {
     const d = new Date(weekStart);
     d.setDate(d.getDate() + i);
@@ -291,14 +291,14 @@ function weekBuckets(weekStart: Date): ComboChartBucket[] {
   });
 }
 
-// Generate buckets for a month: one per ISO-week Monday that falls in the month
+// Generate buckets for a month: one per Sun-Sat week that touches the month
 function monthBuckets(year: number, month: number): ComboChartBucket[] {
   // month is 0-based
   const buckets: ComboChartBucket[] = [];
   const firstDay = new Date(year, month, 1);
   const lastDay = new Date(year, month + 1, 0);
 
-  let cur = mondayOf(firstDay);
+  let cur = weekStartOf(firstDay);
   // If monday is before first day of month, still start there -- the week straddles
   if (cur < firstDay) {
     // back-up: start at first of month
@@ -306,7 +306,7 @@ function monthBuckets(year: number, month: number): ComboChartBucket[] {
   }
 
   while (cur <= lastDay) {
-    const weekEnd = new Date(cur);
+    const weekEnd = weekStartOf(cur); // first bucket may be clipped; it still ends on Saturday
     weekEnd.setDate(weekEnd.getDate() + 6);
     const bucketEnd = weekEnd > lastDay ? lastDay : weekEnd;
     const wNum = buckets.length + 1;
@@ -325,7 +325,7 @@ function monthBuckets(year: number, month: number): ComboChartBucket[] {
       byRegion: {},
       byRegionLane: {},
     });
-    cur = new Date(cur);
+    cur = weekStartOf(cur);
     cur.setDate(cur.getDate() + 7);
   }
   return buckets;
@@ -369,11 +369,11 @@ function customBuckets(start: string, end: string): ComboChartBucket[] {
   }
 
   if (grain === 'week') {
-    let cur = mondayOf(sDate);
+    let cur = weekStartOf(sDate);
     if (cur < sDate) cur = new Date(sDate); // clip the first bucket's start to the range
     let w = 1;
     while (cur <= eDate) {
-      const weekEnd = new Date(cur);
+      const weekEnd = weekStartOf(cur); // first bucket may be clipped; it still ends on Saturday
       weekEnd.setDate(weekEnd.getDate() + 6);
       const bucketEnd = weekEnd > eDate ? eDate : weekEnd;
       buckets.push({
@@ -384,7 +384,7 @@ function customBuckets(start: string, end: string): ComboChartBucket[] {
         byRegion: {},
       byRegionLane: {},
       });
-      const next = new Date(cur); next.setDate(next.getDate() + 7);
+      const next = weekStartOf(cur); next.setDate(next.getDate() + 7);
       cur = next;
       w++;
     }
@@ -441,12 +441,12 @@ function quarterBuckets(year: number, q: number): ComboChartBucket[] {
   const lastDay = new Date(year, qStartMonth + 3, 0);
 
   const buckets: ComboChartBucket[] = [];
-  let cur = mondayOf(firstDay);
+  let cur = weekStartOf(firstDay);
   if (cur < firstDay) cur = new Date(firstDay);
 
   let wNum = 1;
   while (cur <= lastDay) {
-    const weekEnd = new Date(cur);
+    const weekEnd = weekStartOf(cur); // first bucket may be clipped; it still ends on Saturday
     weekEnd.setDate(weekEnd.getDate() + 6);
     const bucketEnd = weekEnd > lastDay ? lastDay : weekEnd;
     buckets.push({
@@ -464,7 +464,7 @@ function quarterBuckets(year: number, q: number): ComboChartBucket[] {
       byRegion: {},
       byRegionLane: {},
     });
-    cur = new Date(cur);
+    cur = weekStartOf(cur);
     cur.setDate(cur.getDate() + 7);
     wNum++;
   }
@@ -510,7 +510,7 @@ function assignGoals(
       const first = new Date(b.startDate + 'T00:00:00');
       const last  = new Date(b.endDate   + 'T00:00:00');
       let sum = 0;
-      const cur = mondayOf(first);
+      const cur = weekStartOf(first);
       if (cur < first) cur.setDate(cur.getDate() + 7);
       while (cur <= last) {
         sum += weeklyForecastTotal(isoWeekKey(cur), forecastMap);
@@ -536,7 +536,7 @@ function assignGoals(
       const first = new Date(b.startDate + 'T00:00:00');
       const last  = new Date(b.endDate   + 'T00:00:00');
       let sum = 0;
-      const cur = mondayOf(first);
+      const cur = weekStartOf(first);
       if (cur < first) cur.setDate(cur.getDate() + 7);
       while (cur <= last) {
         sum += weeklyForecastTotal(isoWeekKey(cur), forecastMap);
@@ -576,7 +576,7 @@ export function buildComboChart(
     const anchor = view === 'last_week'
       ? (() => { const d = new Date(today); d.setDate(d.getDate() - 7); return d; })()
       : today;
-    buckets = weekBuckets(mondayOf(anchor));
+    buckets = weekBuckets(weekStartOf(anchor));
   } else if (view === 'month') {
     buckets = monthBuckets(y, m);
   } else if (view === 'year') {
@@ -792,7 +792,7 @@ export function buildForecastTable(
   // 70/wk forecast is 10), matching how the goal line is prorated.
   const weekWeight = new Map<string, number>();
   if (isRollupView) {
-    const cur = mondayOf(new Date(range.start + 'T00:00:00'));
+    const cur = weekStartOf(new Date(range.start + 'T00:00:00'));
     const last = new Date(range.end + 'T00:00:00');
     while (cur <= last) {
       weekKeysInRange.push(isoWeekKey(cur));

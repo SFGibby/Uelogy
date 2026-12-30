@@ -2,7 +2,7 @@
 
 // WindowBar: the one date-window bar for every Reporting tab (Bookings,
 // Lead Tracker, Recruiting). Windows and their dates come from
-// lib/sales-ops/windows.ts, so This Week means the same Monday to Sunday
+// lib/sales-ops/windows.ts, so This Week means the same Sunday to Saturday
 // (Mountain time) on every tab.
 //
 // URL: ?window=week|last_week|quarter|year|custom (&start=&end= for custom).

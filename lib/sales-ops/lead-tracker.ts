@@ -478,7 +478,8 @@ export interface IntakeRow { id: string; name: string; cells: number[]; total: n
 export interface Intake { cols: { key: string; label: string }[]; rows: IntakeRow[]; total: IntakeRow }
 
 const addDay = (iso: string, n: number) => { const d = new Date(iso + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
-const monOf = (iso: string) => addDay(iso, -((new Date(iso + 'T12:00:00Z').getUTCDay() + 6) % 7));
+// Sunday that starts the Sun-Sat sales week.
+const monOf = (iso: string) => addDay(iso, -new Date(iso + 'T12:00:00Z').getUTCDay());
 const short = (iso: string, o: Intl.DateTimeFormatOptions) => new Date(iso + 'T12:00:00Z').toLocaleDateString('en-US', { ...o, timeZone: 'UTC' });
 
 export function intake(range: Range, opts: LeadFilter, today = todayMT()): Intake {
