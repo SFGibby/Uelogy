@@ -5,21 +5,19 @@
 
 import Link from 'next/link';
 import type { ReactNode } from 'react';
-import { BBCard, BBTable, BBChip } from '../../../../components/sales-ops/reporting/primitives';
+import { BBCard, BBTable } from '../../../../components/sales-ops/reporting/primitives';
 import { Head, Tile, SectionLabel, Empty, Pill, grid } from '../../../../components/sales-ops/reporting/page-bits';
 import WindowBar, { FilterRow, ParamButton } from '../../../../components/sales-ops/reporting/WindowBar';
 import { BIGBOARD } from '../../../../lib/sales-ops/reporting-design';
-import type { BigBoardChipVariant } from '../../../../lib/sales-ops/reporting-design';
 import {
-  PROGRAMS, LEAD_SOURCES, APPT_SOURCES, NOT_ASSIGNED, LEAD_DATA_NOTE, IS_MOCK,
-  DISPOSITIONS, DQ_REASONS, LEAD_STATES, stateName, buildLeadReport, programName, parseDrill, drillKey, drillLeads, drillTitle,
-  parseSrc, sourceDetail, pnbReasonMetric, qcBy, NO_REP, intake, websiteHandoff,
+  LEAD_SOURCES, APPT_SOURCES, NOT_ASSIGNED, LEAD_DATA_NOTE, IS_MOCK,
+  LEAD_STATES, stateName, buildLeadReport, programName, parseDrill, drillKey, drillLeads, drillTitle,
+  parseSrc, sourceDetail, NO_REP, intake, websiteHandoff,
 } from '../../../../lib/sales-ops/lead-tracker';
-import type { Drill, CountBy, SourceRow, DispositionRow, DqRow, PnbRow } from '../../../../lib/sales-ops/lead-tracker';
+import type { Drill, CountBy, SourceRow } from '../../../../lib/sales-ops/lead-tracker';
 import { parseWindowParams, windowRange, fmtRange, WINDOW_LABELS } from '../../../../lib/sales-ops/windows';
 import DispositionsCard from '../../../../components/sales-ops/reporting/DispositionsCard';
 import OrganicIntakeCard from '../../../../components/sales-ops/reporting/OrganicIntakeCard';
-import OrganicBookedCard from '../../../../components/sales-ops/reporting/OrganicBookedCard';
 import StateSelect from '../../../../components/sales-ops/reporting/StateSelect';
 import { INTAKE_THROUGH } from '../../../../lib/sales-ops/organic-intake';
 import { isSalesOpsAuthed } from '../../../../lib/sales-ops-auth';
@@ -50,9 +48,6 @@ interface PageProps {
 
 const ZERO = <span style={{ color: BIGBOARD.inkMuted }}>0</span>;
 const pctFmt = (v: number | null) => (v == null ? '–' : `${Math.round(v * 100)}%`);
-const STATUS_CHIP: Record<string, BigBoardChipVariant> = { live: 'good', pilot: 'acc', setup: 'warn', paused: 'mute' };
-const ROLE_LABEL = { lead: 'Lead source', appointment: 'Appointment source', both: 'Both' } as const;
-const cap = (s: string) => s[0].toUpperCase() + s.slice(1);
 
 const SOURCE_HELP = 'Click a source name for who is working it. Set rate = Appointment set ÷ In. Book rate = Booked ÷ Pitched. Qualified = Yes ÷ (Yes + No).';
 
@@ -95,17 +90,6 @@ function sourceTable(rows: SourceRow[], first: string, total: SourceRow | null, 
   );
 }
 
-// Lead sources and appointment sources in one table, each under its own label row.
-function grouped<T extends { id: string; name: string; total: number }>(lead: T[], appt: T[], cells: (r: T, dim: Drill['dim']) => ReactNode[], width: number, all?: T) {
-  lead = lead.filter(x => x.total); appt = appt.filter(x => x.total); // no all-zero rows
-  const label = (t: string) => ({ cells: [<span key="l" style={{ fontSize: 11, fontWeight: 700, letterSpacing: '0.06em', textTransform: 'uppercase', color: BIGBOARD.inkSubtle }}>{t}</span>, ...Array(width - 1).fill('')] });
-  return [
-    ...(all ? [{ isTotal: true, cells: ['All leads', ...cells(all, 'all')] }] : []),
-    ...(lead.length ? [label('By lead source'), ...lead.map(r => ({ cells: [r.name, ...cells(r, 'lead')] }))] : []),
-    ...(appt.length ? [label('By appointment source'), ...appt.map(r => ({ cells: [r.name, ...cells(r, 'appt')] }))] : []),
-  ];
-}
-
 export default async function LeadPage({ searchParams }: PageProps) {
   const p = await searchParams;
   const { window: win, custom } = parseWindowParams(p);
@@ -128,13 +112,6 @@ export default async function LeadPage({ searchParams }: PageProps) {
     const s = q.toString();
     return `/sales-ops/reporting/leads${s ? `?${s}` : ''}`;
   };
-  const periodLabel = period === 'qtd' ? `Quarter to date, ${fmtRange(r.qtdRange.start, r.qtdRange.end)}` : fmtRange(range.start, range.end);
-  const periodPills = (
-    <span style={{ display: 'inline-flex', gap: 6 }}>
-      <Pill href={href({ period: 'view' })} active={period === 'view'}>This view</Pill>
-      <Pill href={href({ period: 'qtd' })} active={period === 'qtd'}>Quarter to date</Pill>
-    </span>
-  );
   const num: Num = (v, metric, dim, id, scope = 'view') => v
     ? <Link key={`${metric}.${dim}.${id}`} href={href({ drill: drillKey({ metric, dim, id, scope }) })} scroll={false} style={{ color: 'inherit', textDecoration: 'underline', textDecorationColor: BIGBOARD.lineHi, textUnderlineOffset: 3 }}>{v}</Link>
     : ZERO;  // never blank: a muted 0
@@ -155,8 +132,6 @@ export default async function LeadPage({ searchParams }: PageProps) {
   const contacts = drill ? await contactsFor(drillRows.map(x => x.id)) : null;
   const webIn = inTake.rows.find(x => x.id === 'organic')?.total ?? 0;
   const gridAppt = r.grid.appt.filter(a => r.byAppt.find(x => x.id === a)?.in);
-  const d = r.dispositions[period];
-  const dq = r.dq[period];
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 28, fontFamily: BIGBOARD.fontSans }}>
@@ -278,41 +253,6 @@ export default async function LeadPage({ searchParams }: PageProps) {
         <SectionHeader label="Where leads end up" sub="Where every lead stopped, and why." />
         <DispositionsCard view={r.dispositions.view.all} qtd={r.dispositions.qtd.all} qtdRange={r.qtdRange} countBy={by} num={num} />
 
-        {/* Dispositions by program */}
-        <BBCard title={<Head label="Dispositions by program" help="The six add up to In. Set rate = Appointment set ÷ In. Book rate = Booked ÷ Pitched." />} titleRight={periodPills} noPad>
-          <BBTable
-            compact
-            headers={[{ label: periodLabel }, ...DISPOSITIONS.map(x => ({ label: x.label })), { label: 'In' }, { label: 'Set rate' }, { label: 'Book rate' }]}
-            rows={grouped<DispositionRow>(d.byLead, d.byAppt, (x, dim) => [...DISPOSITIONS.map(y => num(x.counts[y.id], `disp:${y.id}`, dim, x.id, period)), num(x.total, 'in', dim, x.id, period), pctFmt(x.apptRatio), pctFmt(x.bookRatio)], DISPOSITIONS.length + 4, d.all)}
-          />
-        </BBCard>
-
-        <BBCard title={<Head label="DQ" help="Why each lead was DQ'd." />} titleRight={periodPills} noPad>
-          {dq.all.total ? (() => {
-            const cols = DQ_REASONS.filter(y => dq.all.counts[y.id]);
-            return (
-              <BBTable
-                compact
-                headers={[{ label: periodLabel }, ...cols.map(x => ({ label: x.label })), { label: 'DQ' }]}
-                rows={grouped<DqRow>(dq.byLead, dq.byAppt, (x, dim) => [...cols.map(y => num(x.counts[y.id], `dq:${y.id}`, dim, x.id, period)), num(x.total, 'dqall', dim, x.id, period)], cols.length + 2, dq.all)}
-              />
-            );
-          })() : <Empty>No DQ leads.</Empty>}
-        </BBCard>
-
-        <BBCard title={<Head label="PNB" help="Why a pitched lead did not book." />} titleRight={fmtRange(range.start, range.end)} noPad>
-          {r.pnb.reasons.length ? (
-            <BBTable
-              compact
-              headers={[{ label: 'Program' }, ...r.pnb.reasons.map(x => ({ label: x })), { label: 'Not noted' }, { label: 'PNB' }]}
-              rows={grouped<PnbRow>(r.pnb.byLead, r.pnb.byAppt, (x, dim) => {
-                const given = r.pnb.reasons.reduce((n, k) => n + (x.counts[k] ?? 0), 0);
-                return [...r.pnb.reasons.map(k => num(x.counts[k] ?? 0, pnbReasonMetric(k), dim, x.id)), num(x.total - given, pnbReasonMetric(''), dim, x.id), num(x.total, 'pnb', dim, x.id)];
-              }, r.pnb.reasons.length + 3, r.pnb.all)}
-            />
-          ) : <Empty>{num(r.pnb.all.total, 'pnb', 'all', 'all')} PNB, nothing noted yet.</Empty>}
-        </BBCard>
-
         {/* Needs attention: right now, not the view */}
         <div>
           <SectionLabel label="Needs attention, last 30 days" help="Right now, for the last 30 days. Ignores the view." />
@@ -323,25 +263,13 @@ export default async function LeadPage({ searchParams }: PageProps) {
           </div>
         </div>
       </section>
-      <Divider />
-      <section style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
-        {showWebsite && apptSource === 'all' ? (<>
-          <SectionHeader label="Website leads by state" sub="Website leads per state from Merdeka, and the program list." />
+      {showWebsite && apptSource === 'all' && (<>
+        <Divider />
+        <section style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
+          <SectionHeader label="Website leads by state" sub="Website leads per state from Merdeka." />
           <OrganicIntakeCard range={range} rangeLabel={fmtRange(range.start, range.end)} />
-          <OrganicBookedCard range={range} rangeLabel={fmtRange(range.start, range.end)} />
-        </>) : <SectionHeader label="Program" sub={`${sourceLabel}: who it is and how it reaches us.`} />}
-
-        {/* Programs reference */}
-        <BBCard title={<Head label="Programs" help="Everything that brings us leads or appointments." />} noPad>
-          <BBTable
-            compact
-            headers={[{ label: 'Code', mono: true }, { label: 'Program', align: 'left' }, { label: 'Type', align: 'left' }, { label: 'Status', align: 'left' }, { label: 'QC done by', align: 'left' }, { label: 'Notes', align: 'left' }]}
-            rows={PROGRAMS.filter(s => !filtered || s.id === leadSource || s.id === apptSource).map(s => ({
-              cells: [s.code, s.name, ROLE_LABEL[s.role], <BBChip key="s" variant={STATUS_CHIP[s.status] ?? 'mute'}>{cap(s.status)}</BBChip>, s.role === 'appointment' ? <span key="q" style={{ color: BIGBOARD.inkSubtle }}>Follows the lead source</span> : <span key="q" style={{ whiteSpace: 'normal' }}>{qcBy(s.id)}</span>, <span key="r" style={{ whiteSpace: 'normal' }}>{s.routing}</span>],
-            }))}
-          />
-        </BBCard>
-      </section>
+        </section>
+      </>)}
       <div style={{ fontSize: 12, color: BIGBOARD.inkSubtle }}>
         Data: {LEAD_DATA_NOTE}. Quarter = calendar quarter.
       </div>
