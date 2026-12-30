@@ -4,7 +4,7 @@ import { Archivo_Black, Geist, Geist_Mono, IBM_Plex_Mono, IBM_Plex_Sans_Condense
 import PageviewBeacon from '../../components/sales-ops/PageviewBeacon';
 import FieldLayoutShell from './FieldLayoutShell';
 import PlotLock from '../../components/sales-ops/field/PlotLock';
-import { isSalesOpsAuthed } from '../../lib/sales-ops-auth';
+import { isAreaAuthed } from '../../lib/area-auth';
 
 // Theodolite type: condensed Plex for words, Plex Mono for every number.
 const plexCond = IBM_Plex_Sans_Condensed({ subsets: ['latin'], weight: ['400', '500', '600', '700'], variable: '--plot-sans-face', display: 'swap' });
@@ -22,10 +22,10 @@ export const metadata: Metadata = {
   description: 'Doors, calls, visits and deals for the whole field team in one place.',
 };
 
-// Locked with the Sales Ops password since real customer data went in (2026-12-30).
+// Locked with Plot's own password (PLOT_PASSWORD) since real customer data went in (2026-12-30).
 // Still no per-person logins: once unlocked, the rep picks their name.
 export default async function FieldLayout({ children }: { children: ReactNode }) {
-  const open = await isSalesOpsAuthed();
+  const open = await isAreaAuthed('plot');
 
   return (
     // Standalone like /pullthrough: no Sales Ops menu, chat or links out, so the

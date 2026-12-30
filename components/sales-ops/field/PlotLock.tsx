@@ -1,7 +1,7 @@
 'use client';
-// Plot's door: one password box (the Sales Ops password, same as the Lead page
-// addresses). The server decides via /api/sales-ops/unlock; on success the page
-// refreshes and the layout lets Plot through.
+// Plot's door: one password box (Plot's own password, PLOT_PASSWORD; see
+// lib/area-auth.ts). The server decides via /api/plot/unlock; on success the
+// page refreshes and the layout lets Plot through.
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 
@@ -20,7 +20,7 @@ export default function PlotLock() {
         onSubmit={async e => {
           e.preventDefault();
           setState('busy');
-          const r = await fetch('/api/sales-ops/unlock', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ password: pw }) });
+          const r = await fetch('/api/plot/unlock', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ password: pw }) });
           if (r.ok) { router.refresh(); return; }
           setState(r.status === 429 ? 'slow' : 'bad');
         }}

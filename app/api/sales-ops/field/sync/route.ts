@@ -5,7 +5,7 @@
 // POST /api/sales-ops/field/sync { action: 'seed', rows } -> load demo rows, only when empty
 // When the table is missing or Supabase is not configured the answer is
 // { mode: 'local' } and the browser keeps its own copy instead.
-// Needs the Sales Ops password (salesops_session cookie): Plot holds real customer
+// Needs Plot's password (plot_session cookie, lib/area-auth.ts): Plot holds real customer
 // names, phones and addresses since 2026-12-29. Every request is also rate limited
 // and validated. The old public 'reset' (wipe everything) action is gone.
 
@@ -13,7 +13,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { clientKey, hit } from '../../../../../lib/sales-ops/rate-limit';
 import { countLive, readRows, writeRows } from '../../../../../lib/sales-ops/field/server-store';
 import { validateRow, type FieldRow } from '../../../../../lib/sales-ops/field/sync';
-import { isSalesOpsAuthed } from '../../../../../lib/sales-ops-auth';
+import { isAreaAuthed } from '../../../../../lib/area-auth';
 
 const locked = () => NextResponse.json({ error: 'Locked' }, { status: 401 });
 
@@ -33,7 +33,7 @@ function fail(missing: boolean, error: string) {
 }
 
 export async function GET(req: NextRequest) {
-  if (!(await isSalesOpsAuthed())) return locked();
+  if (!(await isAreaAuthed('plot'))) return locked();
   const rl = hit(`field-get:${clientKey(req)}`, 60, 60_000);
   if (!rl.ok) return limited(rl.retryAfterMs);
 
@@ -51,7 +51,7 @@ export async function GET(req: NextRequest) {
 }
 
 export async function POST(req: NextRequest) {
-  if (!(await isSalesOpsAuthed())) return locked();
+  if (!(await isAreaAuthed('plot'))) return locked();
   const ip = clientKey(req);
   let body: unknown;
   try {
