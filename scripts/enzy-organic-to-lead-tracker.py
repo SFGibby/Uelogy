@@ -1,6 +1,14 @@
 """Add Enzy's organic leads (Web Lead, Referral, Event, Arbor) to the Lead page.
 
-Usage: python3 -I scripts/enzy-organic-to-lead-tracker.py ~/Downloads/organic-website-leads-enzy_YYYY-MM-DD.xlsx
+Usage: python3 -I scripts/enzy-organic-to-lead-tracker.py ~/Downloads/organic-website-leads-enzy_YYYY-MM-DD.xlsx [~/Downloads/leads-weekly_YYYY-MM-DD.xlsx]
+
+Optional second file: the weekly Enzy leads workbook ("All Enzy leads" tab: Week,
+Created (MT), Lead source, Name, City, State, Status, Setter, Closer, Appt). It is
+newer than the full organic pull, so its organic rows are merged on top: a lead
+already in the full pull (same source and customer, created within a day) takes
+the weekly status, setter and closer; any other organic lead is added. The full
+pull keeps every lead from before the weekly window. Appt is a scheduled time, not
+a sat date, so it only marks that the lead has an appointment.
 
 The workbook comes from Snowflake (WH_DEV.CSF_ENZY.RAW_LEADS, leadSource field),
 "all_organic_leads" tab (older pulls: "leads"). Replaces every EZ- lead in lib/sales-ops/lead-tracker-data.json and
@@ -109,10 +117,41 @@ def at(d):
     return f'{d}T12:00:00-07:00' if d else None
 
 
-def main(path):
+def weekly_rows(path):
+    """Organic rows of a leads-weekly workbook, in the full pull's column names."""
+    out = []
+    for w in read_sheet(path, 'All Enzy leads'):
+        if w.get('Lead source') not in LEAD_SOURCE: continue
+        name = w.get('Name', '')
+        out.append({'source': w['Lead source'], 'created': w['Created (MT)'][:10], 'customer': name,
+                    'city_state': f"{w.get('City', '')}, {w['State']}" if w.get('State') else '',
+                    'enzy_status': w.get('Status', ''), 'setter': w.get('Setter', ''), 'closer': w.get('Closer', ''),
+                    'appts': '1' if w.get('Appt') else '0', 'note': 'likely test' if re.search(r'\btest\b', name, re.I) else ''})
+    return out
+
+
+def merge_weekly(rows, path):
+    added = updated = 0
+    for w in weekly_rows(path):
+        d = dt.date.fromisoformat(w['created'])
+        m = [r for r in rows if r['source'] == w['source'] and r.get('customer', '').strip().lower() == w['customer'].strip().lower()
+             and abs((dt.date.fromisoformat(r['created']) - d).days) <= 1]
+        if m:
+            for k in ('enzy_status', 'setter', 'closer'):
+                if w[k]: m[0][k] = w[k]
+            if w['appts'] == '1' and not int(m[0].get('appts') or 0): m[0]['appts'] = '1'
+            updated += 1
+        else:
+            rows.append(w); added += 1
+    print(f'weekly {os.path.basename(path)}: {added} added, {updated} updated')
+    return rows
+
+
+def main(path, weekly=None):
     z = zipfile.ZipFile(path)
     tabs = [x.get('name') for x in ET.fromstring(z.read('xl/workbook.xml')).iter(NS + 'sheet')]
     rows = read_sheet(path, 'all_organic_leads' if 'all_organic_leads' in tabs else 'leads')
+    if weekly: rows = merge_weekly(rows, weekly)
     addrs = {}
     if 'web_leads_with_address' in tabs:
         for a in read_sheet(path, 'web_leads_with_address'):
@@ -172,10 +211,10 @@ def main(path):
     ids = [l['lead_id'] for l in leads]
     if len(ids) != len(set(ids)): sys.exit('duplicate EZ- lead ids')
     data['leads'] = [l for l in data['leads'] if not l['lead_id'].startswith('EZ-')] + leads
-    data['generated'] = f"{data['generated'].split(' + Enzy')[0]} + Enzy organic {os.path.basename(path)}"
+    data['generated'] = f"{data['generated'].split(' + Enzy')[0]} + Enzy organic {os.path.basename(path)}" + (f" + {os.path.basename(weekly)}" if weekly else '')
     json.dump(data, open(OUT, 'w'), indent=1)
     print(f'{len(leads)} Enzy leads ({skipped} skipped, {undetermined} undetermined state), {sum(1 for l in leads if l["booked_at"])} booked, total {len(data["leads"])}')
 
 
 if __name__ == '__main__':
-    main(os.path.expanduser(sys.argv[1]))
+    main(os.path.expanduser(sys.argv[1]), os.path.expanduser(sys.argv[2]) if len(sys.argv) > 2 else None)

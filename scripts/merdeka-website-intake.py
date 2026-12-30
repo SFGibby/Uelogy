@@ -13,7 +13,7 @@ everything at the first step, so this adds every other row of the latest
 Leads already on the page (CB-, GL-) are left alone. Re-running replaces the WS-
 leads and the CB- leads this script added. Run it after the Merdeka loader and
 before or after the Enzy loader. A Merdeka row whose customer is also an Enzy
-Web Lead is skipped (Enzy has that lead). Test rows are skipped.
+Web Lead (full pull or the latest leads-weekly file) is skipped (Enzy has that lead). Test rows are skipped.
 
 Handoff check: the latest "*handoff-check*.xlsx" in the folder ("Lead
 reconciliation" tab: every website lead since 12/21, whether Ty has it, whether
@@ -83,6 +83,10 @@ def main(folder):
     if enzy_f:
         for r in ez.read_sheet(enzy_f, 'all_organic_leads'):
             if r.get('source') == 'Web Lead': enzy_web.add((r.get('customer') or '').strip().lower())
+    weekly_f = latest('leads-weekly_*.xlsx', folder)  # newer Enzy leads than the full pull
+    if weekly_f:
+        for r in ez.weekly_rows(weekly_f):
+            if r['source'] == 'Web Lead': enzy_web.add(r['customer'].strip().lower())
     data = json.load(open(OUT))
     added_before = set(data.get('intake_added', []))
     data['leads'] = [l for l in data['leads'] if not l['lead_id'].startswith('WS-') and l['lead_id'] not in added_before]
