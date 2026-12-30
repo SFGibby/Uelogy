@@ -272,17 +272,6 @@ export default async function LeadPage({ searchParams }: PageProps) {
             }))}
           />
         </BBCard>
-
-        {/* Closers */}
-        <BBCard title={<Head label="Closers" help="Appointments each closer had in the view." />} noPad>
-          {r.closers.length ? (
-            <BBTable
-              compact
-              headers={[{ label: 'Closer' }, { label: 'Appts' }, { label: 'PNB' }, { label: 'Booked' }, { label: 'Book rate' }, { label: 'No shows' }]}
-              rows={r.closers.map(c => ({ cells: [c.name, num(c.appts, 'appts', 'closer', c.name), num(c.pitched - c.booked, 'pnb', 'closer', c.name), num(c.booked, 'booked', 'closer', c.name), pctFmt(c.bookRate), num(c.noShows, 'noshow', 'closer', c.name)] }))}
-            />
-          ) : <Empty>No closer on any lead in this view.</Empty>}
-        </BBCard>
       </section>
       <Divider />
       <section style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
