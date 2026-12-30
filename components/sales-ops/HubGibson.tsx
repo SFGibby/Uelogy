@@ -43,11 +43,12 @@ const CADENCES: { key: Cadence; label: string }[] = [
   { key: 'qtr', label: 'Quarter' },
 ];
 
-type BucketKey = 'overall' | 'knocks' | 'sits' | 'closes' | 'assists' | 'leadToConversion' | 'pullThrough' | 'installs' | 'recruited' | 'activeReps';
+type BucketKey = 'overall' | 'knocks' | 'convos' | 'sits' | 'closes' | 'assists' | 'leadToConversion' | 'pullThrough' | 'installs' | 'recruited' | 'activeReps';
 
 const BUCKETS: { key: BucketKey; label: string; format: (r: ScopeRow) => string }[] = [
   { key: 'overall',          label: 'Overall',     format: r => `${r.overall}` },
   { key: 'knocks',           label: 'Knocks',      format: r => r.knocks.toLocaleString() },
+  { key: 'convos',           label: 'Convos',      format: r => r.convos.toLocaleString() },
   { key: 'sits',             label: 'Pitches',     format: r => r.sits.toLocaleString() },
   { key: 'closes',           label: 'Verified sales', format: r => r.closes.toLocaleString() },
   { key: 'assists',          label: 'Assists',     format: r => r.assists.toLocaleString() },

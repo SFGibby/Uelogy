@@ -49,7 +49,8 @@ export interface ScopeRow {
   region?: string;
   team?: string;
   knocks: number;
-  sits: number;
+  convos: number;       // doors where they got a conversation
+  sits: number;         // shown as Pitches
   closes: number;       // shown as Verified sales
   assists: number;      // deals they helped close for someone else (setter/ride-along credit)
   leadToConversion: number;
@@ -66,7 +67,7 @@ export interface ScopeRow {
 
 function aggregateRows(rows: ScopeRow[]): Omit<ScopeRow, 'key' | 'kind' | 'label' | 'context' | 'region' | 'team'> {
   if (rows.length === 0) {
-    return { knocks: 0, sits: 0, closes: 0, assists: 0, leadToConversion: 0, pullThrough: 0, installs: 0, recruited: 0, activeReps: 0, overall: 0, overallTrend: [] };
+    return { knocks: 0, convos: 0, sits: 0, closes: 0, assists: 0, leadToConversion: 0, pullThrough: 0, installs: 0, recruited: 0, activeReps: 0, overall: 0, overallTrend: [] };
   }
   const sum = (f: (r: ScopeRow) => number) => rows.reduce((s, r) => s + f(r), 0);
   const avg = (f: (r: ScopeRow) => number) => Math.round(sum(f) / rows.length);
@@ -78,6 +79,7 @@ function aggregateRows(rows: ScopeRow[]): Omit<ScopeRow, 'key' | 'kind' | 'label
     : [avg(r => r.overall)];
   return {
     knocks: sum(r => r.knocks),
+    convos: sum(r => r.convos),
     sits: sum(r => r.sits),
     closes: sum(r => r.closes),
     assists: sum(r => r.assists),
@@ -332,6 +334,8 @@ function buildAllRepRows(cadence: Cadence, now: Date): ScopeRow[] {
     })();
     // Drawn after everything else so adding it didn't move any other number.
     const assistsMonth = Math.round(closesMonth * (0.15 + perRep() * 0.35));
+    // Conversations sit between knocks and pitches.
+    const convosMonth = Math.max(sitsMonth, Math.round(knocksMonth * (0.18 + perRep() * 0.12)));
     return {
       key: rep,
       kind: 'rep' as const,
@@ -340,6 +344,7 @@ function buildAllRepRows(cadence: Cadence, now: Date): ScopeRow[] {
       region,
       team,
       knocks: scaleCount(knocksMonth, cadence),
+      convos: scaleCount(convosMonth, cadence),
       sits: scaleCount(sitsMonth, cadence),
       closes: scaleCount(closesMonth, cadence),
       assists: scaleCount(assistsMonth, cadence),
