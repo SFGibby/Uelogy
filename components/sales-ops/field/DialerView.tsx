@@ -189,7 +189,7 @@ export default function DialerView() {
     if (id && dial) setTimeout(() => void startCall(id), 600);
   }
 
-  // /sales-ops/plot/dialer?lead=<id> (from a campaign's lead list) opens that lead.
+  // /plot/dialer?lead=<id> (from a campaign's lead list) opens that lead.
   const opened = useRef(false);
   useEffect(() => {
     if (opened.current || !me) return;

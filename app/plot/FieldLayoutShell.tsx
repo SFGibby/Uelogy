@@ -13,24 +13,24 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import type { ReactNode } from 'react';
-import { FIELD } from '../../../lib/sales-ops/reporting-design';
-import { ActorPicker } from '../../../components/sales-ops/field/Actor';
-import { AnnouncementBanner, NoticesBell } from '../../../components/sales-ops/field/AdminBanner';
-import { FieldStoreProvider, useField } from '../../../components/sales-ops/field/FieldStore';
-import { useIsNarrow } from '../../../components/sales-ops/useBreakpoint';
-import { dayKey } from '../../../lib/sales-ops/field/mock-data';
+import { FIELD } from '../../lib/sales-ops/reporting-design';
+import { ActorPicker } from '../../components/sales-ops/field/Actor';
+import { AnnouncementBanner, NoticesBell } from '../../components/sales-ops/field/AdminBanner';
+import { FieldStoreProvider, useField } from '../../components/sales-ops/field/FieldStore';
+import { useIsNarrow } from '../../components/sales-ops/useBreakpoint';
+import { dayKey } from '../../lib/sales-ops/field/mock-data';
 
 type TabId = 'today' | 'canvass' | 'dialer' | 'calendar' | 'my-day' | 'deals' | 'campaigns' | 'team';
 
 const TABS: { id: TabId; label: string; href: string }[] = [
-  { id: 'today',     label: 'Today',     href: '/sales-ops/plot' },
-  { id: 'canvass',   label: 'Canvass',   href: '/sales-ops/plot/canvass' },
-  { id: 'dialer',    label: 'Dialer',    href: '/sales-ops/plot/dialer' },
-  { id: 'calendar',  label: 'Calendar',  href: '/sales-ops/plot/calendar' },
-  { id: 'my-day',    label: 'My day',    href: '/sales-ops/plot/my-day' },
-  { id: 'deals',     label: 'Deals',     href: '/sales-ops/plot/deals' },
-  { id: 'campaigns', label: 'Campaigns', href: '/sales-ops/plot/campaigns' },
-  { id: 'team',      label: 'Admin',     href: '/sales-ops/plot/team' },
+  { id: 'today',     label: 'Today',     href: '/plot' },
+  { id: 'canvass',   label: 'Canvass',   href: '/plot/canvass' },
+  { id: 'dialer',    label: 'Dialer',    href: '/plot/dialer' },
+  { id: 'calendar',  label: 'Calendar',  href: '/plot/calendar' },
+  { id: 'my-day',    label: 'My day',    href: '/plot/my-day' },
+  { id: 'deals',     label: 'Deals',     href: '/plot/deals' },
+  { id: 'campaigns', label: 'Campaigns', href: '/plot/campaigns' },
+  { id: 'team',      label: 'Admin',     href: '/plot/team' },
 ];
 const DOCK: TabId[] = ['today', 'canvass', 'dialer', 'my-day'];
 
@@ -140,7 +140,7 @@ function Shell({ narrow, active, ready, children }: { narrow: boolean; active: T
   }, [narrow]);
 
   const css = <style dangerouslySetInnerHTML={{ __html: PLOT_CSS }} />;
-  const root = { background: FIELD.paper, color: FIELD.ink, fontFamily: FIELD.fontSans, minHeight: 'calc(100vh - 55px)', colorScheme: 'dark', accentColor: FIELD.accent } as const;
+  const root = { background: FIELD.paper, color: FIELD.ink, fontFamily: FIELD.fontSans, minHeight: '100vh', colorScheme: 'dark', accentColor: FIELD.accent } as const;
   const cellBorder = `1px solid ${FIELD.lineHi}`;
 
   if (!narrow) {

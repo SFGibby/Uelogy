@@ -189,7 +189,7 @@ function LeadPanel({ l, c, origin, onClose }: { l: CampaignLead; c: Campaign; or
       onClose={onClose}
       footer={
         <Link
-          href={`/sales-ops/plot/dialer?lead=${encodeURIComponent(l.id)}`}
+          href={`/plot/dialer?lead=${encodeURIComponent(l.id)}`}
           style={{ textDecoration: 'none', padding: '10px 18px', borderRadius: 2, background: FIELD.accent, border: `1px solid ${FIELD.accent}`, color: FIELD.accentInk, fontFamily: FIELD.fontSans, fontSize: 14, fontWeight: 600 }}
         >
           Book visit

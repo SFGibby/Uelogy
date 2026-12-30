@@ -15,8 +15,11 @@ const nextConfig: NextConfig = {
       { source: '/field', destination: '/rsu', permanent: true },
       { source: '/homes', destination: '/wh', permanent: true },
       { source: '/hustle', destination: '/', permanent: true },
-      { source: '/sales-ops/field', destination: '/sales-ops/plot', permanent: true },
-      { source: '/sales-ops/field/:path*', destination: '/sales-ops/plot/:path*', permanent: true },
+      // Plot moved off the Sales Ops site to its own page (2026-12-30), like /pullthrough.
+      { source: '/sales-ops/field', destination: '/plot', permanent: true },
+      { source: '/sales-ops/field/:path*', destination: '/plot/:path*', permanent: true },
+      { source: '/sales-ops/plot', destination: '/plot', permanent: true },
+      { source: '/sales-ops/plot/:path*', destination: '/plot/:path*', permanent: true },
       // Lead Tracker lives under Reporting (2026-12-14).
       { source: '/sales-ops/leads', destination: '/sales-ops/reporting/leads', permanent: true },
       { source: '/sales-ops/leads/:path*', destination: '/sales-ops/reporting/leads/:path*', permanent: true },

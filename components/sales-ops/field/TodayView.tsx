@@ -197,7 +197,7 @@ export default function TodayView() {
 
       <Divider />
 
-      <SectionHeader label="This week's goals" sub="Company totals since Monday. The thin mark shows where we should be by today." right={<Link href="/sales-ops/plot/wall" style={{ fontSize: 13, color: FIELD.accent }}>Office wallboard</Link>} />
+      <SectionHeader label="This week's goals" sub="Company totals since Monday. The thin mark shows where we should be by today." right={<Link href="/plot/wall" style={{ fontSize: 13, color: FIELD.accent }}>Office wallboard</Link>} />
       <AdminGoalProgress />
 
       <Divider />
@@ -298,7 +298,7 @@ export default function TodayView() {
                       <div style={{ fontSize: 14, fontWeight: 600 }}>{l.name}</div>
                       <Muted>{timeOf(c!.callbackAt!)} · {nameOf(c!.dialerId)}</Muted>
                     </div>
-                    <Link href="/sales-ops/plot/dialer" style={{ fontSize: 13, color: FIELD.accent }}>Dialer</Link>
+                    <Link href="/plot/dialer" style={{ fontSize: 13, color: FIELD.accent }}>Dialer</Link>
                   </div>
                 </ListRow>
               ))}

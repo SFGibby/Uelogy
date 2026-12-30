@@ -23,7 +23,6 @@ const NAV = [
   { key: 'scorecard',  label: 'Scorecard',  href: '/sales-ops/scorecard' },
   { key: 'resources',  label: 'Resources',  href: '/sales-ops/resources' },
   { key: 'reporting',  label: 'Reporting',  href: '/sales-ops/reporting/leads' },
-  { key: 'field',      label: 'PLOT',       href: '/sales-ops/plot' },
 ];
 
 export default function PrimaryNav() {

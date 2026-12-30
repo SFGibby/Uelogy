@@ -126,8 +126,8 @@ export function seedExtra(today: Date, users: FieldUser[], leads: Lead[]): Extra
   ];
 
   const notices: Notice[] = [
-    { id: 'no-1', userId: 'c-marcus', text: 'You have a new visit tomorrow at 10:00.', link: '/sales-ops/plot/my-day', at: iso(today, 0, 7, 30), read: false },
-    { id: 'no-2', userId: 'u-owen', text: '3 do-not-contact requests are waiting for review.', link: '/sales-ops/plot/dialer', at: iso(today, 0, 8), read: false },
+    { id: 'no-1', userId: 'c-marcus', text: 'You have a new visit tomorrow at 10:00.', link: '/plot/my-day', at: iso(today, 0, 7, 30), read: false },
+    { id: 'no-2', userId: 'u-owen', text: '3 do-not-contact requests are waiting for review.', link: '/plot/dialer', at: iso(today, 0, 8), read: false },
   ];
 
   return {

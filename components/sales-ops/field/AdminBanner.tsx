@@ -15,7 +15,7 @@ import { dayLabel, timeOf } from '../../../lib/sales-ops/field/labels';
 import { isLive } from './AdminAnnouncements';
 
 // Old links pointed at a page that is now the Admin tab.
-const fixLink = (href: string) => href.replace(/^\/sales-ops\/plot\/admin\b/, '/sales-ops/plot/team');
+const fixLink = (href: string) => href.replace(/^\/sales-ops\/plot\/admin\b/, '/plot/team');
 
 export function AnnouncementBanner() {
   const { state, update, now } = useField();

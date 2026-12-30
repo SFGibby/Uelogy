@@ -1,6 +1,6 @@
 'use client';
 
-// Plot / office wallboard (/sales-ops/plot/wall). Full screen for a TV:
+// Plot / office wallboard (/plot/wall). Full screen for a TV:
 // today's and this week's leaderboard and the weekly goals in big type. It
 // covers the page chrome, cycles setters, closers and callers every 20
 // seconds, picks up other people's changes through the store's polling, and
@@ -79,7 +79,7 @@ export default function AdminWall() {
         <span style={{ marginLeft: 'auto', fontFamily: FIELD.fontMono, fontSize: 'clamp(20px, 2vw, 40px)', color: FIELD.inkBody }}>
           {clock ? clock.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }) : ''}
         </span>
-        <Link href="/sales-ops/plot" style={{ fontSize: 13, color: FIELD.inkMuted }}>Exit</Link>
+        <Link href="/plot" style={{ fontSize: 13, color: FIELD.inkMuted }}>Exit</Link>
       </header>
 
       <main style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 420px), 1fr))', gap: 'clamp(20px, 4vw, 80px)', flex: 1, alignContent: 'start' }}>
