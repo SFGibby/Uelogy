@@ -13,7 +13,7 @@ import type { BigBoardChipVariant } from '../../../../lib/sales-ops/reporting-de
 import {
   PROGRAMS, LEAD_SOURCES, APPT_SOURCES, NOT_ASSIGNED, LEAD_DATA_NOTE, IS_MOCK,
   DISPOSITIONS, DQ_REASONS, LEAD_STATES, stateName, buildLeadReport, programName, parseDrill, drillKey, drillLeads, drillTitle,
-  parseSrc, sourceDetail, qcBy, NO_REP, intake, websiteHandoff,
+  parseSrc, sourceDetail, pnbReasonMetric, qcBy, NO_REP, intake, websiteHandoff,
 } from '../../../../lib/sales-ops/lead-tracker';
 import type { Drill, CountBy, SourceRow, DispositionRow, DqRow, PnbRow } from '../../../../lib/sales-ops/lead-tracker';
 import { parseWindowParams, windowRange, fmtRange, WINDOW_LABELS } from '../../../../lib/sales-ops/windows';
@@ -276,7 +276,7 @@ export default async function LeadPage({ searchParams }: PageProps) {
       <Divider />
       <section style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
         <SectionHeader label="Where leads end up" sub="Where every lead stopped, and why." />
-        <DispositionsCard view={r.dispositions.view.all} qtd={r.dispositions.qtd.all} qtdRange={r.qtdRange} countBy={by} />
+        <DispositionsCard view={r.dispositions.view.all} qtd={r.dispositions.qtd.all} qtdRange={r.qtdRange} countBy={by} num={num} />
 
         {/* Dispositions by program */}
         <BBCard title={<Head label="Dispositions by program" help="The six add up to In. Set rate = Appointment set ÷ In. Book rate = Booked ÷ Pitched." />} titleRight={periodPills} noPad>
@@ -305,12 +305,12 @@ export default async function LeadPage({ searchParams }: PageProps) {
             <BBTable
               compact
               headers={[{ label: 'Program' }, ...r.pnb.reasons.map(x => ({ label: x })), { label: 'Not noted' }, { label: 'PNB' }]}
-              rows={grouped<PnbRow>(r.pnb.byLead, r.pnb.byAppt, x => {
+              rows={grouped<PnbRow>(r.pnb.byLead, r.pnb.byAppt, (x, dim) => {
                 const given = r.pnb.reasons.reduce((n, k) => n + (x.counts[k] ?? 0), 0);
-                return [...r.pnb.reasons.map(k => x.counts[k] ?? 0), x.total - given, x.total];
+                return [...r.pnb.reasons.map(k => num(x.counts[k] ?? 0, pnbReasonMetric(k), dim, x.id)), num(x.total - given, pnbReasonMetric(''), dim, x.id), num(x.total, 'pnb', dim, x.id)];
               }, r.pnb.reasons.length + 3, r.pnb.all)}
             />
-          ) : <Empty>{r.pnb.all.total} PNB, nothing noted yet.</Empty>}
+          ) : <Empty>{num(r.pnb.all.total, 'pnb', 'all', 'all')} PNB, nothing noted yet.</Empty>}
         </BBCard>
 
         {/* Needs attention: right now, not the view */}

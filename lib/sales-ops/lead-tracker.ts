@@ -358,6 +358,8 @@ export function buildLeadReport(
 // ---------------------------------------------------------------------------
 
 export interface Drill { metric: string; dim: 'all' | 'lead' | 'appt' | 'closer' | 'state' | 'rep'; id: string; scope: 'view' | 'qtd' }
+/** Drill metric for one PNB reason ('' = not noted). Dots are escaped so the drill key still splits on '.'. */
+export const pnbReasonMetric = (reason: string) => `pnbr:${encodeURIComponent(reason).replace(/\./g, '%2E')}`;
 export const drillKey = (d: Drill) => [d.metric, d.dim, d.id, d.scope].join('.');
 export function parseDrill(s: string | undefined): Drill | null {
   const [metric, dim, id, scope] = (s ?? '').split('.');
@@ -371,7 +373,7 @@ const STAGE_LABEL: Record<string, string> = {
 };
 export function drillTitle(d: Drill): string {
   const [kind, val] = d.metric.split(':');
-  const what = kind === 'ho' ? STAGE_LABEL[d.metric] : kind === 'disp' ? val : kind === 'dq' ? `DQ: ${dqLabel(val)}` : STAGE_LABEL[kind] ?? kind;
+  const what = kind === 'ho' ? STAGE_LABEL[d.metric] : kind === 'disp' ? val : kind === 'dq' ? `DQ: ${dqLabel(val)}` : kind === 'pnbr' ? `PNB: ${val ? decodeURIComponent(val) : 'Not noted'}` : STAGE_LABEL[kind] ?? kind;
   const who = d.dim === 'all' ? 'All leads' : d.dim === 'closer' || d.dim === 'rep' ? d.id : d.dim === 'state' ? stateName(d.id) : programName(d.id);
   return `${what} · ${who}`;
 }
@@ -396,7 +398,9 @@ export function drillLeads(range: Range, opts: LeadFilter, d: Drill): DrillLead[
     appts: (l: ProgramLead) => !!l.appt_at, noshow: (l: ProgramLead) => l.outcome === 'no_show',
     open: (l: ProgramLead) => isClean(l) && !isBooked(l) && l.outcome === 'open',
     ho: (l: ProgramLead) => val === 'in' || handoffBucket(l, today) === val,
-    disp: (l: ProgramLead) => dispositionOf(l) === val, dq: (l: ProgramLead) => dqKind(l, today) === val, dqall: (l: ProgramLead) => isDq(l, today),
+    disp: (l: ProgramLead) => dispositionOf(l) === val,
+    pnbr: (l: ProgramLead) => isPitched(l, today) && !isBooked(l) && (val ? l.pnb_reason === decodeURIComponent(val) : !l.pnb_reason),
+    dq: (l: ProgramLead) => dqKind(l, today) === val, dqall: (l: ProgramLead) => isDq(l, today),
   }[kind] ?? (() => false);
   return DATA.leads
     .filter(l => matches(l, opts))

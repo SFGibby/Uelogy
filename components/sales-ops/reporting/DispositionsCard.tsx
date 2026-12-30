@@ -54,10 +54,10 @@ function Ratio({ label, help, view, qtd }: { label: string; help: string; view: 
 }
 
 // Count with its share of all leads underneath.
-function Count({ n, total, bold }: { n: number; total: number; bold?: boolean }) {
+function Count({ n, total, bold, link }: { n: number; total: number; bold?: boolean; link: ReactNode }) {
   return (
     <span style={{ display: 'inline-flex', flexDirection: 'column', alignItems: 'flex-end', lineHeight: 1.2 }}>
-      <span style={{ fontWeight: bold ? 700 : 400 }}>{n}</span>
+      <span style={{ fontWeight: bold ? 700 : 400 }}>{link}</span>
       <span style={{ fontSize: 11, color: BIGBOARD.inkSubtle }}>{pctFmt(share(n, total))}</span>
     </span>
   );
@@ -67,7 +67,10 @@ function Col({ children, w }: { children?: ReactNode; w?: number }) {
   return <span style={{ width: w ?? 64, textAlign: 'right', fontFamily: BIGBOARD.fontMono, fontSize: 13, flexShrink: 0 }}>{children}</span>;
 }
 
-export default function DispositionsCard({ view, qtd, qtdRange, countBy }: { view: DispositionRow; qtd: DispositionRow; qtdRange: Range; countBy: 'received' | 'updated' }) {
+// Makes a count a link to the leads behind it (the page's drill), or a muted 0.
+type Num = (v: number, metric: string, dim: 'all', id: string, scope?: 'view' | 'qtd') => ReactNode;
+
+export default function DispositionsCard({ view, qtd, qtdRange, countBy, num }: { view: DispositionRow; qtd: DispositionRow; qtdRange: Range; countBy: 'received' | 'updated'; num: Num }) {
   return (
     <BBCard
       title={
@@ -97,13 +100,13 @@ export default function DispositionsCard({ view, qtd, qtdRange, countBy }: { vie
                   <span>{d.label}</span>
                   <BBHelpIcon tooltip={d.help} />
                 </span>
-                <Col w={76}><Count n={view.counts[d.id]} total={view.total} bold /></Col>
-                <Col w={76}><Count n={qtd.counts[d.id]} total={qtd.total} /></Col>
+                <Col w={76}><Count n={view.counts[d.id]} total={view.total} bold link={num(view.counts[d.id], `disp:${d.id}`, 'all', 'all')} /></Col>
+                <Col w={76}><Count n={qtd.counts[d.id]} total={qtd.total} link={num(qtd.counts[d.id], `disp:${d.id}`, 'all', 'all', 'qtd')} /></Col>
               </div>
             ))}
             <div style={{ display: 'flex', gap: 8, padding: '8px 0 0', fontWeight: 700, color: BIGBOARD.ink }}>
               <span style={{ flex: 1, fontSize: 14 }}>All leads</span>
-              <Col w={76}>{view.total}</Col><Col w={76}>{qtd.total}</Col>
+              <Col w={76}>{num(view.total, 'in', 'all', 'all')}</Col><Col w={76}>{num(qtd.total, 'in', 'all', 'all', 'qtd')}</Col>
             </div>
           </div>
         </div>
