@@ -1,12 +1,13 @@
 // Organic leads that booked a deal, by the day the deal came into Merdeka.
-// Shows which campaign set the lead (Cobalt, Guiding Light) or our own reps.
+// Shows who set the lead: In-house (Tyw or our own reps) or Guiding Light.
+// Ty Whittaker (Cobalt) counts as In-house, set by Tyw (Sam 2026-12-30).
 import { BBCard, BBTable, BBChip } from './primitives';
 import { Head, Empty } from './page-bits';
 import { BIGBOARD } from '../../../lib/sales-ops/reporting-design';
 import type { BigBoardChipVariant } from '../../../lib/sales-ops/reporting-design';
 import { ORGANIC_BOOKINGS } from '../../../lib/sales-ops/organic-bookings';
 
-const CAMPAIGN: Record<string, string> = { cobalt: 'Cobalt', guiding_light: 'Guiding Light' };
+const CAMPAIGN: Record<string, string> = { cobalt: 'Tyw', guiding_light: 'Guiding Light' };
 const STATUS_CHIP: Record<string, BigBoardChipVariant> = {
   Active: 'good', Completed: 'good', 'On hold': 'warn', 'Pending cancel': 'bad', Cancelled: 'mute',
 };
@@ -17,33 +18,32 @@ export default function OrganicBookedCard({ range, rangeLabel }: { range: { star
   const inView = all.filter(d => d.booked_date >= range.start && d.booked_date <= range.end);
   const fallback = inView.length === 0;
   const list = fallback ? all.slice(0, 10) : inView;
-  const cobalt = all.filter(d => d.campaign === 'cobalt');
+  const tyw = all.filter(d => d.campaign === 'cobalt');
   const gl = all.filter(d => d.campaign === 'guiding_light');
   const live = (ds: typeof all) => ds.filter(d => d.status !== 'Cancelled' && d.status !== 'Pending cancel').length;
 
   return (
     <BBCard
-      title={<Head label="Booked website leads" help="Website leads that turned into a deal in Merdeka. Matched on name, then confirmed on the homeowner's email, phone, or ZIP and house number. Guiding Light deals signed in Enerflo (Convoy) are added too. Booked = the day the deal came into Merdeka. Campaign shows who set the lead: Cobalt (Ty Whittaker), Guiding Light, or our own reps." />}
+      title={<Head label="Booked website leads" help="Website leads that turned into a deal in Merdeka. Matched on name, then confirmed on the homeowner's email, phone, or ZIP and house number. Guiding Light deals signed in Enerflo (Convoy) are added too. Booked = the day the deal came into Merdeka. Set by: Tyw (Ty Whittaker, In-house), another of our own reps (In-house), or Guiding Light." />}
       titleRight={fallback ? 'Latest 10, all time' : rangeLabel}
       noPad
     >
       <div style={{ padding: '10px 12px', fontSize: 13, color: BIGBOARD.inkSubtle, display: 'flex', gap: 18, flexWrap: 'wrap' }}>
         <span><b style={{ color: BIGBOARD.ink }}>{all.length}</b> booked all time ({live(all)} still active)</span>
-        <span>Cobalt <b style={{ color: BIGBOARD.ink }}>{cobalt.length}</b> ({live(cobalt)} active)</span>
+        <span>In-house <b style={{ color: BIGBOARD.ink }}>{all.length - gl.length}</b> (Tyw {tyw.length}, {live(tyw)} active)</span>
         <span>Guiding Light <b style={{ color: BIGBOARD.ink }}>{gl.length}</b> ({live(gl)} active)</span>
-        <span>Our reps <b style={{ color: BIGBOARD.ink }}>{all.length - cobalt.length - gl.length}</b></span>
       </div>
       {fallback && <Empty>No organic leads booked in this view. Showing the 10 most recent.</Empty>}
       <BBTable
         compact
         headers={[
-          { label: 'Booked', align: 'left' }, { label: 'State', align: 'left' }, { label: 'Lead came in', align: 'left' }, { label: 'Campaign', align: 'left' },
+          { label: 'Booked', align: 'left' }, { label: 'State', align: 'left' }, { label: 'Lead came in', align: 'left' }, { label: 'Set by', align: 'left' },
           { label: 'Rep', align: 'left' }, { label: 'Product', align: 'left' }, { label: 'Status', align: 'left' }, { label: 'Deal #' },
         ]}
         rows={list.map(d => ({
           cells: [
             short(d.booked_date), d.state ?? '–', d.lead_date ? short(d.lead_date) : '–',
-            d.campaign ? <BBChip key="c" variant={d.campaign === 'cobalt' ? 'acc' : 'warn'}>{CAMPAIGN[d.campaign] ?? d.campaign}</BBChip> : <span key="c" style={{ color: BIGBOARD.inkMuted }}>Our reps</span>,
+            d.campaign ? <BBChip key="c" variant={d.campaign === 'cobalt' ? 'acc' : 'warn'}>{CAMPAIGN[d.campaign] ?? d.campaign}</BBChip> : <span key="c" style={{ color: BIGBOARD.inkMuted }}>In-house</span>,
             d.rep, d.product,
             <BBChip key="s" variant={STATUS_CHIP[d.status] ?? 'mute'}>{d.status}</BBChip>,
             d.deal,
