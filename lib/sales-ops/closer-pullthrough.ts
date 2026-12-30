@@ -100,7 +100,7 @@ export function repRows(ch: Channel | 'all', state = 'all'): RepRow[] {
     if (!s) continue;
     const states = Object.entries(seen).sort((x, y) => (x[1] < y[1] ? 1 : -1)).map(x => x[0]);
     out.push({
-      rep: r.rep, team: r.team, signed: s, installed: i, active: a, cancelled: c, pt: i / s, last, states: states.slice(0, 2), moreStates: states.slice(2),
+      rep: r.rep, team: r.team, signed: s, installed: i, active: a, cancelled: c, pt: i / s, last, states: states.slice(0, 1), moreStates: states.slice(1), // shown: only the state they sold in most recently
       totalSigned: total, current: repCurrent(r, since),
     });
   }

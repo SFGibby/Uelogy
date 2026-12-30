@@ -20,7 +20,7 @@ const COLS: Array<{ k: Key; label: string; num?: boolean }> = [
   { k: 'signed', label: 'Signed', num: true }, { k: 'installed', label: 'Installs', num: true },
   { k: 'pt', label: 'Pullthrough', num: true }, { k: 'active', label: 'Active', num: true },
   { k: 'cancelled', label: 'Cancelled', num: true }, { k: 'last', label: 'Last sold', num: true },
-  { k: 'states', label: 'States' },
+  { k: 'states', label: 'State' },
 ];
 const TEXT_KEYS: Key[] = ['rep', 'team', 'states'];
 const LS = 'pt26_min_v2'; // v2: default moved to 50, so old saved 0s don't stick
@@ -116,8 +116,8 @@ export default function PullthroughBoard({ reps, header, inactive }: { reps: Rep
                 <td style={{ ...td, textAlign: 'right' }}>{n(r.active)}</td>
                 <td style={{ ...td, textAlign: 'right' }}>{n(r.cancelled)}</td>
                 <td style={{ ...td, textAlign: 'right' }}>{md(r.last)}</td>
-                <td style={td} title={r.moreStates.length ? `Also sold in ${r.moreStates.join(', ')}` : undefined}>
-                  {r.states.join(', ')}{r.moreStates.length ? <span style={{ color: BIGBOARD.inkSubtle }}> +{r.moreStates.length}</span> : null}
+                <td style={td}>
+                  {r.states[0] ?? ''}
                 </td>
               </tr>
             ))}
