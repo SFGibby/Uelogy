@@ -50,6 +50,9 @@ export interface ScopeRow {
   team?: string;
   knocks: number;
   convos: number;       // doors where they got a conversation
+  appts: number;        // appointments set
+  apptToPitch: number;  // % of appointments that became pitches
+  pitchToSale: number;  // % of pitches that became a verified sale or an assist
   sits: number;         // shown as Pitches
   closes: number;       // shown as Verified sales
   assists: number;      // deals they helped close for someone else (setter/ride-along credit)
@@ -67,9 +70,10 @@ export interface ScopeRow {
 
 function aggregateRows(rows: ScopeRow[]): Omit<ScopeRow, 'key' | 'kind' | 'label' | 'context' | 'region' | 'team'> {
   if (rows.length === 0) {
-    return { knocks: 0, convos: 0, sits: 0, closes: 0, assists: 0, leadToConversion: 0, pullThrough: 0, installs: 0, recruited: 0, activeReps: 0, overall: 0, overallTrend: [] };
+    return { knocks: 0, convos: 0, appts: 0, apptToPitch: 0, pitchToSale: 0, sits: 0, closes: 0, assists: 0, leadToConversion: 0, pullThrough: 0, installs: 0, recruited: 0, activeReps: 0, overall: 0, overallTrend: [] };
   }
   const sum = (f: (r: ScopeRow) => number) => rows.reduce((s, r) => s + f(r), 0);
+  const pct = (part: number, whole: number) => (whole > 0 ? Math.round((part / whole) * 100) : 0);
   const avg = (f: (r: ScopeRow) => number) => Math.round(sum(f) / rows.length);
   // Average trend element-by-element across rows. Falls back to [overall] if
   // rows carry no trend history yet.
@@ -80,6 +84,9 @@ function aggregateRows(rows: ScopeRow[]): Omit<ScopeRow, 'key' | 'kind' | 'label
   return {
     knocks: sum(r => r.knocks),
     convos: sum(r => r.convos),
+    appts: sum(r => r.appts),
+    apptToPitch: pct(sum(r => r.sits), sum(r => r.appts)),
+    pitchToSale: pct(sum(r => r.closes + r.assists), sum(r => r.sits)),
     sits: sum(r => r.sits),
     closes: sum(r => r.closes),
     assists: sum(r => r.assists),
@@ -336,6 +343,9 @@ function buildAllRepRows(cadence: Cadence, now: Date): ScopeRow[] {
     const assistsMonth = Math.round(closesMonth * (0.15 + perRep() * 0.35));
     // Conversations sit between knocks and pitches.
     const convosMonth = Math.max(sitsMonth, Math.round(knocksMonth * (0.18 + perRep() * 0.12)));
+    // Appointments sit between conversations and pitches (not every appointment gets pitched).
+    const apptsMonth = Math.min(convosMonth, Math.max(sitsMonth, Math.round(sitsMonth / (0.6 + perRep() * 0.3))));
+    const rate = (part: number, whole: number) => (whole > 0 ? Math.round((part / whole) * 100) : 0);
     return {
       key: rep,
       kind: 'rep' as const,
@@ -345,6 +355,9 @@ function buildAllRepRows(cadence: Cadence, now: Date): ScopeRow[] {
       team,
       knocks: scaleCount(knocksMonth, cadence),
       convos: scaleCount(convosMonth, cadence),
+      appts: scaleCount(apptsMonth, cadence),
+      apptToPitch: rate(sitsMonth, apptsMonth),
+      pitchToSale: rate(closesMonth + assistsMonth, sitsMonth),
       sits: scaleCount(sitsMonth, cadence),
       closes: scaleCount(closesMonth, cadence),
       assists: scaleCount(assistsMonth, cadence),
