@@ -8,7 +8,8 @@ newer than the full organic pull, so its organic rows are merged on top: a lead
 already in the full pull (same source and customer, created within a day) takes
 the weekly status, setter and closer; any other organic lead is added. The full
 pull keeps every lead from before the weekly window. Appt is a scheduled time, not
-a sat date, so it only marks that the lead has an appointment.
+a sat date: it marks that the lead has an appointment and becomes the appointment
+time when there is no sat or booked date.
 
 The workbook comes from Snowflake (WH_DEV.CSF_ENZY.RAW_LEADS, leadSource field),
 "all_organic_leads" tab (older pulls: "leads"). Replaces every EZ- lead in lib/sales-ops/lead-tracker-data.json and
@@ -126,7 +127,7 @@ def weekly_rows(path):
         out.append({'source': w['Lead source'], 'created': w['Created (MT)'][:10], 'customer': name,
                     'city_state': f"{w.get('City', '')}, {w['State']}" if w.get('State') else '',
                     'enzy_status': w.get('Status', ''), 'setter': w.get('Setter', ''), 'closer': w.get('Closer', ''),
-                    'appts': '1' if w.get('Appt') else '0', 'note': 'likely test' if re.search(r'\btest\b', name, re.I) else ''})
+                    'appts': '1' if w.get('Appt') else '0', 'appt_time': (w.get('Appt') or '')[:16], 'note': 'likely test' if re.search(r'\btest\b', name, re.I) else ''})
     return out
 
 
@@ -140,6 +141,7 @@ def merge_weekly(rows, path):
             for k in ('enzy_status', 'setter', 'closer'):
                 if w[k]: m[0][k] = w[k]
             if w['appts'] == '1' and not int(m[0].get('appts') or 0): m[0]['appts'] = '1'
+            if w['appt_time']: m[0]['appt_time'] = w['appt_time']
             updated += 1
         else:
             rows.append(w); added += 1
@@ -190,6 +192,9 @@ def main(path, weekly=None):
         elif sat and sat <= today: outcome = 'follow_up'
         has_appt = bool(sat or appts or booked or status in ('Appointment Scheduled', 'Reschedule Needed', 'Submitted') or status.startswith('H.O. No'))
         appt_at = sat or (booked if booked else None)
+        # The appointment that was set (weekly file, local wall-clock time), when nothing later replaced it.
+        set_appt = (r.get('appt_time') or '').replace(' ', 'T')
+        set_appt = f'{set_appt}:00-07:00' if len(set_appt) == 16 else None
         rep = roster.get((closer or '').lower()) or roster.get((setter or '').lower()) or {}
         state = lead_state(r, addrs.get((created, r.get('customer', '').lower())) if r['source'] == 'Web Lead' else None)
         if not state: undetermined += 1
@@ -204,7 +209,7 @@ def main(path, weekly=None):
             'scrub_result': 'clean', 'scrubbed_at': at(created), 'assigned_at': at(created),
             'setter': setter, 'first_call_at': at(created), 'call_attempts': 1,
             'approval': None, 'approved_by': None, 'approved_at': None,
-            'appt_set_at': at(created) if has_appt else None, 'appt_at': at(appt_at),
+            'appt_set_at': at(created) if has_appt else None, 'appt_at': at(appt_at) or set_appt,
             'closer': closer, 'outcome': outcome, 'qualified': None,
             'deal_id': None, 'booked_at': at(booked), 'revenue': None, 'self_gen_match_deal_id': None,
         })
