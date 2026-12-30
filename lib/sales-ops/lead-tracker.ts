@@ -48,6 +48,8 @@ export interface ProgramLead {
   handoff?: Handoff;
   appt_set_at: string | null;
   appt_at: string | null;
+  /** Last time anyone changed the lead in Merdeka ("Lead Updated At"). Merdeka leads only. */
+  last_touch_at?: string | null;
   closer: string | null;
   outcome: Outcome;
   qualified: boolean | null;
@@ -377,6 +379,8 @@ export interface DrillLead {
   id: string; leadSource: string; apptSource: string; rep: string; received: string; setDay: string | null; apptDay: string | null;
   disposition: Disposition; closer: string | null; booked: string | null; state: string | null; reason: string | null;
   setter: string | null; status: string | null; row: number | null;
+  /** Full appointment time when the source gives one (Ashborn, Enzy handoff), else null. */
+  apptAt: string | null; lastTouch: string | null;
 }
 
 export function drillLeads(range: Range, opts: LeadFilter, d: Drill): DrillLead[] {
@@ -406,6 +410,7 @@ export function drillLeads(range: Range, opts: LeadFilter, d: Drill): DrillLead[
       received: day(l.received_at)!, setDay: day(l.appt_set_at), apptDay: day(l.appt_at),
       disposition: dispositionOf(l), closer: l.closer, booked: day(l.booked_at), state: stateName(stateKey(l)),
       setter: l.setter ?? null, status: l.merdeka_status ?? null, row: l.handoff?.row ?? null,
+      apptAt: l.appt_at && !l.appt_at.includes('T12:00:00') ? l.appt_at : null, lastTouch: day(l.last_touch_at ?? null),
       reason: kind === 'ho' ? (websiteDqReason(l, today) ?? (isSet(l, today) ? null : callingStatus(l))) : l.manual_note ? l.manual_note : isRejected(l) ? `Failed QC: ${l.scrub_result}` : l.dq_reason ? DQ_REASONS.find(x => x.id === l.dq_reason)?.label ?? l.dq_reason : l.pnb_reason,
     }))
     .sort((a, b) => b.received.localeCompare(a.received));

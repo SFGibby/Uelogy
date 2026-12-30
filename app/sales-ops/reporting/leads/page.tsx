@@ -22,6 +22,24 @@ import OrganicIntakeCard from '../../../../components/sales-ops/reporting/Organi
 import OrganicBookedCard from '../../../../components/sales-ops/reporting/OrganicBookedCard';
 import StateSelect from '../../../../components/sales-ops/reporting/StateSelect';
 import { INTAKE_THROUGH } from '../../../../lib/sales-ops/organic-intake';
+import { isSiteAuthed } from '../../../../lib/site-auth';
+import { supabaseAdmin, hasSupabaseAdmin } from '../../../../lib/supabase-admin';
+
+type Contact = { lead_id: string; address: string | null; city: string | null; zip: string | null; state: string | null };
+/** Addresses live in the private lead_contacts table (never in git). Signed-in only; any failure shows no address. */
+async function contactsFor(ids: string[]): Promise<Map<string, Contact> | null> {
+  if (!ids.length || !hasSupabaseAdmin() || !(await isSiteAuthed())) return null;
+  const out = new Map<string, Contact>();
+  try {
+    for (let i = 0; i < ids.length; i += 200) {
+      const { data, error } = await supabaseAdmin.from('lead_contacts').select('lead_id,address,city,zip,state').in('lead_id', ids.slice(i, i + 200));
+      if (error) return out;
+      for (const c of (data ?? []) as Contact[]) out.set(c.lead_id, c);
+    }
+  } catch { /* table missing or offline: no addresses */ }
+  return out;
+}
+const fmtAddress = (c?: Contact) => c ? [c.address, [c.city, [c.state, c.zip].filter(Boolean).join(' ')].filter(Boolean).join(', ')].filter(Boolean).join(', ') || '–' : '–';
 
 export const dynamic = 'force-dynamic';
 
@@ -126,7 +144,14 @@ export default async function LeadPage({ searchParams }: PageProps) {
   const drillRows = drill ? drillLeads(range, { leadSource, apptSource, state, by, ...(drill.dim === 'rep' ? srcFilter : {}) }, drill) : [];
   const sd = src ? sourceDetail(range, { leadSource, apptSource, state, by }, src) : null;
   const inTake = intake(range, { leadSource, apptSource, state });
-  const ho = websiteHandoff(range, { state });
+  // A source filter shows only that source (Sam 2026-12-30): website-only parts show
+  // only for All or Website, and follow the appointment source filter.
+  const showWebsite = leadSource === 'all' || leadSource === 'organic';
+  const ho = websiteHandoff(range, { state, apptSource });
+  const showHandoff = showWebsite && (apptSource === 'all' || ho.steps.cameIn > 0);
+  const filtered = leadSource !== 'all' || apptSource !== 'all';
+  const sourceLabel = [leadSource !== 'all' ? programName(leadSource) : null, apptSource !== 'all' ? programName(apptSource) : null].filter(Boolean).join(' / ');
+  const contacts = drill ? await contactsFor(drillRows.map(x => x.id)) : null;
   const webIn = inTake.rows.find(x => x.id === 'organic')?.total ?? 0;
   const gridAppt = r.grid.appt.filter(a => r.byAppt.find(x => x.id === a)?.in);
   const d = r.dispositions[period];
@@ -159,13 +184,13 @@ export default async function LeadPage({ searchParams }: PageProps) {
       </WindowBar>
 
       <section style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
-        <SectionHeader label="Lead Report" sub={`${WINDOW_LABELS[win]}, ${fmtRange(range.start, range.end)}. All sources, counted by ${by === 'updated' ? 'last update' : 'day in'}.${IS_MOCK ? ' Mock data.' : ''}`} />
+        <SectionHeader label="Lead Report" sub={`${WINDOW_LABELS[win]}, ${fmtRange(range.start, range.end)}. ${filtered ? `${sourceLabel} only` : 'All sources'}, counted by ${by === 'updated' ? 'last update' : 'day in'}.${IS_MOCK ? ' Mock data.' : ''}`} />
         <div style={grid(170)}>
           <Tile label="In" value={num(t.in, 'in', 'all', 'all')} sub={t.dq ? `${t.dq} DQ` : undefined} help="Every lead in the view." />
           <Tile label="Appointment set" value={num(t.set, 'set', 'all', 'all')} sub={`${pctFmt(t.setRate)} of in`} help="An appointment was set. Every pitched lead counts." />
           <Tile label="Pitched" value={num(t.pitched, 'pitched', 'all', 'all')} sub={t.set ? `${pctFmt(t.pitched / t.set)} of set` : undefined} help="Appointment held and pitched. A booking counts." />
           <Tile label="Booked" value={num(t.booked, 'booked', 'all', 'all')} sub={t.pitched ? `${pctFmt(t.bookRate)} of pitched` : undefined} help="Has a booked date. Not the same count as the Bookings page." />
-          <Tile label="Website leads" value={webIn ? num(webIn, 'in', 'lead', 'organic') : 0} sub={`Data through ${new Date([INTAKE_THROUGH, range.end, new Date().toLocaleDateString('en-CA', { timeZone: 'America/Denver' })].sort()[0] + 'T12:00:00Z').toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', timeZone: 'UTC' })}`} help="Website leads in the view, from Merdeka and Enzy." />
+          {showWebsite && (!filtered || webIn > 0) && <Tile label="Website leads" value={webIn ? num(webIn, 'in', 'lead', 'organic') : 0} sub={`Data through ${new Date([INTAKE_THROUGH, range.end, new Date().toLocaleDateString('en-CA', { timeZone: 'America/Denver' })].sort()[0] + 'T12:00:00Z').toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', timeZone: 'UTC' })}`} help="Website leads in the view, from Merdeka and Enzy." />}
         </div>
 
         <BBCard title={<Head label="Intake" help="Every lead by the day it came in. Days for a week, weeks for a month, months for longer." />} titleRight={fmtRange(range.start, range.end)} noPad>
@@ -190,6 +215,7 @@ export default async function LeadPage({ searchParams }: PageProps) {
           ) : <Empty>Nothing came in yet.</Empty>}
         </BBCard>
       </section>
+      {showHandoff && (<>
       <Divider />
       <section style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
         <SectionHeader label="Website" sub="Where each website lead stands today, by the day it came in. Click a number to see the leads." />
@@ -213,6 +239,7 @@ export default async function LeadPage({ searchParams }: PageProps) {
           </BBCard>
         </>)}
       </section>
+      </>)}
       <Divider />
       <section style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
         <SectionHeader label="By source" sub="Which sources, setters and closers turn leads into bookings." />
@@ -308,16 +335,18 @@ export default async function LeadPage({ searchParams }: PageProps) {
       </section>
       <Divider />
       <section style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
-        <SectionHeader label="Website leads by state" sub="Website leads per state from Merdeka, and the program list." />
-        <OrganicIntakeCard range={range} rangeLabel={fmtRange(range.start, range.end)} />
-        <OrganicBookedCard range={range} rangeLabel={fmtRange(range.start, range.end)} />
+        {showWebsite && apptSource === 'all' ? (<>
+          <SectionHeader label="Website leads by state" sub="Website leads per state from Merdeka, and the program list." />
+          <OrganicIntakeCard range={range} rangeLabel={fmtRange(range.start, range.end)} />
+          <OrganicBookedCard range={range} rangeLabel={fmtRange(range.start, range.end)} />
+        </>) : <SectionHeader label="Program" sub={`${sourceLabel}: who it is and how it reaches us.`} />}
 
         {/* Programs reference */}
         <BBCard title={<Head label="Programs" help="Everything that brings us leads or appointments." />} noPad>
           <BBTable
             compact
             headers={[{ label: 'Code', mono: true }, { label: 'Program', align: 'left' }, { label: 'Type', align: 'left' }, { label: 'Status', align: 'left' }, { label: 'QC done by', align: 'left' }, { label: 'Notes', align: 'left' }]}
-            rows={PROGRAMS.map(s => ({
+            rows={PROGRAMS.filter(s => !filtered || s.id === leadSource || s.id === apptSource).map(s => ({
               cells: [s.code, s.name, ROLE_LABEL[s.role], <BBChip key="s" variant={STATUS_CHIP[s.status] ?? 'mute'}>{cap(s.status)}</BBChip>, s.role === 'appointment' ? <span key="q" style={{ color: BIGBOARD.inkSubtle }}>Follows the lead source</span> : <span key="q" style={{ whiteSpace: 'normal' }}>{qcBy(s.id)}</span>, <span key="r" style={{ whiteSpace: 'normal' }}>{s.routing}</span>],
             }))}
           />
@@ -373,7 +402,7 @@ export default async function LeadPage({ searchParams }: PageProps) {
       })()}
       {drill && (
         <div style={{ position: 'fixed', inset: 0, zIndex: 60, background: 'rgba(15,23,42,0.35)', display: 'flex', justifyContent: 'center', alignItems: 'flex-start', padding: '6vh 16px', overflowY: 'auto' }}>
-          <div style={{ width: 'min(1100px, 100%)' }}>
+          <div style={{ width: 'min(1500px, 100%)' }}>
             <BBCard
               title={<span style={{ fontWeight: 700 }}>{drillTitle(drill)} <span style={{ color: BIGBOARD.inkSubtle, fontWeight: 500 }}>({drillRows.length})</span></span>}
               titleRight={<span style={{ display: 'inline-flex', gap: 12, alignItems: 'center' }}><span style={{ fontSize: 12, color: BIGBOARD.inkSubtle }}>{drill.scope === 'qtd' ? `Quarter to date, ${fmtRange(r.qtdRange.start, r.qtdRange.end)}` : fmtRange(range.start, range.end)}</span><Pill href={href({})} active={false}>Close</Pill></span>}
@@ -382,11 +411,12 @@ export default async function LeadPage({ searchParams }: PageProps) {
               {drillRows.length ? (
                 <BBTable
                   compact
-                  headers={[...(drillRows.some(x => x.row) ? [{ label: 'Check row' }] : []), { label: 'Lead' }, { label: 'Lead source' }, { label: 'Appt source' }, { label: 'Set by' }, { label: 'Worked by' }, { label: 'In' }, { label: 'Set' }, { label: 'Appointment' }, { label: 'Result' }, { label: 'Notes' }, { label: 'Closer' }, { label: 'Booked' }, { label: 'State' }]}
+                  headers={[...(drillRows.some(x => x.row) ? [{ label: 'Check row' }] : []), { label: 'Lead' }, ...(contacts ? [{ label: 'Address', align: 'left' as const }] : []), { label: 'Lead source' }, { label: 'Appt source' }, { label: 'Set by' }, { label: 'Worked by' }, { label: 'Came in' }, { label: 'Last activity' }, { label: 'Set' }, { label: 'Appointment' }, { label: 'Result' }, { label: 'Notes' }, { label: 'Closer' }, { label: 'Booked' }, { label: 'State' }]}
                   rows={drillRows.map(x => ({ cells: [
                     ...(drillRows.some(y => y.row) ? [x.row ?? '–'] : []),
                     <span key="i" style={{ fontFamily: BIGBOARD.fontMono, fontSize: 12 }}>{x.id}</span>,
-                    x.leadSource, x.apptSource, x.setter ?? "–", x.rep, x.received, x.setDay ?? '–', x.apptDay ?? '–', x.disposition, x.reason ?? '–', x.closer ?? '–', x.booked ?? '–', x.state ?? '–',
+                    ...(contacts ? [<span key="a" style={{ whiteSpace: 'normal', display: 'inline-block', minWidth: 180 }}>{fmtAddress(contacts.get(x.id))}</span>] : []),
+                    x.leadSource, x.apptSource, x.setter ?? "–", x.rep, x.received, x.lastTouch ?? '–', x.setDay ?? '–', x.apptAt ? mdt(x.apptAt, true) : x.apptDay ?? '–', x.disposition, x.reason ?? '–', x.closer ?? '–', x.booked ?? '–', x.state ?? '–',
                   ] }))}
                 />
               ) : <Empty>No leads.</Empty>}
