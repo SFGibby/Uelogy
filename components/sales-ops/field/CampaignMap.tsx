@@ -88,7 +88,7 @@ interface Props {
 }
 
 export default function CampaignMap({ state, selfId, shapes, mode, setMode, overlap, height }: Props) {
-  const [basemap, setBasemap] = useState<Basemap>('map');
+  const [basemap, setBasemap] = useState<Basemap>('satellite');
   const [focus, setFocus] = useState<MapFocus | null>(null);
   const [q, setQ] = useState('');
   const [finding, setFinding] = useState(false);

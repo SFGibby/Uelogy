@@ -82,7 +82,7 @@ export default function CanvassView() {
   const [draft, setDraft] = useState<Draft | null>(null);
   const [editing, setEditing] = useState(false);
   const [toast, showToast] = useToast();
-  const [basemap, setBasemap] = useState<Basemap>('map');
+  const [basemap, setBasemap] = useState<Basemap>('satellite');
   const [resultFilter, setResultFilter] = useState<Set<string>>(new Set());
   const [repFilter, setRepFilter] = useState('');
   const [me, setMe] = useState<{ lng: number; lat: number; accuracy: number } | null>(null);
