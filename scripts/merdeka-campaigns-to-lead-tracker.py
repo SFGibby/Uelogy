@@ -10,6 +10,8 @@ shared dashboards, CSV button on each card):
   Ty Dispositions.csv                 Ty's worked leads
   Ty Leads 10_19 - 11_18.csv          Ty group 2
   Ty Leads (Live)*.csv                Ty live feed
+  Ty Organics*.csv                    Ty's current organics (12/22 on); newest file wins and its
+                                      status beats the other Ty files
   Guiding Light 5_9*.csv              leads sent to Guiding Light
   Enzy Ty Whittaker setter leads.csv  Enzy Sell > Leads filtered to Setter = Ty Whittaker
                                       (Ty group 1 lives in Enzy; matched to Merdeka by address)
@@ -45,6 +47,10 @@ SOURCES = [
      'routing': 'Out-of-market aged leads dialed by Guiding Light. Results come from their dialing report.'},
     {'id': 'ashborn', 'code': 'ASH', 'name': 'Ashborn', 'role': 'both', 'status': 'pilot', 'contact': 'Ashborn',
      'routing': 'Oregon field appointments Ashborn sets from our PNB list, plus its own inbound leads.'},
+    # In-house has to be listed here too, or load-lead-tracker drops Ty's leads (the Enzy step
+    # also adds it; it keeps whichever copy is already there).
+    {'id': 'in_house', 'code': 'INH', 'name': 'In-house', 'role': 'appointment', 'status': 'live', 'contact': None,
+     'routing': 'Our own setters, including Ty Whittaker (Tyw), setting the appointment in Merdeka or Enzy.'},
 ]
 # Each old campaign -> (lead source, appointment source). The setter is the appointment source: a group, never a person.
 PROGRAMS = {'cobalt': ('organic', 'in_house'), 'guiding_light': ('historic', 'guiding_light')}
@@ -69,6 +75,12 @@ def key(r):
     if len(p) == 10 and len(set(p)) > 2: return 'p:' + p
     a = ' '.join((r.get('Account Address') or '').lower().split())
     return 'a:' + a + '|' + (r.get('Account Zip Code') or '')[:5] if a else None
+
+
+def is_test(r):
+    """Obvious test submissions (e.g. 'Really NotReal' in city 'Fake')."""
+    name = f"{r.get('First Name') or ''} {r.get('Last Name') or ''}".lower()
+    return (r.get('Account City') or '').strip().lower() == 'fake' or 'notreal' in name.replace(' ', '') or name.strip() in ('test test', 'test')
 
 
 def akey(addr, zip_=''):
@@ -184,8 +196,9 @@ def ashborn_leads(folder):
 def main(folder, out):
     allorg = {key(r): r for r in rows('All Time Organic*.csv', folder) if key(r)}
     camp = {}  # key -> (campaign, row)
-    for pat in ('Ty Dispositions.csv', 'Ty Leads 10_19*.csv', 'Ty Leads (Live)*.csv'):
+    for pat in ('Ty Organics*.csv', 'Ty Dispositions.csv', 'Ty Leads 10_19*.csv', 'Ty Leads (Live)*.csv'):
         for r in rows(pat, folder):
+            if is_test(r): continue
             k = key(r)
             if k: camp.setdefault(k, ('cobalt', r))
     for k, r in allorg.items():
