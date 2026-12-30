@@ -3,6 +3,8 @@ import type { ReactNode } from 'react';
 import { IBM_Plex_Mono, IBM_Plex_Sans_Condensed } from 'next/font/google';
 import PrimaryNav from '../../../components/sales-ops/PrimaryNav';
 import FieldLayoutShell from './FieldLayoutShell';
+import PlotLock from '../../../components/sales-ops/field/PlotLock';
+import { isSalesOpsAuthed } from '../../../lib/sales-ops-auth';
 
 // Theodolite type: condensed Plex for words, Plex Mono for every number.
 const plexCond = IBM_Plex_Sans_Condensed({ subsets: ['latin'], weight: ['400', '500', '600', '700'], variable: '--plot-sans-face', display: 'swap' });
@@ -15,14 +17,16 @@ export const metadata: Metadata = {
   description: 'Doors, calls, visits and deals for the whole field team in one place.',
 };
 
-// Open to anyone with the link (Sam, 2026-12-11: no passwords on the site).
+// Locked with the Sales Ops password since real customer data went in (2026-12-30).
+// Still no per-person logins: once unlocked, the rep picks their name.
 export default async function FieldLayout({ children }: { children: ReactNode }) {
+  const open = await isSalesOpsAuthed();
 
   return (
     <>
       <PrimaryNav />
       <div className={`${plexCond.variable} ${plexMono.variable}`} style={{ ['--plot-sans' as string]: 'var(--plot-sans-face), system-ui, sans-serif', ['--plot-mono' as string]: 'var(--plot-mono-face), ui-monospace, monospace' }}>
-        <FieldLayoutShell>{children}</FieldLayoutShell>
+        {open ? <FieldLayoutShell>{children}</FieldLayoutShell> : <PlotLock />}
       </div>
     </>
   );

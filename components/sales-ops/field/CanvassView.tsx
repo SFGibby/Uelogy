@@ -23,7 +23,7 @@ import { canHandOut, childrenOf, colorSlots, homeContext, isLive, isMine, offere
 import { AREA_COLOR, AreaList, GiveAreaDrawer, MY_AREA_COLOR } from './CanvassAreas';
 import { RepDayPanel, repDays, trailStops, type TrailPick } from './CanvassTrail';
 import { AddressLink, CloseX, Drawer, Empty, Hint, Label, Muted, Mono, Segmented, Select, Toast, inputStyle, useToast } from './ui';
-import { DOOR_COLORS, dayKey, doorSetters, firstName, nameOf } from '../../../lib/sales-ops/field/mock-data';
+import { DOOR_COLORS, dayKey, firstName, nameOf } from '../../../lib/sales-ops/field/mock-data';
 import { timeOf } from '../../../lib/sales-ops/field/labels';
 import { bounds, inRing, meters, type LngLat } from '../../../lib/sales-ops/field/geo';
 import { type Basemap, type MapFocus, type MapPin, type MapTap } from '../../../lib/sales-ops/field/map-provider';
@@ -72,8 +72,12 @@ export default function CanvassView() {
   const [actor] = useActor();
   const manager = canHandOut(state, actor);
   const narrow = useIsNarrow();
-  const setters = doorSetters().filter(u => u.status === 'active');
-  const [rep, setRep] = useState(() => doorSetters().find(u => u.status === 'active')?.id ?? '');
+  // Anyone on the team can knock (closers work their own doors too). Door setters
+  // first; default to whoever picked their name in the header.
+  const fieldReps = useMemo(() => [...state.users].sort((a, b) => Number(b.role === 'door_setter') - Number(a.role === 'door_setter')), [state.users]);
+  const setters = fieldReps.filter(u => u.status === 'active');
+  const [pickedRep, setRep] = useState('');
+  const rep = pickedRep || (setters.some(u => u.id === actor) ? actor : setters[0]?.id ?? '');
   const [homeId, setHomeId] = useState<string | null>(null);
   const [draft, setDraft] = useState<Draft | null>(null);
   const [editing, setEditing] = useState(false);
@@ -93,7 +97,7 @@ export default function CanvassView() {
   const swipeX = useRef<number | null>(null);
 
   const homes = state.homes;
-  const repChoices = doorSetters().filter(u => u.status !== 'paused').map(u => ({ id: u.id, label: u.name }));
+  const repChoices = fieldReps.filter(u => u.status !== 'paused').map(u => ({ id: u.id, label: u.name }));
   const statusById = useMemo(() => new Map(state.doorStatuses.map(s => [s.id, s])), [state.doorStatuses]);
   const liveKnocks = useMemo(() => state.knocks.filter(isLive), [state.knocks]);
 
@@ -153,7 +157,7 @@ export default function CanvassView() {
 
   const tKey = dayKey(today);
   const todayKnocks = liveKnocks.filter(k => dayKey(new Date(k.at)) === tKey);
-  const perRep = doorSetters().map(u => {
+  const perRep = fieldReps.map(u => {
     const ks = todayKnocks.filter(k => k.repId === u.id);
     return {
       u,
@@ -276,7 +280,7 @@ export default function CanvassView() {
         ariaLabel="Show homes knocked by"
         value={repFilter}
         onChange={setRepFilter}
-        options={[{ id: '', label: 'All reps' }, ...doorSetters().map(u => ({ id: u.id, label: u.name }))]}
+        options={[{ id: '', label: 'All reps' }, ...fieldReps.map(u => ({ id: u.id, label: u.name }))]}
         style={{ fontSize: 13, padding: '5px 8px', flexShrink: 0 }}
       />
       <ToolBtn onClick={() => setFocus({ key: Date.now(), lng: DEMO_CENTER[0], lat: DEMO_CENTER[1], bounds: bounds(allPoints) ?? undefined })}>Fit all homes</ToolBtn>
@@ -1035,6 +1039,12 @@ function HomePhone({ home, rep, knocks, onLogged }: { home: Home; rep: string; k
 
   return (
     <div style={{ marginBottom: 16 }}>
+      {leads.filter(l => l.history).map(l => (
+        <div key={l.id} style={{ marginBottom: 12, padding: '8px 12px', borderLeft: `3px solid ${FIELD.accent}`, background: FIELD.surface, fontSize: 14, color: FIELD.ink }}>
+          <Muted style={{ fontSize: 11, letterSpacing: '0.08em', textTransform: 'uppercase', display: 'block' }}>History{leads.length > 1 ? ` · ${l.name}` : ''}</Muted>
+          {l.history}
+        </div>
+      ))}
       <Label>Phone</Label>
       {phone && !editing ? (
         <>

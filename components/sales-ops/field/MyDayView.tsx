@@ -35,7 +35,9 @@ export default function MyDayView() {
   const { state, update, stats, today, now } = useField();
   const [actor] = useActor();
   const narrow = useIsNarrow();
-  const [me, setMe] = useState(() => closers()[0]?.id ?? '');
+  const [pickedMe, setMe] = useState('');
+  // Default to whoever picked their name in the header, when they close.
+  const me = pickedMe || (closers().some(c => c.id === actor) ? actor : closers()[0]?.id ?? '');
   const [toast, showToast] = useToast();
   const [blocking, setBlocking] = useState(false);
   const by = actor || me;

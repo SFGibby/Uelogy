@@ -204,6 +204,7 @@ function LeadPanel({ l, c, origin, onClose }: { l: CampaignLead; c: Campaign; or
         ['Came from', origin],
         ...(l.addedBy ? [['Added by', `${nameOf(l.addedBy)}${l.addedAt ? `, ${dateOf(l.addedAt)}` : ''}`] as [string, string]] : []),
         ...(l.assignedTo ? [['With caller', nameOf(l.assignedTo)] as [string, string]] : []),
+        ...(l.history ? [['History', l.history] as [string, string]] : []),
         ...(l.poolNote ? [['Note', l.poolNote] as [string, string]] : []),
         ['Campaign', c.name || 'Untitled'],
       ]} />

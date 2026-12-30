@@ -242,6 +242,7 @@ export interface Lead {
   dnc?: { by: string; at: string; reason?: string }; // do not contact
   pool?: keyof LeadInventory; // which bucket of the campaign's lead inventory it is in
   poolNote?: string;          // why it left the pool (exhausted, blocked...)
+  history?: string;           // what we already know about them (e.g. their past SunPower project); calls never change it
   assignedTo?: string | null; // caller holding it right now
   importId?: string;
   email?: string;

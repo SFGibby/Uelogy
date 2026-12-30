@@ -3,15 +3,19 @@
 // GET  /api/sales-ops/field/sync?since=ISO  -> rows changed after `since`, deletes included
 // POST /api/sales-ops/field/sync { rows }                 -> upsert / soft-delete rows
 // POST /api/sales-ops/field/sync { action: 'seed', rows } -> load demo rows, only when empty
-// POST /api/sales-ops/field/sync { action: 'reset' }      -> wipe shared data (client reseeds)
 // When the table is missing or Supabase is not configured the answer is
 // { mode: 'local' } and the browser keeps its own copy instead.
-// Public (no login), so every request is rate limited and validated.
+// Needs the Sales Ops password (salesops_session cookie): Plot holds real customer
+// names, phones and addresses since 2026-12-29. Every request is also rate limited
+// and validated. The old public 'reset' (wipe everything) action is gone.
 
 import { NextRequest, NextResponse } from 'next/server';
 import { clientKey, hit } from '../../../../../lib/sales-ops/rate-limit';
-import { countLive, readRows, wipeAll, writeRows } from '../../../../../lib/sales-ops/field/server-store';
+import { countLive, readRows, writeRows } from '../../../../../lib/sales-ops/field/server-store';
 import { validateRow, type FieldRow } from '../../../../../lib/sales-ops/field/sync';
+import { isSalesOpsAuthed } from '../../../../../lib/sales-ops-auth';
+
+const locked = () => NextResponse.json({ error: 'Locked' }, { status: 401 });
 
 export const dynamic = 'force-dynamic';
 
@@ -29,6 +33,7 @@ function fail(missing: boolean, error: string) {
 }
 
 export async function GET(req: NextRequest) {
+  if (!(await isSalesOpsAuthed())) return locked();
   const rl = hit(`field-get:${clientKey(req)}`, 60, 60_000);
   if (!rl.ok) return limited(rl.retryAfterMs);
 
@@ -46,6 +51,7 @@ export async function GET(req: NextRequest) {
 }
 
 export async function POST(req: NextRequest) {
+  if (!(await isSalesOpsAuthed())) return locked();
   const ip = clientKey(req);
   let body: unknown;
   try {
@@ -56,15 +62,6 @@ export async function POST(req: NextRequest) {
   if (!body || typeof body !== 'object') return NextResponse.json({ error: 'Body must be an object' }, { status: 400 });
   const b = body as Record<string, unknown>;
   const action = b.action ?? 'write';
-
-  if (action === 'reset') {
-    const rl = hit(`field-reset:${ip}`, 4, 10 * 60_000);
-    if (!rl.ok) return limited(rl.retryAfterMs);
-    const res = await wipeAll();
-    if (!res.ok) return fail(res.missing, res.error);
-    liveCache = null;
-    return NextResponse.json({ ok: true });
-  }
 
   if (action !== 'write' && action !== 'seed') return NextResponse.json({ error: 'Unknown action' }, { status: 400 });
   const seed = action === 'seed';

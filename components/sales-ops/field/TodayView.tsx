@@ -12,7 +12,7 @@ import { FIELD } from '../../../lib/sales-ops/reporting-design';
 import { FButton, FCard, FChip, FTable } from './primitives';
 import { useField } from './FieldStore';
 import { Divider, Empty, FilterChip, ListRow, Muted, Mono, SectionHeader, Segmented, Select, inputStyle } from './ui';
-import { addDays, closers, dialers, doorSetters, dayKey, nameOf, userById } from '../../../lib/sales-ops/field/mock-data';
+import { addDays, closers, doorSetters, dayKey, nameOf, userById } from '../../../lib/sales-ops/field/mock-data';
 import { APPT_STATE, DEAL_STATUS, timeOf } from '../../../lib/sales-ops/field/labels';
 import type { Appointment, FieldUser } from '../../../lib/sales-ops/field/types';
 import { METRICS, fmtMetric, rangeBounds, rankBoard, type Board, type Range } from './AdminShared';
@@ -66,7 +66,12 @@ export default function TodayView() {
   const satSoFar = strip.visits.filter(a => ['signed', 'no_sale', 'sitting', 'report_due'].includes(a.state)).length;
 
   // Leaderboard
-  const people: FieldUser[] = board === 'setters' ? doorSetters() : board === 'closers' ? closers() : dialers();
+  // Callers: phone setters plus anyone who has logged a call (closers dial too).
+  const callers = useMemo(() => {
+    const ids = new Set(state.calls.map(c => c.dialerId));
+    return state.users.filter(u => u.role === 'phone_setter' || ids.has(u.id));
+  }, [state.calls, state.users]);
+  const people: FieldUser[] = board === 'setters' ? doorSetters() : board === 'closers' ? closers() : callers;
   const [from, to] = rangeBounds(range, today, custom);
   const rows = useMemo(() => rankBoard(stats, people, from, to, metric), [people, stats, from, to, metric]);
 

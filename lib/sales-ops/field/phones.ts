@@ -44,19 +44,42 @@ export function hourLabel(h: number): string {
   return `${((hh + 11) % 12) + 1} ${hh < 12 ? 'AM' : 'PM'}`;
 }
 
-// True when `at` falls outside the allowed calling window (end hour exclusive).
-export function outsideCallHours(s: FieldState, at: Date = new Date()): boolean {
+// Rough US time zone from a ZIP, so call hours follow the homeowner's clock,
+// not the rep's. Close enough for a calling window; unknown ZIPs use the rep's.
+export function zipTimeZone(zip?: string): string | undefined {
+  if (!/^\d{3}/.test(zip ?? '')) return undefined;
+  const z = Number(zip!.slice(0, 3));
+  const inR = (lo: number, hi: number) => z >= lo && z <= hi;
+  if (inR(967, 968)) return 'Pacific/Honolulu';
+  if (inR(995, 999)) return 'America/Anchorage';
+  if (inR(850, 865)) return 'America/Phoenix';
+  if (inR(889, 898) || inR(900, 994)) return 'America/Los_Angeles';
+  if (inR(798, 799) || z === 885 || inR(590, 599) || inR(800, 884) || inR(899, 899)) return 'America/Denver';
+  if (inR(350, 372) || inR(380, 397) || inR(500, 589) || inR(600, 797)) return 'America/Chicago';
+  return 'America/New_York';
+}
+
+function hourIn(at: Date, tz?: string): number {
+  if (!tz) return at.getHours() + at.getMinutes() / 60;
+  const parts = new Intl.DateTimeFormat('en-US', { timeZone: tz, hour: 'numeric', minute: 'numeric', hourCycle: 'h23' }).formatToParts(at);
+  const n = (t: string) => Number(parts.find(p => p.type === t)?.value ?? 0);
+  return n('hour') + n('minute') / 60;
+}
+
+// True when `at` falls outside the allowed calling window (end hour exclusive),
+// on the homeowner's clock when their ZIP is known.
+export function outsideCallHours(s: FieldState, at: Date = new Date(), zip?: string): boolean {
   const { start, end } = callHours(s);
-  const h = at.getHours() + at.getMinutes() / 60;
+  const h = hourIn(at, zipTimeZone(zip));
   return h < start || h >= end;
 }
 
 // Ask before dialing outside call hours. Returns true when it is fine to go on.
-export function okToDialNow(s: FieldState): boolean {
-  if (!outsideCallHours(s)) return true;
+export function okToDialNow(s: FieldState, zip?: string): boolean {
+  if (!outsideCallHours(s, new Date(), zip)) return true;
   const { start, end } = callHours(s);
   if (typeof window === 'undefined') return false;
-  return window.confirm(`It is outside call hours (${hourLabel(start)} to ${hourLabel(end)}). Only call if the homeowner asked you to call now. Call anyway?`);
+  return window.confirm(`It is outside call hours for this homeowner (${hourLabel(start)} to ${hourLabel(end)} their time). Only call if they asked you to call now. Call anyway?`);
 }
 
 // ---------------------------------------------------------------------------

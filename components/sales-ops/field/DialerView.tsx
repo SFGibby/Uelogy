@@ -22,7 +22,7 @@ import { FButton, FChip, FStatTile } from './primitives';
 import { newId, useField } from './FieldStore';
 import BookVisitForm from './BookVisitForm';
 import { AddressLink, Divider, Empty, Hint, Label, Muted, Mono, SectionHeader, Segmented, Select, Toast, inputStyle, useToast } from './ui';
-import { dialers, addDays, campaignById, dayKey, firstName, nameOf, userById } from '../../../lib/sales-ops/field/mock-data';
+import { addDays, campaignById, dayKey, firstName, nameOf, userById } from '../../../lib/sales-ops/field/mock-data';
 import { APPT_STATE, CALL_OUTCOME, dayLabel, timeOf } from '../../../lib/sales-ops/field/labels';
 import { DIALER_PROVIDERS, activeProvider, smsHref, telHref, type CallHandle, type CallState } from '../../../lib/sales-ops/field/dialer';
 import { directionsUrl, homeAddress, placeOf } from '../../../lib/sales-ops/field/directions';
@@ -72,7 +72,10 @@ const squareBtn: React.CSSProperties = { borderRadius: 2, minHeight: 44 };
 export default function DialerView() {
   const { state, update, today, now } = useField();
   const narrow = useIsNarrow();
-  const active = dialers().filter(d => d.status === 'active');
+  // Anyone on the team can call (closers work their own leads too). Phone setters first.
+  const active = [...state.users]
+    .filter(u => u.status === 'active')
+    .sort((a, b) => Number(b.role === 'phone_setter') - Number(a.role === 'phone_setter'));
   const [actor] = useActor();
   const [picked, setMe] = useState('');
   // Calling as: the person picked, else whoever is using Plot if they are a caller, else the first caller.
@@ -146,10 +149,10 @@ export default function DialerView() {
       return true;
     })
     .sort((a, b) => Number(busyElsewhere(a)) - Number(busyElsewhere(b)) || Number(dueIds.has(b.id)) - Number(dueIds.has(a.id)) || a.attempts - b.attempts);
-  const outside = outsideCallHours(state, new Date(now));
+  const current = currentId ? state.leads.find(l => l.id === currentId) ?? null : null;
+  const outside = outsideCallHours(state, new Date(now), current?.zip);
   const hours = callHours(state);
 
-  const current = currentId ? state.leads.find(l => l.id === currentId) ?? null : null;
   const myCallsToday = state.calls.filter(c => c.dialerId === me && dayKey(new Date(c.at)) === tKey).sort((a, b) => b.at.localeCompare(a.at));
   const myTalksToday = myCallsToday.filter(c => !['dialed', 'no_answer', 'voicemail', 'bad_number'].includes(c.outcome)).length;
   const mySetsToday = state.appointments.filter(a => a.setterId === me && a.source === 'phone' && dayKey(new Date(a.createdAt)) === tKey).length;
@@ -205,7 +208,7 @@ export default function DialerView() {
   async function startCall(leadId = current?.id, checked = false) {
     const lead = state.leads.find(l => l.id === leadId);
     if (!lead || isHeld(state, lead) || !meUser) return;
-    if (!checked && !okToDialNow(state)) return;
+    if (!checked && !okToDialNow(state, lead.zip)) return;
     if (provider.kind === 'api') update(s => addConsent(s, { leadId: lead.id, phone: lead.phone, kind: 'called', text: 'Called', source: provider.label, by: me }));
     setStarted(true);
     setCallInfo({});
@@ -243,7 +246,7 @@ export default function DialerView() {
 
   // Manual call links: ask about call hours before the phone app opens.
   function onOwnPhoneCall(e: React.MouseEvent, alsoStart: boolean) {
-    if (!okToDialNow(state)) { e.preventDefault(); return; }
+    if (!okToDialNow(state, current?.zip)) { e.preventDefault(); return; }
     logAttempt();
     if (alsoStart && !started) void startCall(undefined, true); else setStarted(true);
   }
@@ -381,6 +384,12 @@ export default function DialerView() {
                     <div><Muted>Try {current.attempts + 1} of {maxAttempts(state)} · {campaignById(current.campaignId)?.name ?? 'No campaign'}</Muted></div>
                   </div>
                 </div>
+                {current.history && (
+                  <div style={{ marginTop: 10, padding: '8px 12px', borderLeft: `3px solid ${FIELD.accent}`, background: FIELD.surface, fontSize: 14, color: FIELD.ink }}>
+                    <Muted style={{ fontSize: 11, letterSpacing: '0.08em', textTransform: 'uppercase', display: 'block' }}>History</Muted>
+                    {current.history}
+                  </div>
+                )}
                 <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', margin: '10px 0 14px' }}>
                   {current.utility && <FChip variant="mute">{current.utility}</FChip>}
                   {current.monthlyBill > 0 && <FChip variant="acc">${current.monthlyBill} a month</FChip>}
