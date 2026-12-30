@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-29 07:00 MT (W47 to W52 complete; Salesforce live, Merdeka refreshed 2026-12-28 15:36 MT, Greenlight loaded 2026-12-28 23:30 PT, Cobalt ORE live (no new projects since 12/21), Solrite export 16 of 2026-12-28, HVAC tracker of 2026-12-14; cancellations no longer tracked; dates in Mountain time)",
+ "generated": "2026-12-30 07:00 MT (W47 to W52 complete; Salesforce live, Merdeka refreshed 2026-12-30 04:22 MT, Greenlight loaded 2026-12-29 23:30 PT, Cobalt ORE live (latest project opened 12/18), Solrite export 16 of 2026-12-28, HVAC tracker of 2026-12-14; cancellations no longer tracked; dates in Mountain time)",
  "source": "Big Board bookings load (Salesforce + Enzy). Rebuilt by scripts/build-roster.py.",
  "divisions": [
   "BRS/Guzman",
@@ -289,8 +289,8 @@
   {
    "name": "Charles Hamilton",
    "division": "Bouknight / Revo",
-   "team": null,
-   "state": null
+   "team": "WXLF",
+   "state": "OH"
   },
   {
    "name": "Chase Larson",
