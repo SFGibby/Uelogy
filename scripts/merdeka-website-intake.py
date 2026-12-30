@@ -115,10 +115,10 @@ def main(folder):
         updated = mk.t(src.get('Lead Updated At')) or received
         first = mk.t(r.get('First Attempted Date')) or (updated if status not in ('', 'New') else None)
         lid = f'CB-{h}' if cobalt else f'WS-{h}'
-        setter = 'Cobalt' if cobalt else ez.rep_name(owner) if owner else None
+        setter = 'Tyw' if cobalt else ez.rep_name(owner) if owner else None  # Ty's leads: In-house, set by Tyw (Sam 2026-12-30)
         leads.append({
             'lead_id': lid, 'source': 'merdeka', 'lead_source': 'organic',
-            'appt_source': 'cobalt' if cobalt else ('in_house' if owner else None),
+            'appt_source': 'in_house' if (cobalt or owner) else None,
             'dq_reason': 'other' if outcome == 'not_qualified' and status != 'Spam' else None, 'pnb_reason': None,
             'received_at': received, 'state': (r.get('State Code') or '').upper() or None, 'region': None,
             'scrub_result': 'bot' if status == 'Spam' else 'clean', 'scrubbed_at': received,
@@ -170,10 +170,10 @@ def handoff(folder, data, ty_keys, rowmap):
             outcome, has_appt, booked = STATUS.get(status, ('open', False, False))
             l = {
                 'lead_id': f'CB-{h}' if on_ty else f'WS-{h}', 'source': 'merdeka', 'lead_source': 'organic',
-                'appt_source': 'cobalt' if on_ty else None, 'dq_reason': 'other' if outcome == 'not_qualified' else None, 'pnb_reason': None,
+                'appt_source': 'in_house' if on_ty else None, 'dq_reason': 'other' if outcome == 'not_qualified' else None, 'pnb_reason': None,
                 'received_at': received, 'state': (r.get('State') or '').upper() or None, 'region': None,
                 'scrub_result': 'clean', 'scrubbed_at': received, 'assigned_at': received if on_ty else None,
-                'setter': 'Cobalt' if on_ty else None, 'first_call_at': received if status else None, 'call_attempts': 1 if status else 0,
+                'setter': 'Tyw' if on_ty else None, 'first_call_at': received if status else None, 'call_attempts': 1 if status else 0,
                 'approval': None, 'approved_by': None, 'approved_at': None, 'appt_set_at': received if has_appt else None, 'appt_at': None,
                 'closer': None, 'outcome': outcome, 'qualified': None, 'deal_id': None, 'booked_at': None, 'revenue': None, 'self_gen_match_deal_id': None,
             }

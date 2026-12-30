@@ -45,7 +45,7 @@ NEW_PROGRAMS = [
     {'id': 'arbor', 'code': 'ARB', 'name': 'Arbor', 'role': 'lead', 'status': 'live', 'contact': None,
      'routing': 'Arbor leads, entered in Enzy (lead source Arbor or Referral). Counted from Dec 1, 2026.'},
     {'id': 'in_house', 'code': 'INH', 'name': 'In-house', 'role': 'appointment', 'status': 'live', 'contact': None,
-     'routing': 'Our own reps setting the appointment in Enzy.'},
+     'routing': 'Our own setters, including Ty Whittaker (Tyw), setting the appointment in Merdeka or Enzy.'},
 ]
 ORGANIC_ROUTING = 'Our own website leads: Merdeka, plus Enzy leads with lead source Web Lead.'
 
@@ -166,7 +166,7 @@ def main(path, weekly=None):
     data['sources'] += [p for p in NEW_PROGRAMS if p['id'] not in have]
     for s in data['sources']:
         if s['id'] == 'organic': s['routing'], s['name'] = ORGANIC_ROUTING, 'Website'
-        if s['id'] == 'arbor': s['routing'] = next(p['routing'] for p in NEW_PROGRAMS if p['id'] == 'arbor')
+        if s['id'] in ('arbor', 'in_house'): s['routing'] = next(p['routing'] for p in NEW_PROGRAMS if p['id'] == s['id'])
     today = dt.date.today().isoformat()
     leads, skipped, seen = [], 0, {}
     for r in rows:

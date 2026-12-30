@@ -40,16 +40,15 @@ SOURCES = [
      'routing': 'Aged organic lead list (Guiding Light 5/9 list).'},
     {'id': 'pnb', 'code': 'PNB', 'name': 'PNB', 'role': 'lead', 'status': 'live', 'contact': None,
      'routing': 'Our Pitched Not Booked list, worked by Ashborn.'},
-    {'id': 'cobalt', 'code': 'COB', 'name': 'Cobalt', 'role': 'appointment', 'status': 'live', 'contact': 'Cobalt',
-     'routing': 'California organic leads worked by Cobalt in Merdeka.'},
+    # Cobalt (Ty Whittaker) counts as In-house, set by Tyw (Sam 2026-12-30); no separate Cobalt program.
     {'id': 'guiding_light', 'code': 'GL', 'name': 'Guiding Light', 'role': 'appointment', 'status': 'live', 'contact': 'Guiding Light',
      'routing': 'Out-of-market aged leads dialed by Guiding Light. Results come from their dialing report.'},
     {'id': 'ashborn', 'code': 'ASH', 'name': 'Ashborn', 'role': 'both', 'status': 'pilot', 'contact': 'Ashborn',
      'routing': 'Oregon field appointments Ashborn sets from our PNB list, plus its own inbound leads.'},
 ]
 # Each old campaign -> (lead source, appointment source). The setter is the appointment source: a group, never a person.
-PROGRAMS = {'cobalt': ('organic', 'cobalt'), 'guiding_light': ('historic', 'guiding_light')}
-SETTER = {'cobalt': 'Cobalt', 'guiding_light': 'Guiding Light', 'energy_pal': 'Energy Pal', 'ashborn': 'Ashborn'}
+PROGRAMS = {'cobalt': ('organic', 'in_house'), 'guiding_light': ('historic', 'guiding_light')}
+SETTER = {'cobalt': 'Tyw', 'guiding_light': 'Guiding Light', 'energy_pal': 'Energy Pal', 'ashborn': 'Ashborn'}
 PREFIX = {'cobalt': 'CB', 'guiding_light': 'GL', 'energy_pal': 'EP', 'ashborn': 'AB'}
 OUTCOME = {'Unqualified': 'not_qualified', 'Not interested': 'not_interested', 'Attempting - Connected': 'follow_up'}
 APPT = {'Scheduled', 'Booked'}
