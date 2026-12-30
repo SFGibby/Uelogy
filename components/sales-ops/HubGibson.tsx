@@ -43,7 +43,7 @@ const CADENCES: { key: Cadence; label: string }[] = [
   { key: 'qtr', label: 'Quarter' },
 ];
 
-type BucketKey = 'overall' | 'knocks' | 'convos' | 'appts' | 'sits' | 'assists' | 'closes' | 'leadToConversion' | 'pullThrough' | 'installs' | 'recruited' | 'activeReps';
+type BucketKey = 'overall' | 'knocks' | 'convos' | 'appts' | 'sits' | 'assists' | 'closes' | 'leadToConversion' | 'pullThrough' | 'installs' | 'recruited' | 'solidRecruits' | 'activeReps';
 
 // `rate` is a small conversion line shown under the count (not its own metric).
 const BUCKETS: { key: BucketKey; label: string; format: (r: ScopeRow) => string; rate?: (r: Pick<ScopeRow, 'apptToPitch' | 'pitchToSale'>) => string }[] = [
@@ -57,7 +57,8 @@ const BUCKETS: { key: BucketKey; label: string; format: (r: ScopeRow) => string;
   { key: 'leadToConversion', label: 'L\u2192C',    format: r => `${r.leadToConversion}%` },
   { key: 'pullThrough',      label: 'Pull-thru',   format: r => `${r.pullThrough}%` },
   { key: 'installs',         label: 'Installs',    format: r => r.installs.toLocaleString() },
-  { key: 'recruited',        label: 'Recruited',   format: r => `${r.recruited}` },
+  { key: 'recruited',        label: 'Recruits',    format: r => `${r.recruited}` },
+  { key: 'solidRecruits',    label: 'Solid recruits', format: r => `${r.solidRecruits}` },
   { key: 'activeReps',       label: 'Active reps', format: r => `${r.activeReps}` },
 ];
 

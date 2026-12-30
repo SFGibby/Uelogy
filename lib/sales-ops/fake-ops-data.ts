@@ -59,7 +59,8 @@ export interface ScopeRow {
   leadToConversion: number;
   pullThrough: number;
   installs: number;
-  recruited: number;
+  recruited: number;     // shown as Recruits
+  solidRecruits: number; // recruits who stuck (shown as Solid recruits)
   activeReps: number;   // 1 per rep; summed up at team/region/company
   overall: number;
   // Deterministic 8-point trend history for the overall score, oldest -> newest.
@@ -70,7 +71,7 @@ export interface ScopeRow {
 
 function aggregateRows(rows: ScopeRow[]): Omit<ScopeRow, 'key' | 'kind' | 'label' | 'context' | 'region' | 'team'> {
   if (rows.length === 0) {
-    return { knocks: 0, convos: 0, appts: 0, apptToPitch: 0, pitchToSale: 0, sits: 0, closes: 0, assists: 0, leadToConversion: 0, pullThrough: 0, installs: 0, recruited: 0, activeReps: 0, overall: 0, overallTrend: [] };
+    return { knocks: 0, convos: 0, appts: 0, apptToPitch: 0, pitchToSale: 0, sits: 0, closes: 0, assists: 0, leadToConversion: 0, pullThrough: 0, installs: 0, recruited: 0, solidRecruits: 0, activeReps: 0, overall: 0, overallTrend: [] };
   }
   const sum = (f: (r: ScopeRow) => number) => rows.reduce((s, r) => s + f(r), 0);
   const pct = (part: number, whole: number) => (whole > 0 ? Math.round((part / whole) * 100) : 0);
@@ -94,6 +95,7 @@ function aggregateRows(rows: ScopeRow[]): Omit<ScopeRow, 'key' | 'kind' | 'label
     pullThrough: avg(r => r.pullThrough),
     installs: sum(r => r.installs),
     recruited: sum(r => r.recruited),
+    solidRecruits: sum(r => r.solidRecruits),
     activeReps: sum(r => r.activeReps),
     overall: avg(r => r.overall),
     overallTrend,
@@ -345,6 +347,8 @@ function buildAllRepRows(cadence: Cadence, now: Date): ScopeRow[] {
     const convosMonth = Math.max(sitsMonth, Math.round(knocksMonth * (0.18 + perRep() * 0.12)));
     // Appointments sit between conversations and pitches (not every appointment gets pitched).
     const apptsMonth = Math.min(convosMonth, Math.max(sitsMonth, Math.round(sitsMonth / (0.6 + perRep() * 0.3))));
+    // Some recruits become solid ones. Drawn last so no other number moved.
+    const solidQtr = Math.round(recruitedQtr * (0.4 + perRep() * 0.4));
     const rate = (part: number, whole: number) => (whole > 0 ? Math.round((part / whole) * 100) : 0);
     return {
       key: rep,
@@ -365,6 +369,7 @@ function buildAllRepRows(cadence: Cadence, now: Date): ScopeRow[] {
       pullThrough,
       installs: scaleCount(installsMonth, cadence),
       recruited: cadence === 'qtr' ? recruitedQtr : scaleCount(recruitedQtr, cadence),
+      solidRecruits: cadence === 'qtr' ? solidQtr : scaleCount(solidQtr, cadence),
       activeReps,
       overall: score,
       overallTrend,
