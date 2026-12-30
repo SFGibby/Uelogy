@@ -48,7 +48,7 @@ type BucketKey = 'overall' | 'knocks' | 'sits' | 'closes' | 'assists' | 'leadToC
 const BUCKETS: { key: BucketKey; label: string; format: (r: ScopeRow) => string }[] = [
   { key: 'overall',          label: 'Overall',     format: r => `${r.overall}` },
   { key: 'knocks',           label: 'Knocks',      format: r => r.knocks.toLocaleString() },
-  { key: 'sits',             label: 'Sits',        format: r => r.sits.toLocaleString() },
+  { key: 'sits',             label: 'Pitches',     format: r => r.sits.toLocaleString() },
   { key: 'closes',           label: 'Verified sales', format: r => r.closes.toLocaleString() },
   { key: 'assists',          label: 'Assists',     format: r => r.assists.toLocaleString() },
   { key: 'leadToConversion', label: 'L\u2192C',    format: r => `${r.leadToConversion}%` },
