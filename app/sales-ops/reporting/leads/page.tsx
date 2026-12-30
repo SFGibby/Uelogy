@@ -383,11 +383,11 @@ export default async function LeadPage({ searchParams }: PageProps) {
                   </div>
                 </div>
               </BBCard>
-              <BBCard title={<Head label="Who's working it" help="The closer once there is one, before that the setter." />} noPad>
+              <BBCard title={<Head label="By closer" help="Leads grouped by their closer. Leads with no closer yet are at the bottom." />} noPad>
                 {sd.reps.length ? (
                   <BBTable
                     compact
-                    headers={[{ label: 'Worked by', align: 'left' }, { label: 'Leads' }, { label: 'Contacted' }, { label: 'Appointment set' }, { label: 'Upcoming' }, { label: 'PNB' }, { label: 'No shows' }, { label: 'Booked' }, { label: 'Still open' }, { label: 'Set rate' }, { label: 'Book rate' }, { label: 'Next appt' }, { label: 'Last update' }]}
+                    headers={[{ label: 'Closer', align: 'left' }, { label: 'Leads' }, { label: 'Contacted' }, { label: 'Appointment set' }, { label: 'Upcoming' }, { label: 'PNB' }, { label: 'No shows' }, { label: 'Booked' }, { label: 'Still open' }, { label: 'Set rate' }, { label: 'Book rate' }, { label: 'Next appt' }, { label: 'Last update' }]}
                     rows={sd.reps.map(x => ({ cells: [
                       <span key="n" style={{ fontWeight: 600, color: x.name === NO_REP ? BIGBOARD.inkSubtle : BIGBOARD.ink }}>{x.name}</span>,
                       srcNum(x.leads, 'in', 'rep', x.name), x.contacted, srcNum(x.set, 'set', 'rep', x.name), x.upcoming,
@@ -412,12 +412,12 @@ export default async function LeadPage({ searchParams }: PageProps) {
               {drillRows.length ? (
                 <BBTable
                   compact
-                  headers={[...(drillRows.some(x => x.row) ? [{ label: 'Check row' }] : []), { label: 'Lead' }, ...(contacts ? [{ label: 'Address', align: 'left' as const }] : []), { label: 'Lead source' }, { label: 'Appt source' }, { label: 'Set by' }, { label: 'Worked by' }, { label: 'Came in' }, { label: 'Last activity' }, { label: 'Set' }, { label: 'Appointment' }, { label: 'Result' }, { label: 'Notes' }, { label: 'Closer' }, { label: 'Booked' }, { label: 'State' }]}
+                  headers={[...(drillRows.some(x => x.row) ? [{ label: 'Check row' }] : []), { label: 'Lead' }, ...(contacts ? [{ label: 'Address', align: 'left' as const }] : []), { label: 'Lead source' }, { label: 'Appt source' }, { label: 'Set by' }, { label: 'Came in' }, { label: 'Last activity' }, { label: 'Set' }, { label: 'Appointment' }, { label: 'Result' }, { label: 'Notes' }, { label: 'Closer' }, { label: 'Booked' }, { label: 'State' }]}
                   rows={drillRows.map(x => ({ cells: [
                     ...(drillRows.some(y => y.row) ? [x.row ?? '–'] : []),
                     <span key="i" style={{ fontFamily: BIGBOARD.fontMono, fontSize: 12 }}>{x.id}</span>,
                     ...(contacts ? [<span key="a" style={{ whiteSpace: 'normal', display: 'inline-block', minWidth: 180 }}>{fmtAddress(contacts.get(x.id))}</span>] : []),
-                    x.leadSource, x.apptSource, x.setter ?? "–", x.rep, x.received, x.lastTouch ?? '–', x.setDay ?? '–', x.apptAt ? mdt(x.apptAt, true) : x.apptDay ?? '–', x.disposition, x.reason ?? '–', x.closer ?? '–', x.booked ?? '–', x.state ?? '–',
+                    x.leadSource, x.apptSource, x.setter ?? "–", x.received, x.lastTouch ?? '–', x.setDay ?? '–', x.apptAt ? mdt(x.apptAt, true) : x.apptDay ?? '–', x.disposition, x.reason ?? '–', x.closer ?? '–', x.booked ?? '–', x.state ?? '–',
                   ] }))}
                 />
               ) : <Empty>No leads.</Empty>}

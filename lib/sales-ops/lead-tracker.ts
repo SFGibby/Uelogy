@@ -422,10 +422,10 @@ export function drillLeads(range: Range, opts: LeadFilter, d: Drill): DrillLead[
 // so this is where you see who has them and what happened to the appointments.
 // ---------------------------------------------------------------------------
 
-export const NO_REP = 'Not assigned yet';
-/** The person (or group) working the lead: the closer once there is one, else the setter. */
+export const NO_REP = 'No closer yet';
+/** The lead's closer, or NO_REP until one is assigned. */
 export function assignee(l: ProgramLead): string {
-  return l.closer || l.setter || (l.appt_source && l.appt_source !== 'in_house' ? programName(l.appt_source) : NO_REP);
+  return l.closer || NO_REP;
 }
 export interface RepProgress {
   name: string; leads: number; qcFailed: number; contacted: number; set: number; upcoming: number; sat: number;
