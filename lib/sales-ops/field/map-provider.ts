@@ -68,6 +68,8 @@ export interface MapFocus {
 export interface MapViewProps {
   initialCenter: [number, number];
   initialZoom: number;
+  /** When set, the map opens fitted to these [[w,s],[e,n]] instead of center/zoom. */
+  initialBounds?: [[number, number], [number, number]] | null;
   basemap: Basemap;
   pins: MapPin[];
   areas: MapArea[];

@@ -23,7 +23,7 @@ import { finishCall } from '../../../lib/sales-ops/field/calls';
 import { addAudit } from '../../../lib/sales-ops/field/audit';
 import { addConsent, okToDialNow, startInboundCall } from '../../../lib/sales-ops/field/phones';
 import type { CallOutcome, FieldState, InboundLead, Zone } from '../../../lib/sales-ops/field/types';
-import { useIsNarrow } from '../useBreakpoint';
+import { useIsPlotNarrow } from '../useBreakpoint';
 
 type Outcome = InboundLead['outcome'];
 const OPEN: Outcome[] = ['new', 'reached', 'no_answer'];
@@ -77,7 +77,7 @@ function fill(tpl: string, x: InboundLead, rep: string) {
 
 export default function InboundLeads({ me, provider, template }: { me: string; provider: DialerProvider; template: string }) {
   const { state, update, today, now } = useField();
-  const narrow = useIsNarrow();
+  const narrow = useIsPlotNarrow();
   const [toast, showToast] = useToast();
   const [view, setView] = useState<'open' | 'mine' | 'done'>('open');
   const [openId, setOpenId] = useState<string | null>(null);

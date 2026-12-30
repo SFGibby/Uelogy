@@ -13,7 +13,7 @@ import { Drawer, Empty, FilterChip, Hint, KV, Label, ListRow, Muted, Mono, Secti
 import { campaignById, firstName, nameOf } from '../../../lib/sales-ops/field/mock-data';
 import { DEAL_STATUS, dateOf, money, moneyShort } from '../../../lib/sales-ops/field/labels';
 import type { Deal, DealStatus } from '../../../lib/sales-ops/field/types';
-import { useIsNarrow } from '../useBreakpoint';
+import { useIsPlotNarrow } from '../useBreakpoint';
 
 type Filter = 'all' | 'open' | 'won' | 'lost' | DealStatus;
 
@@ -33,7 +33,7 @@ function SyncTag({ d }: { d: Deal }) {
 
 export default function DealsView() {
   const { state, update } = useField();
-  const narrow = useIsNarrow();
+  const narrow = useIsPlotNarrow();
   const [q, setQ] = useState('');
   const [filter, setFilter] = useState<Filter>('all');
   const [openId, setOpenId] = useState<string | null>(null);

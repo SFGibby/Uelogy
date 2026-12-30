@@ -33,7 +33,7 @@ import { callsForHome, finishCall, leadsForHome, normPhone, phonesForHome, start
 import type { CallOutcome, Campaign, CanvassArea, DoorAction, DoorStatus, FieldState, Home, Knock, Lead } from '../../../lib/sales-ops/field/types';
 import { CALL_OUTCOME } from '../../../lib/sales-ops/field/labels';
 import { smsHref, telHref } from '../../../lib/sales-ops/field/dialer';
-import { useIsNarrow } from '../useBreakpoint';
+import { useIsPlotNarrow } from '../useBreakpoint';
 
 const ACTION_LABEL: Record<DoorAction, string> = {
   none: 'Just log it',
@@ -71,7 +71,7 @@ export default function CanvassView() {
   const { state, update, today } = useField();
   const [actor] = useActor();
   const manager = canHandOut(state, actor);
-  const narrow = useIsNarrow();
+  const narrow = useIsPlotNarrow();
   // Anyone on the team can knock (closers work their own doors too). Door setters
   // first; default to whoever picked their name in the header.
   const fieldReps = useMemo(() => [...state.users].sort((a, b) => Number(b.role === 'door_setter') - Number(a.role === 'door_setter')), [state.users]);
@@ -91,7 +91,7 @@ export default function CanvassView() {
   const [drawing, setDrawing] = useState<LngLat[] | null>(null);
   const [savingArea, setSavingArea] = useState(false);
   const [streetName, setStreetName] = useState<string | null>(null);
-  const [phoneView, setPhoneView] = useState<'street' | 'map'>('street');
+  const [pickedPhoneView, setPhoneView] = useState<'street' | 'map' | null>(null);
   const [givingArea, setGivingArea] = useState<CanvassArea | null>(null);
   const [trail, setTrail] = useState<TrailPick | null>(null);
   const swipeX = useRef<number | null>(null);
@@ -251,6 +251,9 @@ export default function CanvassView() {
       .map(([name, hs]) => ({ name, homes: [...hs].sort((a, b) => houseNum(a) - houseNum(b)), done: hs.filter(h => byHome.last.has(h.id)).length }))
       .sort((a, b) => a.name.localeCompare(b.name));
   }, [homes, byHome]);
+  // Phones open on the street list when homes cluster on streets, and on the map
+  // when they're scattered (one or two per street, like an imported customer list).
+  const phoneView: 'street' | 'map' = pickedPhoneView ?? (streets.length > 0 && homes.length / streets.length < 2 ? 'map' : 'street');
   const shortName = useMemo(() => {
     const counts = new Map<string, number>();
     for (const s of streets) counts.set(shortStreet(s.name), (counts.get(shortStreet(s.name)) ?? 0) + 1);
@@ -300,6 +303,7 @@ export default function CanvassView() {
       <MapView
         initialCenter={DEMO_CENTER}
         initialZoom={16.3}
+        initialBounds={bounds(allPoints)}
         basemap={basemap}
         pins={pins}
         areas={areas}
@@ -444,7 +448,7 @@ export default function CanvassView() {
           </h2>
           <button
             type="button"
-            onClick={() => setPhoneView(v => v === 'map' ? 'street' : 'map')}
+            onClick={() => setPhoneView(phoneView === 'map' ? 'street' : 'map')}
             aria-pressed={phoneView === 'map'}
             aria-label={phoneView === 'map' ? 'Show street' : 'Show map'}
             style={{ width: 40, height: 40, display: 'grid', placeItems: 'center', background: 'none', border: `1px solid ${FIELD.lineHi}`, color: FIELD.ink, cursor: 'pointer', flexShrink: 0 }}

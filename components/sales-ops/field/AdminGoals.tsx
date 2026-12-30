@@ -15,7 +15,7 @@ import { ROLE_LABEL } from '../../../lib/sales-ops/field/labels';
 import type { Goals } from '../../../lib/sales-ops/field/types';
 import { GOAL_KEYS, GOAL_LABEL, fmtGoal, rangeBounds, totalsByRep, type GoalKey } from './AdminShared';
 import AdminGoalProgress from './AdminGoalProgress';
-import { useIsNarrow } from '../useBreakpoint';
+import { useIsPlotNarrow } from '../useBreakpoint';
 
 type GoalSet = Partial<Record<GoalKey, number>>;
 
@@ -29,7 +29,7 @@ export default function AdminGoals() {
   const { state, update, stats, today } = useField();
   const [me] = useActor();
   const [toast, say] = useToast();
-  const narrow = useIsNarrow();
+  const narrow = useIsPlotNarrow();
   const [draft, setDraft] = useState<Goals | null>(null);
   const [pick, setPick] = useState('');
   const g = draft ?? state.goals;

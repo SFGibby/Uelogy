@@ -19,7 +19,7 @@ import { useField } from './FieldStore';
 import { FilterChip, Hint, Mono, SectionHeader } from './ui';
 import { moneyShort } from '../../../lib/sales-ops/field/labels';
 import type { Campaign } from '../../../lib/sales-ops/field/types';
-import { useIsNarrow } from '../useBreakpoint';
+import { useIsPlotNarrow } from '../useBreakpoint';
 import CampaignDetail, { type Section } from './CampaignDetail';
 import CampaignNew from './CampaignNew';
 import CampaignsOverview from './CampaignsOverview';
@@ -59,7 +59,7 @@ function urlFor(v: View): string {
 
 export default function CampaignsView() {
   const { state, update } = useField();
-  const narrow = useIsNarrow();
+  const narrow = useIsPlotNarrow();
   const [open, setOpen] = useState<string | null>(null);
   const [showDone, setShowDone] = useState(false);
   const [view, setView] = useState<View>(viewFromUrl);

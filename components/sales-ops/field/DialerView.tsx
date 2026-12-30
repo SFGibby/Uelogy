@@ -28,7 +28,7 @@ import { DIALER_PROVIDERS, activeProvider, smsHref, telHref, type CallHandle, ty
 import { directionsUrl, homeAddress, placeOf } from '../../../lib/sales-ops/field/directions';
 import { callsForLead, finishCall, leadForCall, startCall as logDial } from '../../../lib/sales-ops/field/calls';
 import type { Appointment, CallLog, CallOutcome, Lead } from '../../../lib/sales-ops/field/types';
-import { useIsNarrow } from '../useBreakpoint';
+import { useIsPlotNarrow } from '../useBreakpoint';
 import { addConsent, callHours, claimLead, hourLabel, isHeld, isOutOfTries, maxAttempts, okToDialNow, outsideCallHours, pendingDnc, poolAfterResult, releaseLead } from '../../../lib/sales-ops/field/phones';
 
 // Results that take a lead off the list for good.
@@ -71,7 +71,7 @@ const squareBtn: React.CSSProperties = { borderRadius: 2, minHeight: 44 };
 
 export default function DialerView() {
   const { state, update, today, now } = useField();
-  const narrow = useIsNarrow();
+  const narrow = useIsPlotNarrow();
   // Anyone on the team can call (closers work their own leads too). Phone setters first.
   const active = [...state.users]
     .filter(u => u.status === 'active')
@@ -311,6 +311,8 @@ export default function DialerView() {
         right={
           <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
             {outside && <FChip variant="warn">Outside call hours ({hourLabel(hours.start)} to {hourLabel(hours.end)})</FChip>}
+            {/* Phones: the name at the top of Plot is who's calling, and reps don't switch phone systems. */}
+            {!narrow && <>
             <Muted>Calling as</Muted>
             <Select ariaLabel="Calling as" value={me} onChange={v => { load(null); setMe(v); }} options={active.map(u => ({ id: u.id, label: u.name }))} />
             <Muted>Phone system</Muted>
@@ -325,6 +327,7 @@ export default function DialerView() {
               }}
               options={DIALER_PROVIDERS.map(p => ({ id: p.id, label: p.available() ? p.label : `${p.label} (not set up)` }))}
             />
+            </>}
           </div>
         }
       />
@@ -340,6 +343,23 @@ export default function DialerView() {
       />
 
       {mode === 'web' ? <InboundLeads me={me} provider={provider} template={template} /> : <>
+      {narrow ? (
+        // Phones: one tight line of numbers so the call card is right there.
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(5, minmax(0, 1fr))', border: `1px solid ${FIELD.lineHi}`, marginBottom: 14 }}>
+          {([
+            ['Dials', myCallsToday.length],
+            ['Talked', myTalksToday],
+            ['Sets', mySetsToday],
+            ['Callbacks', allCallbacks.filter(x => dueIds.has(x.l.id) && x.c.dialerId === me).length],
+            ['Left', queue.length],
+          ] as const).map(([label, v], i) => (
+            <div key={label} style={{ padding: '7px 4px', textAlign: 'center', borderLeft: i ? `1px solid ${FIELD.line}` : 'none' }}>
+              <Mono style={{ fontSize: 18, fontWeight: 700, color: label === 'Left' ? FIELD.accent : FIELD.ink }}>{v}</Mono>
+              <div style={{ fontSize: 10.5, color: FIELD.inkMuted }}>{label}</div>
+            </div>
+          ))}
+        </div>
+      ) : (
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(130px, 1fr))', gap: 10, marginBottom: 18 }}>
         <FStatTile label="My dials today" value={myCallsToday.length} />
         <FStatTile label="Talked to" value={myTalksToday} />
@@ -347,6 +367,7 @@ export default function DialerView() {
         <FStatTile label="Callbacks due" value={allCallbacks.filter(x => dueIds.has(x.l.id) && x.c.dialerId === me).length} />
         <FStatTile label="On the list" value={queue.length} accent />
       </div>
+      )}
 
       <div style={{ display: 'grid', gridTemplateColumns: narrow ? '1fr' : 'minmax(0, 3fr) minmax(0, 2fr)', gap: 24, alignItems: 'start' }}>
         <div style={{ display: 'flex', flexDirection: 'column', gap: 22 }}>

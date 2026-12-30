@@ -17,7 +17,7 @@ import { APPT_STATE, DEAL_STATUS, timeOf } from '../../../lib/sales-ops/field/la
 import type { Appointment, FieldUser } from '../../../lib/sales-ops/field/types';
 import { METRICS, fmtMetric, rangeBounds, rankBoard, type Board, type Range } from './AdminShared';
 import AdminGoalProgress from './AdminGoalProgress';
-import { useIsNarrow } from '../useBreakpoint';
+import { useIsPlotNarrow } from '../useBreakpoint';
 
 type StripKey = 'sets' | 'visits' | 'sitting' | 'signed';
 
@@ -40,7 +40,7 @@ function MoreRow({ n, open, onToggle }: { n: number; open: boolean; onToggle: ()
 
 export default function TodayView() {
   const { state, update, stats, today, now } = useField();
-  const narrow = useIsNarrow();
+  const narrow = useIsPlotNarrow();
   const [open, setOpen] = useState<StripKey | null>(null);
   const [board, setBoard] = useState<Board>('setters');
   const [range, setRange] = useState<Range>('today');

@@ -53,7 +53,7 @@ export default function PhonesDncReview({ caller }: { caller: string }) {
       </div>
 
       <div style={{ fontSize: 12, color: FIELD.inkSubtle, marginBottom: 4 }}>
-        {canReview ? `Reviewing as ${reviewer?.name}` : 'Only a call desk lead or owner can decide. Pick your name under "You are".'}
+        {canReview ? `Reviewing as ${reviewer?.name}` : 'Only a call desk lead or owner can decide. Pick your name at the top of Plot.'}
       </div>
 
       {pending.length === 0 ? <div style={{ ...rowStyle, fontSize: 13, color: FIELD.inkSubtle }}>Nothing waiting</div> : pending.map(r => (

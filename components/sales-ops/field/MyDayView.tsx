@@ -20,7 +20,7 @@ import { APPT_STATE, DONE_APPT, money, timeOf } from '../../../lib/sales-ops/fie
 import { addAudit } from '../../../lib/sales-ops/field/audit';
 import { REQUIRED_PHOTOS } from '../../../lib/sales-ops/field/seed-extra';
 import type { Appointment, ApptState, Deal, FieldState, SurveyQuestion, VisitReport } from '../../../lib/sales-ops/field/types';
-import { useIsNarrow } from '../useBreakpoint';
+import { useIsPlotNarrow } from '../useBreakpoint';
 import { HOLDS_SLOT, READY_TO_GO, blocksOnDay, canDo, changeAppt, photosRequired, solarLine } from './VisitTools';
 import { OUTCOME_LABEL, VisitBlockForm, VisitBlockList, reopenReport } from './VisitParts';
 
@@ -34,7 +34,7 @@ function hhmm(iso: string) {
 export default function MyDayView() {
   const { state, update, stats, today, now } = useField();
   const [actor] = useActor();
-  const narrow = useIsNarrow();
+  const narrow = useIsPlotNarrow();
   const [pickedMe, setMe] = useState('');
   // Default to whoever picked their name in the header, when they close.
   const me = pickedMe || (closers().some(c => c.id === actor) ? actor : closers()[0]?.id ?? '');

@@ -16,14 +16,14 @@ import { addAudit } from '../../../lib/sales-ops/field/audit';
 import CampaignMap, { liveRingsOf, type EditMode } from './CampaignMap';
 import { OverlapNote } from './CampaignArea';
 import { blankCampaign, overlapFor, type Shape } from './CampaignRules';
-import { useIsNarrow } from '../useBreakpoint';
+import { useIsPlotNarrow } from '../useBreakpoint';
 
 const NO_SHAPES: Shape[] = [];
 
 export default function CampaignNew({ initialName, onCancel, onCreated }: { initialName: string; onCancel: () => void; onCreated: (id: string) => void }) {
   const { state, update } = useField();
   const [me] = useActor();
-  const narrow = useIsNarrow();
+  const narrow = useIsPlotNarrow();
   const [name, setName] = useState(initialName);
   const [notes, setNotes] = useState('');
   const [mode, setMode] = useState<EditMode>({ kind: 'add', pts: [] });

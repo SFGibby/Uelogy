@@ -112,6 +112,7 @@ export default function MapView(props: MapViewProps) {
         style: ROAD_STYLE_URL,
         center: p.initialCenter,
         zoom: p.initialZoom,
+        ...(p.initialBounds ? { bounds: p.initialBounds, fitBoundsOptions: { padding: 48, maxZoom: 17 } } : {}),
         pitch: 0,
         maxPitch: 0,
         dragRotate: false,
@@ -124,6 +125,8 @@ export default function MapView(props: MapViewProps) {
       mapRef.current = map;
 
       map.on('load', () => {
+        // Start the credits line collapsed (the (i) button opens it) so it doesn't cover a third of a phone map.
+        el.current?.querySelector('.maplibregl-ctrl-attrib')?.classList.remove('maplibregl-compact-show');
         if (!map) return;
         // Flat look: drop the extruded buildings and keep the flat footprints at every zoom.
         if (map.getLayer('building-3d')) map.removeLayer('building-3d');
@@ -149,11 +152,11 @@ export default function MapView(props: MapViewProps) {
         map.addLayer({
           id: 'pins-circle', type: 'circle', source: 'pins',
           paint: {
-            'circle-radius': ['interpolate', ['linear'], ['zoom'], 13, 4, 16, 8, 19, 13],
+            'circle-radius': ['interpolate', ['linear'], ['zoom'], 9, 5, 13, 6, 16, 8, 19, 13],
             'circle-color': ['get', 'color'],
-            'circle-opacity': ['case', ['==', ['get', 'hollow'], 1], 0.06, 1],
-            'circle-stroke-color': ['case', ['==', ['get', 'selected'], 1], '#4C8DFF', ['==', ['get', 'hollow'], 1], '#8B91B5', '#0d1023'],
-            'circle-stroke-width': ['case', ['==', ['get', 'selected'], 1], 3.5, ['==', ['get', 'hollow'], 1], 2, 1],
+            'circle-opacity': ['case', ['==', ['get', 'hollow'], 1], 0.35, 1],
+            'circle-stroke-color': ['case', ['==', ['get', 'selected'], 1], '#4C8DFF', ['==', ['get', 'hollow'], 1], '#FFFFFF', '#0d1023'],
+            'circle-stroke-width': ['case', ['==', ['get', 'selected'], 1], 3.5, ['==', ['get', 'hollow'], 1], 2.5, 1],
           },
         });
         map.addLayer({

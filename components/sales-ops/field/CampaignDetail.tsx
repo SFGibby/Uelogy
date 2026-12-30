@@ -16,13 +16,13 @@ import CampaignPeople from './CampaignPeople';
 import CampaignLeads from './CampaignLeads';
 import { Num, Outline, PipelineBar, Settings, StatusPick, per, ratio } from './CampaignParts';
 import { callsByLeadMap, campaignNumbers } from './CampaignRules';
-import { useIsNarrow } from '../useBreakpoint';
+import { useIsPlotNarrow } from '../useBreakpoint';
 
 export type Section = 'area' | 'people' | 'leads' | 'settings';
 
 export default function CampaignDetail({ id, section, setSection, onBack }: { id: string; section: Section; setSection: (s: Section) => void; onBack: () => void }) {
   const { state, update } = useField();
-  const narrow = useIsNarrow();
+  const narrow = useIsPlotNarrow();
   const c = state.campaigns.find(x => x.id === id);
   const knocked = useMemo(() => new Set(state.knocks.filter(k => !k.undoneAt).map(k => k.homeId)), [state.knocks]);
   const byLead = useMemo(() => callsByLeadMap(state.calls), [state.calls]);

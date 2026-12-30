@@ -16,7 +16,7 @@ import { Hint, Muted, Select } from './ui';
 import { addAudit } from '../../../lib/sales-ops/field/audit';
 import { ROLE_LABEL } from '../../../lib/sales-ops/field/labels';
 import type { Campaign, FieldState, FieldUser } from '../../../lib/sales-ops/field/types';
-import { useIsNarrow } from '../useBreakpoint';
+import { useIsPlotNarrow } from '../useBreakpoint';
 
 const head: React.CSSProperties = { fontSize: 11, color: FIELD.inkSubtle, letterSpacing: '0.04em', textTransform: 'uppercase', marginBottom: 8, display: 'flex', alignItems: 'center' };
 
@@ -27,7 +27,7 @@ function callerHome(s: FieldState, userId: string, selfId: string): Campaign | u
 export default function CampaignPeople({ c }: { c: Campaign }) {
   const { state, update } = useField();
   const [me] = useActor();
-  const narrow = useIsNarrow();
+  const narrow = useIsPlotNarrow();
   const label = c.name || 'Untitled';
   const dialerIds = c.dialerIds ?? [];
   const byId = (id: string) => state.users.find(u => u.id === id);

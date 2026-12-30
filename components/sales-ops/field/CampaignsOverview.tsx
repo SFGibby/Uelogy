@@ -21,7 +21,7 @@ import type { Basemap, MapFocus, MapPin, MapTap } from '../../../lib/sales-ops/f
 import type { Campaign } from '../../../lib/sales-ops/field/types';
 import { OverlapNote } from './CampaignArea';
 import { blankCampaign, homesInRings, overlapFor, shapesOf, statusOf } from './CampaignRules';
-import { useIsNarrow } from '../useBreakpoint';
+import { useIsPlotNarrow } from '../useBreakpoint';
 
 const PALETTE = ['#FAD646', '#4C8DFF', '#2DD4BF', '#FF8FA3', '#B39DFF', '#FFA94D', '#7BD88F'];
 
@@ -39,7 +39,7 @@ function startView(rings: LngLat[][], homes: LngLat[]): { center: LngLat; zoom: 
 export default function CampaignsOverview({ onOpen }: { onOpen: (c: Campaign) => void }) {
   const { state, update } = useField();
   const [me] = useActor();
-  const narrow = useIsNarrow();
+  const narrow = useIsPlotNarrow();
   const [basemap, setBasemap] = useState<Basemap>('satellite');
   const [focus, setFocus] = useState<MapFocus | null>(null);
   const [drawing, setDrawing] = useState<LngLat[] | null>(null);

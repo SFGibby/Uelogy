@@ -16,7 +16,7 @@ import { addAudit } from '../../../lib/sales-ops/field/audit';
 import type { Campaign, FieldState } from '../../../lib/sales-ops/field/types';
 import CampaignMap, { EditBar, liveRingsOf, type EditMode } from './CampaignMap';
 import { homesInRings, overlapFor, shapesOf, withShapes, type Overlap, type Shape } from './CampaignRules';
-import { useIsNarrow } from '../useBreakpoint';
+import { useIsPlotNarrow } from '../useBreakpoint';
 
 export function OverlapNote({ o, drawing }: { o: Overlap; drawing?: boolean }) {
   if (!o.homes) {
@@ -46,7 +46,7 @@ export function OverlapNote({ o, drawing }: { o: Overlap; drawing?: boolean }) {
 export default function CampaignArea({ c }: { c: Campaign }) {
   const { state, update } = useField();
   const [me] = useActor();
-  const narrow = useIsNarrow();
+  const narrow = useIsPlotNarrow();
   const [mode, setMode] = useState<EditMode>(null);
   const shapes = useMemo(() => shapesOf(c), [c]);
   const rings = useMemo(() => liveRingsOf(shapes, mode), [shapes, mode]);

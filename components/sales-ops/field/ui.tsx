@@ -7,7 +7,7 @@ import { useEffect, useId, useState } from 'react';
 import type { CSSProperties, ReactNode } from 'react';
 import { FIELD } from '../../../lib/sales-ops/reporting-design';
 import { FButton } from './primitives';
-import { useIsNarrow } from '../useBreakpoint';
+import { useIsPlotNarrow } from '../useBreakpoint';
 
 export function SectionHeader({ label, sub, right }: { label: string; sub?: ReactNode; right?: ReactNode }) {
   return (
@@ -168,7 +168,7 @@ export function Drawer({
   children: ReactNode;
   footer?: ReactNode;
 }) {
-  const narrow = useIsNarrow();
+  const narrow = useIsPlotNarrow();
   const [shown, setShown] = useState(false);
   useEffect(() => {
     const t = setTimeout(() => setShown(true), 10);

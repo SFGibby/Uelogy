@@ -22,7 +22,7 @@ import { homeAddress } from '../../../lib/sales-ops/field/directions';
 import type { Campaign, Lead } from '../../../lib/sales-ops/field/types';
 import CampaignImport, { ImportHistory } from './CampaignImport';
 import { POOLS, POOL_LABEL, normAddress, normPhone10, originOf, poolOf, type CampaignLead, type Pool } from './CampaignRules';
-import { useIsNarrow } from '../useBreakpoint';
+import { useIsPlotNarrow } from '../useBreakpoint';
 
 const PAGE = 50;
 
@@ -32,7 +32,7 @@ const TD: React.CSSProperties = { padding: '9px 10px 9px 0', fontSize: 13, color
 export default function CampaignLeads({ c }: { c: Campaign }) {
   const { state, update } = useField();
   const [me] = useActor();
-  const narrow = useIsNarrow();
+  const narrow = useIsPlotNarrow();
   const [q, setQ] = useState('');
   const [pool, setPool] = useState<Pool | ''>('');
   const [shown, setShown] = useState(PAGE);

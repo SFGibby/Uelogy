@@ -18,7 +18,7 @@ import { useField } from './FieldStore';
 import { PERMISSION_GROUPS, ROLES } from '../../../lib/sales-ops/field/roles';
 import { ROLE_LABEL, SCOPE_LABEL } from '../../../lib/sales-ops/field/labels';
 import type { FieldRole, FieldUser, PermScope } from '../../../lib/sales-ops/field/types';
-import { useIsNarrow } from '../useBreakpoint';
+import { useIsPlotNarrow } from '../useBreakpoint';
 import { useActor } from './Actor';
 import { addAudit } from '../../../lib/sales-ops/field/audit';
 import { dayKey } from '../../../lib/sales-ops/field/mock-data';
@@ -81,7 +81,7 @@ function TeamPeople() {
   const { state, update, now, today } = useField();
   const [me] = useActor();
   const USERS = state.users;
-  const narrow = useIsNarrow();
+  const narrow = useIsPlotNarrow();
   const [team, setTeam] = useState('all');
   const [editId, setEditId] = useState<string | null>(null);
 
@@ -164,7 +164,7 @@ function TeamPeople() {
 function RolesRef() {
   const { state } = useField();
   const USERS = state.users;
-  const narrow = useIsNarrow();
+  const narrow = useIsPlotNarrow();
   const [role, setRole] = useState<FieldRole>('area_manager');
   const def = ROLES.find(r => r.id === role)!;
   const count = (r: FieldRole) => USERS.filter(u => u.role === r).length;

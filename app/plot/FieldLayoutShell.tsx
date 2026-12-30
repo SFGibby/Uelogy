@@ -14,10 +14,10 @@ import { usePathname } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import type { ReactNode } from 'react';
 import { FIELD } from '../../lib/sales-ops/reporting-design';
-import { ActorPicker } from '../../components/sales-ops/field/Actor';
+import { ActorPicker, WhoAreYou } from '../../components/sales-ops/field/Actor';
 import { AnnouncementBanner, NoticesBell } from '../../components/sales-ops/field/AdminBanner';
 import { FieldStoreProvider, useField } from '../../components/sales-ops/field/FieldStore';
-import { useIsNarrow } from '../../components/sales-ops/useBreakpoint';
+import { useIsPlotNarrow } from '../../components/sales-ops/useBreakpoint';
 import { dayKey } from '../../lib/sales-ops/field/mock-data';
 
 type TabId = 'today' | 'canvass' | 'dialer' | 'calendar' | 'my-day' | 'deals' | 'campaigns' | 'team';
@@ -52,7 +52,7 @@ function Glyph({ id, size = 18 }: { id: TabId | 'more'; size?: number }) {
   );
 }
 
-function SyncBadge() {
+function SyncBadge({ compact = false }: { compact?: boolean }) {
   const { mode, health } = useField();
   const shared = mode === 'shared';
   const color = !shared ? FIELD.warn : health === 'error' ? FIELD.bad : health === 'saving' ? FIELD.inkSubtle : FIELD.good;
@@ -63,7 +63,7 @@ function SyncBadge() {
   return (
     <span title={title} style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: 12, color: FIELD.inkMuted, whiteSpace: 'nowrap' }}>
       <span style={{ width: 6, height: 6, background: color }} />
-      {label}
+      {compact && shared && health !== 'error' ? null : label}
     </span>
   );
 }
@@ -108,7 +108,7 @@ function Loading() {
 
 export default function FieldLayoutShell({ children }: { children: ReactNode }) {
   const pathname = usePathname() ?? '';
-  const narrow = useIsNarrow();
+  const narrow = useIsPlotNarrow();
   const active = TABS.slice(1).find(t => pathname.startsWith(t.href))?.id ?? 'today';
 
   return (
@@ -183,6 +183,7 @@ function Shell({ narrow, active, ready, children }: { narrow: boolean; active: T
           </div>
         </header>
         {ready && <AnnouncementBanner />}
+        {ready && <WhoAreYou />}
         <div style={{ maxWidth: FIELD.contentMaxW, margin: '0 auto', padding: '24px 32px 64px' }}>
           {children}
         </div>
@@ -196,11 +197,13 @@ function Shell({ narrow, active, ready, children }: { narrow: boolean; active: T
       {css}
       <div style={{ display: 'flex', alignItems: 'baseline', gap: 12, padding: '12px 16px 10px', borderBottom: cellBorder, whiteSpace: 'nowrap' }}>
         <span style={{ fontWeight: 700, fontSize: 16, letterSpacing: '0.06em' }}>PLOT</span>
-        <span style={{ fontSize: 13, color: FIELD.inkMuted }}>{tab.label}</span>
-        <span style={{ marginLeft: 'auto' }}>{ready && <SyncBadge />}</span>
+        {/* Phones: who you are sits up top so calls and knocks go to the right person. */}
+        {ready ? <span style={{ alignSelf: 'center', minWidth: 0 }}><ActorPicker /></span> : <span style={{ fontSize: 13, color: FIELD.inkMuted }}>{tab.label}</span>}
+        <span style={{ marginLeft: 'auto' }}>{ready && <SyncBadge compact />}</span>
         {ready && <span style={{ alignSelf: 'center' }}><NoticesBell /></span>}
       </div>
       {ready && <AnnouncementBanner />}
+      {ready && <WhoAreYou />}
       <div style={{ padding: '16px 12px calc(96px + env(safe-area-inset-bottom))' }}>
         {children}
       </div>

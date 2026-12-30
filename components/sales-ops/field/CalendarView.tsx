@@ -18,7 +18,7 @@ import { closers, addDays, campaignById, dayKey, firstName, nameOf, userById } f
 import { APPT_STATE, dayLabel, timeOf } from '../../../lib/sales-ops/field/labels';
 import { addAudit } from '../../../lib/sales-ops/field/audit';
 import type { Appointment, ApptState, CalendarBlock, DispatchDraft, FieldState } from '../../../lib/sales-ops/field/types';
-import { useIsNarrow } from '../useBreakpoint';
+import { useIsPlotNarrow } from '../useBreakpoint';
 import { HOLDS_SLOT, VISIT_MINUTES, blockSpan, blocksOnDay, changeAppt, checkSlot, closerBlocked, hourOptions, label12, withHistory } from './VisitTools';
 import { VisitBlockForm, VisitBlockList, VisitBlockStrip, VisitHistory, VisitReportSummary, qualificationRows } from './VisitParts';
 
@@ -31,7 +31,7 @@ const whenLabel = (iso: string) => `${dayLabel(iso)} at ${timeOf(iso)}`;
 export default function CalendarView() {
   const { state, update, today } = useField();
   const [me] = useActor();
-  const narrow = useIsNarrow();
+  const narrow = useIsPlotNarrow();
   const [off, setOff] = useState(0);
   const [openId, setOpenId] = useState<string | null>(null);
   const [blocking, setBlocking] = useState(false);
@@ -380,7 +380,7 @@ function autoAssign(appts: Appointment[], draft: DispatchDraft, blocks: Calendar
 function DispatchPanel() {
   const { state, update, today } = useField();
   const [me] = useActor();
-  const narrow = useIsNarrow();
+  const narrow = useIsPlotNarrow();
   const draft = state.dispatch;
   const blocks = state.blocks ?? [];
   const tomorrow = addDays(today, 1);
