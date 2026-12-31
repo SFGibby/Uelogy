@@ -9,9 +9,13 @@ import type { ReactNode } from 'react';
 import { BBCard, BBTable, BBChip } from '../../../../components/sales-ops/reporting/primitives';
 import { Head, Pill, Tile, Empty, grid } from '../../../../components/sales-ops/reporting/page-bits';
 import { BIGBOARD } from '../../../../lib/sales-ops/reporting-design';
+import AwaitingData from '../../../../components/sales-ops/reporting/AwaitingData';
 import { buildScopeRows, buildCompanyAggregate, REGIONS, type Cadence, type ScopeRow } from '../../../../lib/sales-ops/fake-ops-data';
 
 export const dynamic = 'force-dynamic';
+
+// Off until the daily data feed lands: the numbers below are mock (Sam 2026-12-30).
+const LIVE = false;
 
 const CADENCES: { key: Cadence; label: string; period: string }[] = [
   { key: 'day', label: 'Day', period: 'Today' },
@@ -46,6 +50,18 @@ interface PageProps {
 
 export default async function InternalScorecardPage({ searchParams }: PageProps) {
   const p = await searchParams;
+  if (!LIVE) return (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 16, fontFamily: BIGBOARD.fontSans }}>
+      <div style={{ fontSize: 17, fontWeight: 700, letterSpacing: '0.04em', textTransform: 'uppercase', color: BIGBOARD.ink }}>Scorecard</div>
+      <AwaitingData
+        title="Waiting on the daily data feed"
+        lines={[
+          'This page turns on when the daily sales data feed starts. Until then it shows nothing rather than estimates.',
+          'It will show the 0-100 score plus knocks, conversations, appointments, sits, assists, bookings, lead to close, pull-through, installs, recruits, solid recruits and active reps, by division, team and rep.',
+        ]}
+      />
+    </div>
+  );
   const cadence: Cadence = CADENCES.some(c => c.key === p.c) ? (p.c as Cadence) : 'month';
   const div = p.div && REGIONS.includes(p.div) ? p.div : null;
   const sort: Key = METRICS.some(m => m.key === p.sort) ? (p.sort as Key) : 'overall';

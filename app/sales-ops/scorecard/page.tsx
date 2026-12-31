@@ -1,5 +1,6 @@
 import PrimaryNav from '../../../components/sales-ops/PrimaryNav';
-import HubGibson from '../../../components/sales-ops/HubGibson';
+// HubGibson (components/sales-ops/HubGibson.tsx) draws mock numbers; it comes back when real data lands.
+import AwaitingData from '../../../components/sales-ops/reporting/AwaitingData';
 
 export const dynamic = 'force-dynamic';
 
@@ -18,10 +19,19 @@ export default async function ScorecardPage() {
           Scorecard
         </h1>
         <div style={{ fontFamily: 'var(--font-gibson-sans), system-ui, sans-serif', fontSize: 13, color: '#CED3E8' }}>
-          Rep, team, and division performance by cadence. Pick a scope to drill in.
+          Rep, team, and division performance.
         </div>
       </div>
-      <HubGibson />
+      <div style={{ padding: '20px 32px 48px', background: '#0D1023', minHeight: '60vh' }}>
+        <AwaitingData
+          dark
+          title="Numbers coming soon"
+          lines={[
+            'The Scorecard turns on when the daily sales data feed starts.',
+            'It will show knocks, convos, appointments, pitches, assists, verified sales, installs, pull-through, recruits, solid recruits and active reps, with a score out of 100 for every division, team and rep.',
+          ]}
+        />
+      </div>
     </>
   );
 }

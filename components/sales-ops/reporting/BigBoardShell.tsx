@@ -31,7 +31,7 @@ export default function BigBoardShell({ children }: BigBoardShellProps) {
     { id: 'bookings', label: 'Bookings',    href: '/sales-ops/reporting/bookings' },
     // Pullthrough is off the tabs (Sam 2026-12-30); it lives on at /pullthrough by link.
     { id: 'scorecard', label: 'Scorecard',  href: '/sales-ops/reporting/scorecard' }, // internal-facing
-    { id: 'epc',      label: '3rd Party',   href: '/sales-ops/reporting/epc-installs', flag: 'Not ready to use yet' },
+    // 3rd Party (epc-installs) is off until it has real data (Sam 2026-12-30).
   ];
 
   return (
