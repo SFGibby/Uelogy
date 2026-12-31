@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-30 from Merdeka back office exports (Cobalt, Guiding Light), Guiding Light dialing report and Ashborn appointments + Enzy organic organic-website-leads-enzy_2026-12-28.xlsx + leads-weekly_2026-12-30.xlsx + Merdeka website intake All Time Organic (7).csv",
+ "generated": "2026-12-31 from Merdeka back office exports (Cobalt, Guiding Light), Guiding Light dialing report and Ashborn appointments + Enzy organic organic-website-leads-enzy_2026-12-28.xlsx + leads-weekly_2026-12-30.xlsx + Merdeka website intake All Time Organic (8).csv",
  "sources": [
   {
    "id": "organic",
@@ -40754,7 +40754,7 @@
    "pnb_reason": null,
    "received_at": "2025-11-22T12:00:00-07:00",
    "state": "MI",
-   "region": "BRS/Guzman",
+   "region": "Guzman",
    "scrub_result": "clean",
    "scrubbed_at": "2025-11-22T12:00:00-07:00",
    "assigned_at": "2025-11-22T12:00:00-07:00",
@@ -64002,7 +64002,7 @@
    "pnb_reason": null,
    "received_at": "2026-01-12T12:00:00-07:00",
    "state": "MI",
-   "region": "BRS/Guzman",
+   "region": "Guzman",
    "scrub_result": "clean",
    "scrubbed_at": "2026-01-12T12:00:00-07:00",
    "assigned_at": "2026-01-12T12:00:00-07:00",
@@ -120304,7 +120304,7 @@
    "approval": null,
    "approved_by": null,
    "approved_at": null,
-   "appt_set_at": "2026-12-22T12:00:00-07:00",
+   "appt_set_at": "2026-12-28T12:00:00-07:00",
    "appt_at": null,
    "closer": null,
    "outcome": "open",
@@ -131603,7 +131603,7 @@
    "approval": null,
    "approved_by": null,
    "approved_at": null,
-   "appt_set_at": "2026-12-22T12:00:00-07:00",
+   "appt_set_at": "2026-12-28T12:00:00-07:00",
    "appt_at": null,
    "closer": null,
    "outcome": "open",
@@ -148441,7 +148441,7 @@
    "approval": null,
    "approved_by": null,
    "approved_at": null,
-   "appt_set_at": "2026-12-22T12:00:00-07:00",
+   "appt_set_at": "2026-12-28T12:00:00-07:00",
    "appt_at": null,
    "closer": null,
    "outcome": "open",
@@ -150228,7 +150228,7 @@
    "approval": null,
    "approved_by": null,
    "approved_at": null,
-   "appt_set_at": "2026-12-22T12:00:00-07:00",
+   "appt_set_at": "2026-12-28T12:00:00-07:00",
    "appt_at": null,
    "closer": null,
    "outcome": "open",
@@ -151823,7 +151823,7 @@
    "pnb_reason": null,
    "received_at": "2026-09-02T12:00:00-07:00",
    "state": "WA",
-   "region": "BRS/Guzman",
+   "region": "Guzman",
    "scrub_result": "clean",
    "scrubbed_at": "2026-09-02T12:00:00-07:00",
    "assigned_at": "2026-09-02T12:00:00-07:00",
@@ -153087,7 +153087,7 @@
    "pnb_reason": null,
    "received_at": "2026-09-07T12:00:00-07:00",
    "state": "CA",
-   "region": "BRS/Guzman",
+   "region": "Guzman",
    "scrub_result": "clean",
    "scrubbed_at": "2026-09-07T12:00:00-07:00",
    "assigned_at": "2026-09-07T12:00:00-07:00",
@@ -154481,7 +154481,7 @@
    "approval": null,
    "approved_by": null,
    "approved_at": null,
-   "appt_set_at": "2026-12-22T12:00:00-07:00",
+   "appt_set_at": "2026-12-28T12:00:00-07:00",
    "appt_at": null,
    "closer": null,
    "outcome": "open",
@@ -162171,7 +162171,7 @@
    "approval": null,
    "approved_by": null,
    "approved_at": null,
-   "appt_set_at": "2026-12-22T12:00:00-07:00",
+   "appt_set_at": "2026-12-28T12:00:00-07:00",
    "appt_at": null,
    "closer": null,
    "outcome": "open",
@@ -162563,7 +162563,7 @@
    "pnb_reason": null,
    "received_at": "2026-10-07T12:00:00-07:00",
    "state": "IL",
-   "region": "BRS/Guzman",
+   "region": "Guzman",
    "scrub_result": "clean",
    "scrubbed_at": "2026-10-07T12:00:00-07:00",
    "assigned_at": "2026-10-07T12:00:00-07:00",
@@ -164535,7 +164535,7 @@
    "pnb_reason": null,
    "received_at": "2026-10-14T12:00:00-07:00",
    "state": "OR",
-   "region": "BRS/Guzman",
+   "region": "Guzman",
    "scrub_result": "clean",
    "scrubbed_at": "2026-10-14T12:00:00-07:00",
    "assigned_at": "2026-10-14T12:00:00-07:00",
@@ -165147,7 +165147,7 @@
    "pnb_reason": null,
    "received_at": "2026-10-16T12:00:00-07:00",
    "state": "OR",
-   "region": "BRS/Guzman",
+   "region": "Guzman",
    "scrub_result": "clean",
    "scrubbed_at": "2026-10-16T12:00:00-07:00",
    "assigned_at": "2026-10-16T12:00:00-07:00",
@@ -166226,7 +166226,7 @@
    "pnb_reason": null,
    "received_at": "2026-10-20T12:00:00-07:00",
    "state": "OR",
-   "region": "BRS/Guzman",
+   "region": "Guzman",
    "scrub_result": "clean",
    "scrubbed_at": "2026-10-20T12:00:00-07:00",
    "assigned_at": "2026-10-20T12:00:00-07:00",
@@ -166342,7 +166342,7 @@
    "pnb_reason": null,
    "received_at": "2026-10-21T12:00:00-07:00",
    "state": "OR",
-   "region": "BRS/Guzman",
+   "region": "Guzman",
    "scrub_result": "clean",
    "scrubbed_at": "2026-10-21T12:00:00-07:00",
    "assigned_at": "2026-10-21T12:00:00-07:00",
@@ -166371,7 +166371,7 @@
    "pnb_reason": null,
    "received_at": "2026-10-21T12:00:00-07:00",
    "state": "OR",
-   "region": "BRS/Guzman",
+   "region": "Guzman",
    "scrub_result": "clean",
    "scrubbed_at": "2026-10-21T12:00:00-07:00",
    "assigned_at": "2026-10-21T12:00:00-07:00",
@@ -166460,7 +166460,7 @@
    "pnb_reason": null,
    "received_at": "2026-10-31T12:00:00-07:00",
    "state": "OR",
-   "region": "BRS/Guzman",
+   "region": "Guzman",
    "scrub_result": "clean",
    "scrubbed_at": "2026-10-31T12:00:00-07:00",
    "assigned_at": "2026-10-31T12:00:00-07:00",
@@ -166489,7 +166489,7 @@
    "pnb_reason": null,
    "received_at": "2026-10-31T12:00:00-07:00",
    "state": "OR",
-   "region": "BRS/Guzman",
+   "region": "Guzman",
    "scrub_result": "clean",
    "scrubbed_at": "2026-10-31T12:00:00-07:00",
    "assigned_at": "2026-10-31T12:00:00-07:00",
@@ -166518,7 +166518,7 @@
    "pnb_reason": null,
    "received_at": "2026-10-31T12:00:00-07:00",
    "state": "OR",
-   "region": "BRS/Guzman",
+   "region": "Guzman",
    "scrub_result": "clean",
    "scrubbed_at": "2026-10-31T12:00:00-07:00",
    "assigned_at": "2026-10-31T12:00:00-07:00",
@@ -166576,7 +166576,7 @@
    "pnb_reason": null,
    "received_at": "2026-11-12T12:00:00-07:00",
    "state": "NC",
-   "region": "BRS/Guzman",
+   "region": "Guzman",
    "scrub_result": "clean",
    "scrubbed_at": "2026-11-12T12:00:00-07:00",
    "assigned_at": "2026-11-12T12:00:00-07:00",
@@ -175453,7 +175453,7 @@
    "pnb_reason": null,
    "received_at": "2026-11-17T12:00:00-07:00",
    "state": "MD",
-   "region": "Solar's Dead",
+   "region": "212 (Stout/Walker)",
    "scrub_result": "clean",
    "scrubbed_at": "2026-11-17T12:00:00-07:00",
    "assigned_at": "2026-11-17T12:00:00-07:00",
@@ -175822,7 +175822,7 @@
    "pnb_reason": null,
    "received_at": "2026-11-18T12:00:00-07:00",
    "state": "OH",
-   "region": "BRS/Guzman",
+   "region": "Guzman",
    "scrub_result": "clean",
    "scrubbed_at": "2026-11-18T12:00:00-07:00",
    "assigned_at": "2026-11-18T12:00:00-07:00",
@@ -176682,7 +176682,7 @@
    "pnb_reason": null,
    "received_at": "2026-11-21T12:00:00-07:00",
    "state": "OR",
-   "region": "BRS/Guzman",
+   "region": "Guzman",
    "scrub_result": "clean",
    "scrubbed_at": "2026-11-21T12:00:00-07:00",
    "assigned_at": "2026-11-21T12:00:00-07:00",
@@ -177081,7 +177081,7 @@
    "pnb_reason": null,
    "received_at": "2026-11-24T12:00:00-07:00",
    "state": "CO",
-   "region": "BRS/Guzman",
+   "region": "Guzman",
    "scrub_result": "clean",
    "scrubbed_at": "2026-11-24T12:00:00-07:00",
    "assigned_at": "2026-11-24T12:00:00-07:00",
@@ -177293,7 +177293,7 @@
    "pnb_reason": null,
    "received_at": "2026-11-25T12:00:00-07:00",
    "state": "NC",
-   "region": "BRS/Guzman",
+   "region": "Guzman",
    "scrub_result": "clean",
    "scrubbed_at": "2026-11-25T12:00:00-07:00",
    "assigned_at": "2026-11-25T12:00:00-07:00",
@@ -178059,7 +178059,7 @@
    "pnb_reason": null,
    "received_at": "2026-11-30T12:00:00-07:00",
    "state": "OR",
-   "region": "BRS/Guzman",
+   "region": "Guzman",
    "scrub_result": "clean",
    "scrubbed_at": "2026-11-30T12:00:00-07:00",
    "assigned_at": "2026-11-30T12:00:00-07:00",
@@ -178328,7 +178328,7 @@
    "pnb_reason": null,
    "received_at": "2026-12-01T12:00:00-07:00",
    "state": "OR",
-   "region": "BRS/Guzman",
+   "region": "Guzman",
    "scrub_result": "clean",
    "scrubbed_at": "2026-12-01T12:00:00-07:00",
    "assigned_at": "2026-12-01T12:00:00-07:00",
@@ -178357,7 +178357,7 @@
    "pnb_reason": null,
    "received_at": "2026-12-01T12:00:00-07:00",
    "state": "OH",
-   "region": "BRS/Guzman",
+   "region": "Guzman",
    "scrub_result": "clean",
    "scrubbed_at": "2026-12-01T12:00:00-07:00",
    "assigned_at": "2026-12-01T12:00:00-07:00",
@@ -179044,7 +179044,7 @@
    "pnb_reason": null,
    "received_at": "2026-12-02T12:00:00-07:00",
    "state": "CA",
-   "region": "BRS/Guzman",
+   "region": "Guzman",
    "scrub_result": "clean",
    "scrubbed_at": "2026-12-02T12:00:00-07:00",
    "assigned_at": "2026-12-02T12:00:00-07:00",
@@ -179805,7 +179805,7 @@
    "pnb_reason": null,
    "received_at": "2026-12-05T12:00:00-07:00",
    "state": "OH",
-   "region": "Precision",
+   "region": "Ganley",
    "scrub_result": "clean",
    "scrubbed_at": "2026-12-05T12:00:00-07:00",
    "assigned_at": "2026-12-05T12:00:00-07:00",
@@ -180449,7 +180449,7 @@
    "pnb_reason": null,
    "received_at": "2026-12-08T12:00:00-07:00",
    "state": "CO",
-   "region": "BRS/Guzman",
+   "region": "Guzman",
    "scrub_result": "clean",
    "scrubbed_at": "2026-12-08T12:00:00-07:00",
    "assigned_at": "2026-12-08T12:00:00-07:00",
@@ -182181,7 +182181,7 @@
    "pnb_reason": null,
    "received_at": "2026-12-16T12:00:00-07:00",
    "state": "OH",
-   "region": "BRS/Guzman",
+   "region": "Guzman",
    "scrub_result": "clean",
    "scrubbed_at": "2026-12-16T12:00:00-07:00",
    "assigned_at": "2026-12-16T12:00:00-07:00",
@@ -184045,7 +184045,7 @@
     "row": 29
    },
    "merdeka_status": "Attempting - No Connection",
-   "last_touch_at": "2026-12-26T12:00:00-07:00"
+   "last_touch_at": "2026-12-30T12:00:00-07:00"
   },
   {
    "lead_id": "CB-D04F615E",
@@ -184066,7 +184066,7 @@
    "approval": null,
    "approved_by": null,
    "approved_at": null,
-   "appt_set_at": "2026-12-26T12:00:00-07:00",
+   "appt_set_at": "2026-12-30T12:00:00-07:00",
    "appt_at": null,
    "closer": null,
    "outcome": "open",
@@ -184087,7 +184087,7 @@
     "row": 28
    },
    "merdeka_status": "Scheduled",
-   "last_touch_at": "2026-12-26T12:00:00-07:00"
+   "last_touch_at": "2026-12-30T12:00:00-07:00"
   },
   {
    "lead_id": "CB-D3DF0AF9",
@@ -184213,7 +184213,7 @@
     "row": 32
    },
    "merdeka_status": "Attempting - No Connection",
-   "last_touch_at": "2026-12-27T12:00:00-07:00"
+   "last_touch_at": "2026-12-30T12:00:00-07:00"
   },
   {
    "lead_id": "CB-8305B2C9",
@@ -184255,7 +184255,7 @@
     "row": 34
    },
    "merdeka_status": "Attempting - No Connection",
-   "last_touch_at": "2026-12-27T12:00:00-07:00"
+   "last_touch_at": "2026-12-30T12:00:00-07:00"
   },
   {
    "lead_id": "CB-848CA8A2",
@@ -184339,7 +184339,7 @@
     "row": 31
    },
    "merdeka_status": "Attempting - No Connection",
-   "last_touch_at": "2026-12-27T12:00:00-07:00"
+   "last_touch_at": "2026-12-30T12:00:00-07:00"
   },
   {
    "lead_id": "CB-120111A9",
@@ -184381,7 +184381,7 @@
     "row": 35
    },
    "merdeka_status": "Attempting - No Connection",
-   "last_touch_at": "2026-12-28T12:00:00-07:00"
+   "last_touch_at": "2026-12-30T12:00:00-07:00"
   },
   {
    "lead_id": "CB-A83C63F3",
@@ -184423,7 +184423,7 @@
     "row": 36
    },
    "merdeka_status": "Attempting - No Connection",
-   "last_touch_at": "2026-12-28T12:00:00-07:00"
+   "last_touch_at": "2026-12-30T12:00:00-07:00"
   },
   {
    "lead_id": "CB-C7A73E5A",
@@ -184465,7 +184465,7 @@
     "row": 37
    },
    "merdeka_status": "Attempting - No Connection",
-   "last_touch_at": "2026-12-28T12:00:00-07:00"
+   "last_touch_at": "2026-12-30T12:00:00-07:00"
   },
   {
    "lead_id": "EZ-FB182833",
@@ -184515,7 +184515,7 @@
    "approval": null,
    "approved_by": null,
    "approved_at": null,
-   "appt_set_at": null,
+   "appt_set_at": "2026-12-30T12:00:00-07:00",
    "appt_at": null,
    "closer": null,
    "outcome": "open",
@@ -184524,8 +184524,8 @@
    "booked_at": null,
    "revenue": null,
    "self_gen_match_deal_id": null,
-   "merdeka_status": "Attempting - No Connection",
-   "last_touch_at": "2026-12-29T12:00:00-07:00"
+   "merdeka_status": "Scheduled",
+   "last_touch_at": "2026-12-30T12:00:00-07:00"
   },
   {
    "lead_id": "CB-62A2D216",
@@ -184587,7 +184587,7 @@
    "revenue": null,
    "self_gen_match_deal_id": null,
    "merdeka_status": "Attempting - No Connection",
-   "last_touch_at": "2026-12-29T12:00:00-07:00"
+   "last_touch_at": "2026-12-30T12:00:00-07:00"
   },
   {
    "lead_id": "CB-FF97B639",
@@ -184658,7 +184658,7 @@
    "pnb_reason": null,
    "received_at": "2026-12-29T12:00:00-07:00",
    "state": "TX",
-   "region": "Bouknight / Revo",
+   "region": "Nielsen (Revo, Bouknight)",
    "scrub_result": "clean",
    "scrubbed_at": "2026-12-29T12:00:00-07:00",
    "assigned_at": "2026-12-29T12:00:00-07:00",
@@ -184788,7 +184788,7 @@
    "approval": null,
    "approved_by": null,
    "approved_at": null,
-   "appt_set_at": null,
+   "appt_set_at": "2026-12-30T12:00:00-07:00",
    "appt_at": null,
    "closer": null,
    "outcome": "open",
@@ -184796,7 +184796,9 @@
    "deal_id": null,
    "booked_at": null,
    "revenue": null,
-   "self_gen_match_deal_id": null
+   "self_gen_match_deal_id": null,
+   "merdeka_status": "Scheduled",
+   "last_touch_at": "2026-12-30T12:00:00-07:00"
   },
   {
    "lead_id": "CB-63C631F7",
@@ -184851,12 +184853,14 @@
    "appt_set_at": null,
    "appt_at": null,
    "closer": null,
-   "outcome": "open",
+   "outcome": "not_interested",
    "qualified": null,
    "deal_id": null,
    "booked_at": null,
    "revenue": null,
-   "self_gen_match_deal_id": null
+   "self_gen_match_deal_id": null,
+   "merdeka_status": "Not interested",
+   "last_touch_at": "2026-12-30T12:00:00-07:00"
   },
   {
    "lead_id": "CB-9EC78BE2",
@@ -184885,14 +184889,16 @@
    "deal_id": null,
    "booked_at": null,
    "revenue": null,
-   "self_gen_match_deal_id": null
+   "self_gen_match_deal_id": null,
+   "merdeka_status": "Attempting - No Connection",
+   "last_touch_at": "2026-12-30T12:00:00-07:00"
   },
   {
    "lead_id": "CB-B5247086",
    "source": "cobalt",
    "lead_source": "organic",
    "appt_source": "in_house",
-   "dq_reason": null,
+   "dq_reason": "ty_unqualified",
    "pnb_reason": null,
    "received_at": "2026-12-30T12:00:00-07:00",
    "state": "OH",
@@ -184909,12 +184915,14 @@
    "appt_set_at": null,
    "appt_at": null,
    "closer": null,
-   "outcome": "open",
+   "outcome": "not_qualified",
    "qualified": null,
    "deal_id": null,
    "booked_at": null,
    "revenue": null,
-   "self_gen_match_deal_id": null
+   "self_gen_match_deal_id": null,
+   "merdeka_status": "Unqualified",
+   "last_touch_at": "2026-12-30T12:00:00-07:00"
   },
   {
    "lead_id": "CB-C5447E81",
@@ -184943,7 +184951,9 @@
    "deal_id": null,
    "booked_at": null,
    "revenue": null,
-   "self_gen_match_deal_id": null
+   "self_gen_match_deal_id": null,
+   "merdeka_status": "Scheduled",
+   "last_touch_at": "2026-12-30T12:00:00-07:00"
   },
   {
    "lead_id": "CB-D587FB22",
@@ -184972,7 +184982,40 @@
    "deal_id": null,
    "booked_at": null,
    "revenue": null,
-   "self_gen_match_deal_id": null
+   "self_gen_match_deal_id": null,
+   "merdeka_status": "Scheduled",
+   "last_touch_at": "2026-12-30T12:00:00-07:00"
+  },
+  {
+   "lead_id": "WS-E3613747",
+   "source": "merdeka",
+   "lead_source": "organic",
+   "appt_source": null,
+   "dq_reason": null,
+   "pnb_reason": null,
+   "received_at": "2026-12-31T12:00:00-07:00",
+   "state": "CO",
+   "region": null,
+   "scrub_result": "clean",
+   "scrubbed_at": "2026-12-31T12:00:00-07:00",
+   "assigned_at": null,
+   "setter": null,
+   "first_call_at": null,
+   "call_attempts": 0,
+   "approval": null,
+   "approved_by": null,
+   "approved_at": null,
+   "appt_set_at": null,
+   "appt_at": null,
+   "closer": null,
+   "outcome": "open",
+   "qualified": null,
+   "deal_id": null,
+   "booked_at": null,
+   "revenue": null,
+   "self_gen_match_deal_id": null,
+   "merdeka_status": null,
+   "last_touch_at": "2026-12-31T12:00:00-07:00"
   }
  ],
  "intake_added": [
