@@ -33,7 +33,7 @@ const CADENCES: { key: Cadence; label: string }[] = [
   { key: 'qtr', label: 'Quarter' },
 ];
 
-type BucketKey = 'overall' | 'knocks' | 'convos' | 'appts' | 'sits' | 'assists' | 'closes' | 'leadToConversion' | 'pullThrough' | 'installs' | 'recruited' | 'solidRecruits' | 'activeReps';
+type BucketKey = 'overall' | 'knocks' | 'convos' | 'appts' | 'sits' | 'assists' | 'closes' | 'pullThrough' | 'installs' | 'recruited' | 'solidRecruits' | 'activeReps';
 
 // `rate` is a small conversion line shown under the count (not its own metric).
 const num = (v: number | null) => (v == null ? '–' : v.toLocaleString());
@@ -50,7 +50,6 @@ const BUCKETS: { key: BucketKey; label: string; format: (r: ScopeRow) => ReactNo
   { key: 'sits',             label: 'Pitches',     format: r => r.sits.toLocaleString(), rate: r => `${r.apptToPitch}% of appointments` },
   { key: 'assists',          label: 'Assists',     format: r => r.assists.toLocaleString() },
   { key: 'closes',           label: 'Verified sales', format: r => r.closes.toLocaleString() },
-  { key: 'leadToConversion', label: 'L\u2192C',    format: r => (r.leadToConversion == null ? '–' : `${r.leadToConversion}%`) },
   { key: 'pullThrough',      label: 'Pull-thru',   format: r => `${r.pullThrough}%` },
   { key: 'installs',         label: 'Installs',    format: r => r.installs.toLocaleString() },
   { key: 'recruited',        label: 'Recruits',    format: r => star(r.recruited) },
