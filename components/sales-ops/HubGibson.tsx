@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { useSearchParams } from 'next/navigation';
 // Real numbers: the snapshot comes from the server (Supabase, Sales Ops password) as `raw`.
 import { makeScorecard, OTHER, type Cadence, type Scope, type ScopeRow, type ScorecardRaw } from '../../lib/sales-ops/scorecard-build';
@@ -38,10 +38,11 @@ type BucketKey = 'overall' | 'knocks' | 'convos' | 'appts' | 'sits' | 'assists' 
 // `rate` is a small conversion line shown under the count (not its own metric).
 const num = (v: number | null) => (v == null ? '–' : v.toLocaleString());
 // Recruiting numbers carry * : shown so reps know they are coming, but not in the score yet.
-const star = (v: number | null) => (v == null ? '–' : `${v.toLocaleString()}*`);
+const Ast = () => <sup style={{ fontSize: '0.4em', marginLeft: 2, opacity: 0.7 }}>*</sup>;
+const star = (v: number | null): ReactNode => (v == null ? '–' : <>{v.toLocaleString()}<Ast /></>);
 const val = (r: ScopeRow, k: BucketKey) => ((r[k as keyof ScopeRow] as number | null) ?? -1);
 
-const BUCKETS: { key: BucketKey; label: string; format: (r: ScopeRow) => string; rate?: (r: Pick<ScopeRow, 'apptToPitch' | 'pitchToSale'>) => string }[] = [
+const BUCKETS: { key: BucketKey; label: string; format: (r: ScopeRow) => ReactNode; rate?: (r: Pick<ScopeRow, 'apptToPitch' | 'pitchToSale'>) => string }[] = [
   { key: 'overall',          label: 'Overall',     format: r => `${r.overall}` },
   { key: 'knocks',           label: 'Knocks',      format: r => num(r.knocks) },
   { key: 'convos',           label: 'Convos',      format: r => num(r.convos) },
@@ -356,7 +357,7 @@ function HeroScore({ avg, metric, trend, sub, star }: { avg: number; metric: str
         Avg {metric}
       </div>
       <div style={{ fontFamily: DISPLAY, fontSize: 'clamp(84px, 10vw, 160px)', lineHeight: 0.88, letterSpacing: '-0.04em', color: SUN }}>
-        {Number.isFinite(avg) ? avg : 0}{star ? '*' : ''}
+        {Number.isFinite(avg) ? avg : 0}{star ? <Ast /> : null}
       </div>
       {sub && <div style={{ fontFamily: MONO, fontSize: 12, letterSpacing: '0.08em', color: SUBTLE, marginTop: 10 }}>{sub}</div>}
       {trend && trend.length > 1 && <HeroSparkline trend={trend} />}
@@ -737,7 +738,6 @@ function RepDrilldown({ repName, row, period, onClose }: { repName: string; row?
             {BUCKETS.filter(b => b.key !== 'overall' && b.key !== 'recruited' && b.key !== 'solidRecruits' && b.key !== 'activeReps').map(b => (
               <RepStat key={b.key} label={b.label} value={b.format(row)} />
             ))}
-            <RepStat label="Leads" value={row.leads.toLocaleString()} />
           </div>
         ) : (
           <div style={{ padding: 40, color: MUTED, textAlign: 'center' }}>No numbers for {repName} this period.</div>
@@ -747,7 +747,7 @@ function RepDrilldown({ repName, row, period, onClose }: { repName: string; row?
   );
 }
 
-function RepStat({ label, value, tone }: { label: string; value: string; tone?: string }) {
+function RepStat({ label, value, tone }: { label: string; value: ReactNode; tone?: string }) {
   return (
     <div>
       <div style={{ fontFamily: MONO, fontSize: 10, color: MUTED, letterSpacing: '0.22em', textTransform: 'uppercase', marginBottom: 6 }}>

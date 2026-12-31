@@ -22,18 +22,17 @@ const CADENCES: { key: Cadence; label: string }[] = [
   { key: 'qtr', label: 'Quarter' },
 ];
 
-type Key = 'overall' | 'knocks' | 'convos' | 'leads' | 'appts' | 'sits' | 'assists' | 'closes' | 'leadToConversion' | 'pullThrough' | 'installs' | 'recruited' | 'solidRecruits' | 'activeReps';
+type Key = 'overall' | 'knocks' | 'convos' | 'appts' | 'sits' | 'assists' | 'closes' | 'leadToConversion' | 'pullThrough' | 'installs' | 'recruited' | 'solidRecruits' | 'activeReps';
 const WAIT = '–';
 const n = (v: number | null) => (v == null ? WAIT : v.toLocaleString('en-US'));
 // Recruiting numbers carry * : shown so people know they are coming, but not in the score yet.
-const star = (v: number | null) => (v == null ? WAIT : `${v.toLocaleString('en-US')}*`);
+const star = (v: number | null): ReactNode => (v == null ? WAIT : <>{v.toLocaleString('en-US')}<sup style={{ fontSize: '0.5em', marginLeft: 1, opacity: 0.7 }}>*</sup></>);
 // Corporate names. `enzy` is the name the field sees in Enzy, shown in the help.
-const METRICS: { key: Key; label: string; fmt: (r: ScopeRow) => string; rate?: (r: ScopeRow) => string | undefined; help: string; waiting?: string }[] = [
+const METRICS: { key: Key; label: string; fmt: (r: ScopeRow) => ReactNode; rate?: (r: ScopeRow) => string | undefined; help: string; waiting?: string }[] = [
   { key: 'overall', label: 'Score', fmt: r => `${r.overall}`, help: 'Out of 100. Setters are scored on appointments and assists; closers on sits, bookings, installs and pull-through; Self Gen reps (set their own and close) on appointments, sits, bookings, installs and pull-through, with no assists. Each count is measured against the pace of the top 10% of reps for a period this long, and the score is where that lands against every rep with numbers in the period: 70 means better than 70% of them. A team or division score is the average of its reps who had numbers. Lead to close and recruits are not in it yet.' },
   { key: 'knocks', label: 'Knocks', fmt: r => n(r.knocks), help: 'Doors knocked in Enzy, any status. From the Enzy knock export, which starts Dec 1, so Quarter shows nothing yet.', waiting: 'Enzy export starts Dec 1' },
   { key: 'convos', label: 'Conversations', fmt: r => n(r.convos), rate: r => pct(r.convos, r.knocks, 'of knocks'), help: 'Knocks where someone answered: every status except Not Home, Ignored by Occupants, Tag, Do Not Knock and Other. Enzy: Convos.', waiting: 'Enzy export starts Dec 1' },
-  { key: 'leads', label: 'Leads', fmt: r => n(r.leads), help: 'Leads created in Enzy, credited to the setter on the day the lead was made.' },
-  { key: 'appts', label: 'Appointments', fmt: r => n(r.appts), rate: r => pct(r.appts, r.leads, 'of leads'), help: 'Appointments set, by a setter or a self-gen rep. Counted on the day the lead was made.' },
+  { key: 'appts', label: 'Appointments', fmt: r => n(r.appts), help: 'Appointments set, by a setter or a self-gen rep. Counted on the day the lead was made.' },
   { key: 'sits', label: 'Sits', fmt: r => n(r.sits), rate: r => `${r.apptToPitch}% of appointments`, help: 'Appointments where the closer met the homeowner and presented. Enzy: Pitches. Counted on the day the lead was made, not the sit date.' },
   { key: 'assists', label: 'Assists', fmt: r => n(r.assists), help: 'Bookings where the setter was not the closer, credited to the setter on the signed date. From Merdeka commission splits, so deals with no split have no assist yet. Self-gens have none.' },
   { key: 'closes', label: 'Bookings', fmt: r => n(r.closes), help: 'Signed deals that count for reps, credited to the closer on the signed date. Enzy: Verified sales. Includes EPC and 3rd party deals with no Enzy sit, so it is not a share of sits.' },
