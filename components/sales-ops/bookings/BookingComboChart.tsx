@@ -121,6 +121,34 @@ export default function BookingComboChart({ data, viewLabel, regionGoals, availa
     });
   }
 
+  // Mouse enter handler: calculates tooltip position relative to container
+  const handleSegEnter = useCallback((
+    e: React.MouseEvent<SVGRectElement>,
+    bucketIdx: number,
+    segKey: SegKey,
+    label: string,
+    count: number,
+    bucketLabel: string,
+  ) => {
+    const rect = containerRef.current?.getBoundingClientRect();
+    if (!rect) return;
+    setHover({
+      bucketIdx,
+      segKey,
+      label,
+      count,
+      bucketLabel,
+      x: e.clientX - rect.left,
+      y: e.clientY - rect.top,
+    });
+  }, []);
+
+  const handleSegLeave = useCallback(() => {
+    setHover(null);
+  }, []);
+
+  // Hooks above this line: returning early before them changed the hook order
+  // when data went from empty to filled.
   if (!data.length) return null;
 
   const isDayView = data.length === 7 && data[0].label === 'Mon';
@@ -181,32 +209,6 @@ export default function BookingComboChart({ data, viewLabel, regionGoals, availa
 
   const X = (i: number) => PAD.left + i * slotW + slotW / 2;
   const Y = (v: number) => PAD.top + chartH - (v / yMax) * chartH;
-
-  // Mouse enter handler: calculates tooltip position relative to container
-  const handleSegEnter = useCallback((
-    e: React.MouseEvent<SVGRectElement>,
-    bucketIdx: number,
-    segKey: SegKey,
-    label: string,
-    count: number,
-    bucketLabel: string,
-  ) => {
-    const rect = containerRef.current?.getBoundingClientRect();
-    if (!rect) return;
-    setHover({
-      bucketIdx,
-      segKey,
-      label,
-      count,
-      bucketLabel,
-      x: e.clientX - rect.left,
-      y: e.clientY - rect.top,
-    });
-  }, []);
-
-  const handleSegLeave = useCallback(() => {
-    setHover(null);
-  }, []);
 
   // Per-lane counts for the current bucket, respecting the region filter.
   // When no region filter: just the full lane totals on the bucket.

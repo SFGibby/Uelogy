@@ -5,7 +5,7 @@
 // Rep numbers live in Supabase (not the public repo) and show only with the Sales Ops password.
 
 import Link from 'next/link';
-import type { ReactNode } from 'react';
+import { Fragment, type ReactNode } from 'react';
 import { BBCard, BBTable, BBChip } from '../../../../components/sales-ops/reporting/primitives';
 import { Head, Pill, Tile, Empty, grid } from '../../../../components/sales-ops/reporting/page-bits';
 import { BIGBOARD } from '../../../../lib/sales-ops/reporting-design';
@@ -162,7 +162,7 @@ export default async function InternalScorecardPage({ searchParams }: PageProps)
                 { label: 'Rank' },
                 { label: unit, align: 'left' },
                 ...METRICS.map(m => ({
-                  label: <Link href={href({ sort: m.key })} scroll={false} title={m.help} style={{ color: m.key === sort ? BIGBOARD.accent : 'inherit', textDecoration: m.key === sort ? 'underline' : 'none', textUnderlineOffset: 3 }}>{m.label}</Link>,
+                  label: <Link key={m.key} href={href({ sort: m.key })} scroll={false} title={m.help} style={{ color: m.key === sort ? BIGBOARD.accent : 'inherit', textDecoration: m.key === sort ? 'underline' : 'none', textUnderlineOffset: 3 }}>{m.label}</Link>,
                 })),
               ]}
               rows={rows.map(r => {
@@ -175,7 +175,7 @@ export default async function InternalScorecardPage({ searchParams }: PageProps)
                       <span style={{ fontSize: 11, color: BIGBOARD.inkSubtle }}>{r.context}</span>
                     </span>,
                     <span key="s" style={{ fontWeight: 700, color: scoreTone(r.overall) }}>{r.overall}</span>,
-                    ...METRICS.slice(1).map(m => m.fmt(r)),
+                    ...METRICS.slice(1).map(m => <Fragment key={m.key}>{m.fmt(r)}</Fragment>),
                   ],
                 };
               })}

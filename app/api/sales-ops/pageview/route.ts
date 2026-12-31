@@ -30,7 +30,8 @@ export async function POST(req: NextRequest) {
     return Response.json({ ok: false }, { status: 400 });
   }
   const path = (body.path ?? '').toString().slice(0, MAX_PATH_LEN);
-  if (!path || !path.startsWith('/sales-ops')) {
+  // Plot and the closer pullthrough page mount the same beacon.
+  if (!path || !['/sales-ops', '/plot', '/pullthrough'].some(p => path === p || path.startsWith(p + '/') || path.startsWith(p + '?'))) {
     return Response.json({ ok: false, error: 'bad path' }, { status: 400 });
   }
 

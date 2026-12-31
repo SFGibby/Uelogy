@@ -27,7 +27,8 @@ export interface RecruitWeek {
 interface RecruitingData { generated: string; source: string | null; excluded: string[]; cleanup_note?: string | null; weeks: RecruitWeek[] }
 const DATA = RAW as RecruitingData;
 
-export const RECRUITING_DATA_NOTE = DATA.generated;
+// Drop the export's file name: it reads as mock data on the page (some real Enzy exports carry 'mock' in the name).
+export const RECRUITING_DATA_NOTE = DATA.generated.replace(/\s*\([^()]*\.(json|xlsx)\)\s*$/i, '');
 export const RECRUITING_SOURCE = DATA.source;
 export const RECRUITING_EXCLUDED = DATA.cleanup_note ? [...DATA.excluded, DATA.cleanup_note] : DATA.excluded;
 export const RECRUITING_IS_MOCK = isMock(DATA.generated);
