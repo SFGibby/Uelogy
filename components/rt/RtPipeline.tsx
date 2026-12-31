@@ -18,6 +18,7 @@ const BY_ID = Object.fromEntries(BUCKETS.map(b => [b.id, b])) as Record<Bucket, 
 type Scope = 'all' | 'blitz';
 
 const kw = (n: number) => `${n.toLocaleString('en-US', { maximumFractionDigits: 1, minimumFractionDigits: 1 })} kW`;
+const usd = (n: number) => n.toLocaleString('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 });
 function day(iso: string | null): string {
   if (!iso) return '';
   return new Date(`${iso}T12:00:00`).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
@@ -51,6 +52,10 @@ export default function RtPipeline({ snap }: { snap: PipelineSnapshot }) {
   }, [projects]);
   const alive = total - groups.cancelled.length;
   const aliveKw = totalKw - sum(groups.cancelled);
+  const rate = snap.ratePerKw ?? 0;
+  const pay = (k: number) => usd(k * rate);
+  const earnedKw = sum(groups.installed);
+  const inPlayKw = sum(groups.scheduled) + sum(groups.stuck);
 
   const byPe = useMemo(() => new Map(snap.projects.map(p => [p.pe, p])), [snap]);
   const moves = snap.moves.filter(m => scope === 'all' || byPe.get(m.pe)?.blitz);
@@ -68,6 +73,14 @@ export default function RtPipeline({ snap }: { snap: PipelineSnapshot }) {
           <p style={{ fontSize: 14, color: RT.body, margin: '4px 0 0' }}>
             {total} projects, {kw(totalKw)}. {alive} still alive ({kw(aliveKw)}). From {snap.source}, as of {day(snap.asOf)}.
           </p>
+          {rate > 0 && (
+            <p style={{ fontSize: 14, color: RT.body, margin: '6px 0 0' }}>
+              At ${rate}/kW: <b style={{ color: RT.signed }}>{pay(earnedKw)}</b> installed
+              {' + '}<b style={{ color: RT.pen }}>{pay(inPlayKw)}</b> still in play
+              {' = '}<b style={{ color: RT.ink }}>{pay(aliveKw)}</b>.
+              {' '}<span style={{ color: RT.declined }}>{pay(sum(groups.cancelled))} lost to cancels.</span>
+            </p>
+          )}
         </div>
         <div role="radiogroup" aria-label="Which projects" style={{ display: 'inline-flex', border: `1px solid ${RT.rule}`, borderRadius: 6, background: RT.sheet, padding: 3 }}>
           {([['all', 'All projects'], ['blitz', 'December blitz']] as const).map(([id, label]) => (
@@ -120,6 +133,9 @@ export default function RtPipeline({ snap }: { snap: PipelineSnapshot }) {
                 <span style={{ fontFamily: RT.serif, fontSize: 34, fontWeight: 600, lineHeight: 1, fontVariantNumeric: 'tabular-nums' }}>{ps.length}</span>
                 <span style={{ fontSize: 15, fontWeight: 600, color: RT.body, fontVariantNumeric: 'tabular-nums' }}>{kw(sum(ps))}</span>
               </div>
+              {rate > 0 && (
+                <div style={{ fontSize: 15, fontWeight: 600, color: b.id === 'cancelled' ? RT.muted : b.color, fontVariantNumeric: 'tabular-nums', textDecoration: b.id === 'cancelled' ? 'line-through' : 'none' }}>{pay(sum(ps))}</div>
+              )}
               <div style={{ fontSize: 12, color: RT.muted, marginBottom: 8 }}>{b.blurb}</div>
               <ul style={{ listStyle: 'none', margin: 0, padding: '8px 0 0', width: '100%', borderTop: `1px solid ${RT.rule}` }}>
                 {[...subs.entries()].sort((x, y) => y[1].n - x[1].n).map(([why, s]) => (
@@ -158,7 +174,7 @@ export default function RtPipeline({ snap }: { snap: PipelineSnapshot }) {
 
       <div style={{ marginTop: 18, background: RT.sheet, border: `1px solid ${RT.rule}`, borderRadius: 6, overflowX: 'auto' }}>
         <div style={{ padding: '12px 14px 4px', fontSize: 14, fontWeight: 600, color: BY_ID[open].color }}>
-          {BY_ID[open].label}: {rows.length} {rows.length === 1 ? 'account' : 'accounts'}, {kw(sum(rows))}
+          {BY_ID[open].label}: {rows.length} {rows.length === 1 ? 'account' : 'accounts'}, {kw(sum(rows))}{rate > 0 ? `, ${pay(sum(rows))}` : ''}
         </div>
         <table style={{ width: '100%', borderCollapse: 'collapse', minWidth: 760 }}>
           <thead>
@@ -166,6 +182,7 @@ export default function RtPipeline({ snap }: { snap: PipelineSnapshot }) {
               <th style={TH}>Homeowner</th>
               <th style={TH}>Rep</th>
               <th style={{ ...TH, textAlign: 'right' }}>kW</th>
+              {rate > 0 && <th style={{ ...TH, textAlign: 'right' }}>Pay</th>}
               <th style={{ ...TH, textAlign: 'right' }}>Batt.</th>
               <th style={TH}>Date</th>
               <th style={TH}>Where it stands</th>
@@ -184,6 +201,7 @@ export default function RtPipeline({ snap }: { snap: PipelineSnapshot }) {
                   </td>
                   <td style={{ ...TD, color: RT.body }}>{p.rep}</td>
                   <td style={{ ...TD, textAlign: 'right', fontVariantNumeric: 'tabular-nums' }}>{p.kw ? p.kw.toFixed(2) : '—'}</td>
+                  {rate > 0 && <td style={{ ...TD, textAlign: 'right', fontVariantNumeric: 'tabular-nums', fontWeight: 600, color: p.bucket === 'cancelled' ? RT.muted : RT.ink }}>{p.kw ? pay(p.kw) : '—'}</td>}
                   <td style={{ ...TD, textAlign: 'right', fontVariantNumeric: 'tabular-nums', color: RT.body }}>{p.batteries || '—'}</td>
                   <td style={{ ...TD, whiteSpace: 'nowrap', fontVariantNumeric: 'tabular-nums' }}>
                     {k.iso ? <>{day(k.iso)}<div style={{ fontSize: 11.5, color: RT.muted }}>{k.label}</div></> : '—'}

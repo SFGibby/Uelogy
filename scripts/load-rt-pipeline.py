@@ -7,7 +7,7 @@ The .psv (pipe separated, one row per Peak project) lives in the private folder
 ~/Data/sales-ops/sources/peak/ and is never committed: it has homeowner names. The
 snapshot is written to ~/Data/sales-ops/derived/rt-pipeline_<date>.json and upserted
 into Supabase sales_ops_snapshots (key 'rt_pipeline') with the service role key from
-.env.local. /rt-management reads it from there behind the site login.
+.env.local. Pay per kW comes from RT_RATE_PER_KW in .env.local (kept out of the repo). /rt-management reads it from there behind the site login.
 
 Buckets (same four used in the blitz updates):
   installed  install done (includes turned on, waiting on inspection/PTO, return visits)
@@ -92,14 +92,19 @@ def moves(as_of, projects):
     return prev['asOf'], out
 
 
-def upload(snap):
-    env = {}
+def env():
+    out = {}
     for line in open('.env.local'):
         if '=' in line and not line.lstrip().startswith('#'):
             k, v = line.rstrip('\n').split('=', 1)
-            env[k.strip()] = v.strip().strip('"')
-    url = env['NEXT_PUBLIC_SUPABASE_URL'].rstrip('/') + '/rest/v1/sales_ops_snapshots?on_conflict=key'
-    key = env['SUPABASE_SERVICE_ROLE_KEY']
+            out[k.strip()] = v.strip().strip('"')
+    return out
+
+
+def upload(snap):
+    env_ = env()
+    url = env_['NEXT_PUBLIC_SUPABASE_URL'].rstrip('/') + '/rest/v1/sales_ops_snapshots?on_conflict=key'
+    key = env_['SUPABASE_SERVICE_ROLE_KEY']
     body = json.dumps([{'key': 'rt_pipeline', 'data': snap,
                         'updated_at': dt.datetime.now(dt.timezone.utc).isoformat()}]).encode()
     req = urllib.request.Request(url, data=body, method='POST', headers={
@@ -112,7 +117,8 @@ def upload(snap):
 def main(path, *flags):
     as_of, projects = build(path)
     prev_as_of, moved = moves(as_of, projects)
-    snap = {'asOf': as_of, 'source': 'Peak Energy sales portal', 'prevAsOf': prev_as_of,
+    rate = float(env().get('RT_RATE_PER_KW', '0') or 0)
+    snap = {'asOf': as_of, 'source': 'Peak Energy sales portal', 'ratePerKw': rate, 'prevAsOf': prev_as_of,
             'moves': moved, 'projects': projects}
     os.makedirs(DERIVED, exist_ok=True)
     out = os.path.join(DERIVED, f'rt-pipeline_{as_of}.json')

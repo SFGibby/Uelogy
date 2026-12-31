@@ -31,6 +31,8 @@ export interface PipelineProject {
 export interface PipelineSnapshot {
   asOf: string;
   source: string;
+  /** Sam's pay per kW, from RT_RATE_PER_KW when the snapshot was built. */
+  ratePerKw?: number;
   prevAsOf: string | null;
   moves: { pe: string; from: Bucket | null; to: Bucket }[];
   projects: PipelineProject[];
