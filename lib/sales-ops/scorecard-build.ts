@@ -40,7 +40,7 @@ export interface ScopeRow {
   cancels: number;
   apptToPitch: number;
   pitchToSale: number;
-  leadToConversion: number;
+  leadToConversion: number | null; // null until deals carry their lead (must be counted by lead date, not close date)
   pullThrough: number;
   recruited: number | null;
   solidRecruits: number | null;
@@ -73,7 +73,7 @@ function finish(b: Base): ScopeRow {
     ...b,
     apptToPitch: pct(b.sits, b.appts),
     pitchToSale: pct(b.closes + b.assists, b.sits),
-    leadToConversion: pct(b.closes, b.leads),
+    leadToConversion: null,
     pullThrough: b.closes ? 100 - pct(b.cancels, b.closes) : 0,
   };
 }

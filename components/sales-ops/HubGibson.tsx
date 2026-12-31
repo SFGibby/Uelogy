@@ -49,7 +49,7 @@ const BUCKETS: { key: BucketKey; label: string; format: (r: ScopeRow) => string;
   { key: 'sits',             label: 'Pitches',     format: r => r.sits.toLocaleString(), rate: r => `${r.apptToPitch}% of appointments` },
   { key: 'assists',          label: 'Assists',     format: r => r.assists.toLocaleString() },
   { key: 'closes',           label: 'Verified sales', format: r => r.closes.toLocaleString() },
-  { key: 'leadToConversion', label: 'L\u2192C',    format: r => `${r.leadToConversion}%` },
+  { key: 'leadToConversion', label: 'L\u2192C',    format: r => (r.leadToConversion == null ? '–' : `${r.leadToConversion}%`) },
   { key: 'pullThrough',      label: 'Pull-thru',   format: r => `${r.pullThrough}%` },
   { key: 'installs',         label: 'Installs',    format: r => r.installs.toLocaleString() },
   { key: 'recruited',        label: 'Recruits',    format: r => star(r.recruited) },

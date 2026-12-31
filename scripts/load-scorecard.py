@@ -24,7 +24,8 @@ mostly blank). Solid = that new rep has an assist or booking this year.
 Score, by the rep's role this year. Setter (sets, never sits): appointments, assists.
 Closer (sits or closes, never sets): sits, bookings, installs, pull-through.
 Self Gen (sets their own and closes): appointments, sits, bookings, installs,
-pull-through and lead to close; no assists, since they set their own deals. Each count is value / target, capped at 100; the target
+pull-through; no assists, since they set their own deals. Lead to close is left
+out until deals carry the lead they came from (it must be counted by lead date). Each count is value / target, capped at 100; the target
 is what the top 10% of reps reached in a period that long this year. The parts are
 averaged, and the score is the rep's rank on that among reps with numbers in the
 same period (70 = better than 70% of them).
@@ -249,8 +250,6 @@ def main(pull, setters_csv, knocks_csv=None):
         if closer:
             parts += [min(100, 100 * k[m] / t[m]) for m in ['sits', 'closes', 'installs']]
             parts.append(100 - rate(k['cancels'], k['closes']) if k['closes'] else 0)
-        if setter and closer:
-            parts.append(min(100, 3 * rate(k['closes'], k['leads'])) if k['leads'] else 0)  # 33% lead to close = full marks
         return round(sum(parts) / len(parts)) if parts else 0
 
     # Raw composite per rep per period, then the score is the rep's rank among the reps
