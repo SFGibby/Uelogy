@@ -32,6 +32,7 @@ const BLITZ_CURRENT = 'rgba(255, 140, 70, 0.9)';
 const BLITZ_PLANNED = 'rgba(110, 170, 255, 0.9)';
 const LABEL = '#f5f0d6';
 const LABEL_STROKE = 'rgba(13,16,35,0.65)';
+const SUN_LINE = '#F2845C'; // callout lines, warm like a print map's leader lines
 const ZIP_OUTER = 'rgba(205,215,235,0.55)';
 const ZIP_STROKE = 'rgba(13,16,35,0.75)';            // inter-ZIP divider
 const ZIP_STROKE_HOVER = SUN;
@@ -42,21 +43,27 @@ const LABEL_ADJ: Record<string, { dx: number; dy: number }> = {
   MI: { dx: 20, dy: 40 },
   ID: { dx: 0,  dy: 12 },
   OK: { dx: 10, dy: 4 },
-  WV: { dx: 4,  dy: 6 },
+  WV: { dx: -4, dy: 8 },
   KY: { dx: 10, dy: 0 },
   TN: { dx: 10, dy: 0 },
-  VA: { dx: 4,  dy: 2 },
+  VA: { dx: 8,  dy: 4 },
   NC: { dx: 4,  dy: 2 },
   NY: { dx: -4, dy: 8 },
-  CT: { dx: 24, dy: 10 },
-  RI: { dx: 28, dy: 2 },
-  MA: { dx: 32, dy: -2 },
-  NH: { dx: 20, dy: -6 },
-  VT: { dx: -20, dy: -4 },
-  NJ: { dx: 24, dy: 10 },
-  DE: { dx: 20, dy: 10 },
-  MD: { dx: 10, dy: 24 },
-  DC: { dx: 22, dy: 28 },
+};
+
+// Small Northeast states get their code off to the side with a thin callout line,
+// like a printed state map: VT and NH above, the rest stacked down the right edge.
+// anchor = point inside the state (viewBox px), at = where the code sits.
+const CALLOUTS: Record<string, { anchor: [number, number]; at: [number, number]; side: 'up' | 'right' }> = {
+  VT: { anchor: [872, 138], at: [846, 92], side: 'up' },
+  NH: { anchor: [893, 142], at: [874, 80], side: 'up' },
+  MA: { anchor: [897, 172], at: [944, 176], side: 'right' },
+  RI: { anchor: [906, 186], at: [944, 196], side: 'right' },
+  CT: { anchor: [886, 193], at: [944, 216], side: 'right' },
+  NJ: { anchor: [863, 232], at: [944, 238], side: 'right' },
+  DE: { anchor: [856, 258], at: [944, 258], side: 'right' },
+  MD: { anchor: [840, 258], at: [944, 278], side: 'right' },
+  DC: { anchor: [828, 267], at: [944, 298], side: 'right' },
 };
 
 const NEVER_RENDER = new Set(['AK', 'HI']);
@@ -1059,35 +1066,46 @@ export default function MapCanvas({ zip3, agg, dq, filter, onSelectState, onHove
           </g>
         )}
 
-        {/* State abbreviations — US level only */}
+        {/* State abbreviations, US level: every state gets its code (states we don't
+            sell in are dimmer). Sized against the zoom so they stay the same size on screen. */}
         {!drilled && (
-          <g transform={svgTransform}>
+          <g transform={svgTransform} pointerEvents="none">
             {states.map(f => {
               const abbr = f.properties.abbr;
-              if (!operatingSet.has(abbr)) return null;
+              if (NEVER_RENDER.has(abbr)) return null;
+              const k = transform.k;
+              const live = operatingSet.has(abbr);
+              const style: React.CSSProperties = {
+                fontFamily: 'var(--font-gibson-sans), -apple-system, "Helvetica Neue", Arial, sans-serif',
+                fontWeight: 700,
+                fontSize: 12.5 / k,
+                letterSpacing: '0.04em',
+                fill: LABEL,
+                fillOpacity: live ? 1 : 0.5,
+                stroke: LABEL_STROKE,
+                strokeWidth: 2.4 / k,
+                paintOrder: 'stroke',
+              };
+              const co = CALLOUTS[abbr];
+              if (co) {
+                const [ax, ay] = co.anchor;
+                const [lx, ly] = co.at;
+                // Line stops just short of the code.
+                const ex = co.side === 'right' ? lx - 4 / k : lx;
+                const ey = co.side === 'right' ? ly : ly + 6 / k;
+                return (
+                  <g key={`label-${abbr}`}>
+                    <line x1={ax} y1={ay} x2={ex} y2={ey} stroke={SUN_LINE} strokeOpacity={live ? 0.85 : 0.45} strokeWidth={0.9 / k} />
+                    <circle cx={ax} cy={ay} r={1.7 / k} fill={SUN_LINE} fillOpacity={live ? 1 : 0.5} />
+                    <text x={lx} y={ly} textAnchor={co.side === 'right' ? 'start' : 'middle'} dominantBaseline={co.side === 'right' ? 'middle' : 'auto'} style={style}>{abbr}</text>
+                  </g>
+                );
+              }
               const c = path.centroid(f);
               if (!Number.isFinite(c[0]) || !Number.isFinite(c[1])) return null;
               const adj = LABEL_ADJ[abbr] ?? { dx: 0, dy: 0 };
               return (
-                <text
-                  key={`label-${abbr}`}
-                  x={c[0] + adj.dx}
-                  y={c[1] + adj.dy}
-                  textAnchor="middle"
-                  dominantBaseline="middle"
-                  style={{
-                    pointerEvents: 'none',
-                    fontFamily: '-apple-system, BlinkMacSystemFont, "SF Pro Display", "Helvetica Neue", Arial, sans-serif',
-                    fontWeight: 600,
-                    fontSize: 10,
-                    letterSpacing: '0.14em',
-                    fill: LABEL,
-                    stroke: LABEL_STROKE,
-                    strokeWidth: 1.2,
-                    paintOrder: 'stroke',
-                    textTransform: 'uppercase',
-                  }}
-                >
+                <text key={`label-${abbr}`} x={c[0] + adj.dx} y={c[1] + adj.dy} textAnchor="middle" dominantBaseline="middle" style={style}>
                   {abbr}
                 </text>
               );

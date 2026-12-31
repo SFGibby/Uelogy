@@ -45,6 +45,9 @@ export default function LegendNote({ filter, financiers }: Props) {
     shadingItem,
     { swatch: <SolidSwatch color="rgba(250,214,70,0.28)" border="rgba(250,214,70,0.55)" />, title: 'Workable area', hint: 'Direct, no installs yet' },
     { swatch: <HatchSwatch />, title: 'Not serviced', hint: 'Opacity = DQ ratio' },
+    // State outlines come from the blitz list on Bookings (US view only).
+    ...(!filter.stateAbbr && filter.layers.blitzCurrent ? [{ swatch: <OutlineSwatch color="rgba(255, 140, 70, 0.9)" />, title: 'Blitz on now', hint: 'From the blitz list' }] : []),
+    ...(!filter.stateAbbr && filter.layers.blitzPlanned ? [{ swatch: <OutlineSwatch color="rgba(110, 170, 255, 0.9)" dashed />, title: 'Blitz coming up', hint: 'Or no dates set yet' }] : []),
   ];
 
   const caption = buildCaption({ filter, financierName, activeMetric });
@@ -139,3 +142,7 @@ function HatchSwatch() {
   );
 }
 
+
+function OutlineSwatch({ color, dashed }: { color: string; dashed?: boolean }) {
+  return <span style={{ width: 22, height: 14, borderRadius: 3, border: `2px ${dashed ? 'dashed' : 'solid'} ${color}`, display: 'inline-block', flexShrink: 0 }} />;
+}
