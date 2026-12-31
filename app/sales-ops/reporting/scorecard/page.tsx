@@ -47,12 +47,13 @@ const METRICS: { key: Key; label: string; fmt: (r: ScopeRow) => string; rate?: (
 function pct(a: number | null, b: number | null, of: string) { return a != null && b ? `${Math.round((a / b) * 100)}% ${of}` : undefined; }
 
 interface PageProps {
-  searchParams: Promise<{ c?: string; div?: string; team?: string; sort?: string }>;
+  searchParams: Promise<{ c?: string; div?: string; team?: string; sort?: string; other?: string }>;
 }
 
 export default async function InternalScorecardPage({ searchParams }: PageProps) {
   const p = await searchParams;
-  const load = await loadScorecard();
+  const showOther = p.other === '1';
+  const load = await loadScorecard(showOther);
   if (!load.ok) return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 16, fontFamily: BIGBOARD.fontSans }}>
       <div style={{ fontSize: 17, fontWeight: 700, letterSpacing: '0.04em', textTransform: 'uppercase', color: BIGBOARD.ink }}>Scorecard</div>
@@ -81,8 +82,8 @@ export default async function InternalScorecardPage({ searchParams }: PageProps)
   const rows = [...(team ? repRows : div ? divRows : companyRows)].sort((a, b) => ((b[sort] as number | null) ?? -1) - ((a[sort] as number | null) ?? -1));
   const ranked = [...rows].sort((a, b) => b.overall - a.overall);
 
-  const href = (over: Partial<Record<'c' | 'div' | 'team' | 'sort', string | null>>) => {
-    const m: Record<string, string | null | undefined> = { c: cadence, div, team, sort, ...over };
+  const href = (over: Partial<Record<'c' | 'div' | 'team' | 'sort' | 'other', string | null>>) => {
+    const m: Record<string, string | null | undefined> = { c: cadence, div, team, sort, other: showOther ? '1' : null, ...over };
     const q = new URLSearchParams();
     for (const [k, v] of Object.entries(m)) {
       if (!v || (k === 'c' && v === 'month') || (k === 'sort' && v === 'overall')) continue;
@@ -107,6 +108,9 @@ export default async function InternalScorecardPage({ searchParams }: PageProps)
       {/* Period */}
       <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', alignItems: 'center' }}>
         {CADENCES.map(c => <Pill key={c.key} href={href({ c: c.key })} active={c.key === cadence}>{c.label}</Pill>)}
+        <span style={{ width: 12 }} />
+        <Pill href={href({ other: showOther ? null : '1', div: null, team: null })} active={showOther}>{showOther ? 'Hide Other' : 'Show Other'}</Pill>
+        <span style={{ fontSize: 12, color: BIGBOARD.inkSubtle }}>Other = Dealer and reps outside the divisions{showOther ? '' : ', hidden from every total'}</span>
       </div>
 
       {/* Title + breadcrumb */}

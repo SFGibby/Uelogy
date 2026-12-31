@@ -145,7 +145,18 @@ export interface Scorecard {
   buildCompanyAggregate: (cadence: Cadence) => ScopeRow;
 }
 
-export function makeScorecard(D: ScorecardRaw): Scorecard {
+// Dealer rolls into Other (Sam 2026-12-31: dealers don't really count), and Other is
+// hidden unless the viewer turns it on: off, its reps leave every total and rollup.
+export const OTHER = 'Other';
+const fold = (d: string) => (d === 'Dealer' ? OTHER : d);
+
+export function makeScorecard(raw: ScorecardRaw, showOther = false): Scorecard {
+  const keep = (d: string) => showOther || fold(d) !== OTHER;
+  const D: ScorecardRaw = {
+    ...raw,
+    reps: raw.reps.filter(r => keep(r.d)).map(r => ({ ...r, d: fold(r.d) })),
+    recruits: raw.recruits.filter(r => keep(r.d)).map(r => ({ ...r, d: fold(r.d) })),
+  };
   const regions = divisionsOf(D);
   const teamsByRegion = Object.fromEntries(regions.map(d => [d, [...new Set(D.reps.filter(r => r.d === d).map(r => r.t))].sort()]));
   return {

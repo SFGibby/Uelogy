@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 // Real numbers: the snapshot comes from the server (Supabase, Sales Ops password) as `raw`.
-import { makeScorecard, type Cadence, type Scope, type ScopeRow, type ScorecardRaw } from '../../lib/sales-ops/scorecard-build';
+import { makeScorecard, OTHER, type Cadence, type Scope, type ScopeRow, type ScorecardRaw } from '../../lib/sales-ops/scorecard-build';
 import { divisionOfTeam, findRep } from '../../lib/sales-ops/roster';
 
 // Gibson design tokens -- single source of truth in reporting-design.ts.
@@ -59,7 +59,14 @@ const BUCKETS: { key: BucketKey; label: string; format: (r: ScopeRow) => string;
 
 export default function HubGibson({ raw }: { raw: ScorecardRaw }) {
   const params = useSearchParams();
-  const card = useMemo(() => makeScorecard(raw), [raw]);
+  // Other (Dealer + reps outside the divisions) is hidden unless turned on.
+  const [showOther, setShowOther] = useState(false);
+  const card = useMemo(() => makeScorecard(raw, showOther), [raw, showOther]);
+  function toggleOther() {
+    const next = !showOther;
+    setShowOther(next);
+    if (!next && region === OTHER) { setScope('company'); setRegion(null); setTeam(null); }
+  }
   const { regions: REGIONS, teamsByRegion: TEAMS_BY_REGION, buildScopeRows, buildCompanyAggregate, periods } = card;
 
   const narrow = useIsNarrow();
@@ -237,6 +244,19 @@ export default function HubGibson({ raw }: { raw: ScorecardRaw }) {
           onClearTeam={() => { setTeam(null); setExpanded(null); }}
         />
         <CadenceToggle cadence={cadence} setCadence={setCadence} />
+        <button
+          onClick={toggleOther}
+          aria-pressed={showOther}
+          title="Other = Dealer and reps outside the divisions. Hidden from every total unless shown."
+          style={{
+            padding: '9px 16px', borderRadius: 999, cursor: 'pointer',
+            background: showOther ? SUN : 'transparent', color: showOther ? INK : SUBTLE,
+            border: `1px solid ${showOther ? SUN : LINE_HI}`,
+            fontFamily: MONO, fontSize: 11, letterSpacing: '0.2em', textTransform: 'uppercase',
+          }}
+        >
+          {showOther ? 'Hide Other' : 'Show Other'}
+        </button>
       </section>
 
       <section style={{ padding: `22px ${SIDE}px 8px` }}>

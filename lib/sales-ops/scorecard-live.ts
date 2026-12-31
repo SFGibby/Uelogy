@@ -12,7 +12,7 @@ export * from './scorecard-build';
 export type ScorecardLoad = { ok: true; raw: ScorecardRaw; card: Scorecard } | { ok: false; reason: 'locked' | 'missing' | 'error' };
 
 /** The Scorecard, or why not: 'locked' (no Sales Ops password), 'missing' (no data yet), 'error'. */
-export async function loadScorecard(): Promise<ScorecardLoad> {
+export async function loadScorecard(showOther = false): Promise<ScorecardLoad> {
   if (!(await isSalesOpsAuthed())) return { ok: false, reason: 'locked' };
   if (!hasSupabaseAdmin()) return { ok: false, reason: 'error' };
   try {
@@ -20,7 +20,7 @@ export async function loadScorecard(): Promise<ScorecardLoad> {
     if (error) return { ok: false, reason: 'error' };
     if (!data) return { ok: false, reason: 'missing' };
     const raw = data.data as ScorecardRaw;
-    return { ok: true, raw, card: makeScorecard(raw) };
+    return { ok: true, raw, card: makeScorecard(raw, showOther) };
   } catch {
     return { ok: false, reason: 'error' };
   }
