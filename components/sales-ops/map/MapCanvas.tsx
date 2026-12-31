@@ -39,7 +39,7 @@ const ZIP_STROKE_HOVER = SUN;
 
 const LABEL_ADJ: Record<string, { dx: number; dy: number }> = {
   FL: { dx: 24, dy: 10 },
-  LA: { dx: 6,  dy: -4 },
+  LA: { dx: -12, dy: 2 },
   MI: { dx: 20, dy: 40 },
   ID: { dx: 0,  dy: 12 },
   OK: { dx: 10, dy: 4 },
