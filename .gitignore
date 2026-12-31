@@ -44,3 +44,4 @@ yarn-error.log*
 *.tsbuildinfo
 next-env.d.ts
 *.json.bak
+lib/sales-ops/scorecard-data.json

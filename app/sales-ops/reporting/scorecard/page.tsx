@@ -1,48 +1,48 @@
-// /sales-ops/reporting/scorecard -- the internal Scorecard. Same numbers and the
-// same 0-100 score as the sales-facing Scorecard (/sales-ops/scorecard, both read
-// lib/sales-ops/fake-ops-data.ts), in corporate terms: Sits (Enzy: Pitches) and
-// Bookings (Enzy: Verified sales). Company -> division -> team -> rep, all in the
-// URL so a screenshot or PDF matches it.
+// /sales-ops/reporting/scorecard -- the internal Scorecard, on real numbers from the
+// daily data pull (lib/sales-ops/scorecard-live.ts, built by scripts/load-scorecard.py).
+// Corporate terms: Sits (Enzy: Pitches) and Bookings (Enzy: Verified sales).
+// Company -> division -> team -> rep, all in the URL so a screenshot or PDF matches it.
+// Rep numbers live in Supabase (not the public repo) and show only with the Sales Ops password.
 
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { BBCard, BBTable, BBChip } from '../../../../components/sales-ops/reporting/primitives';
 import { Head, Pill, Tile, Empty, grid } from '../../../../components/sales-ops/reporting/page-bits';
 import { BIGBOARD } from '../../../../lib/sales-ops/reporting-design';
+import { loadScorecard, type Cadence, type ScopeRow } from '../../../../lib/sales-ops/scorecard-live';
 import AwaitingData from '../../../../components/sales-ops/reporting/AwaitingData';
-import { buildScopeRows, buildCompanyAggregate, REGIONS, type Cadence, type ScopeRow } from '../../../../lib/sales-ops/fake-ops-data';
+import SalesOpsUnlock from '../../../../components/sales-ops/reporting/SalesOpsUnlock';
 
 export const dynamic = 'force-dynamic';
 
-// Off until the daily data feed lands: the numbers below are mock (Sam 2026-12-30).
-const LIVE = false;
-
-const CADENCES: { key: Cadence; label: string; period: string }[] = [
-  { key: 'day', label: 'Day', period: 'Today' },
-  { key: 'week', label: 'Week', period: 'This week (Sunday to Saturday)' },
-  { key: 'month', label: 'Month', period: 'This month' },
-  { key: 'qtr', label: 'Quarter', period: 'This quarter' },
+const CADENCES: { key: Cadence; label: string }[] = [
+  { key: 'day', label: 'Day' },
+  { key: 'week', label: 'Week' },
+  { key: 'month', label: 'Month' },
+  { key: 'qtr', label: 'Quarter' },
 ];
 
-type Key = 'overall' | 'knocks' | 'convos' | 'appts' | 'sits' | 'assists' | 'closes' | 'leadToConversion' | 'pullThrough' | 'installs' | 'recruited' | 'solidRecruits' | 'activeReps';
-const n = (v: number) => v.toLocaleString('en-US');
+type Key = 'overall' | 'knocks' | 'convos' | 'leads' | 'appts' | 'sits' | 'assists' | 'closes' | 'leadToConversion' | 'pullThrough' | 'installs' | 'recruited' | 'solidRecruits' | 'activeReps';
+const WAIT = '–';
+const n = (v: number | null) => (v == null ? WAIT : v.toLocaleString('en-US'));
 // Corporate names. `enzy` is the name the field sees in Enzy, shown in the help.
-const METRICS: { key: Key; label: string; fmt: (r: ScopeRow) => string; rate?: (r: ScopeRow) => string; help: string }[] = [
-  { key: 'overall', label: 'Score', fmt: r => `${r.overall}`, help: 'Out of 100. The same score reps and leaders see on the sales Scorecard.' },
-  { key: 'knocks', label: 'Knocks', fmt: r => n(r.knocks), help: 'Doors logged in Enzy.' },
-  { key: 'convos', label: 'Conversations', fmt: r => n(r.convos), rate: r => pct(r.convos, r.knocks, 'of knocks'), help: 'Knocks where the rep spoke with the homeowner. Enzy: Convos.' },
-  { key: 'appts', label: 'Appointments', fmt: r => n(r.appts), rate: r => pct(r.appts, r.convos, 'of conversations'), help: 'Appointments set, by a setter or a self-gen rep.' },
-  { key: 'sits', label: 'Sits', fmt: r => n(r.sits), rate: r => `${r.apptToPitch}% of appointments`, help: 'Appointments where the closer met the homeowner and presented. Enzy: Pitches.' },
-  { key: 'assists', label: 'Assists', fmt: r => n(r.assists), help: 'Bookings where the setter was not the closer, credited to the setter. Self-gens have none, so assists do not compare 1 to 1 with sits.' },
-  { key: 'closes', label: 'Bookings', fmt: r => n(r.closes), rate: r => `${r.pitchToSale}% of sits, with assists`, help: 'Signed deals, counted on the signed date. Enzy: Verified sales. Same number.' },
-  { key: 'leadToConversion', label: 'Lead to close', fmt: r => `${r.leadToConversion}%`, help: 'Share of leads that became a booking.' },
-  { key: 'pullThrough', label: 'Pull-through', fmt: r => `${r.pullThrough}%`, help: 'Installs divided by signed deals.' },
-  { key: 'installs', label: 'Installs', fmt: r => n(r.installs), help: 'Deals with an install complete date.' },
-  { key: 'recruited', label: 'Recruits', fmt: r => n(r.recruited), help: 'New reps who signed the agreement, credited to who recruited them.' },
-  { key: 'solidRecruits', label: 'Solid recruits', fmt: r => n(r.solidRecruits), help: 'Recruits with at least one assist or booking.' },
-  { key: 'activeReps', label: 'Active reps', fmt: r => n(r.activeReps), help: 'Reps active in Enzy.' },
+const METRICS: { key: Key; label: string; fmt: (r: ScopeRow) => string; rate?: (r: ScopeRow) => string | undefined; help: string; waiting?: string }[] = [
+  { key: 'overall', label: 'Score', fmt: r => `${r.overall}`, help: 'Out of 100. Setters are scored on appointments and assists; closers on sits, bookings, installs and pull-through; self-gen reps on both plus lead to close (33% = full marks). Each count is measured against the pace of the top 10% of reps for a period this long, and the score is where that lands against every rep with numbers in the period: 70 means better than 70% of them. A team or division score is the average of its reps who had numbers.' },
+  { key: 'knocks', label: 'Knocks', fmt: r => n(r.knocks), help: 'Doors knocked in Enzy, any status. From the Enzy knock export, which starts Dec 1, so Quarter shows nothing yet.', waiting: 'Enzy export starts Dec 1' },
+  { key: 'convos', label: 'Conversations', fmt: r => n(r.convos), rate: r => pct(r.convos, r.knocks, 'of knocks'), help: 'Knocks where someone answered: every status except Not Home, Ignored by Occupants, Tag, Do Not Knock and Other. Enzy: Convos.', waiting: 'Enzy export starts Dec 1' },
+  { key: 'leads', label: 'Leads', fmt: r => n(r.leads), help: 'Leads created in Enzy, credited to the setter on the day the lead was made.' },
+  { key: 'appts', label: 'Appointments', fmt: r => n(r.appts), rate: r => pct(r.appts, r.leads, 'of leads'), help: 'Appointments set, by a setter or a self-gen rep. Counted on the day the lead was made.' },
+  { key: 'sits', label: 'Sits', fmt: r => n(r.sits), rate: r => `${r.apptToPitch}% of appointments`, help: 'Appointments where the closer met the homeowner and presented. Enzy: Pitches. Counted on the day the lead was made, not the sit date.' },
+  { key: 'assists', label: 'Assists', fmt: r => n(r.assists), help: 'Bookings where the setter was not the closer, credited to the setter on the signed date. From Merdeka commission splits, so deals with no split have no assist yet. Self-gens have none.' },
+  { key: 'closes', label: 'Bookings', fmt: r => n(r.closes), help: 'Signed deals that count for reps, credited to the closer on the signed date. Enzy: Verified sales. Includes EPC and 3rd party deals with no Enzy sit, so it is not a share of sits.' },
+  { key: 'leadToConversion', label: 'Lead to close', fmt: r => `${r.leadToConversion}%`, help: 'Bookings divided by leads in the same period.' },
+  { key: 'pullThrough', label: 'Pull-through', fmt: r => `${r.pullThrough}%`, help: 'Share of the bookings signed in this period that have not cancelled.' },
+  { key: 'installs', label: 'Installs', fmt: r => n(r.installs), help: 'Deals with an install complete date, credited to the closer on that date.' },
+  { key: 'recruited', label: 'Recruits', fmt: r => n(r.recruited), help: 'New Enzy accounts on the team in this period. Counted by team, not by recruiter, until recruited-by is filled in, so rep rows show none.', waiting: 'Counted by team' },
+  { key: 'solidRecruits', label: 'Solid recruits', fmt: r => n(r.solidRecruits), help: 'Recruits in this period who already have at least one assist or booking.', waiting: 'Counted by team' },
+  { key: 'activeReps', label: 'Active reps', fmt: r => n(r.activeReps), help: 'Reps active in Enzy. The list also shows deactivated reps who had numbers in this period.' },
 ];
-function pct(a: number, b: number, of: string) { return b ? `${Math.round((a / b) * 100)}% ${of}` : '–'; }
+function pct(a: number | null, b: number | null, of: string) { return a != null && b ? `${Math.round((a / b) * 100)}% ${of}` : undefined; }
 
 interface PageProps {
   searchParams: Promise<{ c?: string; div?: string; team?: string; sort?: string }>;
@@ -50,18 +50,21 @@ interface PageProps {
 
 export default async function InternalScorecardPage({ searchParams }: PageProps) {
   const p = await searchParams;
-  if (!LIVE) return (
+  const load = await loadScorecard();
+  if (!load.ok) return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 16, fontFamily: BIGBOARD.fontSans }}>
       <div style={{ fontSize: 17, fontWeight: 700, letterSpacing: '0.04em', textTransform: 'uppercase', color: BIGBOARD.ink }}>Scorecard</div>
-      <AwaitingData
-        title="Waiting on the daily data feed"
-        lines={[
-          'This page turns on when the daily sales data feed starts. Until then it shows nothing rather than estimates.',
-          'It will show the 0-100 score plus knocks, conversations, appointments, sits, assists, bookings, lead to close, pull-through, installs, recruits, solid recruits and active reps, by division, team and rep.',
-        ]}
-      />
+      {load.reason === 'locked' ? (
+        <>
+          <AwaitingData title="Sales Ops password needed" lines={['Rep numbers are private. Enter the Sales Ops password to see them.']} />
+          <div><SalesOpsUnlock unlocked={false} placeholder="Sales Ops password" /></div>
+        </>
+      ) : (
+        <AwaitingData title={load.reason === 'missing' ? 'No data loaded yet' : 'Could not load the numbers'} lines={['The Scorecard reads the daily data pull. Try again in a minute.']} />
+      )}
     </div>
   );
+  const { periods: PERIODS, note: SCORECARD_NOTE, regions: REGIONS, buildScopeRows, buildCompanyAggregate } = load.card;
   const cadence: Cadence = CADENCES.some(c => c.key === p.c) ? (p.c as Cadence) : 'month';
   const div = p.div && REGIONS.includes(p.div) ? p.div : null;
   const sort: Key = METRICS.some(m => m.key === p.sort) ? (p.sort as Key) : 'overall';
@@ -73,7 +76,7 @@ export default async function InternalScorecardPage({ searchParams }: PageProps)
 
   const level: 'company' | 'division' | 'team' = team ? 'team' : div ? 'division' : 'company';
   const head: ScopeRow | undefined = team ? divRows.find(r => r.key === team) : div ? companyRows.find(r => r.key === div) : buildCompanyAggregate(cadence);
-  const rows = [...(team ? repRows : div ? divRows : companyRows)].sort((a, b) => (b[sort] as number) - (a[sort] as number));
+  const rows = [...(team ? repRows : div ? divRows : companyRows)].sort((a, b) => ((b[sort] as number | null) ?? -1) - ((a[sort] as number | null) ?? -1));
   const ranked = [...rows].sort((a, b) => b.overall - a.overall);
 
   const href = (over: Partial<Record<'c' | 'div' | 'team' | 'sort', string | null>>) => {
@@ -88,7 +91,7 @@ export default async function InternalScorecardPage({ searchParams }: PageProps)
   };
   const rowLink = (r: ScopeRow) => level === 'company' ? href({ div: r.key, team: null }) : level === 'division' ? href({ team: r.key }) : null;
   const unit = level === 'company' ? 'Division' : level === 'division' ? 'Team' : 'Rep';
-  const period = CADENCES.find(c => c.key === cadence)!.period;
+  const period = PERIODS[cadence].label;
   const scoreTone = (v: number) => (v >= 85 ? BIGBOARD.good : v >= 70 ? BIGBOARD.warn : BIGBOARD.bad);
   const trend = head?.overallTrend ?? [];
   const delta = trend.length > 1 ? trend[trend.length - 1] - trend[trend.length - 2] : null;
@@ -116,10 +119,10 @@ export default async function InternalScorecardPage({ searchParams }: PageProps)
             Scorecard{level !== 'company' ? `: ${team ?? div}` : ''}
           </div>
           <div style={{ fontSize: 13, color: BIGBOARD.inkSubtle, marginTop: 4 }}>
-            {period}. {head?.context}. Weeks run Sunday to Saturday.
+            {period}{cadence === 'day' ? '' : `, through ${PERIODS.day.label}`}. {head?.context}. Weeks run Sunday to Saturday.
           </div>
         </div>
-        <BBChip variant="warn">Mock data</BBChip>
+        <span style={{ display: 'inline-flex', gap: 10, alignItems: 'center' }}><SalesOpsUnlock unlocked placeholder="Sales Ops password" lockLabel="Lock" /><span title={SCORECARD_NOTE}><BBChip variant="good">Through {PERIODS.day.label}</BBChip></span></span>
       </div>
 
       {head ? (<>
@@ -138,7 +141,7 @@ export default async function InternalScorecardPage({ searchParams }: PageProps)
             {trend.length > 1 && <Spark trend={trend} />}
           </div>
           <div style={{ ...grid(150), flex: '3 1 560px', minWidth: 0 }}>
-            {METRICS.slice(1).map(m => <Tile key={m.key} label={m.label} value={m.fmt(head)} sub={m.rate?.(head)} help={m.help} />)}
+            {METRICS.slice(1).map(m => <Tile key={m.key} label={m.label} value={m.fmt(head)} sub={m.fmt(head) === WAIT ? m.waiting : m.rate?.(head)} help={m.help} />)}
           </div>
         </div>
 
@@ -177,7 +180,7 @@ export default async function InternalScorecardPage({ searchParams }: PageProps)
         </BBCard>
 
         <div style={{ fontSize: 12, color: BIGBOARD.inkSubtle }}>
-          Same numbers and score as the sales Scorecard. Enzy names: Sits are Pitches, Bookings are Verified sales, Conversations are Convos.
+          {SCORECARD_NOTE}. Enzy names: Sits are Pitches, Bookings are Verified sales, Conversations are Convos. Knocks and conversations start Dec 1 (Enzy knock export). Recruits are counted by team.
         </div>
       </>) : <Empty>Nothing to show for this view.</Empty>}
     </div>
