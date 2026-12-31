@@ -399,27 +399,49 @@ export default function MapCanvas({ zip3, agg, dq, filter, onSelectState, onHove
   // be swallowed (no drill-in, no drill-pop). Cleared on the next pointerdown.
   const didDragRef = useRef(false);
   const [panning, setPanning] = useState(false);
-  const onWheel = useCallback((e: React.WheelEvent<SVGSVGElement>) => {
-    e.preventDefault();
-    const svg = e.currentTarget;
-    const rect = svg.getBoundingClientRect();
-    const scale = VIEW_W / rect.width;
-    const mx = (e.clientX - rect.left) * scale;
-    const my = (e.clientY - rect.top) * scale;
+  // The map draws at (p + t) * k, so the point under the cursor is m / k - t.
+  // Zooming keeps that point under the cursor; panning moves t by screen px / k.
+  const zoomAt = useCallback((mx: number, my: number, factor: number) => {
     const cur = transformRef.current;
-    const factor = Math.exp(-e.deltaY * 0.0016);
     const newK = Math.min(40, Math.max(1, cur.k * factor));
-    const newTx = mx - (mx - cur.tx) * (newK / cur.k);
-    const newTy = my - (my - cur.ty) * (newK / cur.k);
+    if (newK === cur.k) return;
     manualRef.current = true;
-    setTransform({ tx: newTx, ty: newTy, k: newK });
+    setTransform({ k: newK, tx: mx / newK - mx / cur.k + cur.tx, ty: my / newK - my / cur.k + cur.ty });
   }, []);
+  // Native, non-passive wheel listener: React's onWheel is passive, so the page
+  // scrolled under the map while zooming (worst on a laptop trackpad).
+  const svgRef = useRef<SVGSVGElement | null>(null);
+  useEffect(() => {
+    const svg = svgRef.current;
+    if (!svg) return;
+    const onWheel = (e: WheelEvent) => {
+      e.preventDefault();
+      const rect = svg.getBoundingClientRect();
+      const scale = VIEW_W / rect.width;
+      const mx = (e.clientX - rect.left) * scale;
+      const my = (e.clientY - rect.top) * scale;
+      const dy = e.deltaMode === 1 ? e.deltaY * 16 : e.deltaMode === 2 ? e.deltaY * 400 : e.deltaY;
+      const pinch = e.ctrlKey; // trackpad pinch arrives as ctrl + wheel with small deltas
+      if (!pinch && Math.abs(e.deltaX) > Math.abs(dy)) {
+        // Two-finger sideways swipe on a trackpad: pan instead of zoom.
+        const cur = transformRef.current;
+        manualRef.current = true;
+        setTransform({ ...cur, tx: cur.tx - (e.deltaX * scale) / cur.k });
+        return;
+      }
+      const step = Math.max(-120, Math.min(120, dy)); // one notch, however fast the wheel spins
+      zoomAt(mx, my, Math.exp(-step * (pinch ? 0.012 : 0.0022)));
+    };
+    svg.addEventListener('wheel', onWheel, { passive: false });
+    return () => svg.removeEventListener('wheel', onWheel);
+  }, [zoomAt]);
   const onPanStart = useCallback((e: React.PointerEvent<SVGSVGElement>) => {
     if (e.button !== 0) return;
     const cur = transformRef.current;
     didDragRef.current = false;
+    // No pointer capture yet: capturing on pointerdown sends the click to the
+    // <svg> instead of the state or ZIP under the cursor, which broke drilling in.
     panStateRef.current = { startX: e.clientX, startY: e.clientY, baseTx: cur.tx, baseTy: cur.ty, pointerId: e.pointerId };
-    try { e.currentTarget.setPointerCapture(e.pointerId); } catch {}
   }, []);
   const onPanMove = useCallback((e: React.PointerEvent<SVGSVGElement>) => {
     const s = panStateRef.current;
@@ -429,21 +451,18 @@ export default function MapCanvas({ zip3, agg, dq, filter, onSelectState, onHove
     const scale = VIEW_W / rect.width;
     const dx = (e.clientX - s.startX) * scale;
     const dy = (e.clientY - s.startY) * scale;
-    if (!didDragRef.current && Math.abs(dx) < 3 && Math.abs(dy) < 3) return;
+    if (!didDragRef.current && Math.abs(dx) < 4 && Math.abs(dy) < 4) return;
+    if (!didDragRef.current) { try { svg.setPointerCapture(s.pointerId); } catch {} }
     didDragRef.current = true;
     if (!panning) setPanning(true);
     manualRef.current = true;
-    // Leave tip alone during pan. We used to clear it, but then a release on
-    // the same shape wouldn't re-fire mouseEnter, so the tooltip was lost until
-    // the user moved to a different shape. Keeping it stationary during the
-    // drag is fine -- mouseMove early-returns on `panning`.
     const cur = transformRef.current;
-    setTransform({ tx: s.baseTx + dx, ty: s.baseTy + dy, k: cur.k });
+    setTransform({ tx: s.baseTx + dx / cur.k, ty: s.baseTy + dy / cur.k, k: cur.k });
   }, [panning]);
   const onPanEnd = useCallback((e: React.PointerEvent<SVGSVGElement>) => {
     const s = panStateRef.current;
     if (s) {
-      try { e.currentTarget.releasePointerCapture(s.pointerId); } catch {}
+      try { if (e.currentTarget.hasPointerCapture(s.pointerId)) e.currentTarget.releasePointerCapture(s.pointerId); } catch {}
     }
     panStateRef.current = null;
     setPanning(false);
@@ -492,7 +511,7 @@ export default function MapCanvas({ zip3, agg, dq, filter, onSelectState, onHove
     return `rgba(${Math.round(r)},${Math.round(g)},${Math.round(b)},0.85)`;
   }
 
-  const svgTransform = transform.k === 1
+  const svgTransform = transform.k === 1 && transform.tx === 0 && transform.ty === 0
     ? undefined
     : `scale(${transform.k}) translate(${transform.tx}, ${transform.ty})`;
 
@@ -666,7 +685,7 @@ export default function MapCanvas({ zip3, agg, dq, filter, onSelectState, onHove
         role="img"
         aria-label="US install speed map"
         style={{ display: 'block', position: 'relative', zIndex: 0, cursor: panning ? 'grabbing' : 'grab', touchAction: 'none' }}
-        onWheel={onWheel}
+        ref={svgRef}
         onPointerDown={onPanStart}
         onPointerMove={onPanMove}
         onPointerUp={onPanEnd}
