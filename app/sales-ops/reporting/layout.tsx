@@ -1,5 +1,4 @@
 import type { ReactNode } from 'react';
-import PrimaryNav from '../../../components/sales-ops/PrimaryNav';
 import ReportingLayoutShell from './ReportingLayoutShell';
 
 export const dynamic = 'force-dynamic';
@@ -9,7 +8,6 @@ export const dynamic = 'force-dynamic';
 export default function ReportingLayout({ children }: { children: ReactNode }) {
   return (
     <>
-      <PrimaryNav />
       <ReportingLayoutShell>{children}</ReportingLayoutShell>
     </>
   );

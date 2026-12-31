@@ -1,5 +1,4 @@
 import { Suspense } from 'react';
-import PrimaryNav from '../../../components/sales-ops/PrimaryNav';
 import HubGibson from '../../../components/sales-ops/HubGibson';
 import AwaitingData from '../../../components/sales-ops/reporting/AwaitingData';
 import SalesOpsUnlock from '../../../components/sales-ops/reporting/SalesOpsUnlock';
@@ -17,7 +16,6 @@ export default async function ScorecardPage() {
   if (load.ok) {
     return (
       <>
-        <PrimaryNav />
         <Suspense>
           <HubGibson raw={load.raw} />
         </Suspense>
@@ -26,7 +24,6 @@ export default async function ScorecardPage() {
   }
   return (
     <>
-      <PrimaryNav />
       <div style={{ padding: '28px 32px 4px', background: '#0D1023', color: '#fff' }}>
         <div style={{ fontFamily: MONO, fontSize: 11, letterSpacing: '0.28em', textTransform: 'uppercase', color: '#8B91B5' }}>
           Sales Ops

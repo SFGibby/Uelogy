@@ -109,7 +109,7 @@ export default function SpendLedger({ sourceId, initialPage = 1 }: SpendLedgerPr
   ];
 
   const sortArrow = (key: SortKey) => {
-    if (sortKey !== key) return <span style={{ opacity: 0.3, marginLeft: 3 }}>\u2195</span>;
+    if (sortKey !== key) return <span style={{ opacity: 0.3, marginLeft: 3 }}>↕</span>;
     return <span style={{ color: BIGBOARD.accent, marginLeft: 3 }}>{sortDir === 'asc' ? '\u2191' : '\u2193'}</span>;
   };
 

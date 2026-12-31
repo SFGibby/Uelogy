@@ -121,7 +121,7 @@ export default function OpsMap() {
   if (loading || !data) {
     return (
       <div style={{ padding: 48, color: MUTED, fontFamily: MONO, fontSize: 12, letterSpacing: '0.22em', textTransform: 'uppercase' }}>
-        Loading map\u2026
+        Loading map…
       </div>
     );
   }

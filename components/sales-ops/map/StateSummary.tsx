@@ -197,7 +197,7 @@ export default function StateSummary({ filter, hoverState, utility, financiers, 
                         padding: '10px 12px', fontSize: 12, color: SUBTLE, lineHeight: 1.5,
                       }}>
                         <div style={{ fontFamily: MONO, fontSize: 10, letterSpacing: '0.18em', color: SUN, textTransform: 'uppercase', marginBottom: 4 }}>
-                          Zone {openZone} \u00b7 {ZONE_INFO[openZone].title}
+                          Zone {openZone} · {ZONE_INFO[openZone].title}
                         </div>
                         <div>{ZONE_INFO[openZone].blurb}</div>
                       </div>

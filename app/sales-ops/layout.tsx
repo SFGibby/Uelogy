@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { Archivo_Black, Geist, Geist_Mono } from 'next/font/google';
+import PrimaryNav from '../../components/sales-ops/PrimaryNav';
 import FeedbackWidget from '../../components/sales-ops/FeedbackWidget';
 import PageviewBeacon from '../../components/sales-ops/PageviewBeacon';
 import ScreenshotSignals from '../../components/sales-ops/ScreenshotSignals';
@@ -14,6 +15,7 @@ export default function SalesOpsLayout({ children }: { children: ReactNode }) {
       className={`${archivo.variable} ${geist.variable} ${geistMono.variable}`}
       style={{ minHeight: '100vh', background: '#0D1023' }}
     >
+      <PrimaryNav />
       {children}
       <PageviewBeacon />
       <ScreenshotSignals />
