@@ -13,7 +13,7 @@ import { isSalesOpsAuthed } from '../sales-ops-auth';
 
 export type Cadence = 'day' | 'week' | 'month' | 'qtr';
 
-interface RepRaw { n: string; d: string; t: string; a: number; c: Record<Cadence, (number | number[])[]> }
+interface RepRaw { n: string; d: string; t: string; r?: string; a: number; c: Record<Cadence, (number | number[])[]> }
 interface FileRaw {
   generated: string;
   as_of: string;
@@ -62,7 +62,7 @@ function repRows(DATA: FileRaw, cadence: Cadence): ScopeRow[] {
     const trend = v[DATA.counts.length] as number[];
     const hasKnocks = DATA.knock_from != null && DATA.periods[cadence].start >= DATA.knock_from;
     return finish({
-      key: r.n, kind: 'rep', label: r.n, context: `${r.d} · ${r.t}`, region: r.d, team: r.t,
+      key: r.n, kind: 'rep', label: r.n, context: [r.d, r.t, r.r].filter(Boolean).join(' · '), region: r.d, team: r.t,
       knocks: hasKnocks ? g('knocks') : null, convos: hasKnocks ? g('convos') : null, recruited: null, solidRecruits: null,
       leads: g('leads'), appts: g('appts'), sits: g('sits'), assists: g('assists'), closes: g('closes'), installs: g('installs'), cancels: g('cancels'),
       activeReps: r.a, overall: trend[trend.length - 1], overallTrend: trend,

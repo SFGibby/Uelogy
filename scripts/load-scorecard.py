@@ -21,9 +21,10 @@ Counts per rep, per period (day, week Sun-Sat, month, quarter):
   convos   Knocks whose status means someone answered (not Not Home, Ignored, Tag, Do Not Knock, Other)
 Recruits are per team, not per rep: Enzy accounts created in the period (recruited-by is
 mostly blank). Solid = that new rep has an assist or booking this year.
-Score, by what the rep did this year. Setter side: appointments, assists.
-Closer side: sits, bookings, installs, pull-through. Reps on both sides (self-gen)
-also get lead to close. Each count is value / target, capped at 100; the target
+Score, by the rep's role this year. Setter (sets, never sits): appointments, assists.
+Closer (sits or closes, never sets): sits, bookings, installs, pull-through.
+Self Gen (sets their own and closes): appointments, sits, bookings, installs,
+pull-through and lead to close; no assists, since they set their own deals. Each count is value / target, capped at 100; the target
 is what the top 10% of reps reached in a period that long this year. The parts are
 averaged, and the score is the rep's rank on that among reps with numbers in the
 same period (70 = better than 70% of them).
@@ -242,7 +243,9 @@ def main(pull, setters_csv, knocks_csv=None):
         setter, closer = role
         parts = []
         if setter:
-            parts += [min(100, 100 * k['appts'] / t['appts']), min(100, 100 * k['assists'] / t['assists'])]
+            parts.append(min(100, 100 * k['appts'] / t['appts']))
+            if not closer:
+                parts.append(min(100, 100 * k['assists'] / t['assists']))  # self gens set their own: no assists
         if closer:
             parts += [min(100, 100 * k[m] / t[m]) for m in ['sits', 'closes', 'installs']]
             parts.append(100 - rate(k['cancels'], k['closes']) if k['closes'] else 0)
@@ -279,7 +282,9 @@ def main(pull, setters_csv, knocks_csv=None):
             trend = [rank.get((c, st, n), 0) for st in starts[c]]
             cad[c] = [k[m] for m in COUNTS] + [trend]
         if busy or meta['active']:
-            reps.append({'n': n, 'd': meta['d'], 't': meta['t'], 'a': 1 if meta['active'] else 0, 'c': cad})
+            st, cl = roles[n]
+            role = 'Self Gen' if st and cl else 'Setter' if st else 'Closer' if cl else ''
+            reps.append({'n': n, 'd': meta['d'], 't': meta['t'], 'r': role, 'a': 1 if meta['active'] else 0, 'c': cad})
 
     # recruits per team: accounts created in the current period; solid = assist or booking this year
     recruits = defaultdict(lambda: {c: [0, 0] for c in CADENCES})
@@ -316,6 +321,7 @@ def main(pull, setters_csv, knocks_csv=None):
         if d.year == as_of.year and d <= as_of:
             for m, v in k.items():
                 tot[m] += v
+    print('roles', {x: sum(1 for r in reps if r['r'] == x) for x in ['Setter', 'Closer', 'Self Gen', '']})
     print('reps', len(reps), '| active', sum(r['a'] for r in reps), '| year totals', dict(tot), '| targets', targets)
 
 
