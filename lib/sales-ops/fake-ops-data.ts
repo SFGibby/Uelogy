@@ -14,8 +14,10 @@ function mulberry32(seed: number) {
   };
 }
 
+// Keyed by the Mountain Time date so the server-rendered Reporting scorecard and
+// the browser-rendered sales scorecard draw the same numbers on the same day.
 function daySeed(d = new Date()): number {
-  const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  const key = d.toLocaleDateString('en-CA', { timeZone: 'America/Denver' });
   let h = 2166136261;
   for (let i = 0; i < key.length; i++) {
     h ^= key.charCodeAt(i);

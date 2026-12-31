@@ -21,15 +21,16 @@ export default function BigBoardShell({ children }: BigBoardShellProps) {
   const isLeads = pathname.startsWith('/sales-ops/reporting/leads');
   const isEpc = pathname.startsWith('/sales-ops/reporting/epc-installs');
   const isRecruiting = pathname.startsWith('/sales-ops/reporting/recruiting');
-  const isPullthrough = pathname.startsWith('/sales-ops/reporting/pullthrough');
-  const activeTab = isEpc ? 'epc' : isLeads ? 'leads' : isRecruiting ? 'recruiting' : isPullthrough ? 'pullthrough' : 'bookings';
+  const isScorecard = pathname.startsWith('/sales-ops/reporting/scorecard');
+  const activeTab = isEpc ? 'epc' : isLeads ? 'leads' : isRecruiting ? 'recruiting' : isScorecard ? 'scorecard' : 'bookings';
 
   const tabs = [
     // Funnel order: recruiting -> leads -> bookings (Sam 2026-12-29).
     { id: 'recruiting', label: 'Recruiting', href: '/sales-ops/reporting/recruiting', flag: 'Not ready to use yet' },
     { id: 'leads',    label: 'Leads',       href: '/sales-ops/reporting/leads' },
     { id: 'bookings', label: 'Bookings',    href: '/sales-ops/reporting/bookings' },
-    { id: 'pullthrough', label: 'Pullthrough', href: '/pullthrough' }, // standalone page
+    // Pullthrough is off the tabs (Sam 2026-12-30); it lives on at /pullthrough by link.
+    { id: 'scorecard', label: 'Scorecard',  href: '/sales-ops/reporting/scorecard' }, // internal-facing
     { id: 'epc',      label: '3rd Party',   href: '/sales-ops/reporting/epc-installs', flag: 'Not ready to use yet' },
   ];
 
