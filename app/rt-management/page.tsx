@@ -7,6 +7,7 @@ import type { Metadata } from 'next';
 import RtUnlock from '../../components/rt/RtUnlock';
 import RtDesk from '../../components/rt/RtDesk';
 import { isSiteAuthed } from '../../lib/site-auth';
+import { loadPipeline } from '../../lib/rt/pipeline';
 
 export const dynamic = 'force-dynamic';
 
@@ -19,5 +20,6 @@ export default async function RtManagementPage() {
   if (!(await isSiteAuthed())) return <RtUnlock />;
   const url = process.env.SIGNUDOC_URL;
   const signudocUrl = url && /^https:\/\//.test(url) ? url : null;
-  return <RtDesk signudocUrl={signudocUrl} />;
+  const pipeline = await loadPipeline();
+  return <RtDesk signudocUrl={signudocUrl} pipeline={pipeline} />;
 }

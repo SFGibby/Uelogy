@@ -3,6 +3,8 @@
 import { lockRt } from '../../app/rt-management/actions';
 import { TEMPLATES, SAMPLE_ENVELOPES, W9_FIELDS, type EnvelopeStatus, type TemplateId } from '../../lib/rt/agreements';
 import { RT } from './theme';
+import RtPipeline from './RtPipeline';
+import type { PipelineSnapshot } from '../../lib/rt/pipeline';
 
 const STATUS: Record<EnvelopeStatus, { label: string; color: string; ink: number }> = {
   draft:    { label: 'Draft, not sent', color: RT.muted, ink: 0 },
@@ -38,7 +40,7 @@ function SignatureLine({ status }: { status: EnvelopeStatus }) {
   );
 }
 
-export default function RtDesk({ signudocUrl }: { signudocUrl: string | null }) {
+export default function RtDesk({ signudocUrl, pipeline }: { signudocUrl: string | null; pipeline: PipelineSnapshot | null }) {
   const connected = !!signudocUrl;
   const envelopes = SAMPLE_ENVELOPES;
   const waiting = envelopes.filter(e => e.status === 'sent' || e.status === 'viewed').length;
@@ -46,12 +48,12 @@ export default function RtDesk({ signudocUrl }: { signudocUrl: string | null }) 
 
   return (
     <main style={{ minHeight: '100vh', background: RT.paper, color: RT.ink, fontFamily: RT.sans }}>
-      <div style={{ maxWidth: 960, margin: '0 auto', padding: '40px 24px 80px' }}>
+      <div style={{ maxWidth: 1120, margin: '0 auto', padding: '40px 24px 80px' }}>
         <header style={{ display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between', gap: 16, flexWrap: 'wrap', paddingBottom: 20, borderBottom: `1px solid ${RT.rule}` }}>
           <div>
             <h1 style={{ fontFamily: RT.serif, fontSize: 34, fontWeight: 600, margin: 0, letterSpacing: '-0.01em' }}>RT Management</h1>
             <p style={{ fontSize: 15, color: RT.body, margin: '4px 0 0' }}>
-              Agreements. {waiting === 0 ? 'Nothing is waiting on a signature.' : `${waiting} waiting on a signature.`}
+              Pipeline and agreements. {waiting === 0 ? 'Nothing is waiting on a signature.' : `${waiting} waiting on a signature.`}
             </p>
           </div>
           <form action={lockRt}>
@@ -61,13 +63,17 @@ export default function RtDesk({ signudocUrl }: { signudocUrl: string | null }) 
           </form>
         </header>
 
+        {pipeline ? <RtPipeline snap={pipeline} /> : (
+          <p role="status" style={{ margin: '20px 0 0', fontSize: 14, color: RT.body }}>The pipeline hasn&apos;t loaded. Run scripts/load-rt-pipeline.py on a new Peak pull.</p>
+        )}
+
         {!connected && (
           <p role="status" style={{ margin: '20px 0 0', fontSize: 14, color: RT.waiting, background: '#FBF4E6', border: '1px solid #EFDDB8', borderRadius: 4, padding: '10px 14px' }}>
             SignuDoc isn&apos;t connected yet, so sending is off and the list below is sample data.
           </p>
         )}
 
-        <section style={{ marginTop: 36 }}>
+        <section style={{ marginTop: 56 }}>
           <h2 style={H2}>Send an agreement</h2>
           <p style={LEAD}>Pick what to send. It opens in SignuDoc, where you add the consultant&apos;s name and email.</p>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: 14 }}>
