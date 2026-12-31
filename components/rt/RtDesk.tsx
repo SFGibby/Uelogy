@@ -48,7 +48,7 @@ export default function RtDesk({ signudocUrl, pipeline }: { signudocUrl: string 
 
   return (
     <main style={{ minHeight: '100vh', background: RT.paper, color: RT.ink, fontFamily: RT.sans }}>
-      <div style={{ maxWidth: 1120, margin: '0 auto', padding: '40px 24px 80px' }}>
+      <div style={{ maxWidth: 1240, margin: '0 auto', padding: '40px 24px 80px' }}>
         <header style={{ display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between', gap: 16, flexWrap: 'wrap', paddingBottom: 20, borderBottom: `1px solid ${RT.rule}` }}>
           <div>
             <h1 style={{ fontFamily: RT.serif, fontSize: 34, fontWeight: 600, margin: 0, letterSpacing: '-0.01em' }}>RT Management</h1>

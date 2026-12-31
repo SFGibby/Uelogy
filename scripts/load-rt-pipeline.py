@@ -2,6 +2,8 @@
 """Build the RT Management pipeline snapshot from a Peak portal pull and upload it.
 
 Usage: python3 -I scripts/load-rt-pipeline.py <peak-projects_YYYY-MM-DD.psv> [--no-upload]
+A peak-funding_YYYY-MM-DD.psv next to it (funding milestone dates) splits installed
+jobs into funded and not funded.
 
 The .psv (pipe separated, one row per Peak project) lives in the private folder
 ~/Data/sales-ops/sources/peak/ and is never committed: it has homeowner names. The
@@ -9,8 +11,9 @@ snapshot is written to ~/Data/sales-ops/derived/rt-pipeline_<date>.json and upse
 into Supabase sales_ops_snapshots (key 'rt_pipeline') with the service role key from
 .env.local. Pay per kW comes from RT_RATE_PER_KW in .env.local (kept out of the repo). /rt-management reads it from there behind the site login.
 
-Buckets (same four used in the blitz updates):
-  installed  install done (includes turned on, waiting on inspection/PTO, return visits)
+Buckets:
+  funded     installed and the install funding milestone is approved
+  installed  installed, install funding not approved yet (submitted, rejected, change order)
   scheduled  Peak shows Install Scheduled with a date
   stuck      still in progress with no install date
   cancelled  Peak marked it cancelled
@@ -29,16 +32,25 @@ def iso(s):
     return dt.date(2000 + int(y), MONTHS.index(m) + 1, int(day)).isoformat()
 
 
-def bucket(r, as_of):
+def bucket(r, f, as_of):
     st = r['install_status']
     if r['cancelled']:
         return 'cancelled', r['cancel_reason'] or 'Cancelled'
     if r['install_done'] or r['st'] == 'C' or re.match(r'Install Return|Service Work|Install Completed', st):
-        if r['pto'] or st == 'Production Verified':
-            return 'installed', 'Turned on'
-        if 'Service' in st or 'Return' in st:
-            return 'installed', 'Needs a return visit or service work'
-        return 'installed', 'Waiting on inspection or PTO'
+        fs = f.get('funding_status', '')
+        if f.get('install_fa'):
+            if f.get('pto_fa'):
+                return 'funded', 'Fully funded (PTO funding approved)'
+            if 'Rejected' in fs or 'Rejection' in fs:
+                return 'funded', 'PTO funding rejected'
+            return 'funded', 'Install funding approved, PTO next'
+        if 'Change Order' in fs:
+            return 'installed', 'Funding held: change order required'
+        if 'Rejected' in fs or 'Rejection' in fs:
+            return 'installed', 'Install funding rejected'
+        if f.get('install_fs'):
+            return 'installed', 'Install funding submitted'
+        return 'installed', 'Install funding not submitted'
     if st == 'Install Scheduled' and r['install_sched']:
         return 'scheduled', 'Date passed, not marked done' if iso(r['install_sched']) < as_of else 'Upcoming'
     f = r['funding_status']
@@ -61,9 +73,12 @@ def bucket(r, as_of):
 
 def build(path):
     as_of = re.search(r'(\d{4}-\d{2}-\d{2})', os.path.basename(path)).group(1)
+    fpath = path.replace('peak-projects_', 'peak-funding_')
+    funding = {r['pe']: r for r in csv.DictReader(open(fpath), delimiter='|')} if os.path.exists(fpath) else {}
     projects = []
     for r in csv.DictReader(open(path), delimiter='|'):
-        b, why = bucket(r, as_of)
+        f = funding.get(r['pe'], {})
+        b, why = bucket(r, f, as_of)
         last, _, first = r['name'].partition(', ')
         name = f'{first.strip().title()} {last.strip().title()}' if first else r['name'].title()
         projects.append({
@@ -75,6 +90,9 @@ def build(path):
             'installDone': iso(r['install_done']), 'pto': iso(r['pto']),
             'cancelled': iso(r['cancelled']), 'changed': iso(r['install_status_changed']),
             'blitz': r['blitz'] == '1', 'note': r['note'],
+            'fundingStatus': f.get('funding_status', ''),
+            'installFunded': iso(f.get('install_fa', '')), 'ptoFunded': iso(f.get('pto_fa', '')),
+            'fundingRejected': iso(f.get('rejected', '')),
         })
     return as_of, projects
 
@@ -87,8 +105,11 @@ def moves(as_of, projects):
         return None, []
     prev = json.load(open(older[-1]))
     was = {p['pe']: p['bucket'] for p in prev['projects']}
-    out = [{'pe': p['pe'], 'from': was.get(p['pe']), 'to': p['bucket']}
-           for p in projects if p['pe'] in was and was[p['pe']] != p['bucket']]
+    # Snapshots before the funded split only had 'installed': compare like with like.
+    split = any(b == 'funded' for b in was.values())
+    now = lambda p: 'installed' if (not split and p['bucket'] == 'funded') else p['bucket']
+    out = [{'pe': p['pe'], 'from': was[p['pe']], 'to': p['bucket']}
+           for p in projects if p['pe'] in was and was[p['pe']] != now(p)]
     return prev['asOf'], out
 
 
@@ -128,7 +149,7 @@ def main(path, *flags):
         P = [p for p in projects if scope == 'all' or p['blitz']]
         print(scope, len(P), {b: (sum(1 for p in P if p['bucket'] == b),
                                   round(sum(p['kw'] for p in P if p['bucket'] == b), 1))
-                              for b in ('installed', 'scheduled', 'stuck', 'cancelled')})
+                              for b in ('funded', 'installed', 'scheduled', 'stuck', 'cancelled')})
     print('moves since', prev_as_of, len(moved))
     if '--no-upload' not in flags:
         upload(snap)

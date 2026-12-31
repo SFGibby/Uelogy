@@ -8,7 +8,8 @@ import type { Bucket, PipelineProject, PipelineSnapshot } from '../../lib/rt/pip
 import { RT } from './theme';
 
 const BUCKETS: { id: Bucket; label: string; color: string; tint: string; blurb: string }[] = [
-  { id: 'installed', label: 'Installed', color: RT.signed, tint: '#E7F0E9', blurb: 'Panels are on the roof' },
+  { id: 'funded', label: 'Funded', color: RT.signed, tint: '#E7F0E9', blurb: 'Installed, install funding approved' },
+  { id: 'installed', label: 'Installed, not funded', color: '#5B7F3A', tint: '#EEF3E6', blurb: 'On the roof, funding not approved yet' },
   { id: 'scheduled', label: 'Install date set', color: RT.pen, tint: RT.penSoft, blurb: 'Peak has a crew date' },
   { id: 'stuck', label: 'Stuck', color: RT.waiting, tint: '#FBF4E6', blurb: 'In progress, no install date' },
   { id: 'cancelled', label: 'Cancelled', color: RT.declined, tint: '#F7E9E9', blurb: 'Dead in Peak' },
@@ -25,7 +26,8 @@ function day(iso: string | null): string {
 }
 
 function keyDate(p: PipelineProject): { label: string; iso: string | null } {
-  if (p.bucket === 'installed') return p.pto ? { label: 'On', iso: p.pto } : { label: 'Installed', iso: p.installDone };
+  if (p.bucket === 'funded') return p.ptoFunded ? { label: 'PTO funded', iso: p.ptoFunded } : { label: 'Install funded', iso: p.installFunded ?? p.installDone };
+  if (p.bucket === 'installed') return p.fundingRejected ? { label: 'Funding rejected', iso: p.fundingRejected } : { label: 'Installed', iso: p.installDone };
   if (p.bucket === 'scheduled') return { label: 'Install', iso: p.installSched };
   if (p.bucket === 'cancelled') return { label: 'Cancelled', iso: p.cancelled };
   return { label: 'Signed', iso: p.signed };
@@ -46,7 +48,7 @@ export default function RtPipeline({ snap }: { snap: PipelineSnapshot }) {
   const total = projects.length;
   const totalKw = sum(projects);
   const groups = useMemo(() => {
-    const g: Record<Bucket, PipelineProject[]> = { installed: [], scheduled: [], stuck: [], cancelled: [] };
+    const g: Record<Bucket, PipelineProject[]> = { funded: [], installed: [], scheduled: [], stuck: [], cancelled: [] };
     for (const p of projects) g[p.bucket].push(p);
     return g;
   }, [projects]);
@@ -54,7 +56,8 @@ export default function RtPipeline({ snap }: { snap: PipelineSnapshot }) {
   const aliveKw = totalKw - sum(groups.cancelled);
   const rate = snap.ratePerKw ?? 0;
   const pay = (k: number) => usd(k * rate);
-  const earnedKw = sum(groups.installed);
+  const fundedKw = sum(groups.funded);
+  const heldKw = sum(groups.installed);
   const inPlayKw = sum(groups.scheduled) + sum(groups.stuck);
 
   const byPe = useMemo(() => new Map(snap.projects.map(p => [p.pe, p])), [snap]);
@@ -75,8 +78,9 @@ export default function RtPipeline({ snap }: { snap: PipelineSnapshot }) {
           </p>
           {rate > 0 && (
             <p style={{ fontSize: 14, color: RT.body, margin: '6px 0 0' }}>
-              At ${rate}/kW: <b style={{ color: RT.signed }}>{pay(earnedKw)}</b> installed
-              {' + '}<b style={{ color: RT.pen }}>{pay(inPlayKw)}</b> still in play
+              At ${rate}/kW: <b style={{ color: RT.signed }}>{pay(fundedKw)}</b> funded
+              {heldKw > 0 && <>{' + '}<b style={{ color: BY_ID.installed.color }}>{pay(heldKw)}</b> installed, waiting on funding</>}
+              {' + '}<b style={{ color: RT.pen }}>{pay(inPlayKw)}</b> not installed yet
               {' = '}<b style={{ color: RT.ink }}>{pay(aliveKw)}</b>.
               {' '}<span style={{ color: RT.declined }}>{pay(sum(groups.cancelled))} lost to cancels.</span>
             </p>
@@ -106,7 +110,7 @@ export default function RtPipeline({ snap }: { snap: PipelineSnapshot }) {
         })}
       </div>
 
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 12 }}>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(190px, 1fr))', gap: 12 }}>
         {BUCKETS.map(b => {
           const ps = groups[b.id];
           const subs = new Map<string, { n: number; kw: number }>();

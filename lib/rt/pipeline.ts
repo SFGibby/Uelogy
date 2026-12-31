@@ -5,7 +5,7 @@
 
 import { supabaseAdmin, hasSupabaseAdmin } from '../supabase-admin';
 
-export type Bucket = 'installed' | 'scheduled' | 'stuck' | 'cancelled';
+export type Bucket = 'funded' | 'installed' | 'scheduled' | 'stuck' | 'cancelled';
 
 export interface PipelineProject {
   pe: string;
@@ -26,6 +26,10 @@ export interface PipelineProject {
   changed: string | null;
   blitz: boolean;
   note: string;
+  fundingStatus?: string;
+  installFunded?: string | null;
+  ptoFunded?: string | null;
+  fundingRejected?: string | null;
 }
 
 export interface PipelineSnapshot {
