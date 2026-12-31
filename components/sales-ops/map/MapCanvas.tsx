@@ -366,6 +366,8 @@ export default function MapCanvas({ zip3, agg, dq, filter, onSelectState, onHove
   const transformRef = useRef(transform);
   transformRef.current = transform;
   const manualRef = useRef(false);
+  const targetRef = useRef(transformTarget);
+  useEffect(() => { targetRef.current = transformTarget; }, [transformTarget]);
   useEffect(() => {
     const from = transformRef.current;
     const to = transformTarget;
@@ -406,6 +408,9 @@ export default function MapCanvas({ zip3, agg, dq, filter, onSelectState, onHove
     const newK = Math.min(40, Math.max(1, cur.k * factor));
     if (newK === cur.k) return;
     manualRef.current = true;
+    // All the way out on the US view: land exactly on the starting frame, not a few px off.
+    const home = targetRef.current;
+    if (newK === 1 && home.k === 1) { setTransform(home); return; }
     setTransform({ k: newK, tx: mx / newK - mx / cur.k + cur.tx, ty: my / newK - my / cur.k + cur.ty });
   }, []);
   // Native, non-passive wheel listener: React's onWheel is passive, so the page
