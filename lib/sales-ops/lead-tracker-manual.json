@@ -1,35 +1,42 @@
 {
-  "note": "Hand-entered leads the exports don't have yet. Kept apart from lead-tracker-data.json so a reload never wipes them. Remove a row once its export catches up. No customer names: the id is all that's stored.",
-  "leads": [
-    {
-      "lead_id": "MN-ARB-0001",
-      "source": "manual",
-      "lead_source": "arbor",
-      "appt_source": "in_house",
-      "dq_reason": null,
-      "pnb_reason": null,
-      "received_at": "2026-12-26T12:00:00-07:00",
-      "state": null,
-      "region": null,
-      "scrub_result": "clean",
-      "scrubbed_at": "2026-12-26T12:00:00-07:00",
-      "assigned_at": "2026-12-26T12:00:00-07:00",
-      "setter": "Richard Burress",
-      "first_call_at": "2026-12-26T12:00:00-07:00",
-      "call_attempts": 1,
-      "approval": null,
-      "approved_by": null,
-      "approved_at": null,
-      "appt_set_at": "2026-12-26T12:00:00-07:00",
-      "appt_at": "2026-12-29T12:00:00-07:00",
-      "closer": "Richard Burress",
-      "outcome": "open",
-      "qualified": null,
-      "deal_id": null,
-      "booked_at": null,
-      "revenue": null,
-      "self_gen_match_deal_id": null,
-      "manual_note": "Second Arbor appointment per Gaby 2026-12-28: came in Sat 12/26, scheduled for 12/29 with Richard. Not in the Enzy pull yet. State unknown (Undetermined) until Enzy has it."
-    }
-  ]
+ "note": "Hand-entered leads the exports don't have yet. Kept apart from lead-tracker-data.json so a reload never wipes them. Remove a row once its export catches up. No customer names: the id is all that's stored.",
+ "leads": [
+  {
+   "lead_id": "MN-ARB-0001",
+   "source": "manual",
+   "lead_source": "arbor",
+   "appt_source": "in_house",
+   "dq_reason": null,
+   "pnb_reason": null,
+   "received_at": "2026-12-26T12:00:00-07:00",
+   "state": null,
+   "region": null,
+   "scrub_result": "clean",
+   "scrubbed_at": "2026-12-26T12:00:00-07:00",
+   "assigned_at": "2026-12-26T12:00:00-07:00",
+   "setter": "Richard Burress",
+   "first_call_at": "2026-12-26T12:00:00-07:00",
+   "call_attempts": 1,
+   "approval": null,
+   "approved_by": null,
+   "approved_at": null,
+   "appt_set_at": "2026-12-26T12:00:00-07:00",
+   "appt_at": "2026-12-29T12:00:00-07:00",
+   "closer": "Richard Burress",
+   "outcome": "open",
+   "qualified": null,
+   "deal_id": null,
+   "booked_at": null,
+   "revenue": null,
+   "self_gen_match_deal_id": null,
+   "manual_note": "Second Arbor appointment per Gaby 2026-12-28: came in Sat 12/26, scheduled for 12/29 with Richard. Not in the Enzy pull yet. State unknown (Undetermined) until Enzy has it."
+  }
+ ],
+ "closer_note": "Closer assignments Sam gave that the exports don't carry yet (lead id -> closer). Applied on top of every reload.",
+ "closers": {
+  "CB-C5447E81": "Izz Issa",
+  "CB-D3DF0AF9": "Greg Harris",
+  "CB-D04F615E": "Greg Harris",
+  "CB-3C271C9E": "Tayten Babb"
+ }
 }

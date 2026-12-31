@@ -88,6 +88,9 @@ for (const l of DATA.leads) {
   l.booked_at = `${b.booked_date}T12:00:00-07:00`;
   l.closer = l.closer ?? b.rep;
 }
+// Closers Sam assigned that the exports don't carry yet (lead-tracker-manual.json "closers").
+const CLOSERS = ((MANUAL as unknown as { closers?: Record<string, string> }).closers) ?? {};
+for (const l of DATA.leads) if (CLOSERS[l.lead_id]) l.closer = CLOSERS[l.lead_id];
 export const PROGRAMS = DATA.sources;
 
 // QC (replaces "scrub", Kapil 2026-12-28): the check a lead passes before anyone works it.
