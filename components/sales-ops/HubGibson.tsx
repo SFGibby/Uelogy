@@ -2,18 +2,8 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
-import {
-  buildScopeRows,
-  buildCompanyAggregate,
-  buildRepDeals,
-  REGIONS,
-  TEAMS_BY_REGION,
-  type Cadence,
-  type Scope,
-  type ScopeRow,
-  type RepDealsPayload,
-  type RepDeal,
-} from '../../lib/sales-ops/fake-ops-data';
+// Real numbers: the snapshot comes from the server (Supabase, Sales Ops password) as `raw`.
+import { makeScorecard, type Cadence, type Scope, type ScopeRow, type ScorecardRaw } from '../../lib/sales-ops/scorecard-build';
 import { divisionOfTeam, findRep } from '../../lib/sales-ops/roster';
 
 // Gibson design tokens -- single source of truth in reporting-design.ts.
@@ -46,24 +36,31 @@ const CADENCES: { key: Cadence; label: string }[] = [
 type BucketKey = 'overall' | 'knocks' | 'convos' | 'appts' | 'sits' | 'assists' | 'closes' | 'leadToConversion' | 'pullThrough' | 'installs' | 'recruited' | 'solidRecruits' | 'activeReps';
 
 // `rate` is a small conversion line shown under the count (not its own metric).
+const num = (v: number | null) => (v == null ? '–' : v.toLocaleString());
+// Recruiting numbers carry * : shown so reps know they are coming, but not in the score yet.
+const star = (v: number | null) => (v == null ? '–' : `${v.toLocaleString()}*`);
+const val = (r: ScopeRow, k: BucketKey) => ((r[k as keyof ScopeRow] as number | null) ?? -1);
+
 const BUCKETS: { key: BucketKey; label: string; format: (r: ScopeRow) => string; rate?: (r: Pick<ScopeRow, 'apptToPitch' | 'pitchToSale'>) => string }[] = [
   { key: 'overall',          label: 'Overall',     format: r => `${r.overall}` },
-  { key: 'knocks',           label: 'Knocks',      format: r => r.knocks.toLocaleString() },
-  { key: 'convos',           label: 'Convos',      format: r => r.convos.toLocaleString() },
+  { key: 'knocks',           label: 'Knocks',      format: r => num(r.knocks) },
+  { key: 'convos',           label: 'Convos',      format: r => num(r.convos) },
   { key: 'appts',            label: 'Appointments', format: r => r.appts.toLocaleString() },
   { key: 'sits',             label: 'Pitches',     format: r => r.sits.toLocaleString(), rate: r => `${r.apptToPitch}% of appointments` },
   { key: 'assists',          label: 'Assists',     format: r => r.assists.toLocaleString() },
-  { key: 'closes',           label: 'Verified sales', format: r => r.closes.toLocaleString(), rate: r => `${r.pitchToSale}% of pitches, with assists` },
+  { key: 'closes',           label: 'Verified sales', format: r => r.closes.toLocaleString() },
   { key: 'leadToConversion', label: 'L\u2192C',    format: r => `${r.leadToConversion}%` },
   { key: 'pullThrough',      label: 'Pull-thru',   format: r => `${r.pullThrough}%` },
   { key: 'installs',         label: 'Installs',    format: r => r.installs.toLocaleString() },
-  { key: 'recruited',        label: 'Recruits',    format: r => `${r.recruited}` },
-  { key: 'solidRecruits',    label: 'Solid recruits', format: r => `${r.solidRecruits}` },
+  { key: 'recruited',        label: 'Recruits',    format: r => star(r.recruited) },
+  { key: 'solidRecruits',    label: 'Solid recruits', format: r => star(r.solidRecruits) },
   { key: 'activeReps',       label: 'Active reps', format: r => `${r.activeReps}` },
 ];
 
-export default function HubGibson() {
+export default function HubGibson({ raw }: { raw: ScorecardRaw }) {
   const params = useSearchParams();
+  const card = useMemo(() => makeScorecard(raw), [raw]);
+  const { regions: REGIONS, teamsByRegion: TEAMS_BY_REGION, buildScopeRows, buildCompanyAggregate, periods } = card;
 
   const narrow = useIsNarrow();
   const SIDE = narrow ? 18 : 32;
@@ -117,10 +114,10 @@ export default function HubGibson() {
     const filtered = q
       ? list.filter(r => r.label.toLowerCase().includes(q) || r.context.toLowerCase().includes(q))
       : list;
-    return [...filtered].sort((a, b) => (b[metric as keyof ScopeRow] as number) - (a[metric as keyof ScopeRow] as number));
-  }, [scope, region, team, cadence, query, metric]);
+    return [...filtered].sort((a, b) => val(b, metric) - val(a, metric));
+  }, [buildScopeRows, scope, region, team, cadence, query, metric]);
 
-  const companyAgg = useMemo(() => buildCompanyAggregate(cadence), [cadence]);
+  const companyAgg = useMemo(() => buildCompanyAggregate(cadence), [buildCompanyAggregate, cadence]);
 
   const activeBucket = BUCKETS.find(b => b.key === metric)!;
   const scopeLabel = scope === 'company'
@@ -138,8 +135,8 @@ export default function HubGibson() {
     return { apptToPitch: pct(t('sits'), t('appts')), pitchToSale: pct(t('closes') + t('assists'), t('sits')) };
   })();
   const headerAvg = scope === 'company'
-    ? companyAgg[metric as keyof ScopeRow] as number
-    : (rows.length > 0 ? Math.round(rows.reduce((s, r) => s + (r[metric as keyof ScopeRow] as number), 0) / rows.length) : 0);
+    ? (companyAgg[metric as keyof ScopeRow] as number | null) ?? 0
+    : (rows.length > 0 ? Math.round(rows.reduce((s, r) => s + Math.max(0, val(r, metric)), 0) / rows.length) : 0);
   // Sparkline only follows the overall score (trend data is derived from
   // overall, not synthesized per-metric). Falls back to undefined so the
   // sparkline hides on other metrics.
@@ -189,10 +186,10 @@ export default function HubGibson() {
               {scopeLabel}
             </h1>
             <div style={{ marginTop: 14, fontFamily: MONO, fontSize: 11, letterSpacing: '0.24em', color: SUN, textTransform: 'uppercase' }}>
-              {activeBucket.label} &middot; This {cadence}
+              {activeBucket.label} &middot; {periods[cadence].label}{cadence === 'day' ? '' : `, through ${periods.day.label}`}
             </div>
           </div>
-          <HeroScore avg={headerAvg} metric={activeBucket.label} trend={headerTrend} sub={activeBucket.rate?.(scopeRates)} />
+          <HeroScore avg={headerAvg} metric={activeBucket.label} trend={headerTrend} star={metric === 'recruited' || metric === 'solidRecruits'} sub={metric === 'recruited' || metric === 'solidRecruits' ? '* Not in the score yet' : activeBucket.rate?.(scopeRates)} />
         </div>
       </section>
 
@@ -218,6 +215,8 @@ export default function HubGibson() {
         />
         <div style={{ flex: 1, minWidth: 0 }} />
         <ScopePicker
+          regions={REGIONS}
+          teamsByRegion={TEAMS_BY_REGION}
           scope={scope}
           region={region}
           team={team}
@@ -292,7 +291,18 @@ export default function HubGibson() {
         )}
       </section>
 
-      {repOpen && <RepDrilldown repName={repOpen} cadence={cadence} onClose={() => setRepOpen(null)} />}
+      <div style={{ padding: `0 ${SIDE}px 48px`, fontFamily: MONO, fontSize: 11, color: MUTED, letterSpacing: '0.06em', lineHeight: 1.6 }}>
+        {card.note}. Knocks and convos start Dec 1. * Recruits and solid recruits are counted by team and are not in the score yet.
+      </div>
+
+      {repOpen && (
+        <RepDrilldown
+          repName={repOpen}
+          row={buildScopeRows(cadence, 'rep', null, null).find(r => r.label === repOpen)}
+          period={periods[cadence].label}
+          onClose={() => setRepOpen(null)}
+        />
+      )}
     </div>
   );
 }
@@ -319,14 +329,14 @@ function GlowOverlay() {
   );
 }
 
-function HeroScore({ avg, metric, trend, sub }: { avg: number; metric: string; trend?: number[]; sub?: string }) {
+function HeroScore({ avg, metric, trend, sub, star }: { avg: number; metric: string; trend?: number[]; sub?: string; star?: boolean }) {
   return (
     <div style={{ position: 'relative', textAlign: 'right', minWidth: 240 }}>
       <div style={{ fontFamily: MONO, fontSize: 10, letterSpacing: '0.3em', color: MUTED, textTransform: 'uppercase', marginBottom: 10 }}>
         Avg {metric}
       </div>
       <div style={{ fontFamily: DISPLAY, fontSize: 'clamp(84px, 10vw, 160px)', lineHeight: 0.88, letterSpacing: '-0.04em', color: SUN }}>
-        {Number.isFinite(avg) ? avg : 0}
+        {Number.isFinite(avg) ? avg : 0}{star ? '*' : ''}
       </div>
       {sub && <div style={{ fontFamily: MONO, fontSize: 12, letterSpacing: '0.08em', color: SUBTLE, marginTop: 10 }}>{sub}</div>}
       {trend && trend.length > 1 && <HeroSparkline trend={trend} />}
@@ -397,8 +407,9 @@ function ScopeBreadcrumb({
 }
 
 function ScopePicker({
-  scope, region, team, onScope, onRegion, onTeam, onClearRegion, onClearTeam,
+  regions: REGIONS, teamsByRegion: TEAMS_BY_REGION, scope, region, team, onScope, onRegion, onTeam, onClearRegion, onClearTeam,
 }: {
+  regions: string[]; teamsByRegion: Record<string, string[]>;
   scope: Scope; region: string | null; team: string | null;
   onScope: (s: Scope) => void;
   onRegion: (r: string) => void;
@@ -465,7 +476,7 @@ function ScopePicker({
       )}
       {scope === 'team' && (
         <span style={{ fontFamily: MONO, fontSize: 10, color: MUTED, letterSpacing: '0.18em', textTransform: 'uppercase' }}>
-          Teams land from Enzy
+          Teams from Enzy
         </span>
       )}
     </div>
@@ -542,7 +553,7 @@ function ScopeRowTile({
 }) {
   const bucket = BUCKETS.find(b => b.key === metric)!;
   const value = bucket.format(row);
-  const scoreColor = row.overall >= 85 ? GOOD : row.overall >= 70 ? WATCH : BEHIND;
+  const scoreColor = row.overall >= 67 ? GOOD : row.overall >= 34 ? WATCH : BEHIND; // score is a rank: thirds
   const isRep = row.kind === 'rep';
   const bodyActionLabel = isRep ? 'Open account view' : row.kind === 'region' ? 'Open division · see teams' : 'Open team · see reps';
 
@@ -640,7 +651,7 @@ function ScopeRowTile({
           <div style={{ marginTop: 20, paddingTop: 16, borderTop: `1px solid ${LINE}`, display: 'flex', alignItems: 'baseline', gap: 14, flexWrap: 'wrap' }}>
             <span style={{ fontFamily: MONO, fontSize: 10, color: MUTED, letterSpacing: '0.22em', textTransform: 'uppercase' }}>Overall</span>
             <span style={{ fontFamily: DISPLAY, fontSize: 36, color: scoreColor, letterSpacing: '-0.025em' }}>{row.overall}</span>
-            <span style={{ fontSize: 12, color: MUTED }}>/ 100 &middot; equal weighting across 7 performance buckets (active reps excluded)</span>
+            <span style={{ fontSize: 12, color: MUTED }}>/ 100 &middot; rank among reps with numbers this period (setters, closers and self gens each scored on their own work; recruits not counted yet)</span>
             <span style={{ marginLeft: 'auto', fontFamily: MONO, fontSize: 11, color: MUTED, letterSpacing: '0.14em', textTransform: 'uppercase' }}>
               Tap a number to {bodyActionLabel.toLowerCase().replace('open ', '')}
             </span>
@@ -653,26 +664,13 @@ function ScopeRowTile({
 
 // --- rep drill-down -------------------------------------------------------
 
-function RepDrilldown({ repName, cadence, onClose }: { repName: string; cadence: Cadence; onClose: () => void }) {
-  const data = useMemo<RepDealsPayload>(() => buildRepDeals(repName, cadence), [repName, cadence]);
-  const [stageFilter, setStageFilter] = useState<string | 'all'>('all');
-
+function RepDrilldown({ repName, row, period, onClose }: { repName: string; row?: ScopeRow; period: string; onClose: () => void }) {
   useEffect(() => {
     const prev = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
     return () => { document.body.style.overflow = prev; };
   }, []);
-
-  const deals = useMemo(() => {
-    if (stageFilter === 'all') return data.deals;
-    return data.deals.filter(d => d.stage === stageFilter);
-  }, [data.deals, stageFilter]);
-
-  const stages = useMemo(() => {
-    const s = new Set<string>();
-    for (const d of data.deals) s.add(d.stage);
-    return Array.from(s);
-  }, [data.deals]);
+  const tone = (v: number) => (v >= 67 ? GOOD : v >= 34 ? WATCH : BEHIND);
 
   return (
     <div
@@ -688,52 +686,42 @@ function RepDrilldown({ repName, cadence, onClose }: { repName: string; cadence:
       <div
         onClick={(e) => e.stopPropagation()}
         style={{
-          width: 'min(680px, 100%)',
+          width: 'min(560px, 100%)',
           height: '100%',
           background: INK,
           borderLeft: `1px solid ${LINE_HI}`,
           display: 'flex', flexDirection: 'column',
-          overflow: 'hidden',
+          overflowY: 'auto',
         }}
       >
         <div style={{ padding: '20px 24px', borderBottom: `1px solid ${LINE_HI}`, display: 'flex', alignItems: 'center', gap: 14 }}>
           <div style={{ flex: 1 }}>
             <div style={{ fontFamily: MONO, fontSize: 10, letterSpacing: '0.3em', color: SUN, textTransform: 'uppercase', marginBottom: 6 }}>
-              Rep detail
+              Rep detail &middot; {period}
             </div>
-            <div style={{ fontFamily: DISPLAY, fontSize: 24, letterSpacing: '-0.01em', textTransform: 'uppercase' }}>{data.rep}</div>
-            <div style={{ fontFamily: MONO, fontSize: 11, color: MUTED, letterSpacing: '0.14em', textTransform: 'uppercase', marginTop: 4 }}>
-              {data.region} &middot; {data.team}
-            </div>
+            <div style={{ fontFamily: DISPLAY, fontSize: 24, letterSpacing: '-0.01em', textTransform: 'uppercase' }}>{repName}</div>
+            {row && (
+              <div style={{ fontFamily: MONO, fontSize: 11, color: MUTED, letterSpacing: '0.14em', textTransform: 'uppercase', marginTop: 4 }}>
+                {row.context}
+              </div>
+            )}
           </div>
           <button onClick={onClose} aria-label="Close" style={{ background: 'transparent', border: `1px solid ${LINE_HI}`, color: SUBTLE, borderRadius: 999, padding: '8px 14px', fontFamily: MONO, fontSize: 11, letterSpacing: '0.2em', textTransform: 'uppercase', cursor: 'pointer' }}>
             Close
           </button>
         </div>
 
-        <div style={{ padding: '18px 24px', borderBottom: `1px solid ${LINE}`, display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(110px, 1fr))', gap: 14 }}>
-          <RepStat label="Signed" value={`${data.signedCount}`} />
-          <RepStat label="Installed" value={`${data.installedCount}`} />
-          <RepStat label="Pull-thru" value={`${data.pullThroughPct}%`} tone={data.pullThroughPct >= 90 ? GOOD : data.pullThroughPct >= 85 ? WATCH : BEHIND} />
-          <RepStat label="Avg → install" value={`${data.avgDaysToInstall}d`} />
-        </div>
-
-        <div style={{ padding: '14px 24px 8px', display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
-          <StageChip label={`All (${data.deals.length})`} active={stageFilter === 'all'} onClick={() => setStageFilter('all')} />
-          {stages.map(s => (
-            <StageChip key={s} label={`${s} (${data.deals.filter(d => d.stage === s).length})`} active={stageFilter === s} onClick={() => setStageFilter(s)} />
-          ))}
-        </div>
-
-        <div style={{ flex: 1, overflowY: 'auto', padding: '8px 24px 24px' }}>
-          {deals.length === 0 ? (
-            <div style={{ padding: 40, color: MUTED, textAlign: 'center' }}>No deals in that stage.</div>
-          ) : (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-              {deals.map(d => <DealRow key={d.id} deal={d} />)}
-            </div>
-          )}
-        </div>
+        {row ? (
+          <div style={{ padding: '20px 24px', display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(130px, 1fr))', gap: 18 }}>
+            <RepStat label="Overall" value={`${row.overall}`} tone={tone(row.overall)} />
+            {BUCKETS.filter(b => b.key !== 'overall' && b.key !== 'recruited' && b.key !== 'solidRecruits' && b.key !== 'activeReps').map(b => (
+              <RepStat key={b.key} label={b.label} value={b.format(row)} />
+            ))}
+            <RepStat label="Leads" value={row.leads.toLocaleString()} />
+          </div>
+        ) : (
+          <div style={{ padding: 40, color: MUTED, textAlign: 'center' }}>No numbers for {repName} this period.</div>
+        )}
       </div>
     </div>
   );
@@ -751,71 +739,6 @@ function RepStat({ label, value, tone }: { label: string; value: string; tone?: 
     </div>
   );
 }
-
-function StageChip({ label, active, onClick }: { label: string; active: boolean; onClick: () => void }) {
-  return (
-    <button
-      onClick={onClick}
-      style={{
-        padding: '7px 14px',
-        background: active ? SUN : 'transparent',
-        color: active ? INK : SUBTLE,
-        border: `1px solid ${active ? SUN : LINE_HI}`,
-        borderRadius: 999,
-        fontFamily: MONO,
-        fontSize: 10,
-        letterSpacing: '0.18em',
-        textTransform: 'uppercase',
-        cursor: 'pointer',
-      }}
-    >
-      {label}
-    </button>
-  );
-}
-
-function DealRow({ deal }: { deal: RepDeal }) {
-  const toneBg = deal.pullThrough === 'installed' ? GOOD
-    : deal.pullThrough === 'at-risk' ? WATCH
-    : deal.pullThrough === 'cancelled' ? BEHIND
-    : SUN;
-  const toneLabel = deal.pullThrough === 'installed' ? 'Installed'
-    : deal.pullThrough === 'at-risk' ? 'At risk'
-    : deal.pullThrough === 'cancelled' ? 'Cancelled'
-    : 'Live';
-  return (
-    <div style={{ background: SURFACE, border: `1px solid ${LINE_HI}`, borderRadius: 10, padding: '14px 16px', display: 'grid', gridTemplateColumns: '1fr auto', gap: 12 }}>
-      <div>
-        <div style={{ fontFamily: DISPLAY, fontSize: 15, letterSpacing: '-0.01em', textTransform: 'uppercase' }}>{deal.customer}</div>
-        <div style={{ fontFamily: MONO, fontSize: 11, color: MUTED, letterSpacing: '0.14em', textTransform: 'uppercase', marginTop: 4 }}>
-          {deal.city} &middot; signed {deal.signedOn}
-        </div>
-        <div style={{ marginTop: 8, display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
-          <span style={{ fontFamily: MONO, fontSize: 11, color: SUBTLE, letterSpacing: '0.14em', textTransform: 'uppercase' }}>{deal.stage}</span>
-          <span style={{ fontFamily: MONO, fontSize: 10, color: MUTED, letterSpacing: '0.14em', textTransform: 'uppercase' }}>{deal.daysInStage}d in stage</span>
-        </div>
-      </div>
-      <div style={{ textAlign: 'right', display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: 8 }}>
-        <span style={{ fontFamily: DISPLAY, fontSize: 18, color: TEXT, letterSpacing: '-0.01em' }}>
-          ${(deal.valueUsd / 1000).toFixed(1)}k
-        </span>
-        <span style={{
-          display: 'inline-flex', alignItems: 'center', gap: 6,
-          padding: '4px 10px',
-          background: 'rgba(255,255,255,0.04)',
-          border: `1px solid ${toneBg}`,
-          color: toneBg,
-          borderRadius: 999,
-          fontFamily: MONO, fontSize: 10, letterSpacing: '0.18em', textTransform: 'uppercase', fontWeight: 700,
-        }}>
-          {toneLabel}
-        </span>
-      </div>
-    </div>
-  );
-}
-
-// --- shared styles -------------------------------------------------------
 
 const clearBtn: React.CSSProperties = {
   background: 'transparent',

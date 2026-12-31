@@ -25,7 +25,7 @@ export default function SalesOpsUnlock({ unlocked, placeholder = 'Password for a
       onSubmit={async e => {
         e.preventDefault(); setState('busy');
         const r = await fetch('/api/sales-ops/unlock', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ password: pw }) });
-        if (r.ok) { setPw(''); setState('idle'); router.refresh(); } else setState('bad');
+        if (r.ok) { setPw(''); setState('idle'); router.refresh(); setTimeout(() => window.location.reload(), 300); } else setState('bad');
       }}>
       <input type="password" value={pw} onChange={e => { setPw(e.target.value); setState('idle'); }} placeholder={placeholder} aria-label="Sales Ops password"
         style={{ fontSize: 12, padding: '5px 8px', borderRadius: 6, border: `1px solid ${state === 'bad' ? '#d14343' : BIGBOARD.line}`, width: 170 }} />

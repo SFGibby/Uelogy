@@ -25,6 +25,8 @@ const CADENCES: { key: Cadence; label: string }[] = [
 type Key = 'overall' | 'knocks' | 'convos' | 'leads' | 'appts' | 'sits' | 'assists' | 'closes' | 'leadToConversion' | 'pullThrough' | 'installs' | 'recruited' | 'solidRecruits' | 'activeReps';
 const WAIT = '–';
 const n = (v: number | null) => (v == null ? WAIT : v.toLocaleString('en-US'));
+// Recruiting numbers carry * : shown so people know they are coming, but not in the score yet.
+const star = (v: number | null) => (v == null ? WAIT : `${v.toLocaleString('en-US')}*`);
 // Corporate names. `enzy` is the name the field sees in Enzy, shown in the help.
 const METRICS: { key: Key; label: string; fmt: (r: ScopeRow) => string; rate?: (r: ScopeRow) => string | undefined; help: string; waiting?: string }[] = [
   { key: 'overall', label: 'Score', fmt: r => `${r.overall}`, help: 'Out of 100. Setters are scored on appointments and assists; closers on sits, bookings, installs and pull-through; Self Gen reps (set their own and close) on appointments, sits, bookings, installs, pull-through and lead to close (33% = full marks), with no assists. Each count is measured against the pace of the top 10% of reps for a period this long, and the score is where that lands against every rep with numbers in the period: 70 means better than 70% of them. A team or division score is the average of its reps who had numbers.' },
@@ -38,8 +40,8 @@ const METRICS: { key: Key; label: string; fmt: (r: ScopeRow) => string; rate?: (
   { key: 'leadToConversion', label: 'Lead to close', fmt: r => `${r.leadToConversion}%`, help: 'Bookings divided by leads in the same period.' },
   { key: 'pullThrough', label: 'Pull-through', fmt: r => `${r.pullThrough}%`, help: 'Share of the bookings signed in this period that have not cancelled.' },
   { key: 'installs', label: 'Installs', fmt: r => n(r.installs), help: 'Deals with an install complete date, credited to the closer on that date.' },
-  { key: 'recruited', label: 'Recruits', fmt: r => n(r.recruited), help: 'New Enzy accounts on the team in this period. Counted by team, not by recruiter, until recruited-by is filled in, so rep rows show none.', waiting: 'Counted by team' },
-  { key: 'solidRecruits', label: 'Solid recruits', fmt: r => n(r.solidRecruits), help: 'Recruits in this period who already have at least one assist or booking.', waiting: 'Counted by team' },
+  { key: 'recruited', label: 'Recruits', fmt: r => star(r.recruited), help: '* Not in the score yet. New Enzy accounts on the team in this period. Counted by team, not by recruiter, until recruited-by is filled in, so rep rows show none.', waiting: 'Counted by team' },
+  { key: 'solidRecruits', label: 'Solid recruits', fmt: r => star(r.solidRecruits), help: '* Not in the score yet. Recruits in this period who already have at least one assist or booking.', waiting: 'Counted by team' },
   { key: 'activeReps', label: 'Active reps', fmt: r => n(r.activeReps), help: 'Reps active in Enzy. The list also shows deactivated reps who had numbers in this period.' },
 ];
 function pct(a: number | null, b: number | null, of: string) { return a != null && b ? `${Math.round((a / b) * 100)}% ${of}` : undefined; }
@@ -180,7 +182,7 @@ export default async function InternalScorecardPage({ searchParams }: PageProps)
         </BBCard>
 
         <div style={{ fontSize: 12, color: BIGBOARD.inkSubtle }}>
-          {SCORECARD_NOTE}. Enzy names: Sits are Pitches, Bookings are Verified sales, Conversations are Convos. Knocks and conversations start Dec 1 (Enzy knock export). Recruits are counted by team.
+          {SCORECARD_NOTE}. Enzy names: Sits are Pitches, Bookings are Verified sales, Conversations are Convos. Knocks and conversations start Dec 1 (Enzy knock export). * Recruits and solid recruits are counted by team and are not in the score yet.
         </div>
       </>) : <Empty>Nothing to show for this view.</Empty>}
     </div>
