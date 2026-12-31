@@ -30,7 +30,7 @@ const SUN = GIBSON.sun;
 
 const INITIAL: FilterState = {
   channel: 'D',
-  window: '12',
+  window: '6',
   metric: 'med',
   inc: 0,
   dq: true,

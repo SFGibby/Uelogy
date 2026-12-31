@@ -66,14 +66,15 @@ export function buildEpcIndexes(agg: Agg): { esIndex: EpcIndex; ezIndex: EpcInde
 }
 
 // Column index inside an AGG value for each metric.
-// Mirrors the MI table in Ben's install-speed tool.
+// Mirrors the METRICS table in Ben's install-speed tool. Columns 2 and 3 are the
+// 25th and 75th percentile of booking to install, not stage times.
 export const METRIC_INDEX: Record<MetricKey, number> = {
-  med: 1,  // Booking \u2192 install (days)
-  bf:  2,  // Booking \u2192 design
-  fp:  3,  // Design \u2192 permit approved
-  ps:  4,  // Permit \u2192 install
-  sp:  5,  // Install \u2192 PTO
-  bp:  6,  // Booking \u2192 PTO
+  med: 1,  // Booking → install (days)
+  bf:  4,  // Booking → design
+  fp:  5,  // Design → permit approved
+  ps:  6,  // Permit → install
+  sp:  7,  // Install → PTO
+  bp:  8,  // Booking → PTO
   n:   0,  // volume (count)
 };
 
@@ -90,7 +91,8 @@ export const METRICS: { key: MetricKey; label: string }[] = [
 export const WINDOWS: { key: WindowKey; label: string }[] = [
   { key: '3',  label: '3 mo' },
   { key: '6',  label: '6 mo' },
-  { key: '12', label: '1 yr' },
+  // 1 yr is off: the daily pull starts at 2026 signings, so a year of installs would
+  // miss every 2025 deal (see scripts/load-map-from-pull.py).
 ];
 
 export const MIN = { S: 10, Z3: 10, Z5: 5 };

@@ -31,9 +31,7 @@ interface Props {
 const WINDOW_DAYS: Record<WindowKey, number> = { '3': 90, '6': 180, '12': 365 };
 
 function snapToWindow(days: number): WindowKey {
-  if (days <= 135) return '3';
-  if (days <= 270) return '6';
-  return '12';
+  return days <= 135 ? '3' : '6';
 }
 
 interface Suggestion {
@@ -255,7 +253,7 @@ export default function Controls({ filter, onChange, totalInstalls, totalMedian,
           onChange={(e) => { onChange({ query: e.target.value }); setSearchOpen(true); }}
           onFocus={() => setSearchOpen(true)}
           onBlur={() => { blurTimer.current = setTimeout(() => setSearchOpen(false), 160); }}
-          placeholder="Search city, state, ZIP3, or ZIP5"
+          placeholder="Search city, state, Zip Group or ZIP"
           style={{
             width: '100%',
             padding: '10px 14px',

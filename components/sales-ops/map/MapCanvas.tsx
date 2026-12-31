@@ -548,12 +548,15 @@ export default function MapCanvas({ zip3, agg, dq, filter, onSelectState, onHove
   }
 
   // Hovered ZIP paints last so its highlight ring stays on top.
-  const sortedZips = useMemo(() => {
-    if (!hoverZip) return zip3Features;
-    const hit = zip3Features.find(f => f.properties.p === hoverZip);
-    if (!hit) return zip3Features;
-    return [...zip3Features.filter(f => f !== hit), hit];
-  }, [zip3Features, hoverZip]);
+  // Paths keep a fixed order. Moving the hovered ZIP to the end of the list (to
+  // draw its outline on top) re-inserted the node under the cursor, and the browser
+  // then dropped the click, so ZIP3s never drilled. The hover outline is drawn as a
+  // separate, non-clickable path instead (hoverZipFeature).
+  const sortedZips = zip3Features;
+  const hoverZipFeature = useMemo(
+    () => (hoverZip ? zip3Features.find(f => f.properties.p === hoverZip) ?? null : null),
+    [zip3Features, hoverZip],
+  );
 
   const drilled = !!filter.stateAbbr;
 
@@ -661,7 +664,9 @@ export default function MapCanvas({ zip3, agg, dq, filter, onSelectState, onHove
     if (!tip) return;
     const rect = containerRef.current?.getBoundingClientRect();
     if (!rect) return;
-    setTip({ ...tip, x: e.clientX - rect.left, y: e.clientY - rect.top });
+    const x = e.clientX - rect.left, y = e.clientY - rect.top;
+    // Functional update: a stale `tip` here overwrote the new ZIP's content set on mouse-enter.
+    setTip(t => (t ? { ...t, x, y } : t));
   };
 
   const openTip = (content: TooltipContent, e: React.MouseEvent) => {
@@ -850,6 +855,16 @@ export default function MapCanvas({ zip3, agg, dq, filter, onSelectState, onHove
                 />
               );
             })}
+            {hoverZipFeature && (
+              <path
+                d={zipPath(hoverZipFeature) ?? undefined}
+                fill="none"
+                stroke={ZIP_STROKE_HOVER}
+                strokeWidth={2.2 / transform.k}
+                strokeLinejoin="round"
+                pointerEvents="none"
+              />
+            )}
             {/* Hatched DQ overlay. Opacity scales with DQ ratio per ZIP3, so
                 ZIP3s with every ZIP disqualified read nearly solid, and ZIP3s
                 with one or two DQs read as a faint stripe. */}

@@ -1,6 +1,7 @@
 'use client';
 
 import type { FilterState } from './types';
+import ZipGroupHelp from './ZipGroupHelp';
 
 const MONO = 'var(--font-gibson-mono), ui-monospace, monospace';
 const DISPLAY = 'var(--font-gibson-display), "Archivo Black", Impact, sans-serif';
@@ -18,7 +19,7 @@ interface Props {
 export default function Breadcrumb({ filter, onChange, meta }: Props) {
   const items: Array<{ label: string; onClick: (() => void) | null }> = [];
   if (filter.stateAbbr) items.push({ label: filter.stateAbbr, onClick: filter.zip3 ? () => onChange({ zip3: null, level: 'STATE' }) : () => onChange({ stateAbbr: null, zip3: null, level: 'US' }) });
-  if (filter.zip3) items.push({ label: `${filter.zip3}xx`, onClick: null });
+  if (filter.zip3) items.push({ label: `Zip Group ${filter.zip3}XX`, onClick: null });
   if (items.length === 0) return null;
 
   return (
@@ -43,6 +44,12 @@ export default function Breadcrumb({ filter, onChange, meta }: Props) {
       {meta && (
         <span style={{ color: MUTED, fontFamily: MONO, fontSize: 11, letterSpacing: '0.12em', textTransform: 'uppercase' }}>
           · {meta}
+        </span>
+      )}
+      {filter.stateAbbr && (
+        <span style={{ marginLeft: 'auto', display: 'inline-flex', alignItems: 'center', gap: 8, color: MUTED, fontFamily: MONO, fontSize: 11, letterSpacing: '0.12em', textTransform: 'uppercase' }}>
+          {filter.zip3 ? 'ZIP codes' : 'Numbers = Zip Groups'}
+          <ZipGroupHelp align="right" />
         </span>
       )}
     </div>

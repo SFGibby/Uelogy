@@ -5,6 +5,7 @@ import type { Agg, AggValue, EpcIndex, FilterState, Zip3Meta, MetricKey } from '
 import { getAgg, installCount, pickMetric } from './heat';
 import { MIN, METRIC_INDEX } from './types';
 import { useServiceableStates, useEnerfloCoverage } from './useMapData';
+import ZipGroupHelp from './ZipGroupHelp';
 
 const SANS = 'var(--font-gibson-sans), -apple-system, system-ui, sans-serif';
 const DISPLAY = 'var(--font-gibson-display), "Archivo Black", Impact, sans-serif';
@@ -214,12 +215,13 @@ function PrimaryList({ agg, esIndex, ezIndex, zip3, filter, onSelectState, onSel
 
   const visible = expanded ? rows : rows.slice(0, 5);
   const title = metricIsCount
-    ? (filter.stateAbbr ? `Top ZIP3s by volume \u00b7 ${filter.stateAbbr}` : 'Top states by volume')
-    : (filter.stateAbbr ? `Fastest ZIP3s \u00b7 ${filter.stateAbbr}` : 'Fastest states');
+    ? (filter.stateAbbr ? `Top Zip Groups by volume · ${filter.stateAbbr}` : 'Top states by volume')
+    : (filter.stateAbbr ? `Fastest Zip Groups · ${filter.stateAbbr}` : 'Fastest states');
   return (
     <div style={{ fontFamily: SANS, color: TEXT }}>
-      <h3 style={{ margin: '0 0 10px', fontFamily: DISPLAY, fontSize: 13, letterSpacing: '0.1em', textTransform: 'uppercase' }}>
+      <h3 style={{ margin: '0 0 10px', fontFamily: DISPLAY, fontSize: 13, letterSpacing: '0.1em', textTransform: 'uppercase', display: 'flex', alignItems: 'center', gap: 8 }}>
         {title}
+        {filter.stateAbbr && <ZipGroupHelp align="right" />}
       </h3>
 
       <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>

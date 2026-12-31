@@ -104,7 +104,7 @@ export default function MobileMarkets({ agg, zip3, filter, onSelectState, onSele
           type="search"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          placeholder="Search state, metro, or ZIP3"
+          placeholder="Search state, metro or Zip Group"
           style={{
             width: '100%',
             padding: '12px 16px',
@@ -162,7 +162,7 @@ export default function MobileMarkets({ agg, zip3, filter, onSelectState, onSele
                 <span style={{ fontFamily: MONO, fontSize: 9, color: MUTED, letterSpacing: '0.18em', textTransform: 'uppercase' }}>Z{r.zone}</span>
               </div>
               <div style={{ fontFamily: MONO, fontSize: 10, color: MUTED, letterSpacing: '0.12em', textTransform: 'uppercase' }}>
-                {r.zip3Count} ZIP3{r.zip3Count === 1 ? '' : 's'} · {r.zip3.length > 40 ? r.zip3.slice(0, 40) + '\u2026' : r.zip3}
+                {r.zip3Count} Zip Group{r.zip3Count === 1 ? '' : 's'} · {r.zip3.length > 40 ? r.zip3.slice(0, 40) + '\u2026' : r.zip3}
               </div>
             </div>
             <div style={{ textAlign: 'right', display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: 4 }}>

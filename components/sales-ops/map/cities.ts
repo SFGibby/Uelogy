@@ -54,7 +54,6 @@ export const MAJOR_CITIES: CityLabel[] = [
 
   // Direct-only metros — mirror the Sales Region column of the
   // Product-by-Market sheet. Only render for channel D.
-  { name: 'Denver',           abbr: 'CO', lat: 39.7392, lon: -104.9903, scope: 'STATE', directOnly: true },
   { name: 'Colorado Springs', abbr: 'CO', lat: 38.8339, lon: -104.8214, scope: 'STATE', directOnly: true },
   { name: 'Atlanta',          abbr: 'GA', lat: 33.7490, lon: -84.3880,  scope: 'STATE', directOnly: true },
   { name: 'Chicago',          abbr: 'IL', lat: 41.8781, lon: -87.6298,  scope: 'STATE', directOnly: true },

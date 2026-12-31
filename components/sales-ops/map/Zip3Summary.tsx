@@ -14,6 +14,7 @@ import { METRIC_INDEX } from './types';
 import { getAgg, pickMetric, installCount } from './heat';
 import { useEnerfloCoverage, type EnerfloCoverage } from './useMapData';
 import { GIBSON } from '../../../lib/sales-ops/reporting-design';
+import ZipGroupHelp from './ZipGroupHelp';
 
 const SANS = GIBSON.fontSans;
 const MONO = GIBSON.fontMono;
@@ -106,8 +107,8 @@ export default function Zip3Summary({ filter, agg, esIndex, zip3, onClear }: Pro
     >
       <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 10 }}>
         <div style={{ minWidth: 0, flex: 1 }}>
-          <div style={{ fontFamily: MONO, fontSize: 10, letterSpacing: '0.24em', color: MUTED, textTransform: 'uppercase' }}>
-            ZIP {meta.st}
+          <div style={{ fontFamily: MONO, fontSize: 10, letterSpacing: '0.24em', color: MUTED, textTransform: 'uppercase', display: 'flex', alignItems: 'center', gap: 8 }}>
+            Zip Group · {meta.st} <ZipGroupHelp />
           </div>
           <div style={{ fontFamily: MONO, fontSize: 22, color: SUN, letterSpacing: '0.06em', marginTop: 4 }}>
             {p}xx
@@ -132,7 +133,7 @@ export default function Zip3Summary({ filter, agg, esIndex, zip3, onClear }: Pro
               cursor: 'pointer',
               flexShrink: 0,
             }}
-            title="Clear ZIP3 selection"
+            title="Clear Zip Group"
           >
             Clear
           </button>
