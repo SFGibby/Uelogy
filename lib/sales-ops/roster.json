@@ -2,101 +2,33 @@
  "generated": "2026-12-30 07:00 MT (W47 to W52 complete; Salesforce live, Merdeka refreshed 2026-12-30 04:22 MT, Greenlight loaded 2026-12-29 23:30 PT, Cobalt ORE live (latest project opened 12/18), Solrite export 16 of 2026-12-28, HVAC tracker of 2026-12-14; cancellations no longer tracked; dates in Mountain time)",
  "source": "Big Board bookings load (Salesforce + Enzy). Rebuilt by scripts/build-roster.py.",
  "divisions": [
-  "BRS/Guzman",
-  "Bouknight / Revo",
+  "212 (Stout/Walker)",
   "Dealer",
-  "Precision",
-  "Rising Tide",
-  "Solar's Dead"
+  "Ganley",
+  "Guzman",
+  "Nielsen (Revo, Bouknight)",
+  "Rising Tide (Shillig/Thakur)"
  ],
  "teams": [
   {
-   "name": "AbsoluT (CO)",
-   "division": "BRS/Guzman"
+   "name": "AEROTYNE",
+   "division": "212 (Stout/Walker)"
   },
   {
-   "name": "Black Ops",
-   "division": "BRS/Guzman"
+   "name": "CTRL",
+   "division": "212 (Stout/Walker)"
   },
   {
-   "name": "Boston Badger",
-   "division": "BRS/Guzman"
+   "name": "Lions Den",
+   "division": "212 (Stout/Walker)"
   },
   {
-   "name": "C Bus Regulators (Columbus)",
-   "division": "BRS/Guzman"
+   "name": "Sac Town",
+   "division": "212 (Stout/Walker)"
   },
   {
-   "name": "Conversion Commanders of Chicago",
-   "division": "BRS/Guzman"
-  },
-  {
-   "name": "Dallas",
-   "division": "BRS/Guzman"
-  },
-  {
-   "name": "EverRich (Everett)",
-   "division": "BRS/Guzman"
-  },
-  {
-   "name": "EXODUS (NV/OR)",
-   "division": "BRS/Guzman"
-  },
-  {
-   "name": "Genesis-Orlando FL",
-   "division": "BRS/Guzman"
-  },
-  {
-   "name": "New England Bloodhounds",
-   "division": "BRS/Guzman"
-  },
-  {
-   "name": "Raleighwood (NC)",
-   "division": "BRS/Guzman"
-  },
-  {
-   "name": "RTL (OR)",
-   "division": "BRS/Guzman"
-  },
-  {
-   "name": "Shockwave (Wilmington)",
-   "division": "BRS/Guzman"
-  },
-  {
-   "name": "TacTown (Tacoma)",
-   "division": "BRS/Guzman"
-  },
-  {
-   "name": "The Sunny D (MI)",
-   "division": "BRS/Guzman"
-  },
-  {
-   "name": "VGS Elite-NV",
-   "division": "BRS/Guzman"
-  },
-  {
-   "name": "Wilmington NC (Robin)",
-   "division": "BRS/Guzman"
-  },
-  {
-   "name": "X Pros",
-   "division": "BRS/Guzman"
-  },
-  {
-   "name": "Bouknight",
-   "division": "Bouknight / Revo"
-  },
-  {
-   "name": "Coastal Empire",
-   "division": "Bouknight / Revo"
-  },
-  {
-   "name": "Genesis",
-   "division": "Bouknight / Revo"
-  },
-  {
-   "name": "WXLF",
-   "division": "Bouknight / Revo"
+   "name": "The Wind",
+   "division": "212 (Stout/Walker)"
   },
   {
    "name": "Convoy - Ashborn",
@@ -112,51 +44,119 @@
   },
   {
    "name": "Gldn",
-   "division": "Precision"
+   "division": "Ganley"
   },
   {
    "name": "Kaizen Legacy",
-   "division": "Precision"
+   "division": "Ganley"
   },
   {
    "name": "Notorious",
-   "division": "Precision"
+   "division": "Ganley"
   },
   {
    "name": "Phoenix",
-   "division": "Precision"
+   "division": "Ganley"
   },
   {
    "name": "South Tampa",
-   "division": "Precision"
+   "division": "Ganley"
   },
   {
    "name": "The Marathon",
-   "division": "Precision"
+   "division": "Ganley"
   },
   {
    "name": "Yuma",
-   "division": "Precision"
+   "division": "Ganley"
   },
   {
-   "name": "AEROTYNE",
-   "division": "Solar's Dead"
+   "name": "AbsoluT (CO)",
+   "division": "Guzman"
   },
   {
-   "name": "CTRL",
-   "division": "Solar's Dead"
+   "name": "Black Ops",
+   "division": "Guzman"
   },
   {
-   "name": "Lions Den",
-   "division": "Solar's Dead"
+   "name": "Boston Badger",
+   "division": "Guzman"
   },
   {
-   "name": "Sac Town",
-   "division": "Solar's Dead"
+   "name": "C Bus Regulators (Columbus)",
+   "division": "Guzman"
   },
   {
-   "name": "The Wind",
-   "division": "Solar's Dead"
+   "name": "Conversion Commanders of Chicago",
+   "division": "Guzman"
+  },
+  {
+   "name": "Dallas",
+   "division": "Guzman"
+  },
+  {
+   "name": "EverRich (Everett)",
+   "division": "Guzman"
+  },
+  {
+   "name": "EXODUS (NV/OR)",
+   "division": "Guzman"
+  },
+  {
+   "name": "Genesis-Orlando FL",
+   "division": "Guzman"
+  },
+  {
+   "name": "New England Bloodhounds",
+   "division": "Guzman"
+  },
+  {
+   "name": "Raleighwood (NC)",
+   "division": "Guzman"
+  },
+  {
+   "name": "RTL (OR)",
+   "division": "Guzman"
+  },
+  {
+   "name": "Shockwave (Wilmington)",
+   "division": "Guzman"
+  },
+  {
+   "name": "TacTown (Tacoma)",
+   "division": "Guzman"
+  },
+  {
+   "name": "The Sunny D (MI)",
+   "division": "Guzman"
+  },
+  {
+   "name": "VGS Elite-NV",
+   "division": "Guzman"
+  },
+  {
+   "name": "Wilmington NC (Robin)",
+   "division": "Guzman"
+  },
+  {
+   "name": "X Pros",
+   "division": "Guzman"
+  },
+  {
+   "name": "Bouknight",
+   "division": "Nielsen (Revo, Bouknight)"
+  },
+  {
+   "name": "Coastal Empire",
+   "division": "Nielsen (Revo, Bouknight)"
+  },
+  {
+   "name": "Genesis",
+   "division": "Nielsen (Revo, Bouknight)"
+  },
+  {
+   "name": "WXLF",
+   "division": "Nielsen (Revo, Bouknight)"
   }
  ],
  "reps": [
@@ -168,73 +168,73 @@
   },
   {
    "name": "Aaron Plogger",
-   "division": "Precision",
+   "division": "Ganley",
    "team": "Kaizen Legacy",
    "state": "WV"
   },
   {
    "name": "Abel Zavalza",
-   "division": "BRS/Guzman",
+   "division": "Guzman",
    "team": null,
    "state": null
   },
   {
    "name": "Adam Larue",
-   "division": "Precision",
+   "division": "Ganley",
    "team": "Gldn",
    "state": "OR"
   },
   {
    "name": "Adrian Hernandez",
-   "division": "Precision",
+   "division": "Ganley",
    "team": null,
    "state": "AZ"
   },
   {
    "name": "Alex Dolan",
-   "division": "Precision",
+   "division": "Ganley",
    "team": "Yuma",
    "state": "AZ"
   },
   {
    "name": "Alex Rider",
-   "division": "Precision",
+   "division": "Ganley",
    "team": "Phoenix",
    "state": "AZ"
   },
   {
    "name": "Alexander Blasing",
-   "division": "Precision",
+   "division": "Ganley",
    "team": "Gldn",
    "state": "OR"
   },
   {
    "name": "Alexander Brown-Clay",
-   "division": "Precision",
+   "division": "Ganley",
    "team": "Kaizen Legacy",
    "state": "WV"
   },
   {
    "name": "Alexander Vallance",
-   "division": "BRS/Guzman",
+   "division": "Guzman",
    "team": "X Pros",
    "state": "VA"
   },
   {
    "name": "Allen Kun",
-   "division": "BRS/Guzman",
+   "division": "Guzman",
    "team": "EXODUS (NV/OR)",
    "state": "OR"
   },
   {
    "name": "Amine Maihouane",
-   "division": "Precision",
+   "division": "Ganley",
    "team": "The Marathon",
    "state": "MA"
   },
   {
    "name": "Armando Garcia",
-   "division": "BRS/Guzman",
+   "division": "Guzman",
    "team": "C Bus Regulators (Columbus)",
    "state": "OH"
   },
@@ -246,199 +246,199 @@
   },
   {
    "name": "Asher Harris",
-   "division": "Bouknight / Revo",
+   "division": "Nielsen (Revo, Bouknight)",
    "team": null,
    "state": "PA"
   },
   {
    "name": "Ashley Salmo",
-   "division": "Bouknight / Revo",
+   "division": "Nielsen (Revo, Bouknight)",
    "team": "Bouknight",
    "state": "GA"
   },
   {
    "name": "Azael Lara",
-   "division": "Precision",
+   "division": "Ganley",
    "team": "Yuma",
    "state": "AZ"
   },
   {
    "name": "Braden Buegel",
-   "division": "Solar's Dead",
+   "division": "212 (Stout/Walker)",
    "team": "CTRL",
    "state": "PA"
   },
   {
    "name": "Brooks Haas",
-   "division": "BRS/Guzman",
+   "division": "Guzman",
    "team": "RTL (OR)",
    "state": "OR"
   },
   {
    "name": "Chance Turner",
-   "division": "Bouknight / Revo",
+   "division": "Nielsen (Revo, Bouknight)",
    "team": "WXLF",
    "state": "GA"
   },
   {
    "name": "Chandler Howell",
-   "division": "Solar's Dead",
+   "division": "212 (Stout/Walker)",
    "team": "CTRL",
    "state": "VA"
   },
   {
    "name": "Charles Hamilton",
-   "division": "Bouknight / Revo",
+   "division": "Nielsen (Revo, Bouknight)",
    "team": "WXLF",
    "state": "OH"
   },
   {
    "name": "Chase Larson",
-   "division": "Bouknight / Revo",
+   "division": "Nielsen (Revo, Bouknight)",
    "team": "WXLF",
    "state": null
   },
   {
    "name": "Christopher Burgess",
-   "division": "BRS/Guzman",
+   "division": "Guzman",
    "team": "Genesis-Orlando FL",
    "state": "FL"
   },
   {
    "name": "Christopher Munizzi",
-   "division": "Precision",
+   "division": "Ganley",
    "team": "South Tampa",
    "state": "FL"
   },
   {
    "name": "Christopher Westall",
-   "division": "Bouknight / Revo",
+   "division": "Nielsen (Revo, Bouknight)",
    "team": null,
    "state": null
   },
   {
    "name": "Constancio Gutierrez-Pelayo",
-   "division": "Precision",
+   "division": "Ganley",
    "team": "Gldn",
    "state": "OR"
   },
   {
    "name": "Cory Walksler",
-   "division": "Precision",
+   "division": "Ganley",
    "team": "South Tampa",
    "state": "PA"
   },
   {
    "name": "Daniel Hadobas",
-   "division": "BRS/Guzman",
+   "division": "Guzman",
    "team": null,
    "state": null
   },
   {
    "name": "David Adams",
-   "division": "BRS/Guzman",
+   "division": "Guzman",
    "team": "RTL (OR)",
    "state": "OR"
   },
   {
    "name": "Deng Dak",
-   "division": "Solar's Dead",
+   "division": "212 (Stout/Walker)",
    "team": "AEROTYNE",
    "state": "CO"
   },
   {
    "name": "Derek Jensen",
-   "division": "BRS/Guzman",
+   "division": "Guzman",
    "team": "RTL (OR)",
    "state": "OR"
   },
   {
    "name": "Douglas Hotz",
-   "division": "Bouknight / Revo",
+   "division": "Nielsen (Revo, Bouknight)",
    "team": "Bouknight",
    "state": "GA"
   },
   {
    "name": "Eduardo Campos",
-   "division": "BRS/Guzman",
+   "division": "Guzman",
    "team": "EXODUS (NV/OR)",
    "state": "OR"
   },
   {
    "name": "Emilio Magana",
-   "division": "BRS/Guzman",
+   "division": "Guzman",
    "team": "Dallas",
    "state": "TX"
   },
   {
    "name": "Enrique Arroyo",
-   "division": "BRS/Guzman",
+   "division": "Guzman",
    "team": "New England Bloodhounds",
    "state": "MA"
   },
   {
    "name": "Evan Tolmich",
-   "division": "Precision",
+   "division": "Ganley",
    "team": "Kaizen Legacy",
    "state": "WV"
   },
   {
    "name": "Gerardo Torres",
-   "division": "BRS/Guzman",
+   "division": "Guzman",
    "team": "EXODUS (NV/OR)",
    "state": "OR"
   },
   {
    "name": "Greg Harris",
-   "division": "Precision",
+   "division": "Ganley",
    "team": "Notorious",
    "state": "CO"
   },
   {
    "name": "Hakeem Henson",
-   "division": "Precision",
+   "division": "Ganley",
    "team": "Kaizen Legacy",
    "state": "WV"
   },
   {
    "name": "Jacob Brock",
-   "division": "Precision",
+   "division": "Ganley",
    "team": "Kaizen Legacy",
    "state": "WV"
   },
   {
    "name": "Jacob Ray",
-   "division": "Precision",
+   "division": "Ganley",
    "team": "Gldn",
    "state": "OR"
   },
   {
    "name": "James Rhodes",
-   "division": "BRS/Guzman",
+   "division": "Guzman",
    "team": null,
    "state": null
   },
   {
    "name": "Jared Crooks",
-   "division": "BRS/Guzman",
+   "division": "Guzman",
    "team": "TacTown (Tacoma)",
    "state": "WA"
   },
   {
    "name": "Jason Sherman",
-   "division": "BRS/Guzman",
+   "division": "Guzman",
    "team": "Conversion Commanders of Chicago",
    "state": "IL"
   },
   {
    "name": "Javier Brown Martinez",
-   "division": "BRS/Guzman",
+   "division": "Guzman",
    "team": "New England Bloodhounds",
    "state": "MA"
   },
   {
    "name": "Jay Farrell",
-   "division": "Solar's Dead",
+   "division": "212 (Stout/Walker)",
    "team": "Lions Den",
    "state": "OH"
   },
@@ -450,163 +450,163 @@
   },
   {
    "name": "Jeremy Rossi",
-   "division": "Precision",
+   "division": "Ganley",
    "team": "South Tampa",
    "state": "PA"
   },
   {
    "name": "Jesse Dixon",
-   "division": "Precision",
+   "division": "Ganley",
    "team": "Kaizen Legacy",
    "state": "WV"
   },
   {
    "name": "Jesus Gonzalez",
-   "division": "Precision",
+   "division": "Ganley",
    "team": null,
    "state": null
   },
   {
    "name": "Joanne Blinman",
-   "division": "BRS/Guzman",
+   "division": "Guzman",
    "team": "RTL (OR)",
    "state": "OR"
   },
   {
    "name": "Joel Soto",
-   "division": "Precision",
+   "division": "Ganley",
    "team": "The Marathon",
    "state": "MA"
   },
   {
    "name": "John Cox",
-   "division": "Precision",
+   "division": "Ganley",
    "team": "Gldn",
    "state": "OR"
   },
   {
    "name": "John Daw",
-   "division": "BRS/Guzman",
+   "division": "Guzman",
    "team": "RTL (OR)",
    "state": "OR"
   },
   {
    "name": "John Gute",
-   "division": "BRS/Guzman",
+   "division": "Guzman",
    "team": "The Sunny D (MI)",
    "state": "MI"
   },
   {
    "name": "Jonathan Oladele",
-   "division": "Solar's Dead",
+   "division": "212 (Stout/Walker)",
    "team": "AEROTYNE",
    "state": "CO"
   },
   {
    "name": "Jonathan Ortega",
-   "division": "BRS/Guzman",
+   "division": "Guzman",
    "team": "VGS Elite-NV",
    "state": "NV"
   },
   {
    "name": "Jordan Roberts",
-   "division": "BRS/Guzman",
+   "division": "Guzman",
    "team": "EXODUS (NV/OR)",
    "state": "OR"
   },
   {
    "name": "Joseph Snook",
-   "division": "Precision",
+   "division": "Ganley",
    "team": "Gldn",
    "state": "OR"
   },
   {
    "name": "Joshua Abreu",
-   "division": "Precision",
+   "division": "Ganley",
    "team": "The Marathon",
    "state": "MA"
   },
   {
    "name": "JULES LYUSYA",
-   "division": "BRS/Guzman",
+   "division": "Guzman",
    "team": "The Sunny D (MI)",
    "state": "MI"
   },
   {
    "name": "Julian Maytorena",
-   "division": "Solar's Dead",
+   "division": "212 (Stout/Walker)",
    "team": "CTRL",
    "state": "MI"
   },
   {
    "name": "Justin Clayton",
-   "division": "BRS/Guzman",
+   "division": "Guzman",
    "team": "RTL (OR)",
    "state": "OR"
   },
   {
    "name": "Kellen Rose",
-   "division": "Solar's Dead",
+   "division": "212 (Stout/Walker)",
    "team": "CTRL",
    "state": "PA"
   },
   {
    "name": "Kenan Dzanic",
-   "division": "Solar's Dead",
+   "division": "212 (Stout/Walker)",
    "team": "AEROTYNE",
    "state": "CO"
   },
   {
    "name": "Kylee Tavares",
-   "division": "Precision",
+   "division": "Ganley",
    "team": "Kaizen Legacy",
    "state": "WV"
   },
   {
    "name": "Lee Robertson",
-   "division": "BRS/Guzman",
+   "division": "Guzman",
    "team": "TacTown (Tacoma)",
    "state": "WA"
   },
   {
    "name": "Logan Harris",
-   "division": "Bouknight / Revo",
+   "division": "Nielsen (Revo, Bouknight)",
    "team": "WXLF",
    "state": "GA"
   },
   {
    "name": "Lorenzo Harris",
-   "division": "Bouknight / Revo",
+   "division": "Nielsen (Revo, Bouknight)",
    "team": "Coastal Empire",
    "state": null
   },
   {
    "name": "Matt Horton",
-   "division": "Precision",
+   "division": "Ganley",
    "team": "Phoenix",
    "state": "AZ"
   },
   {
    "name": "McKay Carter",
-   "division": "Precision",
+   "division": "Ganley",
    "team": "Phoenix",
    "state": "AZ"
   },
   {
    "name": "Megan Thomason",
-   "division": "BRS/Guzman",
+   "division": "Guzman",
    "team": "Raleighwood (NC)",
    "state": "NC"
   },
   {
    "name": "Michael Heathcote",
-   "division": "BRS/Guzman",
+   "division": "Guzman",
    "team": "TacTown (Tacoma)",
    "state": "WA"
   },
   {
    "name": "Michael Lawless",
-   "division": "BRS/Guzman",
+   "division": "Guzman",
    "team": "EverRich (Everett)",
    "state": "WA"
   },
@@ -624,55 +624,55 @@
   },
   {
    "name": "Mohammed Abdellatif",
-   "division": "Solar's Dead",
+   "division": "212 (Stout/Walker)",
    "team": "AEROTYNE",
    "state": "CO"
   },
   {
    "name": "Mohammed El Haddad",
-   "division": "Precision",
+   "division": "Ganley",
    "team": "The Marathon",
    "state": "MA"
   },
   {
    "name": "Naoufel Benmoussa",
-   "division": "Precision",
+   "division": "Ganley",
    "team": "The Marathon",
    "state": "MA"
   },
   {
    "name": "Nathan Moore",
-   "division": "BRS/Guzman",
+   "division": "Guzman",
    "team": "RTL (OR)",
    "state": "OR"
   },
   {
    "name": "Nathan Young",
-   "division": "Bouknight / Revo",
+   "division": "Nielsen (Revo, Bouknight)",
    "team": null,
    "state": null
   },
   {
    "name": "Nicolas Knight",
-   "division": "BRS/Guzman",
+   "division": "Guzman",
    "team": "X Pros",
    "state": "VA"
   },
   {
    "name": "Omar Ahmed",
-   "division": "Solar's Dead",
+   "division": "212 (Stout/Walker)",
    "team": "AEROTYNE",
    "state": "CO"
   },
   {
    "name": "Omar Soliman",
-   "division": "Solar's Dead",
+   "division": "212 (Stout/Walker)",
    "team": "AEROTYNE",
    "state": "OR"
   },
   {
    "name": "Osama Elhasaeri",
-   "division": "Solar's Dead",
+   "division": "212 (Stout/Walker)",
    "team": "CTRL",
    "state": "OH"
   },
@@ -684,133 +684,133 @@
   },
   {
    "name": "Paolo Brahasani",
-   "division": "BRS/Guzman",
+   "division": "Guzman",
    "team": "Shockwave (Wilmington)",
    "state": "NC"
   },
   {
    "name": "Rafael Hernandez",
-   "division": "Precision",
+   "division": "Ganley",
    "team": "The Marathon",
    "state": "MA"
   },
   {
    "name": "Robert Delgado",
-   "division": "BRS/Guzman",
+   "division": "Guzman",
    "team": "TacTown (Tacoma)",
    "state": "WA"
   },
   {
    "name": "Roberto Laguna",
-   "division": "BRS/Guzman",
+   "division": "Guzman",
    "team": "EXODUS (NV/OR)",
    "state": "OR"
   },
   {
    "name": "Robin Wong",
-   "division": "BRS/Guzman",
+   "division": "Guzman",
    "team": "Wilmington NC (Robin)",
    "state": "NC"
   },
   {
    "name": "Royal Schwienebart",
-   "division": "Solar's Dead",
+   "division": "212 (Stout/Walker)",
    "team": "CTRL",
    "state": "PA"
   },
   {
    "name": "Sofia Leone",
-   "division": "Bouknight / Revo",
+   "division": "Nielsen (Revo, Bouknight)",
    "team": "Genesis",
    "state": null
   },
   {
    "name": "Solomon Carey",
-   "division": "Precision",
+   "division": "Ganley",
    "team": "Phoenix",
    "state": "AZ"
   },
   {
    "name": "Sophia Thompson",
-   "division": "BRS/Guzman",
+   "division": "Guzman",
    "team": "Black Ops",
    "state": "CO"
   },
   {
    "name": "Steven Valentine",
-   "division": "Precision",
+   "division": "Ganley",
    "team": null,
    "state": null
   },
   {
    "name": "Tarrie French",
-   "division": "BRS/Guzman",
+   "division": "Guzman",
    "team": "Shockwave (Wilmington)",
    "state": "NC"
   },
   {
    "name": "Tavin Chase Brown",
-   "division": "Precision",
+   "division": "Ganley",
    "team": "Kaizen Legacy",
    "state": "WV"
   },
   {
    "name": "Tayten Babb",
-   "division": "Precision",
+   "division": "Ganley",
    "team": "Phoenix",
    "state": "AZ"
   },
   {
    "name": "Telijah Tucker",
-   "division": "Solar's Dead",
+   "division": "212 (Stout/Walker)",
    "team": "The Wind",
    "state": "WA"
   },
   {
    "name": "Timothy Chung",
-   "division": "BRS/Guzman",
+   "division": "Guzman",
    "team": "AbsoluT (CO)",
    "state": "CO"
   },
   {
    "name": "Valeriy Konovalov",
-   "division": "BRS/Guzman",
+   "division": "Guzman",
    "team": "Boston Badger",
    "state": "MA"
   },
   {
    "name": "Vincent Birchall",
-   "division": "BRS/Guzman",
+   "division": "Guzman",
    "team": "RTL (OR)",
    "state": "OR"
   },
   {
    "name": "Westin Pierce",
-   "division": "Bouknight / Revo",
+   "division": "Nielsen (Revo, Bouknight)",
    "team": null,
    "state": null
   },
   {
    "name": "Will Hildebrand",
-   "division": "Solar's Dead",
+   "division": "212 (Stout/Walker)",
    "team": "Sac Town",
    "state": "CA"
   },
   {
    "name": "Yusef Abaza",
-   "division": "Bouknight / Revo",
+   "division": "Nielsen (Revo, Bouknight)",
    "team": "Bouknight",
    "state": "GA"
   },
   {
    "name": "Zachary Wilson",
-   "division": "Bouknight / Revo",
+   "division": "Nielsen (Revo, Bouknight)",
    "team": "Bouknight",
    "state": "GA"
   },
   {
    "name": "Zan Brigham",
-   "division": "BRS/Guzman",
+   "division": "Guzman",
    "team": "Raleighwood (NC)",
    "state": "NC"
   }

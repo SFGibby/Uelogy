@@ -14,8 +14,15 @@ export function manualForecastKey(region: string, windowKey: string, vertical?: 
 }
 
 // Renamed regions. Rows saved under the old name still count for the new one;
-// a row saved under the new name wins. Sam renamed Guzman Division 2026-12-10.
-const REGION_ALIASES: Record<string, string> = { 'Guzman Division': 'BRS/Guzman' };
+// a row saved under the new name wins. Division names follow the org chart (Sam 2026-12-30).
+const REGION_ALIASES: Record<string, string> = {
+  'Guzman Division': 'Guzman',
+  'BRS/Guzman': 'Guzman',
+  "Solar's Dead": '212 (Stout/Walker)',
+  Precision: 'Ganley',
+  'Bouknight / Revo': 'Nielsen (Revo, Bouknight)',
+  'Rising Tide': 'Rising Tide (Shillig/Thakur)',
+};
 
 // Fetch all forecast rows and return them as a Map<`region|windowKey`, forecast>.
 // Returns an empty map if Supabase is unreachable or env is not set.

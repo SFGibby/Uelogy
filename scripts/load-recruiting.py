@@ -10,13 +10,17 @@ One row per ISO week per division, counted from Enzy accounts.
 Rules (Sam):
 - made_first_sale is left off the page for now, so it is not loaded.
 - Only rows with counts_toward_big_board (Cobalt, Other and No org drop out).
-- Guzman Division is BRS/Guzman; Gutschmidt rolls into it (same as bookings).
+- Division names follow the org chart (division + leader). Gutschmidt is its own division (Sam 2026-12-30).
 """
 import json, sys, datetime as dt
 from collections import defaultdict
 
 OUT = 'lib/sales-ops/recruiting-data.json'
-DIVISION = {'Guzman Division': 'BRS/Guzman', 'Gutschmidt': 'BRS/Guzman', 'Virtual': 'Dealer'}
+DIVISION = {
+    'Guzman Division': 'Guzman', 'BRS/Guzman': 'Guzman', 'Virtual': 'Dealer',
+    "Solar's Dead": '212 (Stout/Walker)', 'Precision': 'Ganley',
+    'Bouknight / Revo': 'Nielsen (Revo, Bouknight)', 'Rising Tide': 'Rising Tide (Shillig/Thakur)',
+}
 FLOWS = ['new_accounts', 'still_active', 'deactivated', 'bulk_cleanup_deactivated', 'reactivated', 'net_headcount_change']
 STOCKS = ['active_headcount_week_end']
 

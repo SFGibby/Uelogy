@@ -5,12 +5,18 @@ Usage: python3 -I scripts/load-big-board.py ~/Downloads/big-board-mock-data-vNN_
 Applies the standing rules Sam has set, in order:
   1. Derive primary_vertical / vertical_tags on every booking.
   2. Keep the Company forecast line (81.75/wk) and ui_rules from the current file.
-  3. Gutschmidt is not a region (removed 2026-12-08): drop its rules and forecast,
-     roll its weekly history into Guzman Division.
+  3. Gutschmidt shows as its own division for actuals (Sam 2026-12-30) but has no
+     forecast line: its forecast rows are dropped.
   4. Manual booking fixes in MANUAL_FIXES below, re-applied on every load.
 Then rebuilds lib/sales-ops/roster.json (scripts/build-roster.py).
 """
 import json, subprocess, sys, datetime as dt
+
+DIVISION_LABELS = {
+    'Guzman Division': 'Guzman', 'BRS/Guzman': 'Guzman',
+    "Solar's Dead": '212 (Stout/Walker)', 'Precision': 'Ganley',
+    'Bouknight / Revo': 'Nielsen (Revo, Bouknight)', 'Rising Tide': 'Rising Tide (Shillig/Thakur)',
+}
 
 OUT = 'lib/sales-ops/big-board-mock-data.json'
 
@@ -108,22 +114,6 @@ def main(src):
         + [f for f in old['forecast'] if f['region'] == 'Company']
     new['ui_rules'] = old.get('ui_rules', new.get('ui_rules'))
 
-    new['region_rules'] = [r for r in new['region_rules'] if r['big_board_region'] != 'Gutschmidt']
-    for r in new['region_rules']:
-        r['source'] = r['source'].replace(' (when not in the Gutschmidt division)', '')
-    key = lambda r: (r['iso_week'], r['dealer_channel'], r['product_mix'], r['is_solrite'], r['date_basis'])
-    guz = {key(r): r for r in new['weekly_bookings'] if r['region'] == 'Guzman Division'}
-    keep = []
-    for r in new['weekly_bookings']:
-        if r['region'] != 'Gutschmidt':
-            keep.append(r); continue
-        t = guz.get(key(r))
-        if t:
-            for f in ('bookings', 'cancelled_since', 'installed_since', 'contract_value_usd', 'rows_missing_value'):
-                t[f] += r[f]
-        else:
-            r = dict(r, region='Guzman Division'); keep.append(r); guz[key(r)] = r
-    new['weekly_bookings'] = keep
 
     byid = {b['booking_id']: b for b in new['bookings_fact']}
     applied = []
@@ -136,14 +126,15 @@ def main(src):
         applied.append(bid)
 
     new['generated'] = new['generated'].replace('; Gutschmidt split out as its own region', '') \
-        + ' | loaded with verticals, Company 81.75 baseline, Gutschmidt removed' \
+        + ' | loaded with verticals, Company 81.75 baseline, Gutschmidt actuals kept (no forecast)' \
         + (f', manual fixes: {", ".join(applied)}' if applied else '') \
         + (f', {len(added)} 3rd Party deals added by hand from EPC CRMs' if added else '')
-    # Sam's call 2026-12-10: the region shows as BRS/Guzman.
+    # Division names from the Direct Rep org chart, division + leader (Sam 2026-12-30).
+    # Exact values only, so free text that mentions a name is left alone.
     def rename(o):
         if isinstance(o, dict): return {k: rename(v) for k, v in o.items()}
         if isinstance(o, list): return [rename(v) for v in o]
-        return o.replace('Guzman Division', 'BRS/Guzman') if isinstance(o, str) else o
+        return DIVISION_LABELS.get(o, o) if isinstance(o, str) else o
     new = rename(new)
     json.dump(new, open(OUT, 'w'), indent=2)
     print('loaded', src, '| manual fixes applied:', applied or 'none')
