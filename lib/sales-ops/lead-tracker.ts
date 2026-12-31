@@ -91,6 +91,11 @@ for (const l of DATA.leads) {
 // Closers Sam assigned that the exports don't carry yet (lead-tracker-manual.json "closers").
 const CLOSERS = ((MANUAL as unknown as { closers?: Record<string, string> }).closers) ?? {};
 for (const l of DATA.leads) if (CLOSERS[l.lead_id]) l.closer = CLOSERS[l.lead_id];
+// Ty's appointments by state (e.g. all CA goes to Cobalt), unless the lead already has a closer.
+const CLOSER_BY_STATE = ((MANUAL as unknown as { closer_by_state?: Record<string, string> }).closer_by_state) ?? {};
+for (const l of DATA.leads) {
+  if (!l.closer && l.setter === 'Tyw' && l.appt_set_at && l.state && CLOSER_BY_STATE[l.state]) l.closer = CLOSER_BY_STATE[l.state];
+}
 export const PROGRAMS = DATA.sources;
 
 // QC (replaces "scrub", Kapil 2026-12-28): the check a lead passes before anyone works it.

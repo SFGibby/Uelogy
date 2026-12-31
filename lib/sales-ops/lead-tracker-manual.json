@@ -38,5 +38,9 @@
   "CB-D3DF0AF9": "Greg Harris",
   "CB-D04F615E": "Greg Harris",
   "CB-3C271C9E": "Tayten Babb"
+ },
+ "closer_by_state_note": "Ty's (setter Tyw) appointments by state -> closer, when the lead has no closer of its own (Sam 2026-12-31: all CA is Cobalt).",
+ "closer_by_state": {
+  "CA": "Cobalt"
  }
 }
